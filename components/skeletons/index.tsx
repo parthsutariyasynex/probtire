@@ -2744,6 +2744,18 @@ function renderSkeletonForPath(base: string): React.ReactNode {
       pageSkeleton = <MyOrdersSkeleton />;
     } else if (base.includes("/orders")) {
       pageSkeleton = <OrdersTableSkeleton />;
+    } else if (base.includes("/customer-stocks") || base.includes("/customerstock")) {
+      pageSkeleton = (
+        <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+          <OrdersTableSkeleton />
+        </main>
+      );
+    } else if (base.includes("/sales-visit")) {
+      pageSkeleton = (
+        <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+          <div className="max-w-[780px]"><FormSkeleton fields={8} /></div>
+        </main>
+      );
     } else if (base.includes("/statement") || base.includes("/mystatement")) {
       pageSkeleton = <StatementSkeleton />;
     } else if (base.includes("/forecast") || base.includes("/viewforcast")) {

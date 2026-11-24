@@ -190,6 +190,32 @@ const SIDEBAR_ROUTES: Record<string, { href: string; match: string[] }> = {
     notifications: { href: "/customer/notifications", match: ["/customer/notifications", "/usernotifications"] },
 };
 
+// Sales person pages that Magento's account menu has but the sidebar API doesn't return —
+// in Magento's order, right after "My Account":
+//   Sales Visit      (Klever_SalesManagement, /salesvisit/visit/index/)
+//   Customer Stocks  (Klever_CustomerReport,  /customerstock/stock/index/)
+// Items are matched by code/url pattern, so if Magento ever returns them they map to the
+// Next routes instead of being added twice.
+const SALES_PERSON_PAGES = [
+    {
+        code: "sales_visit",
+        label: "Sales Visit",
+        route: { href: "/customer/sales-visit", match: ["/customer/sales-visit", "/salesvisit"] },
+        test: /sales[\s_-]?management|sales[\s_/-]?visit/,
+    },
+    {
+        code: "customer_stocks",
+        label: "Customer Stocks",
+        route: { href: "/customer/customer-stocks", match: ["/customer/customer-stocks", "/customerstock"] },
+        test: /customer[\s_/-]?stock|customer[\s_-]?report/,
+    },
+];
+function salesPersonPage(item: { code?: string; url?: string }) {
+    const key = `${item.code || ""} ${item.url || ""}`.toLowerCase();
+    return SALES_PERSON_PAGES.find((p) => p.test.test(key)) ?? null;
+}
+const routeFor = (item: { code: string; url?: string }) => SIDEBAR_ROUTES[item.code] ?? salesPersonPage(item)?.route ?? null;
+
 // Strip a leading /en or /ar locale segment + trailing slash for route comparison.
 const stripLocale = (p: string): string => (p.replace(/^\/(en|ar)(?=\/|$)/, "").replace(/\/$/, "") || "/");
 
@@ -270,7 +296,26 @@ const Sidebar = () => {
     // Sales Person: Manage Accounts follows Magento's is_visible flag, exactly like Magento's menu.
     const isSalesPerson = sidebarData.user_type === "Sales Person";
 
-    const visibleItems = sidebarData.items
+    // Sales Person: add Magento's "Sales Visit" + "Customer Stocks" right after "My Account"
+    // when the sidebar API doesn't return them.
+    let menuItems = sidebarData.items;
+    if (isSalesPerson) {
+        const myAccount = menuItems.find((item) => item.code === "my_account");
+        const base = myAccount ? Number(myAccount.sort_order) || 0 : -1;
+        const missing = SALES_PERSON_PAGES.filter((p) => !menuItems.some((item) => salesPersonPage(item)?.code === p.code));
+        menuItems = [
+            ...menuItems,
+            ...missing.map((p) => ({
+                code: p.code,
+                label: p.label,
+                url: p.route.href,
+                is_visible: true,
+                sort_order: base + 0.1 * (SALES_PERSON_PAGES.indexOf(p) + 1),
+            })),
+        ];
+    }
+
+    const visibleItems = menuItems
         .filter(item => {
             if (item.code === "manage_subaccounts") return isSalesPerson ? item.is_visible : !restrictedRole;
             return item.is_visible;
@@ -289,7 +334,7 @@ const Sidebar = () => {
         if (isSignOut) return;
 
         // Mapped routes for this item, falling back to the backend Magento path if unmapped.
-        let routes = SIDEBAR_ROUTES[item.code]?.match;
+        let routes = routeFor(item)?.match;
         if (!routes) {
             let pathOnly = item.url || "#";
             try { pathOnly = pathOnly.startsWith("http") ? new URL(pathOnly).pathname : pathOnly.split("?")[0].split("#")[0]; } catch { }
@@ -318,7 +363,7 @@ const Sidebar = () => {
                         // Prefer the mapped friendly Next route (locale-prefixed); fall back to the
                         // backend Magento path if this item isn't in the map.
                         let href: string;
-                        const mapped = SIDEBAR_ROUTES[item.code]?.href;
+                        const mapped = routeFor(item)?.href;
                         if (mapped) {
                             href = lp(mapped);
                         } else {

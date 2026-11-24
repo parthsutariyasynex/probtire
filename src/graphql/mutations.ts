@@ -906,3 +906,36 @@ export const KLEVER_SITE_LOGIN_WEBSITES_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Klever_SalesManagement — submit a Sales Visit (sales person only) ────────
+// Visit date + Sales Developer Name are set by the server; hidden fields are ignored by it.
+export const KLEVER_SUBMIT_SALES_VISIT_MUTATION = /* GraphQL */ `
+  mutation KleverSubmitSalesVisit($input: KleverSalesVisitInput!) {
+    kleverSubmitSalesVisit(input: $input) {
+      success
+      message
+      visit {
+        id
+        visit_at
+        customer_label
+        purpose
+        attachments { name url }
+      }
+    }
+  }
+`;
+
+// ── Klever_CustomerReport — save Customer Stocks available qty (sales person only) ──
+// Send only the rows the user filled in; every sku must be in the search result.
+export const KLEVER_SAVE_CUSTOMER_STOCK_MUTATION = /* GraphQL */ `
+  mutation KleverSaveCustomerStock($input: KleverCustomerStockSaveInput!) {
+    kleverSaveCustomerStock(input: $input) {
+      success
+      message
+      saved_count
+      report {
+        items { sku available_qty updated_at updated_by_name }
+      }
+    }
+  }
+`;

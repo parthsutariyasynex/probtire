@@ -1658,3 +1658,100 @@ export const CMS_META_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Klever_SalesManagement — Sales Visit (sales person only) ─────────────────
+// Form options for the Sales Visit form: read-only sales person + visit date, field labels,
+// dropdown/checkbox options and the show/hide + upload rules — all exactly as the Magento form.
+export const KLEVER_SALES_VISIT_FORM_OPTIONS_QUERY = /* GraphQL */ `
+  query KleverSalesVisitFormOptions {
+    kleverSalesVisitFormOptions {
+      salesperson_name
+      visit_date
+      labels { key label }
+      customers { value customer_id code label }
+      job_titles
+      purposes
+      brands { brand field percent_label }
+      percentages
+      rules {
+        new_account_customer_value
+        purpose_new_account
+        purpose_collection
+        purpose_public_visit
+        responsible_name_help
+        collection_help
+        remarks_lines
+        max_file_count
+        max_file_size
+        forbidden_extensions
+      }
+    }
+  }
+`;
+
+// The logged-in sales person's submitted visits, newest first (pageSize max 100).
+export const KLEVER_SALES_VISITS_QUERY = /* GraphQL */ `
+  query KleverSalesVisits($pageSize: Int, $currentPage: Int) {
+    kleverSalesVisits(pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      page_info { current_page total_pages page_size }
+      items {
+        id
+        visit_at
+        salesperson_name
+        customer_id
+        customer_code
+        customer_label
+        responsible_name
+        responsible_number
+        job_title
+        purpose
+        new_account_name
+        brands
+        brand_percentages { brand percent_label percentage }
+        collection_amount
+        gps_location
+        remarks
+        attachments { name url }
+      }
+    }
+  }
+`;
+
+// ── Klever_CustomerReport — Customer Stocks (sales person only) ──────────────
+// Dropdowns: years (newest first), months, the sales person's customers, preselected year/month.
+export const KLEVER_CUSTOMER_STOCK_FILTERS_QUERY = /* GraphQL */ `
+  query KleverCustomerStockFilters {
+    kleverCustomerStockFilters {
+      years
+      months { value label }
+      customers { customer_id code label }
+      default_year
+      default_month
+    }
+  }
+`;
+
+// Items from the customer's COMPLETE orders in that month (purchase qty excludes canceled qty),
+// with the available qty entered so far (null = not entered yet).
+export const KLEVER_CUSTOMER_STOCK_QUERY = /* GraphQL */ `
+  query KleverCustomerStock($customerId: Int!, $year: Int!, $month: Int!) {
+    kleverCustomerStock(customer_id: $customerId, year: $year, month: $month) {
+      customer_id
+      customer_code
+      customer_label
+      year
+      month
+      items {
+        sku
+        item_code
+        product_year
+        name
+        purchase_qty
+        available_qty
+        updated_at
+        updated_by_name
+      }
+    }
+  }
+`;

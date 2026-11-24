@@ -32,6 +32,7 @@ const STATIC_PAGES = [
   "multishipping", "multishipping-shipping", "multishipping-billing", "multishipping-review", "multishipping-success",
   "my-account", "my-statement", "manage-accounts", "my-orders", "order-attachments",
   "favourites", "address-book", "dashboard", "my-forecast", "notifications",
+  "sales-visit", "customer-stocks",
 ] as const;
 type StaticPageKey = (typeof STATIC_PAGES)[number];
 
