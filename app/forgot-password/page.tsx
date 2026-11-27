@@ -88,7 +88,7 @@ export default function ForgotPasswordPage() {
 
       if (res.ok) {
         toast.success(t("forgotPassword.resetLinkSent"));
-        router.push(lp("/login"));
+        router.push(lp("/customer/account/login"));
       } else {
         toast.error(data.message || t("forgotPassword.resetLinkFailed"));
       }
@@ -199,7 +199,7 @@ export default function ForgotPasswordPage() {
 
         // Brief delay before redirecting to login
         setTimeout(() => {
-          router.push(lp("/login"));
+          router.push(lp("/customer/account/login"));
         }, 1500);
       } else {
         // 4. API Error handling
@@ -411,7 +411,7 @@ export default function ForgotPasswordPage() {
                 </button>
 
                 <div className="flex justify-between items-center">
-                  <Link href={lp("/login")}>
+                  <Link href={lp("/customer/account/login")}>
                     <span className="text-body-sm font-bold text-gray-700 hover:text-black cursor-pointer hover:underline underline-offset-2 py-2 inline-block">
                       {t("forgotPassword.backToLogin")}
                     </span>

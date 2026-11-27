@@ -237,7 +237,7 @@ const CheckoutPageUI: React.FC = () => {
     // Auth Guard
     useEffect(() => {
         if (status === "unauthenticated") {
-            router.push(lp("/login?callback=/checkout"));
+            router.push(lp("/customer/account/login?callback=/checkout"));
         }
     }, [status, router]);
 
@@ -320,21 +320,40 @@ const CheckoutPageUI: React.FC = () => {
     // Magento stores an upload as "<name>-<number>.<ext>".
     const originalNameOf = (stored: string) => stored.replace(/-\d+(\.[^.]+)$/, "$1");
 
-    // Upload one file to Magento's checkout file store as "po" or "payment" and return the exact
-    // name Magento stored it under (its list can lag a moment, so it is re-read a few times).
-    const uploadToMagento = async (file: File, type: "po" | "payment"): Promise<string> => {
-        const before = await fetchStoredFileNames();
+    // Name compared the way Magento stores uploads ("Screenshot 5.png" → "Screenshot_5-1795771148.png"):
+    // without Magento's "-<number>", case-insensitive, any run of non-alphanumerics as one "_".
+    const comparableName = (name: string) => originalNameOf(name).toLowerCase().replace(/[^a-z0-9.]+/g, "_");
+
+    // A file name in Magento's upload response, when it gives one (string, JSON text or object).
+    const nameFromUploadResult = (result: any): string => {
+        let r = result;
+        if (typeof r === "string") { try { r = JSON.parse(r); } catch { return r; } }
+        if (!r || typeof r !== "object") return "";
+        return String(r.fileName || r.filename || r.file_name || r.name || r.file || "");
+    };
+
+    // Upload one file to Magento's checkout file store as "po" or "payment" and return the names
+    // Magento created for it, read from Magento itself — never a guessed name. Magento's list can
+    // lag, so it is re-read for a few seconds; uploads run one at a time, so the new entry is this file.
+    const uploadToMagento = async (file: File, type: "po" | "payment"): Promise<string[]> => {
+        const before = new Set(await fetchStoredFileNames());
         const formData = new FormData();
         formData.append("file", file);
         formData.append("type", type);
-        await uploadPoFile(formData);
-        for (const wait of [0, 400, 800, 1500]) {
+        const response: any = await uploadPoFile(formData);
+        const reported = nameFromUploadResult(response?.result);
+        let created: string[] = [];
+        for (const wait of [0, 300, 600, 1000, 1500, 2500]) {
             if (wait) await new Promise((r) => setTimeout(r, wait));
-            const created = (await fetchStoredFileNames()).filter((n) => !before.includes(n));
-            const match = created.find((n) => originalNameOf(n) === file.name || n === file.name) || (created.length === 1 ? created[0] : "");
-            if (match) return match;
+            const now = await fetchStoredFileNames();
+            created = now.filter((n) => !before.has(n));
+            if (reported && now.includes(reported)) return [reported];
+            const exact = created.filter((n) => comparableName(n) === comparableName(file.name));
+            if (exact.length > 0) return exact;
+            if (created.length > 0) return created;
         }
-        return file.name;
+        console.warn(`[checkout] Magento's file list did not show "${file.name}" after uploading it as ${type}`);
+        return created;
     };
 
     const savePoNames = (names: string[]) => {
@@ -369,7 +388,12 @@ const CheckoutPageUI: React.FC = () => {
                 console.info("[checkout] Magento uploaded files:", stored);
                 const poNames = readNames("po_file_names");
                 const typedPayment = stored.filter((f) => f.type === "payment" && !poNames.includes(f.name)).map((f) => f.name);
-                const fromBrowser = saved.filter((n) => stored.some((f) => f.name === n) && !poNames.includes(n));
+                // Saved names → the name Magento stored (also older saves made under the original
+                // file name, e.g. "Screenshot 5.png" stored as "Screenshot_5-1795771148.png").
+                const fromBrowser = saved
+                    .map((n) => stored.find((f) => f.name === n)?.name
+                        ?? stored.find((f) => comparableName(f.name) === comparableName(n) && !poNames.includes(f.name))?.name)
+                    .filter((n): n is string => !!n && !poNames.includes(n));
                 const names = [...typedPayment, ...fromBrowser.filter((n) => !typedPayment.includes(n))];
                 setPaymentCommitmentNames(names);
                 savePaymentNames(names);
@@ -385,8 +409,9 @@ const CheckoutPageUI: React.FC = () => {
         let added: string[] = [];
         try {
             for (const file of valid) {
-                const storedName = await uploadToMagento(file, "payment");
-                added = [...added, storedName];
+                // Every name Magento created for this upload is a payment file (never shown under PO).
+                const storedNames = await uploadToMagento(file, "payment");
+                added = [...added, ...storedNames.filter((n) => !added.includes(n))];
                 toast.success(t("checkout.uploadedSuccess").replace("{0}", file.name));
             }
         } catch (error: any) {
@@ -703,7 +728,7 @@ const CheckoutPageUI: React.FC = () => {
 
             // Navigate to success, then clear cart in the background (fire-and-forget)
             // so the redirect is never blocked by the clearCart request.
-            router.push(lp(`/checkout/success?order_id=${encodeURIComponent(orderId)}`));
+            router.push(lp(`/checkout/onepage/success?order_id=${encodeURIComponent(orderId)}`));
             clearCart().catch(() => { /* cart will refresh on next visit */ });
         } catch (error: any) {
             console.error("Place Order Error:", error);
@@ -782,9 +807,9 @@ const CheckoutPageUI: React.FC = () => {
 
                 // Upload as a PO file; keep the exact name Magento stored it under, recorded as PO
                 // so it is never shown under Payment (and Remove targets Magento's own name).
-                const storedName = await uploadToMagento(file, "po");
-                savePoNames([...readNames("po_file_names").filter((n) => n !== storedName), storedName]);
-                setUploadedPOs(prev => prev.some(p => p.fileName === storedName) ? prev : [...prev, { fileName: storedName }]);
+                const storedNames = await uploadToMagento(file, "po");
+                savePoNames([...readNames("po_file_names").filter((n) => !storedNames.includes(n)), ...storedNames]);
+                setUploadedPOs(prev => [...prev, ...storedNames.filter((n) => !prev.some(p => p.fileName === n)).map((fileName) => ({ fileName }))]);
                 toast.success(t("checkout.uploadedSuccess").replace("{0}", file.name));
             }
         } catch (error: any) {
@@ -831,9 +856,11 @@ const CheckoutPageUI: React.FC = () => {
     };
 
     // Uploaded PO files (name opens the file, Remove deletes it) — a full-width row of the PO card.
-    const renderUploadedPoFiles = () => uploadedPOs.length > 0 && (
+    // A file in the payment list is never a PO file (both lists load at the same time).
+    const visiblePOs = uploadedPOs.filter((po) => !paymentCommitmentNames.includes(po.fileName));
+    const renderUploadedPoFiles = () => visiblePOs.length > 0 && (
         <div className="flex flex-wrap gap-x-4 gap-y-3">
-            {uploadedPOs.map((po, idx) => (
+            {visiblePOs.map((po, idx) => (
                 <div key={idx} className="flex border border-subtle rounded-sm overflow-hidden group shadow-sm bg-white max-w-full">
                     <div
                         className={`px-4 py-2 flex-1 flex items-center min-w-0 ${magentoFileUrl(po.fileName) ? "cursor-pointer hover:underline" : ""}`}
@@ -1061,7 +1088,7 @@ const CheckoutPageUI: React.FC = () => {
                                 </div>
 
                                 {/* Uploaded PO files — own full-width row of the card, under PO Number / Upload PO */}
-                                {uploadedPOs.length > 0 && (
+                                {visiblePOs.length > 0 && (
                                     <div className="md:col-span-2">
                                         {renderUploadedPoFiles()}
                                     </div>

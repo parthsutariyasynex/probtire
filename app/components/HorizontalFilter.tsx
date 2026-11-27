@@ -207,18 +207,6 @@ const Skeleton = ({ className }: { className?: string }) => (
     <div className={`animate-pulse bg-gray-200 rounded ${className}`}></div>
 );
 
-const NONE = "None";
-
-/** Magento-style order: numbers ascending, then text, "None" last. */
-const sortOptions = (list: Option[]): Option[] =>
-    [...list].sort((a, b) => {
-        if (a.value === NONE) return 1;
-        if (b.value === NONE) return -1;
-        const na = parseFloat(a.value), nb = parseFloat(b.value);
-        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
-        return a.value.localeCompare(b.value, undefined, { numeric: true });
-    });
-
 const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialValues, vertical = false }) => {
     const { t } = useTranslation();
     const [widthList, setWidthList] = useState<Option[]>([]);
@@ -267,7 +255,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
                 const label = String(item.label ?? item.size ?? item.value ?? (typeof item === 'string' ? item : ""));
                 return { value: label, label };
             })
-            // Keep Magento's "None" (sizes without a height, e.g. 195 R14C) — Magento lists it too
+            // Every option Magento returns (including its "None" height), unchanged
             .filter(opt => opt.label && opt.label !== "undefined");
     };
 
@@ -283,7 +271,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
         let options: Option[] = [];
         try {
             const data = await api.get(endpoint);
-            options = sortOptions(parseOptions(data, kind));
+            options = parseOptions(data, kind); // Magento's order, as returned
         } catch (err) {
             console.error(`[HorizontalFilter] ${endpoint} error:`, err);
         }
@@ -325,7 +313,8 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
         setRim("");
     };
 
-    const handleSearchClick = () => onSearch(width, height === NONE ? "" : height, rim);
+    // The selected Magento values as they are (e.g. height=None, like Magento's URL).
+    const handleSearchClick = () => onSearch(width, height, rim);
 
     const handleReset = () => {
         setWidth("");

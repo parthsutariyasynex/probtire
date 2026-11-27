@@ -1,5 +1,8 @@
 "use client";
 
+import { useMagentoAccountLinks } from "@/hooks/useMagentoAccountLinks";
+import { getClientStoreCode } from "@/lib/store/client-store";
+import { magentoUrlToAppPath } from "@/lib/store/website";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNotifications } from "@/modules/notifications/hooks/useNotifications";
@@ -27,8 +30,9 @@ export default function NotificationDrawer({ isOpen, onClose }: NotificationDraw
     } = useNotifications();
 
     const router = useRouter();
-    const { t, isRtl } = useTranslation();
+    const { t, isRtl, locale } = useTranslation();
     const lp = useLocalePath();
+    const accountLinks = useMagentoAccountLinks();
 
     // Translate notification text patterns from API (English → Arabic)
     const translateNotification = (text: string): string => {
@@ -70,9 +74,10 @@ export default function NotificationDrawer({ isOpen, onClose }: NotificationDraw
     // Extract numeric order ID from URL like "/sales/order/view/order_id/28707"
     const getOrderLink = (item: any): string | null => {
         const url = item.url || "";
-        const urlMatch = url.match(/order_id\/(\d+)/);
-        if (urlMatch) return lp(`/my-orders/${urlMatch[1]}`);
-        return null;
+        // Magento's own link for the notification (e.g. its order page), as an app path.
+        if (!url) return null;
+        const path = magentoUrlToAppPath(url, getClientStoreCode(), locale);
+        return path === "#" ? null : path;
     };
 
     return (
@@ -167,13 +172,13 @@ export default function NotificationDrawer({ isOpen, onClose }: NotificationDraw
 
                 {/* Footer Section */}
                 <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-10px_40px_rgba(0,0,0,0.04)] z-10 sticky bottom-0">
-                    <Link
-                        href={lp("/customer/notifications")}
+                    {accountLinks.notifications && <Link
+                        href={accountLinks.notifications}
                         onClick={onClose}
                         className="w-full h-[55px] bg-brand-yellow hover:bg-black text-black hover:text-white font-bold rounded-sm transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl uppercase tracking-[0.2em] text-body-sm"
                     >
                         {t("common.view")} {t("nav.notifications")}
-                    </Link>
+                    </Link>}
                 </div>
             </div>
         </Drawer>

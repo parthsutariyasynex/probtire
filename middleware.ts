@@ -22,7 +22,7 @@ const APP_ROUTES = new Set([
     "login", "register", "forgot-password", "change-password",
     "products", "cart", "checkout", "favorites", "quick-order",
     "my-account", "my-orders", "customer", "subaccount",
-    "multi-location-delivery", "popup-demo",
+    "multi-location-delivery", "multishipping", "popup-demo",
     // Post-login website picker (protected — intentionally NOT in PUBLIC_ROUTES)
     "select-website",
     // Magento-native system URLs that have re-export pages in app/
@@ -30,12 +30,16 @@ const APP_ROUTES = new Set([
     // CMS-page Next.js implementations (visible browser URLs may use Magento slugs)
     "about", "locations", "guides", "catalogue",
     "privacy-policy", "return-exchange-policy", "terms-conditions",
+    // Magento's Contact module page (/contact — not a CMS page)
+    "contact",
 ]);
 
 // Routes that don't require auth.
 const PUBLIC_ROUTES = [
     "/login", "/register", "/forgot-password",
-    "/about", "/locations", "/guides", "/catalogue",
+    // Magento's own login / forgot-password / logout URLs
+    "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout",
+    "/about", "/locations", "/guides", "/catalogue", "/contact",
     "/privacy-policy", "/return-exchange-policy", "/terms-conditions",
 ];
 
@@ -98,59 +102,11 @@ async function getDefaultLandingPath(store: string, locale: string): Promise<str
     return null;
 }
 
-// CMS slug → Next.js page mapping. CMS pages have hand-written Next.js
-// implementations, so we map Magento slugs to those routes.
-const CMS_SLUG_TO_ROUTE: Record<string, string> = {
-    "about": "/about",
-    "about-us": "/about",
-    "locations": "/locations",
-    "branch-locations": "/locations",
-    "branches": "/locations",
-    "our-branches": "/locations",
-    "contact": "/locations",
-    "contact-us": "/locations",
-    "guides": "/guides",
-    "user-guides": "/guides",
-    "tyre-guides": "/guides",
-    "catalogue": "/catalogue",
-    "catalog": "/catalogue",
-    "product-catalogue": "/catalogue",
-    "product-catalog": "/catalogue",
-    "privacy-policy": "/privacy-policy",
-    "privacy": "/privacy-policy",
-    "return-exchange-policy": "/return-exchange-policy",
-    "returns-exchange": "/return-exchange-policy",
-    "terms-conditions": "/terms-conditions",
-    "terms": "/terms-conditions",
-    "terms-of-service": "/terms-conditions",
-    // Account pages (Magento SEO slugs -> Next.js paths)
-    "mystatement": "/customer/statement",
-    "my-statement": "/customer/statement",
-    "customer-account": "/my-account",
-    "manage-accounts": "/customer/subaccounts/manage",
-    "order-attachments": "/customer/order-attachments",
-    "my-order-attachments": "/customer/order-attachments",
-    "notifications": "/customer/notifications",
-    "my-notifications": "/customer/notifications",
-    "address-book": "/customer/address-book",
-    "favourite-products": "/favorites",
-    "favorite-products": "/favorites",
-    "wishlist": "/favorites",
-    "my-forecast": "/customer/forecast",
-    "business-overview": "/customer/dashboard",
-    "dashboard": "/customer/dashboard",
-    "customertarget": "/customer/dashboard",
-    "statement": "/customer/statement",
-    "orders": "/my-orders",
-    "sales": "/my-orders",
-    "history": "/my-orders",
-    "account": "/my-account",
-    "usernotifications": "/customer/notifications",
-    "orderupload": "/customer/order-attachments",
-    "viewforcast": "/customer/forecast",
-    "subaccounts": "/customer/subaccounts/manage",
-    "manage": "/customer/subaccounts/manage",
-};
+// CMS pages: resolved by Magento's urlResolver (type CMS_PAGE → the page identifier for the
+// selected store view) and served by the app page whose folder is that identifier:
+// app/cms/<identifier>. An identifier without an app page falls through to Next's 404.
+const CMS_ROUTE_PREFIX = "/cms";
+const CMS_IDENTIFIER_RE = /^[a-z0-9][a-z0-9_-]*$/i;
 
 async function resolveMagentoUrl(slugPath: string, store: string): Promise<ResolvedUrl> {
     // Cache per store view — each website can have its own category tree.
@@ -158,30 +114,17 @@ async function resolveMagentoUrl(slugPath: string, store: string): Promise<Resol
     const cached = urlResolutionCache.get(cacheKey);
     if (cached) return cached;
 
-    // 1. Quick CMS slug lookup — no network needed.
-    const bare = slugPath.replace(/\.html$/, "");
-    const segs = bare.split("/").filter(Boolean);
-
-    // Check segments from most specific (right) to least specific (left)
-    for (let i = segs.length - 1; i >= 0; i--) {
-        const seg = segs[i];
-        if (CMS_SLUG_TO_ROUTE[seg]) {
-            const result: ResolvedUrl = { kind: "cms", nextjsPath: CMS_SLUG_TO_ROUTE[seg] };
-            urlResolutionCache.set(cacheKey, result);
-            return result;
-        }
-    }
-
-    // 2. GraphQL urlResolver — handles category URLs dynamically (no hardcoding).
+    // GraphQL urlResolver for this store view — category and CMS URLs (no hardcoding).
+    // The slug is tried as it is first (CMS pages: "about-us"), then with ".html" (categories).
     const domain = process.env.NEXT_PUBLIC_MAGENTO_BASE_URL;
-    // urlResolver expects `.html` for category URLs; CMS pages may resolve without.
-    const queryUrl = slugPath.endsWith(".html") ? slugPath : `${slugPath}.html`;
+    const candidates = slugPath.endsWith(".html") ? [slugPath] : [slugPath, `${slugPath}.html`];
+    for (const queryUrl of candidates) {
     try {
         const res = await fetch(`${domain}/graphql`, {
             method: "POST",
             headers: { "Content-Type": "application/json", Store: store },
             body: JSON.stringify({
-                query: `{ urlResolver(url: "${queryUrl.replace(/"/g, '\\"')}") { type entity_uid } }`,
+                query: `{ urlResolver(url: "${queryUrl.replace(/"/g, '\\"')}") { type entity_uid relative_url } }`,
             }),
             cache: "no-store",
         });
@@ -218,6 +161,15 @@ async function resolveMagentoUrl(slugPath: string, store: string): Promise<Resol
         }
 
         const r = data?.data?.urlResolver;
+        if (r?.type === "CMS_PAGE") {
+            // Magento's CMS page identifier for this store view (its URL key, e.g. "about-us").
+            const identifier = String(r.relative_url || "").replace(/^\/+|\/+$/g, "");
+            const result: ResolvedUrl = CMS_IDENTIFIER_RE.test(identifier)
+                ? { kind: "cms", nextjsPath: `${CMS_ROUTE_PREFIX}/${identifier}` }
+                : { kind: "unknown" };
+            urlResolutionCache.set(cacheKey, result);
+            return result;
+        }
         if (r?.entity_uid && r.type === "CATEGORY") {
             let id = String(r.entity_uid);
             if (!/^\d+$/.test(id)) {
@@ -232,11 +184,8 @@ async function resolveMagentoUrl(slugPath: string, store: string): Promise<Resol
             }
         }
 
-        // Resolver answered cleanly but found no matching category → genuine 404.
-        // Safe to cache.
-        const fallback: ResolvedUrl = { kind: "unknown" };
-        urlResolutionCache.set(cacheKey, fallback);
-        return fallback;
+        // Resolver answered cleanly but found no match for this form → try the next one.
+        continue;
     } catch (err) {
         // Network/transport failure (DNS, timeout, connection refused). Backend
         // unreachable — not a missing URL. Don't cache; let it retry.
@@ -246,6 +195,13 @@ async function resolveMagentoUrl(slugPath: string, store: string): Promise<Resol
         );
         return { kind: "error", reason: "fetch_failed" };
     }
+    }
+
+    // Resolver answered cleanly for every form but found no category / CMS page → genuine 404.
+    // Safe to cache.
+    const fallback: ResolvedUrl = { kind: "unknown" };
+    urlResolutionCache.set(cacheKey, fallback);
+    return fallback;
 }
 
 // True if the first path segment is a known internal Next.js app route.
@@ -308,7 +264,7 @@ export async function middleware(request: NextRequest) {
     };
     const redirectToLogin = () => {
         const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = `/${store}/login`;
+        loginUrl.pathname = `/${store}/customer/account/login`;
         loginUrl.search = "";
         loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
         return NextResponse.redirect(loginUrl);
@@ -322,7 +278,7 @@ export async function middleware(request: NextRequest) {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.search = "";
         if (!isAuthenticated) {
-            redirectUrl.pathname = `/${store}/login`;
+            redirectUrl.pathname = `/${store}/customer/account/login`;
         } else {
             const landing = await getDefaultLandingPath(store, locale);
             redirectUrl.pathname = landing ?? `/${store}/products`;

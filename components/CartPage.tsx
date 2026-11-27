@@ -93,7 +93,7 @@ const CartPage: React.FC = () => {
             hideLoading();
         }
         toast.success(t("cart.startingMultiLocation"));
-        router.push(lp("/multi-location-delivery"));
+        router.push(lp("/multishipping/checkout/addresses"));
         setIsStartingMultiShipping(false);
     };
 

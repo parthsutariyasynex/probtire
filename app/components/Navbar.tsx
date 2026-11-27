@@ -72,7 +72,7 @@
 
 //   const handleLogout = async () => {
 //     localStorage.removeItem("token");
-//     await signOut({ callbackUrl: `${window.location.origin}${lp("/login")}` });
+//     await signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` });
 //   };
 
 //   useEffect(() => {
@@ -363,7 +363,7 @@ export default function Navbar() {
   const cartCount = cart?.items_count || 0;
 
   const handleLogout = async () => {
-    await handleGlobalLogout(lp("/login"));
+    await handleGlobalLogout(lp("/customer/account/login"));
   };
 
   useEffect(() => {

@@ -66,7 +66,7 @@ const MultiShippingShippingPage: React.FC = () => {
                 const saved = localStorage.getItem('multi_shipping_assignments');
                 const savedItems: Array<{ item_id: number; name: string }> = JSON.parse(localStorage.getItem('multi_shipping_items') || '[]');
                 if (!saved || savedItems.length === 0) {
-                    router.push(lp('/multi-location-delivery'));
+                    router.push(lp('/multishipping/checkout/addresses'));
                     return;
                 }
 
@@ -170,7 +170,7 @@ const MultiShippingShippingPage: React.FC = () => {
             <div className="min-h-screen flex flex-col items-center justify-center bg-white p-6 text-center">
                 <h2 className="text-xl font-bold mb-4">{t("multi.noShipping")}</h2>
                 <button
-                    onClick={() => router.push(lp('/multi-location-delivery'))}
+                    onClick={() => router.push(lp('/multishipping/checkout/addresses'))}
                     className="bg-brand-yellow text-black px-8 py-3 font-bold uppercase"
                 >
                     {t("multi.backToSelection")}
@@ -257,7 +257,7 @@ const MultiShippingShippingPage: React.FC = () => {
                 {/* Bottom Actions Bar */}
                 <div className="mt-4 md:mt-6 bg-surface-muted p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
                     <button
-                        onClick={() => router.push(lp('/multi-location-delivery'))}
+                        onClick={() => router.push(lp('/multishipping/checkout/addresses'))}
                         className="w-full sm:w-auto text-center bg-black text-white px-6 md:px-8 py-3 md:py-3.5 text-label font-bold uppercase tracking-wider hover:opacity-90 transition-opacity font-sans"
                     >
                         {t("multi.backToAddresses")}
@@ -280,7 +280,7 @@ const MultiShippingShippingPage: React.FC = () => {
                                 }
                                 await setMultiShippingMethods(methodsByQuoteAddr);
                                 localStorage.setItem('multi_shipping_methods', JSON.stringify(selectedMethods));
-                                router.push(lp('/multi-location-delivery/billing'));
+                                router.push(lp('/multishipping/checkout/billing'));
                             } catch (err: any) {
                                 console.error("Error saving shipping methods:", err);
                                 toast.error(err.message || t("multi.shippingSaveFailed"));

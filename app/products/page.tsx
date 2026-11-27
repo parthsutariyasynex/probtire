@@ -587,6 +587,7 @@ export default function ProductsPage() {
     const w = first("width"), h = first("height"), r = first("rim");
     const chips: { key: string; label: string; remove: () => void }[] = [];
     if (w || h || r) {
+      // Magento's selected values as they are: "215/65 R16", "195/None R15".
       const label = [[w, h].filter(Boolean).join("/"), r ? `R${r}` : ""].filter(Boolean).join(" ");
       chips.push({ key: "size", label, remove: () => removeSizeFilter() });
     }
@@ -630,7 +631,7 @@ export default function ProductsPage() {
     } catch (err: unknown) {
       if (err instanceof Error && err.message === "401") {
         localStorage.removeItem("token");
-        router.replace(lp("/login"));
+        router.replace(lp("/customer/account/login"));
       } else {
         const msg = err instanceof Error ? err.message : t("cart.updateFailed");
         toast.error(msg);

@@ -775,7 +775,7 @@ function accountLink(attrs: string, inner: string): MagentoAccountLink | null {
     const address = path.match(/\/customer\/address\/edit\/id\/(\d+)/)?.[1];
     if (/change-password/.test(attrs) || /\/changepass\//.test(path)) return { kind: "change-password", label, href: "/customer/account/edit?change=password" };
     if (/business_overview/.test(path) || /business-overview/.test(attrs)) return { kind: "business-overview", label, href: "" };
-    if (address) return { kind: "edit-address", label, href: `/customer/address-book/edit/${address}` };
+    if (address) return { kind: "edit-address", label, href: `/customer/address/edit/id/${address}` };
     if (/^\/customer\/account\/edit$/.test(path)) return { kind: "edit-account", label, href: "/customer/account/edit" };
     return { kind: "other", label, href: path || "/" };
 }
@@ -1041,7 +1041,7 @@ export interface MagentoTyreSize {
     /** Every way Magento lets you type it: "275/50R20 27550R20 2755020 275/50/20 275 50 20 275/50 R20" */
     lookup: string;
     width: string;
-    /** "" when Magento has none for this size (Magento writes "None") */
+    /** As Magento writes it — "None" for a size without a height (used as height=None, like Magento) */
     height: string;
     rim: string;
 }
@@ -1073,7 +1073,7 @@ export async function getMagentoTyreSizeSearch(store: string, authHeader: string
             label: decodeHtml(m[1]),
             lookup: decodeHtml(m[2]),
             width: decodeHtml(m[3]),
-            height: /^none$/i.test(m[4]) ? "" : decodeHtml(m[4]),
+            height: decodeHtml(m[4]),
             rim: decodeHtml(m[5]),
         }));
     if (sizes.length === 0) return null;

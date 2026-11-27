@@ -1,8 +1,9 @@
 "use client";
+import { useMagentoAccountLinks } from "@/hooks/useMagentoAccountLinks";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { redirectToLogin } from "@/utils/helpers";
 import Price from "@/app/components/Price";
 import { useSession } from "next-auth/react";
@@ -20,6 +21,10 @@ export default function OrderDetailsPage() {
     const { t, locale } = useTranslation();
 
     const lp = useLocalePath();
+    // Magento's account links (e.g. "My Orders"), read in effects through a ref.
+    const accountLinks = useMagentoAccountLinks();
+    const accountLinksRef = useRef(accountLinks);
+    accountLinksRef.current = accountLinks;
     const { orderId } = useParams();
     const { refetchCart } = useCart();
     // Labels Magento itself translates for this store view ("" until loaded / when Magento has none).
@@ -98,7 +103,9 @@ export default function OrderDetailsPage() {
                 if (!permissionDeniedRef.current) {
                     permissionDeniedRef.current = true;
                     toast.error(t("orderDetails.noPermission"));
-                    router.replace(lp("/my-orders"));
+                    // Back to Magento's "My Orders" page (its URL from Magento's account menu).
+                    if (accountLinksRef.current.my_orders) router.replace(accountLinksRef.current.my_orders);
+                    else router.back();
                 }
                 return;
             }

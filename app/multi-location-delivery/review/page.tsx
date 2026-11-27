@@ -290,7 +290,7 @@ const MultiShippingReviewPage: React.FC = () => {
                 const savedBillingId = localStorage.getItem('multi_shipping_billing_address_id');
 
                 if (!savedAssignments || savedItems.length === 0) {
-                    router.push(lp('/multi-location-delivery'));
+                    router.push(lp('/multishipping/checkout/addresses'));
                     return;
                 }
 
@@ -300,7 +300,7 @@ const MultiShippingReviewPage: React.FC = () => {
                 const pMethod = paymentMethods.find(m => m.code === savedPaymentCode);
                 if (!bAddr || !pMethod) {
                     toast.error(t("multi.missingBilling"));
-                    router.push(lp('/multi-location-delivery/billing'));
+                    router.push(lp('/multishipping/checkout/billing'));
                     return;
                 }
                 setBillingAddress(bAddr);
@@ -434,7 +434,7 @@ const MultiShippingReviewPage: React.FC = () => {
             localStorage.removeItem(PO_FILES_KEY);
 
             // Redirect with comma-separated entity_ids — success page will call the API
-            router.push(lp(`/multi-location-delivery/success?order_id=${entityIds.join(",")}`));
+            router.push(lp(`/multishipping/checkout/success?order_id=${entityIds.join(",")}`));
         } catch (err: any) {
             console.error("Multi-Shipping Place Order Error:", err);
             toast.error(err.message || t("multi.orderFailed"));
@@ -746,7 +746,7 @@ const MultiShippingReviewPage: React.FC = () => {
                 {/* Final Actions */}
                 <div className="bg-surface-muted p-4 sm:p-6 md:p-8 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
                     <button
-                        onClick={() => router.push(lp('/multi-location-delivery/billing'))}
+                        onClick={() => router.push(lp('/multishipping/checkout/billing'))}
                         className="w-full sm:w-auto bg-black text-white px-6 md:px-10 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.15em] hover:opacity-90 transition-opacity text-center font-sans"
                     >
                         {t("multi.backToBilling")}

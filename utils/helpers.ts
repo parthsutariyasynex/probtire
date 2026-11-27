@@ -28,12 +28,12 @@ export function apiHeaders(token?: string | null): Record<string, string> {
 }
 
 /**
- * Builds a locale-prefixed /login URL with callbackUrl preserving current path + query params.
+ * Builds Magento's store-prefixed login URL (/customer/account/login) with callbackUrl preserving current path + query params.
  */
 export function getLoginUrl(): string {
-  if (typeof window === "undefined") return storePath("/login");
+  if (typeof window === "undefined") return storePath("/customer/account/login");
   const currentPath = window.location.pathname + window.location.search;
-  return `${storePath("/login")}?callbackUrl=${encodeURIComponent(currentPath)}`;
+  return `${storePath("/customer/account/login")}?callbackUrl=${encodeURIComponent(currentPath)}`;
 }
 
 /**
@@ -73,9 +73,20 @@ export function formatPrice(price: number | string | null | undefined, locale: s
 
 
 
+// Magento storefront URL parameters (as pro.btire.com writes them):
+//   one value            → width=195&height=None&rim=15
+//   several in one group → manufacturer[0]=Japan&manufacturer[1]=India
+//   page                 → p=2
+//   sort (toolbar)       → product_list_order=low_to_high | high_to_low
+const MAGENTO_PAGE_PARAM = "p";
+const MAGENTO_SORT_PARAM = "product_list_order";
+// App sort value ↔ the storefront's "Price - Low To High" / "Price - High To Low" options.
+const SORT_TO_MAGENTO: Record<string, string> = { "price-asc": "low_to_high", "price-desc": "high_to_low" };
+const SORT_FROM_MAGENTO: Record<string, string> = { low_to_high: "price-asc", high_to_low: "price-desc" };
+
 /**
- * Formats filters and state into a Magento-style layered navigation query string.
- * Example: ?is_ajax=1&item_code[0]=val1&item_code[1]=val2
+ * Formats filters, page and sort into the Magento storefront's query string.
+ * Example: width=195&height=None&rim=15  /  manufacturer[0]=Japan&manufacturer[1]=India&p=2
  */
 export function formatMagentoQueryParams(
   filters: Record<string, string[]>,
@@ -84,22 +95,23 @@ export function formatMagentoQueryParams(
 ): string {
   const parts: string[] = [];
 
-  if (page > 1) parts.push(`page=${page}`);
-  if (sortBy && sortBy !== "none") parts.push(`sortBy=${encodeURIComponent(sortBy)}`);
-
   Object.entries(filters).forEach(([key, values]) => {
-    if (Array.isArray(values)) {
-      values.forEach((val, index) => {
-        parts.push(`${encodeURIComponent(key)}[${index}]=${encodeURIComponent(val)}`);
-      });
-    }
+    if (!Array.isArray(values) || values.length === 0) return;
+    const k = encodeURIComponent(key);
+    if (values.length === 1) parts.push(`${k}=${encodeURIComponent(values[0])}`);
+    else values.forEach((val, index) => parts.push(`${k}[${index}]=${encodeURIComponent(val)}`));
   });
+
+  const sort = SORT_TO_MAGENTO[sortBy];
+  if (sort) parts.push(`${MAGENTO_SORT_PARAM}=${sort}`);
+  if (page > 1) parts.push(`${MAGENTO_PAGE_PARAM}=${page}`);
 
   return parts.join("&");
 }
 
 /**
- * Parses a Magento-style query string back into a filter state object.
+ * Parses the Magento storefront's query string back into filters, page and sort.
+ * Accepts both forms Magento uses: code=value and code[n]=value.
  */
 export function parseMagentoQueryParams(
   searchParams: URLSearchParams
@@ -111,21 +123,17 @@ export function parseMagentoQueryParams(
   const filters: Record<string, string[]> = {};
   let page = 1;
   let sortBy = "none";
-  const reserved = ["categoryId", "page", "pageSize", "sortBy", "is_ajax"];
+  const reserved = ["categoryId", "pageSize", "is_ajax", "product_list_dir", "product_list_limit", "product_list_mode", "lang"];
 
   searchParams.forEach((value, key) => {
-    if (key === "page") {
+    if (key === MAGENTO_PAGE_PARAM) {
       page = Number(value) || 1;
-    } else if (key === "sortBy") {
-      sortBy = value;
-    } else if (!reserved.includes(key)) {
-      const baseKey = key.includes("[") ? key.split("[")[0] : key;
-      if (!filters[baseKey]) {
-        filters[baseKey] = [];
-      }
-      if (!filters[baseKey].includes(value)) {
-        filters[baseKey].push(value);
-      }
+    } else if (key === MAGENTO_SORT_PARAM) {
+      sortBy = SORT_FROM_MAGENTO[value] || "none";
+    } else if (!reserved.includes(key) && value !== "") {
+      const baseKey = key.replace(/\[\d*\]$/, "");
+      if (!filters[baseKey]) filters[baseKey] = [];
+      if (!filters[baseKey].includes(value)) filters[baseKey].push(value);
     }
   });
 

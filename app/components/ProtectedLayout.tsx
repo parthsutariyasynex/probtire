@@ -39,13 +39,13 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
 
   // Strip locale prefix for route matching
   const pathnameWithoutLocale = stripLocaleFromPath(pathname, store);
-  const publicPages = ['/login', '/forgot-password', '/about', '/catalogue', '/locations', '/guides', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
+  const publicPages = ['/login', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout', '/about', '/catalogue', '/locations', '/guides', '/contact', '/cms/', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
   const isPublicPage = publicPages.some(p => pathnameWithoutLocale.startsWith(p));
 
   // Login page of this website, returning to the current page afterwards (like Magento).
   const loginUrlForCurrentPage = () => {
     const back = `${window.location.pathname}${window.location.search}`;
-    return `${window.location.origin}/${store}/login?callbackUrl=${encodeURIComponent(back)}`;
+    return `${window.location.origin}/${store}/customer/account/login?callbackUrl=${encodeURIComponent(back)}`;
   };
 
   // Magento rejected the customer token (expired / revoked / invalid) on any API call:
@@ -93,9 +93,9 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
     }
   }, [session, status, dispatch, isPublicPage, wasAuthenticated]);
 
-  const hideFooter = ['/login', '/forgot-password'].some(p => pathnameWithoutLocale.startsWith(p));
+  const hideFooter = ['/login', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   // The login page is a standalone screen (own logo, language link and footer).
-  const hideNavbar = pathnameWithoutLocale.startsWith('/login');
+  const hideNavbar = ['/login', '/customer/account/login', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   const isLoading = status === 'loading';
 
   // Redirect unauthenticated users to login on protected pages.
@@ -111,7 +111,7 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
       const browserUrl = `${window.location.pathname}${window.location.search}`;
       console.warn('[ProtectedLayout] unauthenticated on protected page — redirecting to login. path:', browserUrl);
       localStorage.removeItem('token');
-      const loginUrl = `/${store}/login?callbackUrl=${encodeURIComponent(browserUrl)}`;
+      const loginUrl = `/${store}/customer/account/login?callbackUrl=${encodeURIComponent(browserUrl)}`;
       router.replace(loginUrl);
     }
     // Reset the guard once the user is authenticated again (e.g. after login).

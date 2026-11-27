@@ -142,7 +142,7 @@ export default function OrderAttachmentsPage() {
 
     const handleViewOrder = (orderId: string) => {
         if (!orderId) return;
-        router.push(lp(`/my-orders/${orderId}`));
+        router.push(lp(`/sales/order/view/order_id/${orderId}`));
     };
 
     const handleMarkAsPaid = async (attachmentId: string, orderId: string) => {

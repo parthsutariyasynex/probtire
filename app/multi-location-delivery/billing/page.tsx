@@ -98,14 +98,14 @@ const MultiShippingBillingPage: React.FC = () => {
                     m.available !== false && chosen && m.carrier_code === chosen.carrier_code && m.method_code === chosen.method_code);
                 if (!offered || a?.quote_address_id == null) {
                     toast.error(t("multi.selectShippingMethod"));
-                    router.push(lp('/multi-location-delivery/shipping'));
+                    router.push(lp('/multishipping/checkout/shipping'));
                     return;
                 }
                 methodsToSet[String(a.quote_address_id)] = chosen;
             }
             if (Object.keys(methodsToSet).length === 0) {
                 toast.error(t("multi.noShippingMethods"));
-                router.push(lp('/multi-location-delivery/shipping'));
+                router.push(lp('/multishipping/checkout/shipping'));
                 return;
             }
             await setMultiShippingMethods(methodsToSet);
@@ -118,7 +118,7 @@ const MultiShippingBillingPage: React.FC = () => {
             localStorage.setItem('multi_shipping_billing_address_id', selectedAddressId);
 
             toast.success(t("multi.billingSaved"));
-            router.push(lp('/multi-location-delivery/review'));
+            router.push(lp('/multishipping/checkout/overview'));
         } catch (err: any) {
             console.error("Billing update error:", err);
             toast.error(err.message || t("multi.billingSaveFailed"));
@@ -215,7 +215,7 @@ const MultiShippingBillingPage: React.FC = () => {
                 {/* Footer Actions */}
                 <div className="bg-surface-muted p-4 sm:p-6 md:p-8 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
                     <button
-                        onClick={() => router.push(lp('/multi-location-delivery/shipping'))}
+                        onClick={() => router.push(lp('/multishipping/checkout/shipping'))}
                         disabled={isSubmitting}
                         className="w-full sm:w-auto text-center bg-black text-white px-6 md:px-10 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.15em] hover:opacity-90 transition-opacity disabled:opacity-50 font-sans"
                     >

@@ -277,7 +277,8 @@ function MyOrdersPageContent() {
         if (newSize !== 10) params.set("pageSize", newSize.toString());
         else params.delete("pageSize");
 
-        router.push(lp(`/my-orders?${params.toString()}`));
+        // Same page (its URL is Magento's own), new filter params.
+        router.push(`${window.location.pathname}?${params.toString()}`);
     }, [router, searchParams, statusCounts, pageSize, companyInput]);
 
     // Auto search with debounce

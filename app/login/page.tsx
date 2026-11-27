@@ -48,7 +48,7 @@ function safeRedirectUrl(
     return fallback;
   }
 
-  if (url.includes("/login") || url === `/${currentStore}` || url === `/${currentStore}/`) {
+  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) {
     return fallback;
   }
 
@@ -207,7 +207,7 @@ function LoginPageContent() {
   // Reset the password on the chosen website: remember its store views, then open the page.
   const openForgotPassword = async (site: { website_id: number; store_codes: Record<string, string> }) => {
     const store = await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
-    window.location.href = `/${store}/forgot-password`;
+    window.location.href = `/${store}/customer/account/forgotpassword`;
   };
 
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
@@ -338,7 +338,7 @@ function LoginPageContent() {
     setMode(next);
     setOtpSent(false);
     setErrors({});
-    window.history.replaceState(null, "", lp(`/login?mode=${next}${cbParam}`));
+    window.history.replaceState(null, "", lp(`/customer/account/login?mode=${next}${cbParam}`));
   };
 
 
@@ -500,7 +500,7 @@ function LoginPageContent() {
 
             {/* Forgot password — per website (websites from the Site Login API) */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <Link href={lp("/forgot-password")} className="text-gray-500 hover:text-black">
+              <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
                 {t("login.forgotPasswordFor")}
               </Link>
               {forgotSites.map((site) => (

@@ -2656,10 +2656,10 @@ function getBasePath(pathname: string, store?: string): string {
 // parent layout already renders the real Navbar/Footer).
 function renderSkeletonForPath(base: string): React.ReactNode {
   // Auth pages
-  if (base.startsWith("/login")) {
+  if (base.startsWith("/login") || base.startsWith("/customer/account/login") || base.startsWith("/customer/account/logout")) {
     return <LoginSkeleton />;
   }
-  if (base.startsWith("/forgot-password") || base.startsWith("/change-password")) {
+  if (base.startsWith("/forgot-password") || base.startsWith("/customer/account/forgotpassword") || base.startsWith("/change-password")) {
     return <AuthFormSkeleton />;
   }
 
@@ -2667,16 +2667,17 @@ function renderSkeletonForPath(base: string): React.ReactNode {
   // NOTE: /checkout/cart and /checkout/success must be matched BEFORE /checkout
   // because startsWith("/checkout") would otherwise win for those URLs.
   if (base.startsWith("/cart") || base.startsWith("/checkout/cart")) return <CartPageSkeleton />;
-  if (base.startsWith("/checkout/success")) return <CheckoutSuccessSkeleton />;
+  if (base.startsWith("/checkout/success") || base.startsWith("/checkout/onepage/success")) return <CheckoutSuccessSkeleton />;
   if (base.startsWith("/checkout")) return <CheckoutSkeleton />;
   if (base.startsWith("/quick-order")) return <QuickOrderSkeleton />;
 
   // Multi-location delivery flow — order matters (most specific first)
-  if (base.startsWith("/multi-location-delivery/success")) return <MultiLocationSuccessSkeleton />;
-  if (base.startsWith("/multi-location-delivery/billing")) return <MultiLocationBillingSkeleton />;
-  if (base.startsWith("/multi-location-delivery/shipping")) return <MultiLocationShippingSkeleton groups={2} />;
-  if (base.startsWith("/multi-location-delivery/review")) return <MultiLocationReviewSkeleton groups={1} />;
-  if (base.startsWith("/multi-location-delivery")) return <MultiLocationDeliverySkeleton />;
+  // (Magento's own URLs: /multishipping/checkout/addresses|shipping|billing|overview|success)
+  if (base.startsWith("/multi-location-delivery/success") || base.startsWith("/multishipping/checkout/success")) return <MultiLocationSuccessSkeleton />;
+  if (base.startsWith("/multi-location-delivery/billing") || base.startsWith("/multishipping/checkout/billing")) return <MultiLocationBillingSkeleton />;
+  if (base.startsWith("/multi-location-delivery/shipping") || base.startsWith("/multishipping/checkout/shipping")) return <MultiLocationShippingSkeleton groups={2} />;
+  if (base.startsWith("/multi-location-delivery/review") || base.startsWith("/multishipping/checkout/overview")) return <MultiLocationReviewSkeleton groups={1} />;
+  if (base.startsWith("/multi-location-delivery") || base.startsWith("/multishipping/checkout")) return <MultiLocationDeliverySkeleton />;
 
   // Top-level favorites / wishlist. /wishlist AND the friendly slugs /favourite-products,
   // /favorite-products all render the SAME favourites page (app/wishlist/page.tsx re-exports
@@ -2881,12 +2882,12 @@ export function RouteAwareSkeleton() {
   const pathname = usePathname();
   const base = getBasePath(pathname, useStoreCode());
   // Match ProtectedLayout's footer-hiding logic — auth pages have no footer.
-  const hideFooter = ["/login", "/register", "/forgot-password"].some((p) => base.startsWith(p));
+  const hideFooter = ["/login", "/register", "/forgot-password", "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout"].some((p) => base.startsWith(p));
 
   return (
     <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
       {/* The login page is standalone (no navbar) — match ProtectedLayout. */}
-      {!base.startsWith("/login") && <NavbarSkeleton />}
+      {!base.startsWith("/login") && !base.startsWith("/customer/account/login") && <NavbarSkeleton />}
       <main className="flex-1 flex flex-col w-full relative">
         {renderSkeletonForPath(base)}
       </main>

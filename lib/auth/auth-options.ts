@@ -299,7 +299,7 @@ export const authOptions: NextAuthOptions = {
         },
     },
     pages: {
-        signIn: "/login",
+        signIn: "/customer/account/login",
     },
     session: {
         strategy: "jwt",

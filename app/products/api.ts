@@ -44,7 +44,7 @@ export function checkAuth(router: AppRouterInstance): boolean {
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("token");
     if (!token) {
-      router.replace("/login");
+      router.replace("/customer/account/login");
       return false;
     }
     return true;

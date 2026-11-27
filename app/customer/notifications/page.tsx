@@ -1,5 +1,7 @@
 "use client";
 
+import { getClientStoreCode } from "@/lib/store/client-store";
+import { magentoUrlToAppPath } from "@/lib/store/website";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -102,13 +104,14 @@ export default function NotificationsPage() {
     // The API needs numeric entity_id, not increment_id like "BT00028707"
     const getOrderLink = (item: any): string | null => {
         const url = item.url || "";
-        const urlMatch = url.match(/order_id\/(\d+)/);
-        if (urlMatch) return lp(`/my-orders/${urlMatch[1]}`);
-        return null;
+        // Magento's own link for the notification (e.g. its order page), as an app path.
+        if (!url) return null;
+        const path = magentoUrlToAppPath(url, getClientStoreCode(), locale);
+        return path === "#" ? null : path;
     };
 
     const handleLogout = async () => {
-        await signOut({ callbackUrl: `${window.location.origin}${lp("/login")}` });
+        await signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` });
     };
 
     const totalPages = Math.ceil(totalCount / pageSize) || 1;

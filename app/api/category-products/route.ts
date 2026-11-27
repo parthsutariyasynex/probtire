@@ -21,7 +21,9 @@ import { getAttributeOptionLabels } from "@/src/lib/magentoAttributeOptions";
 const MAGENTO = process.env.NEXT_PUBLIC_MAGENTO_BASE_URL;
 
 // URL params that are not filters (paging, sort, app params).
-const NON_FILTER_PARAMS = new Set(["categoryId", "page", "pageSize", "lang", "productsOnly", "sortBy", "sortOrder", "is_ajax"]);
+// URL params that are not filters: the storefront's paging / toolbar params and the app's request params.
+const NON_FILTER_PARAMS = new Set(["categoryId", "pageSize", "lang", "productsOnly", "is_ajax",
+    "p", "product_list_order", "product_list_dir", "product_list_limit", "product_list_mode"]);
 // Filtered in the browser on the page's rows (the offer column), as before.
 const CLIENT_SIDE_FILTERS = new Set(["offers"]);
 // The text search of the header search box → Magento's search (the storefront's ?q=).
@@ -105,14 +107,15 @@ export async function GET(request: NextRequest) {
         if (!categoryId) {
             return new Response(JSON.stringify({ error: "categoryId is required" }), { status: 400 });
         }
-        const page = parseInt(searchParams.get("page") || "1", 10) || 1;
+        const page = parseInt(searchParams.get("p") || "1", 10) || 1;
         const pageSize = parseInt(searchParams.get("pageSize") || "20", 10) || 20;
         const store = toStoreCode(getLocaleFromRequest(request), request);
 
         const { filters, search } = parseFilters(searchParams);
-        const sortByParam = searchParams.get("sortBy") || "";
-        // The storefront's sort options: "Price - Low To High" / "Price - High To Low"; otherwise Magento's position.
-        const sort = sortByParam === "price-asc" ? { price: "ASC" } : sortByParam === "price-desc" ? { price: "DESC" } : undefined;
+        // The storefront's sorter (product_list_order): "Price - Low To High" / "Price - High To Low";
+        // without it Magento's position order.
+        const sortByParam = searchParams.get("product_list_order") || "";
+        const sort = sortByParam === "low_to_high" ? { price: "ASC" } : sortByParam === "high_to_low" ? { price: "DESC" } : undefined;
 
         // ── Cache lookup ─────────────────────────────────────────────────
         const now = Date.now();
