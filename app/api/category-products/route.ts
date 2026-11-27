@@ -1,118 +1,63 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest } from "next/server";
 import { getLocaleFromRequest } from "@/lib/api/magento-url";
-import { KLEVER_CATEGORY_PRODUCTS_WITH_FILTERS_QUERY, STANDARD_FILTERS_QUERY } from "@/src/graphql/queries";
+import { KLEVER_CATEGORY_PRODUCTS_ONLY_QUERY, LAYERED_NAV_PRODUCTS_QUERY } from "@/src/graphql/queries";
 import { toStoreCode } from "@/lib/store/website";
+import { getAttributeOptionLabels } from "@/src/lib/magentoAttributeOptions";
 
-// Maps frontend filter param codes → kleverCategoryProducts named arg keys.
-// Covers both snake_case (legacy URL params) and camelCase (direct from kleverCategoryFilterOptions codes).
-// Multi-value selections (brand[0]=X&brand[1]=Y) are joined as comma-separated strings.
-const FILTER_CODE_TO_KLEVER: Record<string, string> = {
-    // snake_case legacy keys
-    brand: "brand",
-    tyre_size: "tyreSize",
-    origin: "manufacturer",
-    product_group: "productGroup",
-    warranty_period: "warrantyPeriod",
-    new_arrivals: "newArrivals",
-    itemcode: "itemCode",
-    types: "types",
-    oemmarking: "oemMarking",
-    year: "year",
-    pattern: "pattern",
-    // camelCase / direct keys from kleverCategoryProducts filters block (sidebar)
-    color: "color",      // tyre size from kleverCategoryProducts filters uses code "color"
-    tyreSize: "tyreSize",
-    productGroup: "productGroup",
-    warrantyPeriod: "warrantyPeriod",
-    newArrivals: "newArrivals",
-    itemCode: "itemCode",
-    oemMarking: "oemMarking",
-};
+// ── Category products + sidebar = Magento's layered navigation ───────────────────────────────
+// Same behaviour as the Magento storefront (verified against its pages and requests):
+//  • Filters use Magento's attribute codes and option values, exactly as the storefront URL
+//    (manufacturer[0]=Japan&manufacturer[1]=India — OR within a group, AND between groups).
+//  • Products, total, paging and sort come from Magento's catalog search (`products`), the search
+//    the storefront's layered navigation runs; default order = Magento's position, price sort =
+//    the storefront's "Price - Low/High".
+//  • Sidebar = that search's aggregations (Magento GraphQL only): Magento's groups, labels for the
+//    store view, options, counts and order. Like the storefront, an option is listed only when it
+//    narrows the result (count < total) unless its group is filtered.
+//  • Row data (customer price, stock, offer, …) for the products of the page from kleverCategoryProducts.
+// Store header = the selected website's store view. Nothing is hardcoded or invented.
 
-// Parse filter[0], filter[1] style params → kleverCategoryProducts named args.
-function parseFiltersForKlever(searchParams: URLSearchParams): Record<string, string> {
-    const SKIP_PARAMS = new Set(["categoryId", "page", "pageSize", "lang", "productsOnly", "sortBy", "sortOrder"]);
-    // const CLIENT_SIDE_FILTERS = new Set(["width", "height", "rim", "offers"]);
-    const CLIENT_SIDE_FILTERS = new Set(["offers"]);
-    const collected: Record<string, string[]> = {};
+const MAGENTO = process.env.NEXT_PUBLIC_MAGENTO_BASE_URL;
 
+// URL params that are not filters (paging, sort, app params).
+const NON_FILTER_PARAMS = new Set(["categoryId", "page", "pageSize", "lang", "productsOnly", "sortBy", "sortOrder", "is_ajax"]);
+// Filtered in the browser on the page's rows (the offer column), as before.
+const CLIENT_SIDE_FILTERS = new Set(["offers"]);
+// The text search of the header search box → Magento's search (the storefront's ?q=).
+const SEARCH_PARAM = "search";
+// kleverCategoryProducts looks rows up by item code: the Magento attribute holding it.
+const ITEM_CODE_ATTRIBUTE = "item_code";
+
+/** code[0]=a&code[1]=b → { code: [a, b] } — Magento's own filter codes and values. */
+function parseFilters(searchParams: URLSearchParams): { filters: Record<string, string[]>; search: string } {
+    const filters: Record<string, string[]> = {};
+    let search = "";
     for (const [key, value] of searchParams.entries()) {
-        const match = key.match(/^([a-zA-Z_]+)\[\d+\]$/);
-        if (!match) continue;
-        const code = match[1];
-        if (SKIP_PARAMS.has(code) || CLIENT_SIDE_FILTERS.has(code)) continue;
-        if (!collected[code]) collected[code] = [];
-        collected[code].push(value);
+        const code = key.replace(/\[\d*\]$/, "");
+        if (NON_FILTER_PARAMS.has(code) || CLIENT_SIDE_FILTERS.has(code) || value === "") continue;
+        if (code === SEARCH_PARAM) { search = value; continue; }
+        (filters[code] ||= []);
+        if (!filters[code].includes(value)) filters[code].push(value);
     }
-
-    const vars: Record<string, string> = {};
-    for (const [code, values] of Object.entries(collected)) {
-        const kleverKey = FILTER_CODE_TO_KLEVER[code] || code;
-        vars[kleverKey] = values.join(",");
-    }
-    return vars;
+    return { filters, search };
 }
 
-// ── Sidebar groups = Magento layered navigation ─────────────────────────────
-// kleverCategoryProducts builds its own filter list, which can include groups the
-// Magento storefront does not show for a website (e.g. Origin on Roya, whose products
-// have no origin value). The storefront's layered navigation is Magento's standard
-// `products.aggregations` for the store view + category, so only Klever groups that
-// Magento's layered navigation also shows are kept, in Magento's order.
-// Groups are matched by attribute code or by store label — nothing is hardcoded.
-const LAYERED_NAV_TTL_MS = 2 * 60 * 1000;
-const layeredNavCache = new Map<string, { keys: Map<string, number>; expires: number }>();
-
-const norm = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
-
-async function getLayeredNavKeys(
-    domain: string | undefined, store: string, token: string | null, categoryId: string,
-): Promise<Map<string, number> | null> {
-    const key = `${store}|${token || "guest"}|${categoryId}`;
-    const hit = layeredNavCache.get(key);
-    if (hit && hit.expires > Date.now()) return hit.keys;
-    try {
-        const res = await fetch(`${domain}/graphql`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Store: store,
-                ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: JSON.stringify({ query: STANDARD_FILTERS_QUERY, variables: { categoryId } }),
-            cache: "no-store",
-        });
-        const json = await res.json();
-        const aggregations = json?.data?.products?.aggregations;
-        if (!Array.isArray(aggregations)) {
-            console.error("[category-products] layered navigation unavailable:", JSON.stringify(json?.errors || json).slice(0, 300));
-            return null;
-        }
-        // attribute code + store label → position in Magento's layered navigation
-        const keys = new Map<string, number>();
-        aggregations.forEach((a: any, index: number) => {
-            if (!a?.options?.length) return;
-            for (const k of [a.attribute_code, a.label]) {
-                const n = norm(k);
-                if (n && !keys.has(n)) keys.set(n, index);
-            }
-        });
-        layeredNavCache.set(key, { keys, expires: Date.now() + LAYERED_NAV_TTL_MS });
-        return keys;
-    } catch (err: any) {
-        console.error("[category-products] layered navigation fetch failed:", err?.message);
-        return null;
-    }
+async function magentoGraphql(query: string, variables: Record<string, any>, store: string, token: string | null) {
+    const res = await fetch(`${MAGENTO}/graphql`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Store: store, ...(token && { Authorization: `Bearer ${token}` }) },
+        body: JSON.stringify({ query, variables }),
+        cache: "no-store",
+    });
+    return res.json();
 }
 
-/** Position of a Klever filter group in Magento's layered navigation, or -1 if Magento does not show it. */
-function layeredNavPosition(filter: { code: string; label: string }, keys: Map<string, number>): number {
-    for (const k of [filter.code, FILTER_CODE_TO_KLEVER[filter.code], filter.label]) {
-        const pos = keys.get(norm(k));
-        if (pos !== undefined) return pos;
-    }
-    return -1;
+/** Filter codes Magento's search does not accept ("Field "x" is not defined by type …"). */
+function unsupportedFilterCodes(errors: any[]): string[] {
+    return errors
+        .map((e) => String(e?.message || "").match(/Field "([^"]+)" is not defined by type "?ProductAttributeFilterInput/)?.[1])
+        .filter((c): c is string => !!c);
 }
 
 // ── Short-lived response cache ───────────────────────────────────────────────
@@ -127,7 +72,6 @@ export async function GET(request: NextRequest) {
         const authHeader = request.headers.get("authorization");
         if (authHeader && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7).replace(/['"]/g, "").trim();
-            console.log("[category-products] Token from Auth header:", token ? "found" : "missing");
         }
 
         if (!token) {
@@ -137,7 +81,6 @@ export async function GET(request: NextRequest) {
                     secret: process.env.NEXTAUTH_SECRET,
                 });
                 token = (jwtToken as any)?.accessToken || null;
-                console.log("[category-products] Token from JWT cookie:", token ? "found" : "missing");
             } catch (e) {
                 console.error("[category-products] JWT token error:", e);
             }
@@ -145,10 +88,7 @@ export async function GET(request: NextRequest) {
 
         if (!token) {
             token = request.cookies.get("auth-token")?.value || null;
-            if (token) {
-                token = token.replace(/['"]/g, "").trim();
-                console.log("[category-products] Token from auth-token cookie:", token ? "found" : "missing");
-            }
+            if (token) token = token.replace(/['"]/g, "").trim();
         }
 
         if (token === "null" || token === "undefined" || !token) {
@@ -159,157 +99,138 @@ export async function GET(request: NextRequest) {
             console.warn("[category-products] No token found. Proceeding as guest if allowed by Magento.");
         }
 
-        // Step 2: Handle search parameters
+        // Step 2: Request params
         const { searchParams } = new URL(request.url);
         const categoryId = searchParams.get("categoryId");
         if (!categoryId) {
             return new Response(JSON.stringify({ error: "categoryId is required" }), { status: 400 });
         }
-        const page = searchParams.get("page") || "1";
-        const pageSize = searchParams.get("pageSize") || "20";
+        const page = parseInt(searchParams.get("page") || "1", 10) || 1;
+        const pageSize = parseInt(searchParams.get("pageSize") || "20", 10) || 20;
+        const store = toStoreCode(getLocaleFromRequest(request), request);
 
-        const resolvedLocale = getLocaleFromRequest(request);
-        console.log("[category-products] LOCALE DEBUG: resolved=" + resolvedLocale);
-
-        // Parse sidebar filter params (brand[0]=X, year[0]=Y, etc.) → Klever named args
-        const kleverFilters = parseFiltersForKlever(searchParams);
-        const filterKey = JSON.stringify(kleverFilters);
-
-        // Map sortBy UI param → Klever sortBy/sortOrder args
-        const sortByParam = searchParams.get("sortBy");
-        let kleverSort: Record<string, string> = {};
-        if (sortByParam === "price-asc") kleverSort = { sortBy: "price", sortOrder: "ASC" };
-        else if (sortByParam === "price-desc") kleverSort = { sortBy: "price", sortOrder: "DESC" };
+        const { filters, search } = parseFilters(searchParams);
+        const sortByParam = searchParams.get("sortBy") || "";
+        // The storefront's sort options: "Price - Low To High" / "Price - High To Low"; otherwise Magento's position.
+        const sort = sortByParam === "price-asc" ? { price: "ASC" } : sortByParam === "price-desc" ? { price: "DESC" } : undefined;
 
         // ── Cache lookup ─────────────────────────────────────────────────
         const now = Date.now();
-        // Keyed by store view — the same category has different products per website.
-        const cacheKey = `v4|${toStoreCode(resolvedLocale, request)}|${token || "guest"}|${categoryId}|${page}|${pageSize}|${filterKey}|${sortByParam || ""}`;
+        const cacheKey = `v5|${store}|${token || "guest"}|${categoryId}|${page}|${pageSize}|${JSON.stringify(filters)}|${search}|${sortByParam}`;
         const cached = responseCache.get(cacheKey);
         if (cached && cached.expires > now) {
-            console.log("[category-products] cache HIT", cacheKey);
             return new Response(cached.body, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "Cache-Control": "no-store",
-                    "X-Cache": "HIT",
-                },
+                headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Cache": "HIT" },
             });
         }
 
-        const domain = process.env.NEXT_PUBLIC_MAGENTO_BASE_URL;
+        // Step 3: Magento's layered navigation search — same filter the storefront applies.
+        // The category itself is a filter like the others: a selected sub-category replaces it.
+        const filter: Record<string, any> = { category_id: filters.category_id ? { in: filters.category_id } : { eq: categoryId } };
+        for (const [code, values] of Object.entries(filters)) {
+            if (code !== "category_id") filter[code] = { in: values };
+        }
+        console.log(`[category-products] ${store} layered-nav filter:`, JSON.stringify(filter), search ? `search="${search}"` : "", sort ? `sort=${JSON.stringify(sort)}` : "");
 
-        const variables: Record<string, any> = {
-            categoryId: parseInt(categoryId, 10),
-            currentPage: parseInt(page, 10) || 1,
-            pageSize: parseInt(pageSize, 10) || 20,
-            ...kleverFilters,
-            ...kleverSort,
-        };
-
-        console.log("[category-products] GraphQL variables:", JSON.stringify(variables));
-
-        const store = toStoreCode(resolvedLocale, request);
-        // Layered navigation (which filter groups Magento shows) is fetched in parallel.
-        const layeredNavPromise = getLayeredNavKeys(domain, store, token, String(parseInt(categoryId, 10)));
-
-        const res = await fetch(`${domain}/graphql`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Store: store,
-                ...(token && { Authorization: `Bearer ${token}` }),
-            },
-            body: JSON.stringify({ query: KLEVER_CATEGORY_PRODUCTS_WITH_FILTERS_QUERY, variables }),
-            cache: "no-store",
-        });
-
-        const json = await res.json();
+        const authBearer = token ? `Bearer ${token}` : "";
+        const json = await magentoGraphql(LAYERED_NAV_PRODUCTS_QUERY, {
+            filter, pageSize, currentPage: page,
+            ...(sort && { sort }),
+            ...(search && { search }),
+        }, store, token);
 
         if (Array.isArray(json?.errors) && json.errors.length > 0) {
-            console.error("category-products error:", JSON.stringify(json.errors).slice(0, 500));
-            return Response.json(
-                { error: "Magento GraphQL error", details: json.errors },
-                { status: 502 }
-            );
+            const unsupported = unsupportedFilterCodes(json.errors);
+            if (unsupported.length > 0) {
+                // Never ignore a filter silently: Magento does not know it — say so.
+                console.error(`[category-products] ${store}: Magento has no filter for: ${unsupported.join(", ")}`);
+                return Response.json(
+                    { error: "Unsupported filter", unsupported_filters: unsupported, message: json.errors[0]?.message },
+                    { status: 422 },
+                );
+            }
+            console.error("[category-products] Magento error:", JSON.stringify(json.errors).slice(0, 500));
+            return Response.json({ error: "Magento GraphQL error", details: json.errors }, { status: 502 });
         }
 
-        const result = json?.data?.kleverCategoryProducts;
+        const result = json?.data?.products;
         if (!result) {
-            return Response.json(
-                { error: "Magento GraphQL error", message: "Empty products response" },
-                { status: 502 }
-            );
+            return Response.json({ error: "Magento GraphQL error", message: "Empty products response" }, { status: 502 });
         }
 
-        // kleverCategoryProducts already returns the full product shape.
-        // Normalize is_action to always be "Yes"/"No" (Magento may return any casing).
-        // Add stock_status (derived from stock_label) for components that read it.
-        const products = (result.products || []).map((p: any) => ({
-            ...p,
-            is_action: String(p.is_action || "").toLowerCase() === "yes" ? "Yes" : "No",
-            stock_status: p.stock_label || (p.is_in_stock ? "Available" : "Not Available"),
-        }));
-        const actionCount = products.filter((p: any) => p.is_action === "Yes").length;
-        console.log(`[category-products] is_action normalization: ${actionCount}/${products.length} products have is_action=Yes`);
+        const total: number = result.total_count ?? 0;
+        const items: { sku: string; item_code: string | number | null }[] = Array.isArray(result.items) ? result.items : [];
 
-        const kleverGroups = ((result.filters || []) as any[])
-            .map((f: any) => ({
-                code: f.code || "",
-                label: f.label || "",
-                record_count: f.record_count ?? 0,
-                options: (f.options || []).map((o: any) => ({
-                    value: o.value,
-                    label: o.label,
-                    count: o.count,
-                })),
-            }));
+        // Step 4: Row data for the page's products (kleverCategoryProducts), in Magento's order.
+        const products: any[] = [];
+        if (items.length > 0) {
+            const itemCodeLabels = await getAttributeOptionLabels(store, ITEM_CODE_ATTRIBUTE, authBearer);
+            const codes = [...new Set(items.map((i) => (i.item_code == null ? "" : itemCodeLabels?.get(String(i.item_code)) ?? String(i.item_code))).filter(Boolean))];
+            const rowsJson = await magentoGraphql(KLEVER_CATEGORY_PRODUCTS_ONLY_QUERY, {
+                categoryId: parseInt(categoryId, 10),
+                itemCode: codes.join(","),
+                currentPage: 1,
+                pageSize: Math.max(200, codes.length * 10),
+            }, store, token);
+            if (Array.isArray(rowsJson?.errors) && rowsJson.errors.length > 0) {
+                console.error("[category-products] product rows error:", JSON.stringify(rowsJson.errors).slice(0, 500));
+                return Response.json({ error: "Magento GraphQL error", details: rowsJson.errors }, { status: 502 });
+            }
+            const bySku = new Map<string, any>();
+            for (const p of rowsJson?.data?.kleverCategoryProducts?.products || []) bySku.set(p.sku, p);
+            const missing: string[] = [];
+            for (const it of items) {
+                const p = bySku.get(it.sku);
+                if (!p) { missing.push(it.sku); continue; }
+                products.push({
+                    ...p,
+                    is_action: String(p.is_action || "").toLowerCase() === "yes" ? "Yes" : "No",
+                    stock_status: p.stock_label || (p.is_in_stock ? "Available" : "Not Available"),
+                });
+            }
+            if (missing.length) console.warn(`[category-products] ${store}: no row data from kleverCategoryProducts for ${missing.join(", ")}`);
+        }
 
-        // Keep only the groups Magento's layered navigation shows for this website, in its order.
-        // If Magento's layered navigation cannot be read, no groups are shown (no guessing).
-        const layeredNav = await layeredNavPromise;
-        const filters = layeredNav
-            ? kleverGroups
-                .map((f) => ({ f, pos: layeredNavPosition(f, layeredNav) }))
-                .filter(({ f, pos }) => {
-                    if (pos < 0) console.log(`[category-products] ${store}: hiding "${f.label}" (${f.code}) — not in Magento layered navigation`);
-                    return pos >= 0;
-                })
-                .sort((a, b) => a.pos - b.pos)
-                .map(({ f }) => f)
-            : [];
+        // Step 5: Sidebar — Magento's aggregations, as the storefront's layered navigation lists them.
+        const seen = new Set<string>();
+        const sidebar = (Array.isArray(result.aggregations) ? result.aggregations : [])
+            .map((a: any) => {
+                const code: string = a.attribute_code;
+                const selected = !!filters[code]?.length;
+                const options = (a.options || [])
+                    // Magento lists an option only when it narrows the result, unless its group is filtered.
+                    .filter((o: any) => selected || Number(o.count) < total)
+                    .map((o: any) => ({ value: String(o.value), label: o.label, count: o.count }));
+                return { code, label: a.label, record_count: a.count ?? 0, options };
+            })
+            .filter((g: any) => {
+                if (g.options.length === 0) return false;
+                // Same group reported twice (e.g. category id / uid): keep the first.
+                const sig = `${g.label}|${g.options.map((o: any) => `${o.label}:${o.count}`).join(",")}`;
+                if (seen.has(sig)) return false;
+                seen.add(sig);
+                return true;
+            });
 
         const responseBody = JSON.stringify({
             products,
-            filters,
-            total_count: result.total_count || 0,
-            page_size: result.page_size || parseInt(pageSize, 10),
-            current_page: result.current_page || 1,
-            total_pages: result.total_pages || 1,
+            filters: sidebar,
+            total_count: total,
+            page_size: result.page_info?.page_size ?? pageSize,
+            current_page: result.page_info?.current_page ?? page,
+            total_pages: result.page_info?.total_pages ?? Math.max(1, Math.ceil(total / pageSize)),
         });
 
         responseCache.set(cacheKey, { body: responseBody, expires: now + CACHE_TTL_MS });
         if (responseCache.size > 200) {
-            for (const [k, v] of responseCache) {
-                if (v.expires <= now) responseCache.delete(k);
-            }
+            for (const [k, v] of responseCache) if (v.expires <= now) responseCache.delete(k);
         }
 
         return new Response(responseBody, {
-            headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "no-store, no-cache, must-revalidate",
-                "X-Cache": "MISS",
-            },
+            headers: { "Content-Type": "application/json", "Cache-Control": "no-store, no-cache, must-revalidate", "X-Cache": "MISS" },
         });
-
     } catch (error: any) {
         console.error("category-products route error:", error.message);
-        return Response.json(
-            { error: "Failed to fetch products", message: error.message },
-            { status: 500 }
-        );
+        return Response.json({ error: "Failed to fetch products", message: error.message }, { status: 500 });
     }
 }
-
-

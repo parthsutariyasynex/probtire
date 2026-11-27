@@ -108,6 +108,15 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
         const searchVal = term || query;
         if (!searchVal.trim()) return;
 
+        // Typed size → Magento's own size first (exact label/lookup match, or the only suggestion),
+        // so sizes like "17.5X06.0 R17.5" keep Magento's width/height/rim. Digit parsing is the fallback.
+        const norm = (v: string) => v.toLowerCase().replace(/\s+/g, "");
+        const typedNorm = norm(searchVal);
+        const exact = magento?.sizes.find((sz) =>
+            norm(sz.label) === typedNorm || sz.lookup.toLowerCase().split(/\s+/).some((l) => l === searchVal.trim().toLowerCase() || norm(l) === typedNorm));
+        const magentoSize = exact || (suggestions.length === 1 ? suggestions[0] : undefined);
+        if (magentoSize) { handleSuggestionClick(magentoSize); return; }
+
         const parsed = parseTyreSize(searchVal.trim());
 
         // Build URL with width/height/rim params for the products page

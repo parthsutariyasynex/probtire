@@ -830,6 +830,33 @@ const CheckoutPageUI: React.FC = () => {
         }
     };
 
+    // Uploaded PO files (name opens the file, Remove deletes it) — a full-width row of the PO card.
+    const renderUploadedPoFiles = () => uploadedPOs.length > 0 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-3">
+            {uploadedPOs.map((po, idx) => (
+                <div key={idx} className="flex border border-subtle rounded-sm overflow-hidden group shadow-sm bg-white max-w-full">
+                    <div
+                        className={`px-4 py-2 flex-1 flex items-center min-w-0 ${magentoFileUrl(po.fileName) ? "cursor-pointer hover:underline" : ""}`}
+                        title={magentoFileUrl(po.fileName) ? magentoFileName(po.fileName) : t("checkout.fileNoLink")}
+                        onClick={(e) => { e.stopPropagation(); openMagentoFile(po.fileName); }}
+                    >
+                        <span className="text-body-sm font-black text-black truncate ltr:mr-2 rtl:ml-2">
+                            {magentoFileName(po.fileName)}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleDeletePo(po.fileName); }}
+                        className="bg-red-50 text-red-600 px-4 py-2 text-caption font-black uppercase tracking-widest transition-all hover:bg-red-600 hover:text-white border-l border-subtle active:scale-95"
+                        disabled={isUploading}
+                    >
+                        {t("m.remove")}
+                    </button>
+                </div>
+            ))}
+        </div>
+    );
+
     const handleShippingMethodSelect = async (code: string) => {
         const method = shippingMethods.find(m => m.code === code);
         if (!method) return;
@@ -987,15 +1014,12 @@ const CheckoutPageUI: React.FC = () => {
                                         onBlur={handlePoNumberBlur}
                                         placeholder={t("m.po-number")}
                                     />
-                                    {uploadedPOs.length > 0 && (
-                                        <div className="mt-3 flex flex-wrap gap-2">
-                                        </div>
-                                    )}
                                 </div>
 
-                                <div className="space-y-1.5 w-full relative">
-                                    {/* Transparent spacer label to match PO NUMBER label height and align tops of columns */}
-                                    <div ref={poUploadContainerRef} className="absolute top-full left-0 right-0 z-50 border border-subtle rounded-sm bg-white shadow-lg">
+                                <div className="space-y-1.5 w-full">
+                                    {/* Header in the page flow (aligned with PO Number); only the opened drop area
+                                        floats below it as a dropdown, so the card does not grow when it opens. */}
+                                    <div ref={poUploadContainerRef} className="relative border border-subtle rounded-sm bg-white shadow-sm">
                                         <div
                                             className={`bg-gray-50/50 px-4 py-2.5 flex items-center justify-between cursor-pointer hover:bg-white transition-colors rounded-t-sm ${isPoUploadOpen ? "border-b border-subtle" : "rounded-sm"}`}
                                             onClick={() => setIsPoUploadOpen(!isPoUploadOpen)}
@@ -1007,7 +1031,7 @@ const CheckoutPageUI: React.FC = () => {
                                             />
                                         </div>
                                         {isPoUploadOpen && (
-                                            <div className="p-4 bg-white space-y-4 rounded-b-sm">
+                                            <div className="absolute top-full -left-px -right-px z-50 p-4 bg-white space-y-4 border border-subtle border-t-0 rounded-b-sm shadow-lg">
                                                 {/* Drop Area */}
                                                 <div
                                                     className={`relative group p-6 border-2 border-dashed rounded-sm transition-all duration-300 flex flex-col items-center justify-center gap-3 cursor-pointer
@@ -1031,37 +1055,17 @@ const CheckoutPageUI: React.FC = () => {
                                                         multiple
                                                     />
                                                 </div>
-
-                                                {/* Files List - Image Style */}
-                                                {uploadedPOs.length > 0 && (
-                                                    <div className="flex flex-wrap gap-x-4 gap-y-3">
-                                                        {uploadedPOs.map((po, idx) => (
-                                                            <div key={idx} className="flex border border-subtle rounded-sm overflow-hidden group shadow-sm bg-white">
-                                                                <div
-                                                                    className={`px-4 py-2 flex-1 flex items-center min-w-0 ${magentoFileUrl(po.fileName) ? "cursor-pointer hover:underline" : ""}`}
-                                                                    title={magentoFileUrl(po.fileName) ? undefined : t("checkout.fileNoLink")}
-                                                                    onClick={(e) => { e.stopPropagation(); openMagentoFile(po.fileName); }}
-                                                                >
-                                                                    <span className="text-body-sm font-black text-black truncate ltr:mr-2 rtl:ml-2">
-                                                                        {magentoFileName(po.fileName)}
-                                                                    </span>
-                                                                </div>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(e) => { e.stopPropagation(); handleDeletePo(po.fileName); }}
-                                                                    className="bg-red-50 text-red-600 px-4 py-2 text-caption font-black uppercase tracking-widest transition-all hover:bg-red-600 hover:text-white border-l border-subtle active:scale-95"
-                                                                    disabled={isUploading}
-                                                                >
-                                                                    {t("m.remove")}
-                                                                </button>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
                                             </div>
                                         )}
                                     </div>
                                 </div>
+
+                                {/* Uploaded PO files — own full-width row of the card, under PO Number / Upload PO */}
+                                {uploadedPOs.length > 0 && (
+                                    <div className="md:col-span-2">
+                                        {renderUploadedPoFiles()}
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -1335,15 +1339,18 @@ const CheckoutPageUI: React.FC = () => {
                         <div className="bg-white border border-subtle shadow-sm rounded-sm">
                             <SectionHeader title={t("checkout.paymentMethod")} step={4} />
 
-                            <div className="p-5">
+                            <div className="p-4 sm:p-6">
                                 {(() => {
                                     // Exactly Magento's payment methods for this cart + store view.
                                     const methodsToRender = paymentMethods;
                                     if (methodsToRender.length === 0) {
                                         return <p className="text-body font-bold text-[#e02b27]">{t("multi.noPaymentMethods")}</p>;
                                     }
+                                    const isCommitmentSelected = methodsToRender.some((m) => m.code === "checkmo" && m.code === paymentMethod);
 
+                                    // Same layout as the PO card: methods | upload, files in a full-width row below.
                                     return (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                                         <div className="space-y-4">
                                             {methodsToRender.map((method) => {
                                                 const isSelected = paymentMethod === method.code;
@@ -1387,25 +1394,31 @@ const CheckoutPageUI: React.FC = () => {
                                                             </span>
                                                         </label>
 
-                                                        {method.code === "checkmo" && isSelected && (
-                                                            <div ref={paymentCommitmentContainerRef} className="mt-3 relative">
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+
+                                                        {isCommitmentSelected && (
+                                                            /* Right column, same as "Upload PO": header in the flow, only the opened
+                                                               drop area floats below it as a dropdown. */
+                                                            <div ref={paymentCommitmentContainerRef} className="relative border border-subtle rounded-sm bg-white shadow-sm">
                                                                 <div
-                                                                    className="w-full px-4 py-2.5 text-sm font-medium text-black bg-white border border-gray-200 rounded focus:border-primary focus:outline-none transition-all placeholder:text-black/40 placeholder:font-normal flex items-center justify-between cursor-pointer select-none"
+                                                                    className={`bg-gray-50/50 px-4 py-2.5 flex items-center justify-between cursor-pointer hover:bg-white transition-colors rounded-t-sm select-none ${isPaymentCommitmentOpen ? "border-b border-subtle" : "rounded-sm"}`}
                                                                     onClick={() => setIsPaymentCommitmentOpen(!isPaymentCommitmentOpen)}
                                                                 >
-                                                                    <span className="text-body font-bold transition-colors text-black">
-                                                                        {t("multi.paymentCommitment")}
-                                                                    </span>
+                                                                    <span className="text-body font-bold text-black">{t("multi.paymentCommitment")}</span>
                                                                     <ChevronDown
-                                                                        size={20}
-                                                                        className={`text-black/60 transition-transform duration-300 ${isPaymentCommitmentOpen ? "rotate-180" : ""}`}
+                                                                        size={16}
+                                                                        className={`text-gray-400 transition-transform duration-300 ${isPaymentCommitmentOpen ? "rotate-180" : ""}`}
                                                                     />
                                                                 </div>
 
                                                                 {isPaymentCommitmentOpen && (
-                                                                    <div className="p-2 md:p-4 bg-white space-y-3 absolute left-0 top-full w-full border border-[#ddd] rounded-b-lg select-none z-[10]">
+                                                                    <div className="absolute top-full -left-px -right-px z-50 p-4 bg-white space-y-4 border border-subtle border-t-0 rounded-b-sm shadow-lg select-none">
                                                                         <div
-                                                                            className={`w-full py-6 md:py-10 border-2 border-dashed border-gray-300 bg-gray-50/50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-300 hover:border-black hover:bg-white rounded-xl ${dragActive ? "border-black bg-white" : ""}`}
+                                                                            className={`relative group p-6 border-2 border-dashed rounded-sm transition-all duration-300 flex flex-col items-center justify-center gap-3 cursor-pointer
+                                                                                ${dragActive ? "border-brand-yellow bg-brand-yellow-light/30 scale-[1.01]" : "border-subtle bg-gray-50/30 hover:bg-white hover:border-gray-300"}`}
                                                                             onClick={() => paymentCommitmentRef.current?.click()}
                                                                             onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
                                                                             onDragLeave={() => setDragActive(false)}
@@ -1417,62 +1430,51 @@ const CheckoutPageUI: React.FC = () => {
                                                                                 }
                                                                             }}
                                                                         >
-                                                                            <div className="text-center px-3 md:px-6">
-                                                                                <p className="text-h3 text-black font-bold mb-3 tracking-tight">{t("m.drop-files-here")}</p>
-                                                                                <p className="text-body-lg text-black/80 font-medium">
-                                                                                    {t("m.allowed-file-types")} : {UPLOAD_TYPES_TEXT}
-                                                                                </p>
-                                                                            </div>
+                                                                            <p className="text-body font-medium text-black">{t("m.drop-files-here")}</p>
+                                                                            <p className="text-caption text-gray-400 text-center">
+                                                                                {t("m.allowed-file-types")} : <span className="text-gray-600">{UPLOAD_TYPES_TEXT}</span>
+                                                                            </p>
+                                                                            <input
+                                                                                type="file"
+                                                                                className="hidden"
+                                                                                multiple
+                                                                                ref={paymentCommitmentRef}
+                                                                                onChange={handlePaymentCommitmentChange}
+                                                                                accept={UPLOAD_ACCEPT}
+                                                                            />
                                                                         </div>
-                                                                        <input
-                                                                            type="file"
-                                                                            className="hidden"
-                                                                            multiple
-                                                                            ref={paymentCommitmentRef}
-                                                                            onChange={handlePaymentCommitmentChange}
-                                                                            accept={UPLOAD_ACCEPT}
-                                                                        />
-
                                                                     </div>
                                                                 )}
                                                             </div>
                                                         )}
 
-                                                        {/* Uploaded payment-commitment files — always visible under the
-                                                            method (not inside the dropdown), as on Magento */}
-                                                        {method.code === "checkmo" && isSelected && (
-                                                            <div className="mt-2">
-                                                                        {/* File List */}
-                                                                        {paymentCommitmentNames.length > 0 && (
-                                                                            <div className="flex flex-wrap gap-x-4 gap-y-3 pt-2">
-                                                                                {paymentCommitmentNames.map((name) => (
-                                                                                    <div key={name} className="flex border border-subtle rounded-sm overflow-hidden group shadow-sm bg-white">
-                                                                                        <div
-                                                                                            className={`px-6 py-3 flex-1 flex items-center min-w-0 ${magentoFileUrl(name) ? "cursor-pointer hover:underline" : ""}`}
-                                                                                            title={magentoFileUrl(name) ? undefined : t("checkout.fileNoLink")}
-                                                                                            onClick={(e) => { e.stopPropagation(); openMagentoFile(name); }}
-                                                                                        >
-                                                                                            <span className="text-body font-black text-black truncate ltr:mr-2 rtl:ml-2">
-                                                                                                {magentoFileName(name)}
-                                                                                            </span>
-                                                                                        </div>
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            disabled={isUploadingPayment}
-                                                                                            onClick={(e) => { e.stopPropagation(); removePaymentCommitment(name); }}
-                                                                                            className="bg-red-50 text-red-600 px-6 py-3 text-label font-black uppercase tracking-widest transition-all hover:bg-red-600 hover:text-white border-l border-subtle active:scale-95"
-                                                                                        >
-                                                                                            {t("m.remove")}
-                                                                                        </button>
-                                                                                    </div>
-                                                                                ))}
-                                                                            </div>
-                                                                        )}
+
+                                                        {/* Uploaded payment-commitment files — full-width row under methods + upload, like the PO files */}
+                                                        {isCommitmentSelected && paymentCommitmentNames.length > 0 && (
+                                                            <div className="md:col-span-2 flex flex-wrap gap-x-4 gap-y-3">
+                                                                {paymentCommitmentNames.map((name) => (
+                                                                    <div key={name} className="flex border border-subtle rounded-sm overflow-hidden group shadow-sm bg-white max-w-full">
+                                                                        <div
+                                                                            className={`px-4 py-2 flex-1 flex items-center min-w-0 ${magentoFileUrl(name) ? "cursor-pointer hover:underline" : ""}`}
+                                                                            title={magentoFileUrl(name) ? magentoFileName(name) : t("checkout.fileNoLink")}
+                                                                            onClick={(e) => { e.stopPropagation(); openMagentoFile(name); }}
+                                                                        >
+                                                                            <span className="text-body-sm font-black text-black truncate ltr:mr-2 rtl:ml-2">
+                                                                                {magentoFileName(name)}
+                                                                            </span>
+                                                                        </div>
+                                                                        <button
+                                                                            type="button"
+                                                                            disabled={isUploadingPayment}
+                                                                            onClick={(e) => { e.stopPropagation(); removePaymentCommitment(name); }}
+                                                                            className="bg-red-50 text-red-600 px-4 py-2 text-caption font-black uppercase tracking-widest transition-all hover:bg-red-600 hover:text-white border-l border-subtle active:scale-95"
+                                                                        >
+                                                                            {t("m.remove")}
+                                                                        </button>
+                                                                    </div>
+                                                                ))}
                                                             </div>
                                                         )}
-                                                    </div>
-                                                );
-                                            })}
                                         </div>
                                     );
                                 })()}

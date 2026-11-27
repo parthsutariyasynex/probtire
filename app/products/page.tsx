@@ -63,6 +63,18 @@ function ShimmerRows({ columnCount }: { columnCount: number }) {
   );
 }
 
+// Filters set by the bottom "Search by size" bar (width / height / rim). They show as one size
+// chip, and the sidebar leaves these groups out — the size bar is where they are chosen.
+const SIZE_CODES = ["width", "height", "rim"];
+
+/** Query string compared by value: decoded, sorted, without categoryId ("[0]" == "%5B0%5D"). */
+function canonicalQuery(q: string): string {
+  const sp = new URLSearchParams(q);
+  sp.delete("categoryId");
+  sp.sort();
+  return sp.toString();
+}
+
 // Tiny wrapper to satisfy Next.js Suspense requirement for useSearchParams
 function SearchParamsReader({ onParams }: { onParams: (sp: URLSearchParams) => void }) {
   const sp = useSearchParams();
@@ -195,6 +207,15 @@ export default function ProductsPage() {
   const shouldHideCartActions = (isSalesPerson || isMultiCompany) && !isSubOrMasterCompany;
 
   const [searchParams, setSearchParamsState] = useState<URLSearchParams | null>(null);
+  // Website + language the default category was last looked up for.
+  const resolvedCategoryForRef = useRef<string | null>(null);
+  // URL this page is writing right now (router.replace is async). While it is in flight, other
+  // URLs arriving (an older navigation) are not read back into state — reading them back made
+  // the sort flip between "price-asc" and "none" forever (alternating products?_rsc requests).
+  const pendingUrlRef = useRef<{ q: string; at: number } | null>(null);
+  // Set when the URL was just applied to state: that state lands on the next render, so the
+  // URL write in this same render would see the OLD state and strip the URL (extra replace + flash).
+  const justAppliedUrlRef = useRef(false);
   const handleParams = useCallback((sp: URLSearchParams) => setSearchParamsState(sp), []);
   const { cart, addToCart } = useCart();
   const [loadingSkus, setLoadingSkus] = useState<Set<string>>(new Set());
@@ -254,12 +275,42 @@ export default function ProductsPage() {
         setCategoryPending(false);
         setCategoryId(urlCategoryId);
       } else {
-        resolveWebsiteCategory();
+        // Look the website's category up once per website + language — not on every URL
+        // change (sorting, filters, page), which re-sent category-products each time.
+        const key = `${locale}|${typeof window !== "undefined" ? window.location.pathname.split("/")[1] || "" : ""}`;
+        if (resolvedCategoryForRef.current !== key) {
+          resolvedCategoryForRef.current = key;
+          resolveWebsiteCategory();
+        }
       }
       const { filters, page, sortBy } = parseMagentoQueryParams(searchParams);
-      if (Object.keys(filters).length > 0) setSelectedFilters(filters);
-      setCurrentPage(page);
-      setSortBy(sortBy);
+      const arrived = canonicalQuery(searchParams.toString());
+      const pending = pendingUrlRef.current;
+      if (pending && arrived === pending.q) {
+        // Our own write landed — state already matches.
+        pendingUrlRef.current = null;
+        setIsInitialized(true);
+        return;
+      }
+      if (pending && Date.now() - pending.at < 3000) {
+        // While our write is in flight, an older URL can still arrive: it is stale when the browser
+        // is not at it. A real navigation (menu link, new search) puts the browser there — apply it.
+        const browserQuery = typeof window !== "undefined" ? canonicalQuery(window.location.search) : arrived;
+        if (arrived !== browserQuery) {
+          setIsInitialized(true);
+          return;
+        }
+      }
+      pendingUrlRef.current = null;
+      justAppliedUrlRef.current = true;
+      // The URL decides the filters — also when it has none ("All Tyres", a new search), so the
+      // previous size / filters are cleared. Only real changes update state.
+      setSelectedFilters(prev => (JSON.stringify(prev) === JSON.stringify(filters) ? prev : filters));
+      const urlSize = { width: filters["width"]?.[0] || "", height: filters["height"]?.[0] || "", rim: filters["rim"]?.[0] || "" };
+      const bar = barSizeRef.current;
+      if (urlSize.width !== bar.width || urlSize.height !== bar.height || urlSize.rim !== bar.rim) setBarSize(EMPTY_SIZE);
+      setCurrentPage(prev => (prev === page ? prev : page));
+      setSortBy(prev => (prev === sortBy ? prev : sortBy));
       setIsInitialized(true);
     }
     // Re-run only when the URL changes; locale/t changes must not reset filters or paging.
@@ -284,7 +335,12 @@ export default function ProductsPage() {
   }, [selectedFilters, apiFilters, isInitialized]);
 
   useEffect(() => {
-    if (!isMounted) return;
+    if (!isMounted || !isInitialized) return;
+    if (justAppliedUrlRef.current) {
+      // State from the URL is applied on the next render — nothing to write now.
+      justAppliedUrlRef.current = false;
+      return;
+    }
     const filterParams = formatMagentoQueryParams(selectedFilters, currentPage, sortBy);
 
     // categoryId only belongs in the URL when the user is on /products directly.
@@ -298,13 +354,14 @@ export default function ProductsPage() {
       return new URLSearchParams(window.location.search).has("categoryId");
     })();
 
-    const currentFilterParams = (() => {
-      if (!searchParams) return "";
-      const sp = new URLSearchParams(searchParams.toString());
-      sp.delete("categoryId");
-      return sp.toString();
-    })();
-    if (filterParams === currentFilterParams) return;
+    // Compare decoded + sorted params: the browser encodes "[0]" as "%5B0%5D", so comparing the raw
+    // text never matched and every URL change triggered another router.replace (endless loop).
+    const target = canonicalQuery(filterParams);
+    const currentFilterParams = searchParams ? canonicalQuery(searchParams.toString()) : "";
+    if (target === currentFilterParams) return;
+    // Already navigating to exactly this URL — don't send it again.
+    const pending = pendingUrlRef.current;
+    if (pending && pending.q === target && Date.now() - pending.at < 3000) return;
 
     const parts: string[] = [];
     // Include categoryId only if we're on /products AND user explicitly had it,
@@ -314,8 +371,9 @@ export default function ProductsPage() {
     }
     if (filterParams) parts.push(filterParams);
     const newUrl = `${path}${parts.length ? `?${parts.join("&")}` : ""}`;
+    pendingUrlRef.current = { q: target, at: Date.now() };
     router.replace(newUrl, { scroll: false });
-  }, [selectedFilters, currentPage, sortBy, isMounted, router, searchParams, categoryId]);
+  }, [selectedFilters, currentPage, sortBy, isMounted, isInitialized, router, searchParams, categoryId]);
 
   const toggleFavorite = async (product: any) => {
     const { product_id: productId } = product;
@@ -357,6 +415,16 @@ export default function ProductsPage() {
   };
 
   const [debouncedFilters, setDebouncedFilters] = useState(selectedFilters);
+
+  // Size shown in the bottom "Search by size" bar: only what was searched FROM that bar.
+  // A search from the header size popup (or any URL with another size) leaves it empty.
+  const EMPTY_SIZE = useMemo(() => ({ width: "", height: "", rim: "" }), []);
+  const [barSize, setBarSizeState] = useState(EMPTY_SIZE);
+  const barSizeRef = useRef(EMPTY_SIZE);
+  const setBarSize = useCallback((v: { width: string; height: string; rim: string }) => {
+    barSizeRef.current = v;
+    setBarSizeState(v);
+  }, []);
   const isFirstRender = useRef(true);
   const prevCategoryIdRef = useRef<string | null>(null);
 
@@ -412,11 +480,21 @@ export default function ProductsPage() {
         const fetchLocale = getClientLang();
         const headers: HeadersInit = { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "x-locale": fetchLocale };
         const queryString = formatMagentoQueryParams(JSON.parse(debouncedFiltersKey), currentPage, sortBy);
-        const url = `/api/category-products?${queryString}&categoryId=${categoryId}&pageSize=${PAGE_SIZE}&lang=${fetchLocale}`;
+        const url = `/api/category-products?${[queryString, `categoryId=${categoryId}`, `pageSize=${PAGE_SIZE}`, `lang=${fetchLocale}`].filter(Boolean).join("&")}`;
         const __t0 = performance.now();
         const res = await fetch(url, { headers, signal: abortController.signal });
         if (!res.ok) {
           if (res.status === 401) { localStorage.removeItem("token"); redirectToLogin(router); return; }
+          if (res.status === 422) {
+            // A filter in the URL that Magento has no filter for — say which, never ignore it.
+            const body = await res.json().catch(() => null);
+            const codes: string[] = Array.isArray(body?.unsupported_filters) ? body.unsupported_filters : [];
+            if (abortController.signal.aborted) return;
+            setProducts([]);
+            setTotalCount(0);
+            setError(`${t("products.loadFailed")}${codes.length ? ` (${codes.join(", ")})` : ""}`);
+            return;
+          }
           throw new Error(`API Error: ${res.status}`);
         }
         const data = await res.json();
@@ -489,7 +567,7 @@ export default function ProductsPage() {
     }, [],
   );
 
-  const clearAllFilters = () => { setSelectedFilters({}); setSelectedFilterLabels({}); setIsFavorite(false); setCurrentPage(1); };
+  const clearAllFilters = () => { setSelectedFilters({}); setSelectedFilterLabels({}); setIsFavorite(false); setCurrentPage(1); setBarSize(EMPTY_SIZE); };
 
   const removeSpecificFilter = (code: string, value: string) => {
     const nextFilters = { ...selectedFilters };
@@ -504,7 +582,6 @@ export default function ProductsPage() {
 
   // Active filter chips — width / height / rim from the size search show as ONE chip
   // in Magento's size format ("215/65 R16", "195 R14" when there is no height).
-  const SIZE_CODES = ["width", "height", "rim"];
   const filterChips = useMemo(() => {
     const first = (code: string) => selectedFilterLabels[code]?.[0]?.label || "";
     const w = first("width"), h = first("height"), r = first("rim");
@@ -525,10 +602,17 @@ export default function ProductsPage() {
     const nextFilters = { ...selectedFilters };
     const nextLabels = { ...selectedFilterLabels };
     SIZE_CODES.forEach((c) => { delete nextFilters[c]; delete nextLabels[c]; });
+    setBarSize(EMPTY_SIZE);
     setSelectedFilters(nextFilters);
     setSelectedFilterLabels(nextLabels);
     setCurrentPage(1);
   };
+
+  // Sidebar groups: Magento's layered navigation minus the size-bar groups (chosen in the bottom bar).
+  const sidebarFilters = useMemo(
+    () => (Array.isArray(apiFilters) ? apiFilters.filter((g: any) => !SIZE_CODES.includes(g?.code)) : apiFilters),
+    [apiFilters],
+  );
 
   const handleAddToCart = useCallback(async (product: any) => {
     const sku = product.sku;
@@ -618,14 +702,8 @@ export default function ProductsPage() {
     if (isFavorite) result = result.filter(p => favIds.includes(p.product_id));
     const selectedOffers = selectedFilters["offers"];
     if (selectedOffers?.length) result = result.filter(p => p?.offer && selectedOffers.some((o: string) => o === p.offer));
-    const sw = selectedFilters["width"]?.[0], sh = selectedFilters["height"]?.[0], sr = selectedFilters["rim"]?.[0];
-    if (sw || sh || sr) {
-      result = result.filter(p => {
-        const m = String(p?.tyre_size || "").trim().match(/^(\d+)\/?(\d+)?\s*R?\s*(\d+\.?\d*)?/i);
-        if (!m) return false;
-        return (!sw || m[1] === sw) && (!sh || m[2] === sh) && (!sr || m[3] === sr);
-      });
-    }
+    // Width / height / rim are filtered by Magento itself (sent to kleverCategoryProducts), exactly as
+    // on Magento's site — no second filter here (it dropped sizes like "17.5X06.0 R17.5").
     switch (sortBy) {
       case "price-asc": return result.sort((a, b) => (a.final_price ?? 0) - (b.final_price ?? 0));
       case "price-desc": return result.sort((a, b) => (b.final_price ?? 0) - (a.final_price ?? 0));
@@ -659,11 +737,11 @@ export default function ProductsPage() {
     ? [...BASE_COL_WIDTHS, ACTION_COL_WIDTH]
     : BASE_COL_WIDTHS;
   const totalColumns = headerKeys.length;
-  const hasSizeFilter = selectedFilters["width"] || selectedFilters["height"] || selectedFilters["rim"];
-  const displayCount = hasSizeFilter ? sortedProducts.length : totalCount;
+  const displayCount = totalCount;
   const totalPages = Math.ceil(displayCount / PAGE_SIZE);
 
   const handleHorizontalSearch = useCallback((width: string, height: string, rim: string) => {
+    setBarSize({ width, height, rim });
     setSelectedFilters(prev => {
       const nf = { ...prev };
       delete nf["color"];
@@ -683,7 +761,7 @@ export default function ProductsPage() {
       return nl;
     });
     setCurrentPage(1);
-  }, []);
+  }, [setBarSize]);
 
   /* ══════════════════════════════════════════════════════════════
      MOBILE PRODUCT CARD
@@ -807,13 +885,27 @@ export default function ProductsPage() {
         <span className={`font-bold text-gray-400 uppercase tracking-widest ${compact ? 'text-caption' : 'text-caption'}`}>
           {compact ? `${displayCount} ${t("m.products")}` : <>{t("m.found")} <span className="text-gray-900">{displayCount}</span> {t("m.products")}</>}
         </span>
-        <div className="flex items-center gap-1 md:gap-1.5">
-          <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronRight size={compact ? 14 : 16} /> : <ChevronLeft size={compact ? 14 : 16} />}</button>
-          {Array.from({ length: Math.min(5, totalPages || 1) }).map((_, i) => (
-            <button key={i} onClick={() => setCurrentPage(i + 1)} className={`rounded-sm font-bold ${compact ? 'w-8 h-8 text-label' : 'w-9 h-9 text-xs'} ${currentPage === i + 1 ? "bg-brand-yellow text-black" : "bg-white text-gray-400 border border-gray-200"}`}>{i + 1}</button>
-          ))}
-          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronLeft size={compact ? 14 : 16} /> : <ChevronRight size={compact ? 14 : 16} />}</button>
-        </div>
+        {(() => {
+          // Simple sliding window: always show 5 buttons that slide with currentPage
+          const maxVisible = 5;
+          const tp = totalPages || 1;
+          let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+          let end = start + maxVisible - 1;
+          if (end > tp) { end = tp; start = Math.max(1, end - maxVisible + 1); }
+
+          const pages: number[] = [];
+          for (let p = start; p <= end; p++) pages.push(p);
+
+          return (
+            <div className="flex items-center gap-1 md:gap-1.5">
+              <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronRight size={compact ? 14 : 16} /> : <ChevronLeft size={compact ? 14 : 16} />}</button>
+              {pages.map(p => (
+                <button key={p} onClick={() => setCurrentPage(p)} className={`rounded-sm font-bold ${compact ? 'w-8 h-8 text-label' : 'w-9 h-9 text-xs'} ${currentPage === p ? "bg-brand-yellow text-black" : "bg-white text-gray-400 border border-gray-200"}`}>{p}</button>
+              ))}
+              <button disabled={currentPage === tp} onClick={() => setCurrentPage(p => p + 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronLeft size={compact ? 14 : 16} /> : <ChevronRight size={compact ? 14 : 16} />}</button>
+            </div>
+          );
+        })()}
       </div>
     );
   };
@@ -832,7 +924,7 @@ export default function ProductsPage() {
             selectedFilters={selectedFilters}
             isCollapsed={isSidebarCollapsed}
             setIsCollapsed={setIsSidebarCollapsed}
-            initialFilters={loading && apiFilters === null ? null : apiFilters}
+            initialFilters={loading && apiFilters === null ? null : sidebarFilters}
           />
         </div>
 
@@ -848,7 +940,7 @@ export default function ProductsPage() {
             <div className="flex-1 overflow-y-auto">
               {/* Render SidebarFilter content directly — override its aside wrapper via CSS */}
               <div className="[&>aside]:!w-full [&>aside]:!h-auto [&>aside]:!static [&>aside]:!border-0 [&>aside]:!overflow-visible [&>aside>div]:!static [&>aside>div]:!h-auto [&>aside>div:first-child]:!hidden">
-                <SidebarFilter onFilterChange={(f, l) => { handleFilterChange(f, l); setIsMobileFilterOpen(false); }} selectedFilters={selectedFilters} isCollapsed={false} setIsCollapsed={() => { }} initialFilters={loading && apiFilters === null ? null : apiFilters} />
+                <SidebarFilter onFilterChange={(f, l) => { handleFilterChange(f, l); setIsMobileFilterOpen(false); }} selectedFilters={selectedFilters} isCollapsed={false} setIsCollapsed={() => { }} initialFilters={loading && apiFilters === null ? null : sidebarFilters} />
               </div>
             </div>
             <div className="p-4 border-t border-gray-100 flex-shrink-0">
@@ -866,7 +958,7 @@ export default function ProductsPage() {
               <h2 className="text-body-lg font-black text-black uppercase tracking-tight">{t("m.search-by-size")}</h2>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
-              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w && h && r) setIsMobileSearchOpen(false); }} initialValues={{ width: debouncedFilters["width"]?.[0] || "", height: debouncedFilters["height"]?.[0] || "", rim: debouncedFilters["rim"]?.[0] || "" }} />
+              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w && h && r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
             </div>
           </div>
         </Drawer>
@@ -1016,7 +1108,7 @@ export default function ProductsPage() {
                       <tr>
                         <td colSpan={totalColumns}>{renderLoadError()}</td>
                       </tr>
-                    ) : products.length === 0 ? (
+                    ) : sortedProducts.length === 0 ? (
                       <tr>
                         <td colSpan={totalColumns} className="py-24 text-center">
                           <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">
@@ -1138,7 +1230,7 @@ export default function ProductsPage() {
           <div className="hidden xl:flex fixed bottom-0 left-0 right-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center transition-all duration-300 translate-y-0">
             <div className={`w-full transition-all duration-300 ${isRtl ? (isSidebarCollapsed ? "pr-[50px] pl-0" : "pr-[300px] pl-0") : (isSidebarCollapsed ? "pl-[50px] pr-0" : "pl-[300px] pr-0")}`}>
               <div className="w-full max-w-[1400px] mx-auto px-4">
-                <HorizontalFilter onSearch={handleHorizontalSearch} initialValues={{ width: debouncedFilters["width"]?.[0] || "", height: debouncedFilters["height"]?.[0] || "", rim: debouncedFilters["rim"]?.[0] || "" }} />
+                <HorizontalFilter onSearch={handleHorizontalSearch} initialValues={barSize} />
               </div>
             </div>
           </div>
