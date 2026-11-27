@@ -386,11 +386,11 @@ const Filters: React.FC<FiltersProps> = ({
     }, [company, companyOptions, magento]);
 
     return (
-        <div className="bg-white p-3 rounded-sm border border-[#ddd] mb-3 overflow-visible">
-            <div className="flex flex-col md:flex-row gap-3 md:gap-5 items-end flex-wrap">
+        <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 overflow-visible w-full md:w-fit md:max-w-full">
+            <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap">
                 {/* Filter By Company Dropdown */}
                 {showCompanyDropdown && (
-                    <div className="flex flex-col gap-1.5 min-w-full md:min-w-[180px]">
+                    <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
                         <label className="text-xs font-bold text-black uppercase tracking-wide">
                             {magento ? magento.company?.label : "Filter By Company"}
                         </label>
@@ -441,7 +441,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Status Dropdown */}
                 {showStatus && (
-                <div className="flex flex-col gap-1.5 min-w-full md:min-w-[180px]">
+                <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
                     <label className="text-xs font-bold text-black uppercase tracking-wide">
                         {magento ? magento.status?.label : `${t("common.filter")} ${t("common.status")}`}
                     </label>
@@ -494,7 +494,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Search By Order # (Text Input) */}
                 {showOrder && (
-                <div className="flex-1 min-w-[200px]">
+                <div className="w-full md:w-[240px] flex-shrink-0">
                     <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">
                         {magento ? magento.order?.label : `${t("common.filter")} ${t("orders.orderId")}`}
                     </label>
@@ -518,7 +518,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Filter By Company Code (Text Input) */}
                 {showCompanyCode && (
-                    <div className="flex-1 min-w-[200px]">
+                    <div className="w-full md:w-[240px] flex-shrink-0">
                         <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">
                             {magento ? magento.companyCode?.label : "Filter By Company Code"}
                         </label>
@@ -540,11 +540,11 @@ const Filters: React.FC<FiltersProps> = ({
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-2 min-w-fit">
+                <div className="flex gap-2 w-full md:w-auto flex-shrink-0">
                     {showSearchButton && (
                     <button
                         onClick={onApplySearch}
-                        className="h-[38px] px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
                     >
                         {magento ? magento.searchButton : t("m.search")}
                     </button>
@@ -552,7 +552,7 @@ const Filters: React.FC<FiltersProps> = ({
                     {showResetButton && (
                     <button
                         onClick={onReset}
-                        className="h-[38px] px-6 bg-gray-100 hover:bg-gray-200 text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-gray-200"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-gray-100 hover:bg-gray-200 text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-gray-200"
                     >
                         {magento ? magento.resetButton : t("m.reset")}
                     </button>

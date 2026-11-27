@@ -15,7 +15,7 @@ export function useMagentoLabel(phrase: string, initial: string): string {
     const [label, setLabel] = useState(initial);
     useEffect(() => {
         const locale = getClientLocale();
-        const key = `${toStoreCode(locale, document.cookie)}|${phrase}`;
+        const key = `${toStoreCode(locale)}|${phrase}`;
         if (!cache.has(key)) {
             cache.set(key, fetch(`/api/kleverapi/magento-translations?keys=${encodeURIComponent(phrase)}&lang=${locale}`, { headers: { "x-locale": locale } })
                 .then((r) => (r.ok ? r.json() : null))

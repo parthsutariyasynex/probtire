@@ -11,7 +11,7 @@ import type { BranchLocations } from "@/src/lib/magentoLocations";
 const byStore = new Map<string, Promise<BranchLocations | null>>();
 
 function load(locale: string): Promise<BranchLocations | null> {
-    const store = toStoreCode(locale, document.cookie);
+    const store = toStoreCode(locale);
     if (!byStore.has(store)) {
         byStore.set(store, fetch(`/api/kleverapi/branch-locations?lang=${locale}`, { headers: { "x-locale": locale }, cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))

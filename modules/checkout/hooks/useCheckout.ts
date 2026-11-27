@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import { useState, useCallback, useEffect } from "react";
 import { getClientLocale, getAuthToken } from "@/lib/api/api-client";
@@ -964,7 +965,7 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
             const token = await getAuthToken();
             if (!token) throw new Error("Not authenticated");
 
-            const pathLocale = typeof window !== "undefined" && window.location.pathname.startsWith("/ar") ? "ar" : "en";
+            const pathLocale = getClientLang();
             const res = await fetch(`/api/kleverapi/checkout/success/${orderId}`, {
                 method: "GET",
                 headers: {

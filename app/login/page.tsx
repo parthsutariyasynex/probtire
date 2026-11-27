@@ -16,6 +16,8 @@ import WebsiteChooser from "@/components/WebsiteChooser";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { switchLocale } from "@/components/LanguageSwitcher";
+import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { withStoreCode } from "@/lib/store/website";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 
 const COUNTRY_CODES = [
@@ -32,24 +34,25 @@ const COUNTRY_CODES = [
 // }
 
 
-// Validate callbackUrl after login. Falls back to /{locale}/ (root) which
-// middleware redirects to the first Magento category page (e.g. /en/all-tyres/car-tyres.html).
-// Previously hardcoded to /en/products — that bypassed the category landing entirely.
+// Validate callbackUrl after login. Falls back to /{store}/ (root) which middleware
+// redirects to the first Magento category page (e.g. /roya_en/all-tyres/car-tyres.html).
+// The callback keeps its path but moves to the store code of the website just opened.
 function safeRedirectUrl(
   url: string | null | undefined,
-  locale: string
+  currentStore: string,
+  targetStore: string
 ): string {
-  const fallback = `/${locale}/`;
+  const fallback = `/${targetStore}/`;
 
-  if (!url || url.trim() === "") {
+  if (!url || url.trim() === "" || !url.startsWith("/") || url.startsWith("//")) {
     return fallback;
   }
 
-  if (url.includes("/login") || url === `/${locale}` || url === `/${locale}/`) {
+  if (url.includes("/login") || url === `/${currentStore}` || url === `/${currentStore}/`) {
     return fallback;
   }
 
-  return url;
+  return withStoreCode(url, targetStore, currentStore);
 }
 
 export default function LoginPage() {
@@ -60,6 +63,8 @@ export default function LoginPage() {
   );
 }
 
+const PENDING_SITE_LOGIN_KEY = "pending_site_login";
+
 function LoginPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -68,15 +73,16 @@ function LoginPageContent() {
   const [mode, setMode] = useState<"password" | "otp">("password");
   const [redirecting, setRedirecting] = useState(false);
 
-  const locale =
-    typeof window !== "undefined" &&
-      window.location.pathname.startsWith("/ar")
-      ? "ar"
-      : "en";
+  // Language + Magento store code of this login URL (/roya_ar/login → "ar", "roya_ar").
+  const locale = useLocale();
+  const currentStore = useStoreCode();
 
-  const redirectAfterLogin = () => {
+  // Store code of the website being opened (set before signIn) — wins over the login URL's.
+  const targetStoreRef = useRef<string | null>(null);
+
+  const redirectAfterLogin = (targetStore: string = targetStoreRef.current || currentStore) => {
     const callbackParam = searchParams.get("callbackUrl");
-    const finalUrl = safeRedirectUrl(callbackParam, locale);
+    const finalUrl = safeRedirectUrl(callbackParam, currentStore, targetStore);
     console.log("[TEMP DEBUG] Final redirect URL:", finalUrl);
     setRedirecting(true);
     // router.replace caused a login loop when the fallback is /${locale}/ (root).
@@ -173,6 +179,20 @@ function LoginPageContent() {
   const [siteLogin, setSiteLogin] = useState<SiteLoginVerifyResult | null>(null);
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
 
+  // Restore the "Choose your website" step after a language switch (same tab, 10 min max).
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_SITE_LOGIN_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(PENDING_SITE_LOGIN_KEY);
+      const saved = JSON.parse(raw);
+      if (saved?.login_key && Array.isArray(saved.accounts) && saved.accounts.length > 1
+        && Date.now() - Number(saved.savedAt || 0) < 10 * 60 * 1000) {
+        setSiteLogin({ login_key: saved.login_key, accounts: saved.accounts });
+      }
+    } catch { /* ignore */ }
+  }, []);
+
   // Websites for the "Forgot your password?" links (Site Login API, labels in UI language).
   const [forgotSites, setForgotSites] = useState<{ website_id: number; label: string; store_codes: Record<string, string> }[]>([]);
   useEffect(() => {
@@ -186,8 +206,8 @@ function LoginPageContent() {
 
   // Reset the password on the chosen website: remember its store views, then open the page.
   const openForgotPassword = async (site: { website_id: number; store_codes: Record<string, string> }) => {
-    await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
-    window.location.href = lp("/forgot-password");
+    const store = await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
+    window.location.href = `/${store}/forgot-password`;
   };
 
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
@@ -204,12 +224,14 @@ function LoginPageContent() {
   const openWebsite = async (loginKey: string, account: SiteLoginAccount) => {
     setOpeningAccountId(account.account_id);
     // Remember the website's store views (from the API) so every call uses them.
-    await rememberWebsite(account.website_id, account.store_code, locale);
+    // Store code of the chosen website in this language — the URL to open after login.
+    const targetStore = await rememberWebsite(account.website_id, account.store_code, locale);
+    targetStoreRef.current = targetStore;
     try {
       const res = await signIn("credentials", {
         login_key: loginKey,
         account_id: String(account.account_id),
-        store_code: account.store_code || "",
+        store_code: targetStore,
         email: mode === "password" ? email : "",
         locale,
         redirect: false,
@@ -218,7 +240,7 @@ function LoginPageContent() {
         const sess: any = await getSession();
         if (sess?.accessToken) localStorage.setItem("token", sess.accessToken);
         toast.success(t("login.loginSuccess"));
-        redirectAfterLogin();
+        redirectAfterLogin(targetStore);
         return;
       }
     } catch { /* fall through */ }
@@ -270,11 +292,36 @@ function LoginPageContent() {
     return <ProductListingSkeleton />;
   }
 
+  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
+
   if (siteLogin) {
+    // Website names/logos in the UI language (public Site Login list, by website_id).
+    const localizedAccounts = siteLogin.accounts.map((a) => {
+      const site: any = forgotSites.find((s) => s.website_id === a.website_id);
+      return site ? { ...a, label: site.label || a.label, logo: site.logo || a.logo } : a;
+    });
+    // Switching language reloads the page — keep the pending choice for this tab.
+    const switchChooserLocale = () => {
+      try {
+        sessionStorage.setItem(PENDING_SITE_LOGIN_KEY, JSON.stringify({ ...siteLogin, savedAt: Date.now() }));
+      } catch { /* storage unavailable — user logs in again */ }
+      switchLocale(otherLocale);
+    };
     return (
-      <div className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
+      <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
+        <div className="w-full flex justify-end px-4 sm:px-6 pt-4 font-rubik">
+          <button
+            type="button"
+            onClick={switchChooserLocale}
+            disabled={openingAccountId !== null}
+            className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer disabled:opacity-50"
+            lang={otherLocale}
+          >
+            {localeNames[otherLocale]}
+          </button>
+        </div>
         <WebsiteChooser
-          accounts={siteLogin.accounts}
+          accounts={localizedAccounts}
           lang={locale}
           busyAccountId={openingAccountId}
           onSelect={(account) => openWebsite(siteLogin.login_key, account)}
@@ -294,7 +341,6 @@ function LoginPageContent() {
     window.history.replaceState(null, "", lp(`/login?mode=${next}${cbParam}`));
   };
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
   const tabClass = (active: boolean) =>
     `flex-1 h-10 px-2 rounded-[3px] text-body-sm font-semibold transition-colors cursor-pointer border ${active

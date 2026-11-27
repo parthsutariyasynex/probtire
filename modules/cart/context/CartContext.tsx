@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import {
   createContext,
@@ -89,7 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
 
       // Read locale from URL (most up-to-date during language switch)
-      const pathLocale = window.location.pathname.startsWith("/ar") ? "ar" : "en";
+      const pathLocale = getClientLang();
       const res = await fetch("/api/kleverapi/cart", {
         headers: {
           Authorization: `Bearer ${token}`,

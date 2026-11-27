@@ -534,15 +534,49 @@ export default function OrderDetailsPage() {
         || t("orderDetails.vat");
     const subtotalLabel = magentoSubtotalLabel || t("orderDetails.itemsTotal");
     const shippingAmount = Number(order.shipping_amount) || 0;
+    // Shipping & Handling row — same as this Magento's order page: never shown for 0.00,
+    // and (when Magento's page could be read) only when Magento's totals list has a shipping row.
+    const magentoTotalsRows: string[] | null = Array.isArray(order.extra_info?.totals_rows) ? order.extra_info.totals_rows : null;
+    const showShippingRow = (amount: unknown) => {
+        const value = Number(amount);
+        if (!value || isNaN(value)) return false;
+        return magentoTotalsRows ? magentoTotalsRows.includes("shipping") : true;
+    };
     const discountAmount = Number(order.discount_amount) || 0;
     // Magento's address line: "City, Region, Postcode"
-    const cityLine = (a: any) => [a?.city, a?.region, a?.postcode].filter((v) => v != null && String(v).trim() !== "").join(", ");
+    // Magento's address template: "{city}, {region}, {postcode}" — e.g. "Test," when only the city is set.
+    const cityLine = (a: any) => {
+        const has = (v: any) => v != null && String(v).trim() !== "";
+        return [has(a?.city) ? `${a.city},` : "", has(a?.region) ? `${a.region},` : "", has(a?.postcode) ? String(a.postcode) : ""]
+            .filter(Boolean).join(" ");
+    };
     // "Order Check" — shown exactly when Magento's own order page shows its Order Check form to
     // this login (e.g. a Sales Person on an order waiting for the check); texts are Magento's.
     const orderCheck = order.extra_info?.order_check ?? null;
     const isCheckPending = !!orderCheck;
     // Magento's "Order Comment" box (Order Information).
     const orderComment = order.extra_info?.order_comment ?? null;
+    // Magento's own "Order Information" boxes (lines exactly as Magento's order page prints them).
+    type InfoLine = { text: string; href: string | null };
+    const magentoBox = (type: string): InfoLine[] | null => {
+        const box = (order.extra_info?.order_info?.boxes || []).find((b: any) => b?.type === type);
+        return box && Array.isArray(box.lines) && box.lines.length > 0 ? box.lines : null;
+    };
+    const magentoShippingAddress = magentoBox("shipping-address");
+    const magentoBillingAddress = magentoBox("billing-address");
+    const magentoPayment = magentoBox("billing-method");
+    const deliveryDate = order.extra_info?.delivery_date ?? null;
+    const deliveryComment = order.extra_info?.delivery_comment ?? null;
+    const poNumber = order.extra_info?.po_number ?? null;
+    const renderLines = (lines: InfoLine[]) => (
+        <div>
+            {lines.map((l, i) => (
+                <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>
+                    {l.href ? <a href={l.href} className="hover:underline">{l.text}</a> : l.text}
+                </p>
+            ))}
+        </div>
+    );
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
@@ -552,28 +586,212 @@ export default function OrderDetailsPage() {
 
                 {/* Right Content */}
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 text-xs">
+                    {/* Items Ordered Table */}
+                    <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
+                        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex gap-6">
+                            {(["items", ...(invoices.length > 0 ? ["invoices"] : [])] as ("items" | "invoices")[]).map((tab) => (
+                                <button
+                                    key={tab}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`py-3 md:py-4 text-xs font-black uppercase tracking-widest border-b-2 -mb-px cursor-pointer ${activeTab === tab ? "border-brand-yellow text-black" : "border-transparent text-gray-500 hover:text-black"}`}
+                                >
+                                    {tab === "items" ? t("orderDetails.itemsOrdered") : t("orderDetails.invoices")}
+                                </button>
+                            ))}
+                        </div>
+                        {activeTab === "invoices" && invoices.length > 0 ? (
+                            <div className="divide-y divide-subtle">
+                                {invoices.map((inv: any) => (
+                                    <div key={inv.id || inv.number} className="p-3 md:p-6">
+                                        <h3 className="text-xs font-black text-black uppercase tracking-widest mb-4">
+                                            {t("orderDetails.invoiceHash")} {inv.number}
+                                        </h3>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left min-w-[500px]">
+                                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
+                                                    <tr>
+                                                        <th className="px-3 md:px-6 py-3 tracking-widest">{t("orderDetails.productName")}</th>
+                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.sku")}</th>
+                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.price")}</th>
+                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.qtyInvoiced")}</th>
+                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-end">{subtotalLabel}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-subtle">
+                                                    {(inv.items || []).map((it: any) => (
+                                                        <tr key={it.id} className="text-xs">
+                                                            <td className="px-3 md:px-6 py-3 text-black font-bold">{it.product_name}</td>
+                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{it.product_sku}</td>
+                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{formatCurrency(it.product_sale_price?.value)}</td>
+                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{Math.round(Number(it.quantity_invoiced) || 0)}</td>
+                                                            <td className="px-3 md:px-6 py-3 text-end font-black text-black">{formatCurrency((Number(it.product_sale_price?.value) || 0) * (Number(it.quantity_invoiced) || 0))}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div className="flex justify-end pt-4">
+                                            <div className="w-full max-w-[340px] space-y-3 text-xs">
+                                                <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.subtotal?.value)}</span></div>
+                                                {showShippingRow(inv.total?.total_shipping?.value) && (
+                                                    <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_shipping?.value)}</span></div>
+                                                )}
+                                                {(inv.total?.discounts || []).map((d: any, i: number) => (
+                                                    <div key={i} className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{d.label || t("orderDetails.discount")}</span><span className="font-black w-[110px] text-end">-{formatCurrency(Math.abs(Number(d.amount?.value) || 0))}</span></div>
+                                                ))}
+                                                <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{taxLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_tax?.value)}</span></div>
+                                                <div className="flex justify-between pt-3 border-t border-gray-200 text-body-xl"><span className="font-black uppercase flex-1 text-end me-10">{t("orderDetails.grandTotal")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.grand_total?.value)}</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (<>
+                        {/* Desktop Table */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left min-w-[500px]">
+                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
+                                    <tr>
+                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest">{t("orderDetails.productName")}</th>
+                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.sku")}</th>
+                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.price")}</th>
+                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.qty")}</th>
+                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-end">{subtotalLabel}</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-subtle">
+                                    {order.items?.map((item: any, idx: number) => (
+                                        <tr key={item.item_id || item.id} className={`text-xs hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
+                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black font-bold">
+                                                {item.name}
+                                            </td>
+                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black-400 font-bold text-center">
+                                                {item.sku}
+                                            </td>
+                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black font-bold text-center">
+                                                {formatCurrency(item.price)}
+                                            </td>
+                                            <td className="px-3 md:px-6 py-3 md:py-5 text-center text-black-500 font-bold">
+                                                {t("orderDetails.ordered")} {Math.round(item.qty_ordered)}
+                                            </td>
+                                            <td className="px-3 md:px-6 py-3 md:py-5 text-end font-black text-black">
+
+                                                {formatCurrency(item.row_total)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile Card View */}
+                        <div className="md:hidden divide-y divide-subtle">
+                            {order.items?.map((item: any, idx: number) => (
+                                <div key={item.item_id || item.id} className={`p-4 text-xs ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
+                                    <p className="text-black font-black text-sm mb-2">{item.name}</p>
+                                    <p className="text-gray-400 font-bold uppercase tracking-widest text-caption mb-3">{t("orderDetails.sku")}: {item.sku}</p>
+
+                                    <div className="flex justify-between items-center mb-1">
+                                        <span className="text-gray-500 font-bold uppercase tracking-widest">{t("orderDetails.price")}</span>
+
+                                        <span className="text-black font-bold">{formatCurrency(item.price)}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center mb-1">
+                                        <span className="text-gray-500 font-bold uppercase tracking-widest">{t("orderDetails.qty")}</span>
+
+                                        <span className="text-gray-500 font-bold">{t("orderDetails.ordered")} {Math.round(item.qty_ordered)}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                                        <span className="text-black font-black uppercase tracking-widest">{subtotalLabel}</span>
+
+                                        <span className="text-black font-black">{formatCurrency(item.row_total)}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Order Summary */}
+                        <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
+                            <div className="w-full max-w-[340px] space-y-3">
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span>
+
+
+                                    <span className="font-black text-black w-[110px] text-end">
+
+                                        {formatCurrency(order.subtotal)}
+                                    </span>
+                                </div>
+
+                                {showShippingRow(shippingAmount) && (
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span>
+                                        <span className="font-black text-black w-[110px] text-end">
+                                            {formatCurrency(shippingAmount)}
+                                        </span>
+                                    </div>
+                                )}
+
+                                {discountAmount !== 0 && (
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.discount")}</span>
+                                        <span className="font-black text-black w-[110px] text-end">
+                                            -{formatCurrency(Math.abs(discountAmount))}
+                                        </span>
+                                    </div>
+                                )}
+
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{taxLabel}</span>
+
+
+                                    <span className="font-black text-black w-[110px] text-end">
+
+                                        {formatCurrency(order.tax_amount)}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between items-center text-black pt-4 border-t border-gray-200">
+                                    <span className="font-black uppercase tracking-tighter flex-1 text-end me-10 text-body-xl">{t("orderDetails.grandTotal")}</span>
+                                    <span className="font-black w-[110px] text-end text-body-xl">
+
+                                        {formatCurrency(order.grand_total)}
+                                    </span>
+                                </div>
+
+                                <div className="flex justify-between items-center text-label pt-1 pt-4">
+                                    <span className="text-black-500 font-black uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.totalQty")}</span>
+
+                                    <span className="font-black text-black w-[110px] text-end">
+
+                                        {Math.round(order.total_item_count || order.items?.reduce((acc: number, item: any) => acc + (item.qty_ordered || 0), 0))}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        </>)}
+                    </div>
+
                     {/* Header Section */}
                     <div className="flex flex-col mb-10">
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 md:mb-10 border-b-2 border-brand-yellow pb-2 gap-2 sm:gap-0">
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
-                                <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-tight">
+                        <div className="flex flex-col mb-6">
+                            <div className="flex flex-wrap items-center gap-3 md:gap-8">
+                                <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-tight leading-tight">
                                     {t("orderDetails.orderHash")} {order.increment_id}
                                 </h1>
 
-                                <span className={`inline-flex px-3 py-1 rounded-full text-caption font-black uppercase tracking-widest ${order.status?.toLowerCase().includes('pending') ? 'bg-yellow-100 text-yellow-700' :
-                                    order.status?.toLowerCase().includes('complete') ? 'bg-green-100 text-green-700' :
-                                        order.status?.toLowerCase().includes('cancel') ? 'bg-red-100 text-red-700' :
-                                            'bg-gray-100 text-gray-700'
-                                    }`}>
+                                <span className="inline-flex items-center px-3 py-1.5 border border-gray-400 rounded-sm bg-white text-black text-caption font-medium uppercase tracking-wider">
                                     {order.status_label || formatStatus(order.status)}
                                 </span>
                             </div>
-                            <div className="text-gray-500 font-bold uppercase tracking-widest text-label">
-                                {t("orderDetails.orderDate")} {order.order_date_label || formatDate(order.created_at)}
+                            <div className="text-black text-body mt-1">
+                                {order.order_date_label || formatDate(order.created_at)}
                             </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row justify-start items-stretch sm:items-center gap-3 w-full">
+                        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 w-full">
                             {canReorder && (
                                 <button
                                     onClick={handleReorder}
@@ -596,7 +814,7 @@ export default function OrderDetailsPage() {
                             <button
                                 onClick={handlePrintOrder}
                                 disabled={isPrinting}
-                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-black font-black py-2.5 px-6 md:px-8 rounded-md text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {isPrinting ? (
                                     <span>{t("common.loading")}</span>
@@ -714,196 +932,11 @@ export default function OrderDetailsPage() {
                             </div>
                         </div>
                     )}
-                
-                    
-                    {/* Items Ordered Table */}
-                    <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
-                        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex gap-6">
-                            {(["items", ...(invoices.length > 0 ? ["invoices"] : [])] as ("items" | "invoices")[]).map((tab) => (
-                                <button
-                                    key={tab}
-                                    type="button"
-                                    onClick={() => setActiveTab(tab)}
-                                    className={`py-3 md:py-4 text-xs font-black uppercase tracking-widest border-b-2 -mb-px cursor-pointer ${activeTab === tab ? "border-brand-yellow text-black" : "border-transparent text-gray-500 hover:text-black"}`}
-                                >
-                                    {tab === "items" ? t("orderDetails.itemsOrdered") : t("orderDetails.invoices")}
-                                </button>
-                            ))}
-                        </div>
-                        {activeTab === "invoices" && invoices.length > 0 ? (
-                            <div className="divide-y divide-subtle">
-                                {invoices.map((inv: any) => (
-                                    <div key={inv.id || inv.number} className="p-3 md:p-6">
-                                        <h3 className="text-xs font-black text-black uppercase tracking-widest mb-4">
-                                            {t("orderDetails.invoiceHash")} {inv.number}
-                                        </h3>
-                                        <div className="overflow-x-auto">
-                                            <table className="w-full text-left min-w-[500px]">
-                                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
-                                                    <tr>
-                                                        <th className="px-3 md:px-6 py-3 tracking-widest">{t("orderDetails.productName")}</th>
-                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.sku")}</th>
-                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.price")}</th>
-                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.qtyInvoiced")}</th>
-                                                        <th className="px-3 md:px-6 py-3 tracking-widest text-end">{subtotalLabel}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-subtle">
-                                                    {(inv.items || []).map((it: any) => (
-                                                        <tr key={it.id} className="text-xs">
-                                                            <td className="px-3 md:px-6 py-3 text-black font-bold">{it.product_name}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{it.product_sku}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{formatCurrency(it.product_sale_price?.value)}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{Math.round(Number(it.quantity_invoiced) || 0)}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-end font-black text-black">{formatCurrency((Number(it.product_sale_price?.value) || 0) * (Number(it.quantity_invoiced) || 0))}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <div className="flex justify-end pt-4">
-                                            <div className="w-full max-w-[340px] space-y-3 text-xs">
-                                                <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.subtotal?.value)}</span></div>
-                                                <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_shipping?.value)}</span></div>
-                                                {(inv.total?.discounts || []).map((d: any, i: number) => (
-                                                    <div key={i} className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{d.label || t("orderDetails.discount")}</span><span className="font-black w-[110px] text-end">-{formatCurrency(Math.abs(Number(d.amount?.value) || 0))}</span></div>
-                                                ))}
-                                                <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{taxLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_tax?.value)}</span></div>
-                                                <div className="flex justify-between pt-3 border-t border-gray-200 text-body-xl"><span className="font-black uppercase flex-1 text-end me-10">{t("orderDetails.grandTotal")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.grand_total?.value)}</span></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (<>
-                        {/* Desktop Table */}
-                        <div className="hidden md:block overflow-x-auto">
-                            <table className="w-full text-left min-w-[500px]">
-                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
-                                    <tr>
-                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest">{t("orderDetails.productName")}</th>
-                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.sku")}</th>
-                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.price")}</th>
-                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.qty")}</th>
-                                        <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-end">{subtotalLabel}</th>
-
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-subtle">
-                                    {order.items?.map((item: any, idx: number) => (
-                                        <tr key={item.item_id || item.id} className={`text-xs hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
-                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black font-bold">
-                                                {item.name}
-                                            </td>
-                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black-400 font-bold text-center">
-                                                {item.sku}
-                                            </td>
-                                            <td className="px-3 md:px-6 py-3 md:py-5 text-black font-bold text-center">
-                                                {formatCurrency(item.price)}
-                                            </td>
-                                            <td className="px-3 md:px-6 py-3 md:py-5 text-center text-black-500 font-bold">
-                                                {t("orderDetails.ordered")} {Math.round(item.qty_ordered)}
-                                            </td>
-                                            <td className="px-3 md:px-6 py-3 md:py-5 text-end font-black text-black">
-
-                                                {formatCurrency(item.row_total)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Mobile Card View */}
-                        <div className="md:hidden divide-y divide-subtle">
-                            {order.items?.map((item: any, idx: number) => (
-                                <div key={item.item_id || item.id} className={`p-4 text-xs ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
-                                    <p className="text-black font-black text-sm mb-2">{item.name}</p>
-                                    <p className="text-gray-400 font-bold uppercase tracking-widest text-caption mb-3">{t("orderDetails.sku")}: {item.sku}</p>
-
-                                    <div className="flex justify-between items-center mb-1">
-                                        <span className="text-gray-500 font-bold uppercase tracking-widest">{t("orderDetails.price")}</span>
-
-                                        <span className="text-black font-bold">{formatCurrency(item.price)}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center mb-1">
-                                        <span className="text-gray-500 font-bold uppercase tracking-widest">{t("orderDetails.qty")}</span>
-
-                                        <span className="text-gray-500 font-bold">{t("orderDetails.ordered")} {Math.round(item.qty_ordered)}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                                        <span className="text-black font-black uppercase tracking-widest">{subtotalLabel}</span>
-
-                                        <span className="text-black font-black">{formatCurrency(item.row_total)}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Order Summary */}
-                        <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
-                            <div className="w-full max-w-[340px] space-y-3">
-                                <div className="flex justify-between items-center text-xs">
-                                    <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span>
-
-
-                                    <span className="font-black text-black w-[110px] text-end">
-
-                                        {formatCurrency(order.subtotal)}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between items-center text-xs">
-                                    <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span>
-                                    <span className="font-black text-black w-[110px] text-end">
-                                        {formatCurrency(shippingAmount)}
-                                    </span>
-                                </div>
-
-                                {discountAmount !== 0 && (
-                                    <div className="flex justify-between items-center text-xs">
-                                        <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.discount")}</span>
-                                        <span className="font-black text-black w-[110px] text-end">
-                                            -{formatCurrency(Math.abs(discountAmount))}
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div className="flex justify-between items-center text-xs">
-                                    <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{taxLabel}</span>
-
-
-                                    <span className="font-black text-black w-[110px] text-end">
-
-                                        {formatCurrency(order.tax_amount)}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between items-center text-black pt-4 border-t border-gray-200">
-                                    <span className="font-black uppercase tracking-tighter flex-1 text-end me-10 text-body-xl">{t("orderDetails.grandTotal")}</span>
-                                    <span className="font-black w-[110px] text-end text-body-xl">
-
-                                        {formatCurrency(order.grand_total)}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between items-center text-label pt-1 pt-4">
-                                    <span className="text-black-500 font-black uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.totalQty")}</span>
-
-                                    <span className="font-black text-black w-[110px] text-end">
-
-                                        {Math.round(order.total_item_count || order.items?.reduce((acc: number, item: any) => acc + (item.qty_ordered || 0), 0))}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        </>)}
-                    </div>
 
                     {/* Order Information Section */}
                     <div className="mb-10">
-                        <div className="border-b-2 border-brand-yellow inline-block pb-1 mb-10">
-                            <h2 className="text-h3-sm md:text-subheading font-black text-black uppercase tracking-tight">
+                        <div className="border-b border-gray-300 pb-3 mb-6">
+                            <h2 className="text-h3-sm md:text-subheading font-bold text-black uppercase">
                                 {t("orderDetails.orderInfo")}
 
                             </h2>
@@ -911,21 +944,21 @@ export default function OrderDetailsPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
                             {/* Shipping Address */}
-                            <div className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-                                <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
-                                    <h3 className="text-xs font-black text-black uppercase tracking-widest">{t("orderDetails.shippingAddress")}</h3>
+                            <div className="bg-white border border-gray-300">
+                                <div className="bg-[#f2f2f2] px-5 py-3">
+                                    <h3 className="text-body font-bold text-black uppercase">{t("orderDetails.shippingAddress")}</h3>
 
                                 </div>
-                                <div className="p-4 md:p-6 text-xs text-gray-600 leading-relaxed min-h-[140px]">
-                                    {shippingAddress ? (
-                                        <div className="space-y-1">
-                                            <p className="font-black text-black uppercase mb-2" dir="ltr" style={{ unicodeBidi: "isolate" }}>{shippingAddress.firstname} {shippingAddress.lastname}</p>
-                                            {shippingAddress.company && <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{shippingAddress.company}</p>}
-                                            <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{shippingAddress.street?.join(", ")}</p>
-                                            <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{cityLine(shippingAddress)}</p>
-                                            <p className="font-medium">{countryName(shippingAddress.country_id)}</p>
+                                <div className="px-5 py-6 text-body text-black leading-snug min-h-[168px]">
+                                    {magentoShippingAddress ? renderLines(magentoShippingAddress) : shippingAddress ? (
+                                        <div>
+                                            <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{shippingAddress.firstname} {shippingAddress.lastname}</p>
+                                            {shippingAddress.company && <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{shippingAddress.company}</p>}
+                                            {(shippingAddress.street || []).filter(Boolean).map((st: string, i: number) => <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{st}</p>)}
+                                            {cityLine(shippingAddress) && <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{cityLine(shippingAddress)}</p>}
+                                            <p>{countryName(shippingAddress.country_id)}</p>
 
-                                            <p className="pt-2 text-black font-black" dir="ltr" style={{ unicodeBidi: "isolate" }}>T: <span className="text-gray-600 font-medium">{shippingAddress.telephone}</span></p>
+                                            <p dir="ltr" style={{ unicodeBidi: "isolate" }}>T: <span>{shippingAddress.telephone}</span></p>
                                         </div>
                                     ) : (
                                         <p className="text-gray-400 italic">{t("orderDetails.noShippingAddress")}</p>
@@ -935,32 +968,40 @@ export default function OrderDetailsPage() {
                             </div>
 
                             {/* Shipping Method */}
-                            <div className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-                                <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
-                                    <h3 className="text-xs font-black text-black uppercase tracking-widest">{t("orderDetails.shippingMethod")}</h3>
+                            <div className="bg-white border border-gray-300">
+                                <div className="bg-[#f2f2f2] px-5 py-3">
+                                    <h3 className="text-body font-bold text-black uppercase">{t("orderDetails.shippingMethod")}</h3>
 
                                 </div>
-                                <div className="p-4 md:p-6 text-xs text-gray-600 leading-relaxed min-h-[140px]">
-                                    <p className="font-black text-black uppercase mb-2">{order.shipping_description ? translateDynamic(order.shipping_description) : ""}</p>
+                                <div className="px-5 py-6 text-body text-black leading-snug min-h-[168px]">
+                                    <p>{order.shipping_description ? translateDynamic(order.shipping_description) : ""}</p>
+                                    {/* Magento's Delivery Date / delivery comment lines in this box */}
+                                    {deliveryDate && (
+                                        <p className="mt-4"><strong>{deliveryDate.label}</strong> <bdi>{deliveryDate.value}</bdi></p>
+                                    )}
+                                    {deliveryComment && (
+                                        <p className="mt-2 whitespace-pre-line"><strong>{deliveryComment.label}</strong> <bdi>{deliveryComment.value}</bdi></p>
+                                    )}
                                 </div>
                             </div>
 
                             {/* Billing Address */}
-                            <div className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-                                <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
-                                    <h3 className="text-xs font-black text-black uppercase tracking-widest">{t("orderDetails.billingAddress")}</h3>
+                            <div className="bg-white border border-gray-300">
+                                <div className="bg-[#f2f2f2] px-5 py-3">
+                                    <h3 className="text-body font-bold text-black uppercase">{t("orderDetails.billingAddress")}</h3>
 
                                 </div>
-                                <div className="p-4 md:p-6 text-xs text-gray-600 leading-relaxed min-h-[140px]">
-                                    {billingAddress ? (
-                                        <div className="space-y-1">
-                                            <p className="font-black text-black uppercase mb-2" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.firstname} {billingAddress.lastname}</p>
-                                            {billingAddress.company && <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.company}</p>}
-                                            <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.street?.join(", ")}</p>
-                                            <p className="font-medium" dir="ltr" style={{ unicodeBidi: "isolate" }}>{cityLine(billingAddress)}</p>
-                                            <p className="font-medium">{countryName(billingAddress.country_id)}</p>
+                                <div className="px-5 py-6 text-body text-black leading-snug min-h-[168px]">
+                                    {magentoBillingAddress ? renderLines(magentoBillingAddress) : billingAddress ? (
+                                        <div>
+                                            <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.firstname} {billingAddress.lastname}</p>
+                                            {billingAddress.company && <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.company}</p>}
+                                            {(billingAddress.street || []).filter(Boolean).map((st: string, i: number) => <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{st}</p>)}
+                                            {cityLine(billingAddress) && <p dir="ltr" style={{ unicodeBidi: "isolate" }}>{cityLine(billingAddress)}</p>}
+                                            <p>{countryName(billingAddress.country_id)}</p>
 
-                                            <p className="pt-2 text-black font-black" dir="ltr" style={{ unicodeBidi: "isolate" }}>T: <span className="text-gray-600 font-medium">{billingAddress.telephone}</span></p>
+                                            <p dir="ltr" style={{ unicodeBidi: "isolate" }}>T: <span>{billingAddress.telephone}</span></p>
+                                            {poNumber && <p>{poNumber.label}: <bdi>{poNumber.value}</bdi></p>}
                                         </div>
                                     ) : (
                                         <p className="text-gray-400 italic">{t("orderDetails.noBillingAddress")}</p>
@@ -970,23 +1011,23 @@ export default function OrderDetailsPage() {
                             </div>
 
                             {/* Payment Method */}
-                            <div className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-                                <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
-                                    <h3 className="text-xs font-black text-black uppercase tracking-widest">{t("orderDetails.paymentMethod")}</h3>
+                            <div className="bg-white border border-gray-300">
+                                <div className="bg-[#f2f2f2] px-5 py-3">
+                                    <h3 className="text-body font-bold text-black uppercase">{t("orderDetails.paymentMethod")}</h3>
 
                                 </div>
-                                <div className="p-4 md:p-6 text-xs text-gray-600 leading-relaxed min-h-[140px]">
-                                    <p className="font-black text-black uppercase mb-1">{translateDynamic(order.payment?.method_title || paymentMethod)}</p>
+                                <div className="px-5 py-6 text-body text-black leading-snug min-h-[168px]">
+                                    {magentoPayment ? renderLines(magentoPayment) : <p>{translateDynamic(order.payment?.method_title || paymentMethod)}</p>}
                                 </div>
                             </div>
 
                             {/* Order Comment — Magento's own box (shown only when Magento shows it) */}
                             {orderComment && (
-                                <div className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-                                    <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
-                                        <h3 className="text-xs font-black text-black uppercase tracking-widest">{orderComment.label}</h3>
+                                <div className="bg-white border border-gray-300">
+                                    <div className="bg-[#f2f2f2] px-5 py-3">
+                                        <h3 className="text-body font-bold text-black uppercase">{orderComment.label}</h3>
                                     </div>
-                                    <div className="p-4 md:p-6 text-xs text-black leading-relaxed min-h-[140px] whitespace-pre-line">
+                                    <div className="px-5 py-6 text-body text-black leading-snug min-h-[168px] whitespace-pre-line">
                                         <bdi>{orderComment.value}</bdi>
                                     </div>
                                 </div>
@@ -998,8 +1039,8 @@ export default function OrderDetailsPage() {
 
                     {/* Order Attachments Section */}
                     <div className="mb-12">
-                        <div className="border-b-2 border-brand-yellow inline-block pb-1 mb-10">
-                            <h2 className="text-h3-sm md:text-subheading font-black text-black uppercase tracking-tight">
+                        <div className="border-b border-gray-300 pb-3 mb-6">
+                            <h2 className="text-h3-sm md:text-subheading font-bold text-black uppercase">
                                 {t("orderDetails.orderAttachments")}
 
                             </h2>
@@ -1020,21 +1061,21 @@ export default function OrderDetailsPage() {
                                     </div>
                                 ))}
                             </div>
-                        ) : attachments.length > 0 ? (
-                            <div className="bg-white border border-subtle rounded-md overflow-hidden shadow-sm">
+                        ) : (
+                            <div className="bg-white">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-xs border-collapse">
-                                        <thead className="bg-gray-50 border-b border-subtle">
+                                        <thead className="bg-white">
                                             <tr className="h-[50px]">
-                                                <th className="px-3 md:px-6 py-3 md:py-4 font-black text-black text-left tracking-widest uppercase">{t("orderDetails.fileName")}</th>
-                                                <th className="px-3 md:px-6 py-3 md:py-4 font-black text-black text-center tracking-widest uppercase">{t("orderDetails.documentType")}</th>
-                                                <th className="px-3 md:px-6 py-3 md:py-4 font-black text-black text-center tracking-widest uppercase">{t("orderDetails.createdOn")}</th>
-                                                <th className="px-3 md:px-6 py-3 md:py-4 font-black text-black text-center tracking-widest uppercase">{t("orderDetails.invoiceDue")}</th>
-                                                <th className="px-3 md:px-6 py-3 md:py-4 font-black text-black text-center tracking-widest uppercase">{t("orderDetails.payment")}</th>
+                                                <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.fileName")}</th>
+                                                <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.documentType")}</th>
+                                                <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.createdOn")}</th>
+                                                <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.invoiceDue")}</th>
+                                                <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.payment")}</th>
 
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-subtle">
+                                        <tbody>
                                             {attachments.map((attachment: any, idx: number) => {
                                                 const formatDateDDMMYYYY = (dateStr: string | undefined | null) => {
                                                     if (!dateStr) return "-";
@@ -1054,26 +1095,26 @@ export default function OrderDetailsPage() {
                                                 const isOpening = openingAttachmentId === String(currentAttachmentId);
 
                                                 return (
-                                                    <tr key={currentAttachmentId} className={`hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
-                                                        <td className="px-3 md:px-6 py-3 md:py-5 text-left">
+                                                    <tr key={currentAttachmentId} className="hover:bg-gray-50 transition-colors">
+                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center">
                                                             <button
                                                                 onClick={() => handleOpenAttachment(attachment)}
                                                                 disabled={isOpening}
-                                                                className="text-black hover:text-brand-yellow hover:underline underline-offset-4 font-black break-all text-left cursor-pointer inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait"
+                                                                className="text-black hover:text-brand-yellow hover:underline underline-offset-4 font-medium break-all cursor-pointer inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-wait"
                                                             >
                                                                 {attachment.file_name || "-"}
                                                             </button>
                                                         </td>
-                                                        <td className="px-3 md:px-6 py-3 md:py-5 text-center text-black-500 font-bold uppercase">
+                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {attachment.document_type || attachment.attachment_type || "-"}
                                                         </td>
-                                                        <td className="px-3 md:px-6 py-3 md:py-5 text-center text-black-500 font-bold uppercase">
+                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {formatDateDDMMYYYY(attachment.upload_date)}
                                                         </td>
-                                                        <td className="px-3 md:px-6 py-3 md:py-5 text-center text-black-500 font-bold uppercase">
+                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {attachment.invoice_due ? formatDateDDMMYYYY(attachment.invoice_due) : "-"}
                                                         </td>
-                                                        <td className="px-3 md:px-6 py-3 md:py-5 text-center">
+                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center">
                                                             {(() => {
                                                                 const paymentStatus = attachment.payment || attachment.payment_status || "";
                                                                 if (!paymentStatus || paymentStatus === "-") return "-";
@@ -1109,11 +1150,6 @@ export default function OrderDetailsPage() {
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
-                        ) : (
-                            <div className="bg-white border border-subtle p-10 md:p-20 text-center text-gray-400 italic rounded-md shadow-sm text-xs font-bold uppercase tracking-widest">
-                                {t("orderDetails.noAttachments")}
-
                             </div>
                         )}
                     </div>

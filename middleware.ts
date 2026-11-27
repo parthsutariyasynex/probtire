@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { KLEVER_MENU_ITEMS_QUERY } from "@/src/graphql/queries";
-import { toStoreCode, magentoUrlToAppPath } from "@/lib/store/website";
+import { magentoUrlToAppPath, STORE_HEADER, SELECTED_WEBSITE_COOKIE } from "@/lib/store/website";
+import { resolveStore, type StoreEntry } from "@/lib/store/store-registry";
+import { defaultLocale } from "@/lib/i18n/config";
 
-// ─── i18n config ────────────────────────────────────────────────────────────
-const LOCALES = ["en", "ar"] as const;
-type Locale = (typeof LOCALES)[number];
-const DEFAULT_LOCALE: Locale = "en";
+// ─── i18n / store config ────────────────────────────────────────────────────
+// Every page URL starts with Magento's store view code (/roya_en/…, /roya_ar/…, /en/…).
+// The code decides the website + language; the list of codes comes from the
+// Klever_SiteLogin API (lib/store/store-registry). Nothing about websites is hardcoded.
+const DEFAULT_LOCALE = defaultLocale;
 const LOCALE_COOKIE = "NEXT_LOCALE";
-
-function isValidLocale(value: string): value is Locale {
-    return LOCALES.includes(value as Locale);
-}
+// Last store code opened in this browser — ONLY used to add a prefix to a URL that has
+// none (e.g. a typed "/cart"). Every prefixed URL is served from its own store code.
+const LAST_STORE_COOKIE = "last_store";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 // ─── Route config ───────────────────────────────────────────────────────────
 // Internal Next.js routes (app routes that should be served as-is, not rewritten).
@@ -39,7 +42,7 @@ const PUBLIC_ROUTES = [
 const SKIP_PATHS = ["/api", "/_next", "/favicon.ico", "/logo", "/images", "/locales", "/brand-guidelines.html"];
 
 // ─── Magento URL resolution ────────────────────────────────────────────────
-// Magento exposes SEO URLs like /en/all-tyres/car-tyres.html and /en/about-us.
+// Magento exposes SEO URLs like /roya_en/all-tyres/car-tyres.html and /en/about-us.
 // We mirror that exact structure in the browser by resolving each URL to the
 // underlying Next.js page via Magento's GraphQL urlResolver (cached).
 type ResolvedUrl =
@@ -56,10 +59,9 @@ const urlResolutionCache = new Map<string, ResolvedUrl>();
 const defaultLandingCache = new Map<string, { path: string; expires: number }>();
 const LANDING_CACHE_TTL_MS = 60 * 60 * 1000;
 
-async function getDefaultLandingPath(request: NextRequest, locale: string): Promise<string | null> {
-    const store = toStoreCode(locale, request);
-    // "v2|": entries cached before the store-code fix hold /roya_en/… paths (→ 404).
-    const landingKey = `v2|${store}`;
+async function getDefaultLandingPath(store: string, locale: string): Promise<string | null> {
+    // "v3|": paths now keep Magento's store code (/roya_en/…).
+    const landingKey = `v3|${store}`;
     const cached = defaultLandingCache.get(landingKey);
     if (cached && cached.expires > Date.now()) return cached.path;
 
@@ -84,8 +86,7 @@ async function getDefaultLandingPath(request: NextRequest, locale: string): Prom
             const url = item?.url || "";
             if (typeof url === "string" && url.endsWith(".html")) {
                 try {
-                    // Strip the store code Magento adds for non-default websites
-                    // (/roya_en/all-tyres/x.html → /en/all-tyres/x.html), else → 404.
+                    // Keep Magento's store code: /roya_en/all-tyres/x.html
                     const path = magentoUrlToAppPath(new URL(url).pathname, store, locale);
                     defaultLandingCache.set(landingKey, { path, expires: Date.now() + LANDING_CACHE_TTL_MS });
                     return path;
@@ -257,154 +258,154 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // ── 1. Skip static assets & API routes ──────────────────────────────
+    // (API routes read the store code from the `x-store` header / Referer themselves.)
     if (SKIP_PATHS.some((p) => pathname.startsWith(p))) {
-        if (pathname.startsWith("/api")) {
-            const clientLocale = request.headers.get("x-locale");
-            const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value;
-            const locale = (clientLocale && isValidLocale(clientLocale))
-                ? clientLocale
-                : (localeCookie && isValidLocale(localeCookie))
-                    ? localeCookie
-                    : DEFAULT_LOCALE;
-
-            const requestHeaders = new Headers(request.headers);
-            requestHeaders.set("x-locale", locale);
-            return NextResponse.next({
-                request: { headers: requestHeaders },
-            });
-        }
         return NextResponse.next();
     }
 
     const segments = pathname.split("/").filter(Boolean);
     const firstSegment = segments[0];
+    const cookieHeader = request.headers.get("cookie");
 
-    // ── 2. No locale prefix → redirect to /{locale}/... ─────────────────
-    if (!firstSegment || !isValidLocale(firstSegment)) {
-        const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-        const localeToUse = (cookieLocale && isValidLocale(cookieLocale)) ? cookieLocale : DEFAULT_LOCALE;
-        const url = request.nextUrl.clone();
-        url.pathname = `/${localeToUse}${pathname === "/" ? "" : pathname}`;
-        const response = NextResponse.redirect(url);
-        response.cookies.set(LOCALE_COOKIE, localeToUse, {
-            path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax",
-        });
-        return response;
+    const resolved = await resolveStore(firstSegment, cookieHeader);
+
+    // Magento's website list could not be loaded and the segment is not a plain
+    // language — we cannot tell a store code from a page path. Show maintenance.
+    if (resolved === "unavailable") {
+        return maintenance(request, new Headers(request.headers));
     }
 
-    // ── 3. Locale-prefixed URL ──────────────────────────────────────────
-    const locale = firstSegment;
+    // ── 2. No store code → redirect to /{store}/... ─────────────────────
+    if (!resolved) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${await fallbackStore(request)}${pathname === "/" ? "" : pathname}`;
+        return NextResponse.redirect(url);
+    }
+
+    // ── 3. Store-prefixed URL ───────────────────────────────────────────
+    const entry: StoreEntry = resolved;
+    const store = entry.code;
+    const locale = entry.lang;
     const restSegments = segments.slice(1);
-    const pathnameWithoutLocale = "/" + restSegments.join("/") || "/";
+    const pathnameWithoutStore = "/" + restSegments.join("/");
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", locale);
+    requestHeaders.set(STORE_HEADER, store);
 
-    const setLocaleCookie = (response: NextResponse) => {
-        response.cookies.set(LOCALE_COOKIE, locale, {
-            path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax",
-        });
+    const withCookies = (response: NextResponse) => {
+        response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        response.cookies.set(LAST_STORE_COOKIE, store, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        // The website used to be kept in this cookie — the URL decides now.
+        if (request.cookies.get(SELECTED_WEBSITE_COOKIE)) response.cookies.delete(SELECTED_WEBSITE_COOKIE);
         return response;
     };
+    const rewriteTo = (path: string, query?: Record<string, string>) => {
+        const url = request.nextUrl.clone();
+        url.pathname = path;
+        if (query) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
+        return withCookies(NextResponse.rewrite(url, { request: { headers: requestHeaders } }));
+    };
+    const redirectToLogin = () => {
+        const loginUrl = request.nextUrl.clone();
+        loginUrl.pathname = `/${store}/login`;
+        loginUrl.search = "";
+        loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
+        return NextResponse.redirect(loginUrl);
+    };
 
-    // ── 3a. Root /{locale} → redirect to login or first Magento category ──
-    if (pathnameWithoutLocale === "/") {
-        const isAuthenticated = await checkAuth(request);
+    const token = await getSessionToken(request);
+    const isAuthenticated = !!token;
+
+    // ── 3a. Root /{store} → redirect to login or first Magento category ──
+    if (pathnameWithoutStore === "/") {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.search = "";
         if (!isAuthenticated) {
-            redirectUrl.pathname = `/${locale}/login`;
+            redirectUrl.pathname = `/${store}/login`;
         } else {
-            const landing = await getDefaultLandingPath(request, locale);
-            redirectUrl.pathname = landing ?? `/${locale}/products`;
+            const landing = await getDefaultLandingPath(store, locale);
+            redirectUrl.pathname = landing ?? `/${store}/products`;
         }
-        return NextResponse.redirect(redirectUrl);
+        return withCookies(NextResponse.redirect(redirectUrl));
     }
 
-    const firstAfterLocale = restSegments[0];
+    const firstAfterStore = restSegments[0];
+    const isPublic = PUBLIC_ROUTES.some((r) => pathnameWithoutStore.startsWith(r));
+
+    // Signed in to an account of another website than the URL's (e.g. a shared link):
+    // let the customer switch account first (/select-website picks the matching account).
+    if (isAuthenticated && !isPublic && firstAfterStore !== "select-website") {
+        const sessionEntry = await resolveStore(String(token.storeCode || ""), cookieHeader);
+        if (sessionEntry && sessionEntry !== "unavailable"
+            && sessionEntry.websiteId != null && entry.websiteId != null
+            && sessionEntry.websiteId !== entry.websiteId) {
+            const switchUrl = request.nextUrl.clone();
+            switchUrl.pathname = `/${store}/select-website`;
+            switchUrl.search = "";
+            switchUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+            return withCookies(NextResponse.redirect(switchUrl));
+        }
+    }
 
     // ── 3b. Internal app routes (e.g. /login, /products, /cart) ─────────
     // These render directly without any URL resolution.
-    if (firstAfterLocale && isInternalAppRoute(firstAfterLocale)) {
-        const url = request.nextUrl.clone();
-        url.pathname = pathnameWithoutLocale;
-        const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-        setLocaleCookie(response);
-
-        if (PUBLIC_ROUTES.some((r) => pathnameWithoutLocale.startsWith(r))) {
-            return response;
-        }
-        const isAuthenticated = await checkAuth(request);
-        if (!isAuthenticated) {
-            const loginUrl = request.nextUrl.clone();
-            loginUrl.pathname = `/${locale}/login`;
-            loginUrl.search = "";
-            loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
-            return NextResponse.redirect(loginUrl);
-        }
-        return response;
+    if (firstAfterStore && isInternalAppRoute(firstAfterStore)) {
+        if (!isPublic && !isAuthenticated) return redirectToLogin();
+        return rewriteTo(pathnameWithoutStore);
     }
 
     // ── 3c. Magento SEO URL — resolve to category or CMS page ───────────
-    const slugPath = pathnameWithoutLocale.replace(/^\//, "");
-    const resolved = await resolveMagentoUrl(slugPath, toStoreCode(locale, request));
+    const slugPath = pathnameWithoutStore.replace(/^\//, "");
+    const resolvedUrl = await resolveMagentoUrl(slugPath, store);
 
-    if (resolved.kind === "category") {
-        const url = request.nextUrl.clone();
-        url.pathname = "/products";
-        url.searchParams.set("categoryId", resolved.categoryId);
-        const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-        setLocaleCookie(response);
-
+    if (resolvedUrl.kind === "category") {
         // Category pages are publicly accessible — no auth required.
-        // Authenticated users land here directly; unauthenticated users can browse freely.
-        // const isAuthenticated = await checkAuth(request);
-        // if (!isAuthenticated) {
-        //     const loginUrl = request.nextUrl.clone();
-        //     loginUrl.pathname = `/${locale}/login`;
-        //     loginUrl.search = "";
-        //     loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
-        //     console.log("[REDIRECT SOURCE: CATEGORY ROUTE]", { path: pathname, locale, isAuthenticated, callbackUrl: `${pathname}${request.nextUrl.search}` });
-        //     return NextResponse.redirect(loginUrl);
-        // }
-        return response;
+        return rewriteTo("/products", { categoryId: resolvedUrl.categoryId });
     }
 
-    if (resolved.kind === "cms") {
-        const url = request.nextUrl.clone();
-        url.pathname = resolved.nextjsPath;
-        const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-        setLocaleCookie(response);
-        return response;
+    if (resolvedUrl.kind === "cms") {
+        return rewriteTo(resolvedUrl.nextjsPath);
     }
 
     // ── 3d. Backend error — resolver unreachable/broken (NOT a missing URL) ──
     // Show a maintenance page with a 503 instead of a misleading 404, so this
     // genuine SEO URL isn't penalised when Magento recovers.
-    if (resolved.kind === "error") {
-        const url = request.nextUrl.clone();
-        url.pathname = "/maintenance";
-        url.search = "";
-        // Signal to RootLayout (server component) that this render is the
-        // maintenance fallback, so it bypasses the auth-gated ProtectedLayout —
-        // otherwise the client-side guard would redirect unauthenticated users
-        // to /login (the rewrite preserves the original, non-public URL).
-        requestHeaders.set("x-maintenance", "1");
-        const response = NextResponse.rewrite(url, {
-            request: { headers: requestHeaders },
-            status: 503,
-            headers: { "Retry-After": "120" },
-        });
-        setLocaleCookie(response);
-        return response;
+    if (resolvedUrl.kind === "error") {
+        return withCookies(maintenance(request, requestHeaders));
     }
 
     // ── 3e. Unknown — fall through to default Next.js routing (real 404) ─
+    return rewriteTo(pathnameWithoutStore);
+}
+
+/** Maintenance page (503) for a Magento outage. */
+function maintenance(request: NextRequest, requestHeaders: Headers): NextResponse {
     const url = request.nextUrl.clone();
-    url.pathname = pathnameWithoutLocale;
-    const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
-    setLocaleCookie(response);
-    return response;
+    url.pathname = "/maintenance";
+    url.search = "";
+    // Signal to RootLayout (server component) that this render is the
+    // maintenance fallback, so it bypasses the auth-gated ProtectedLayout —
+    // otherwise the client-side guard would redirect unauthenticated users
+    // to /login (the rewrite preserves the original, non-public URL).
+    requestHeaders.set("x-maintenance", "1");
+    return NextResponse.rewrite(url, {
+        request: { headers: requestHeaders },
+        status: 503,
+        headers: { "Retry-After": "120" },
+    });
+}
+
+/** Store code to prefix a URL without one: last store opened, else the language default. */
+async function fallbackStore(request: NextRequest): Promise<string> {
+    const cookieHeader = request.headers.get("cookie");
+    const last = request.cookies.get(LAST_STORE_COOKIE)?.value;
+    const lastEntry = await resolveStore(last, cookieHeader);
+    if (lastEntry && lastEntry !== "unavailable") return lastEntry.code;
+    const lang = request.cookies.get(LOCALE_COOKIE)?.value;
+    const langEntry = await resolveStore(lang, cookieHeader);
+    if (langEntry && langEntry !== "unavailable") return langEntry.code;
+    return DEFAULT_LOCALE;
 }
 
 // async function checkAuth(request: NextRequest): Promise<boolean> {
@@ -450,7 +451,8 @@ export async function middleware(request: NextRequest) {
 //     return true;
 // }
 
-async function checkAuth(request: NextRequest): Promise<boolean> {
+/** The signed-in session's JWT (Magento token still valid), or null. */
+async function getSessionToken(request: NextRequest): Promise<Record<string, any> | null> {
     try {
         const cookieNames = request.cookies.getAll().map(c => c.name);
 
@@ -464,7 +466,7 @@ async function checkAuth(request: NextRequest): Promise<boolean> {
         const hasSessionCookie = hasSecureCookie || hasPlainCookie;
 
         if (!hasSessionCookie) {
-            return false;
+            return null;
         }
 
         // Pass secureCookie that matches which cookie the browser actually sent.
@@ -475,19 +477,19 @@ async function checkAuth(request: NextRequest): Promise<boolean> {
             secureCookie: hasSecureCookie,
         });
 
-        if (!token?.accessToken) return false;
-        if (token.error === "MagentoTokenExpired") return false;
+        if (!token?.accessToken) return null;
+        if (token.error === "MagentoTokenExpired") return null;
 
         if (token.magentoTokenExp) {
             const now = Math.floor(Date.now() / 1000);
-            if (now >= Number(token.magentoTokenExp)) return false;
+            if (now >= Number(token.magentoTokenExp)) return null;
         }
 
-        return true;
+        return token as Record<string, any>;
 
     } catch (err) {
-        console.error("[checkAuth] EXCEPTION:", err);
-        return false;
+        console.error("[getSessionToken] EXCEPTION:", err);
+        return null;
     }
 }
 

@@ -1,9 +1,10 @@
+import { getClientLang, getClientStoreCode, storePath } from "@/lib/store/client-store";
+import { STORE_HEADER } from "@/lib/store/website";
 /**
  * Detect the current locale from the browser URL path.
  */
 export function getCurrentLocale(): string {
-  if (typeof window === "undefined") return "en";
-  return window.location.pathname.startsWith("/ar") ? "ar" : "en";
+  return getClientLang();
 }
 
 /**
@@ -18,6 +19,7 @@ export function apiHeaders(token?: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "x-locale": getCurrentLocale(),
+    [STORE_HEADER]: getClientStoreCode(),
   };
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
@@ -29,10 +31,9 @@ export function apiHeaders(token?: string | null): Record<string, string> {
  * Builds a locale-prefixed /login URL with callbackUrl preserving current path + query params.
  */
 export function getLoginUrl(): string {
-  if (typeof window === "undefined") return "/en/login";
-  const locale = getCurrentLocale();
+  if (typeof window === "undefined") return storePath("/login");
   const currentPath = window.location.pathname + window.location.search;
-  return `/${locale}/login?callbackUrl=${encodeURIComponent(currentPath)}`;
+  return `${storePath("/login")}?callbackUrl=${encodeURIComponent(currentPath)}`;
 }
 
 /**

@@ -29,7 +29,7 @@ type Props = {
     onSelect: (account: SiteLoginAccount) => void;
     /** account_id currently being opened — shows a spinner and disables the grid. */
     busyAccountId?: number | null;
-    /** account_id to mark as "Current" (e.g. the selected_store website). */
+    /** account_id to mark as "Current" (e.g. the website of the current URL). */
     currentAccountId?: number | null;
     onUseAnotherAccount?: () => void;
     loading?: boolean;
@@ -45,10 +45,11 @@ export default function WebsiteChooser({
     loading = false,
 }: Props) {
     const text = TEXT[lang];
+    const isAr = lang === "ar";
     const busy = busyAccountId !== null;
 
     return (
-        <div dir={lang === "ar" ? "rtl" : "ltr"} className="flex-1 w-full bg-canvas font-rubik">
+        <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="flex-1 w-full bg-canvas font-rubik">
             <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center">
                 <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
 
@@ -81,7 +82,7 @@ export default function WebsiteChooser({
                                             ${busy && !isBusy ? "opacity-50" : ""}`}
                                     >
                                         {isCurrent && (
-                                            <span className="absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
+                                            <span className={`absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 font-bold text-black ${isAr ? "text-xs" : "text-[10px] uppercase tracking-wider"}`}>
                                                 {text.current}
                                             </span>
                                         )}

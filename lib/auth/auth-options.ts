@@ -53,10 +53,12 @@ export const authOptions: NextAuthOptions = {
                 // Forward browser cookies (especially cf_clearance) so Cloudflare WAF
                 // treats server-side Magento requests as coming from a verified browser.
                 const browserCookies = (req as any)?.headers?.cookie || "";
-                // Store view of the selected website for this language (from the
-                // `selected_store` cookie, filled from the Site Login API). Customers are
-                // scoped per website, so the wrong store view rejects valid credentials.
-                const storeCode = toStoreCode(locale, browserCookies);
+                // Store view of the website the customer logs in to: the store code sent
+                // by the login page, else the first segment of the login page URL
+                // (Referer, e.g. /roya_en/login). Customers are scoped per website, so the
+                // wrong store view rejects valid credentials.
+                const sentStore = String((credentials as any).store_code || "");
+                const storeCode = /^[a-z0-9_]+$/i.test(sentStore) ? sentStore : toStoreCode(locale, req as any);
 
                 // ── Site Login step 2 → kleverSiteLoginSelect(login_key, account_id) ──
                 // The login page already verified email/password or mobile/OTP
@@ -156,7 +158,8 @@ export const authOptions: NextAuthOptions = {
                             email: (credentials as any).email || "",
                             name: displayName,
                             token: String(token).trim(),
-                        };
+                            storeCode,
+                        } as any;
                     } catch (error) {
                         console.error("Auth (GraphQL) error:", error);
                         return null;
@@ -204,7 +207,8 @@ export const authOptions: NextAuthOptions = {
                             email: (credentials as any).email || "",
                             name: (credentials as any).email || (credentials as any).mobile,
                             token: String(token).trim(),
-                        };
+                            storeCode,
+                        } as any;
                     }
                     return null;
                 } catch (error) {

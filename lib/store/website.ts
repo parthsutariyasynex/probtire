@@ -1,85 +1,86 @@
-// ─── Selected website → Magento store view code (fully dynamic) ─────────────
-// Websites and their store view codes come from the Klever_SiteLogin API
-// (kleverSiteLoginVerify / kleverSiteLoginAccounts / kleverSiteLoginWebsites).
-// Nothing about the websites (names, codes, prefixes) is hardcoded here.
+// ─── Store view code from the URL (fully dynamic) ───────────────────────────
+// The first path segment of every page URL is Magento's own store view code, exactly
+// as Magento puts it in its storefront URLs ("Add Store Code to URLs"):
+//     /roya_en/all-tyres/car-tyres.html   /roya_ar/cart   /en/login
+// Websites and their store codes come from the Klever_SiteLogin API (see
+// store-registry.ts) — nothing about the websites is hardcoded here.
 //
-// When the customer opens a website, the store view code of that website for every
-// UI language is saved in the `selected_store` cookie, e.g.
-//     selected_store = "en=roya_en&ar=roya_ar"
-// Every backend call then picks the code for the current UI language (NEXT_LOCALE).
-// No cookie → the plain language code (Magento's default store view for it).
+// Pages: middleware reads the code from the URL and passes it on as the `x-store`
+// request header. API routes: the browser sends `x-store` (lib/api/api-client) and,
+// for every same-origin fetch, the page URL as `Referer` — so the Store header always
+// follows the URL of the tab that made the call. No cookie decides the website.
 //
 // Edge-safe: no `next/headers` import, so it can be used from middleware.
 
 import { locales, type Locale } from "@/lib/i18n/config";
 
-export const SELECTED_WEBSITE_COOKIE = "selected_store";
-export const SELECTED_WEBSITE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+/** Header the middleware / browser use to pass the URL's store code to the server. */
+export const STORE_HEADER = "x-store";
 
-/** Store view code per UI language, as saved in the cookie. */
+/** Legacy cookie that used to hold the chosen website (no longer read; cleared on login/switch). */
+export const SELECTED_WEBSITE_COOKIE = "selected_store";
+
+/** Store view code per UI language (one website). */
 export type StoreCodes = Partial<Record<Locale, string>>;
 
-const STORE_CODE_RE = /^[a-z0-9_]+$/i;
+export const STORE_CODE_RE = /^[a-z0-9_]+$/i;
 
 function isLocale(value: unknown): value is Locale {
     return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
 
-/** Serialize store codes for the cookie value (invalid codes are dropped). */
-export function serializeStoreCodes(codes: StoreCodes): string {
-    const params = new URLSearchParams();
-    for (const lang of locales) {
-        const code = codes[lang];
-        if (code && STORE_CODE_RE.test(code)) params.set(lang, code);
+/** First path segment of a path or absolute URL, if it is a well-formed store code. */
+export function storeCodeFromPath(pathOrUrl: string | null | undefined): string | null {
+    if (!pathOrUrl) return null;
+    let path = pathOrUrl;
+    if (/^https?:\/\//i.test(path)) {
+        try { path = new URL(path).pathname; } catch { return null; }
     }
-    return params.toString();
+    const first = path.split(/[?#]/)[0].split("/").filter(Boolean)[0] || "";
+    return STORE_CODE_RE.test(first) ? first : null;
 }
 
-/** Parse the cookie value back into store codes (unknown/old formats → {}). */
-export function parseStoreCodes(value: string | null | undefined): StoreCodes {
-    const codes: StoreCodes = {};
-    if (!value || !value.includes("=")) return codes;
-    const params = new URLSearchParams(value);
-    for (const lang of locales) {
-        const code = params.get(lang);
-        if (code && STORE_CODE_RE.test(code)) codes[lang] = code;
-    }
-    return codes;
-}
+type HeaderSource = { headers?: Headers | Record<string, any> | null } | null | undefined;
 
-/** Read the saved store codes from a raw `Cookie` header value. */
-export function getStoreCodesFromCookieHeader(cookieHeader: string | null | undefined): StoreCodes {
-    const match = (cookieHeader || "").match(new RegExp(`(?:^|;\\s*)${SELECTED_WEBSITE_COOKIE}=([^;]+)`));
-    if (!match) return {};
-    try {
-        return parseStoreCodes(decodeURIComponent(match[1]));
-    } catch {
-        return {};
-    }
+function readHeader(source: HeaderSource, name: string): string | null {
+    const h: any = source?.headers;
+    if (!h) return null;
+    const v = typeof h.get === "function" ? h.get(name) : (h[name] ?? h[name.toLowerCase()]);
+    return Array.isArray(v) ? v[0] ?? null : v ?? null;
 }
 
 /**
- * Magento store view code for a UI language + the selected website.
+ * Store view code of a request, taken from the URL of the page that made it:
+ *   1. `x-store` header (set by middleware for pages, by the API client for fetches)
+ *   2. `Referer` — the page URL, whose first segment is the store code
+ * In the browser (no request), the current page URL.
+ */
+export function storeCodeFromSource(source: Request | HeaderSource | string | null | undefined): string | null {
+    if (source == null || typeof source === "string") {
+        return typeof window !== "undefined" ? storeCodeFromPath(window.location.pathname) : null;
+    }
+    const header = readHeader(source as HeaderSource, STORE_HEADER);
+    if (header && STORE_CODE_RE.test(header)) return header;
+    return storeCodeFromPath(readHeader(source as HeaderSource, "referer"));
+}
+
+/**
+ * Magento store view code for a request / the current page.
  *
- *   toStoreCode("ar", request)        → "roya_ar"  (cookie: en=roya_en&ar=roya_ar)
- *   toStoreCode("ar", cookieHeader)   → same, from a raw Cookie header string
- *   toStoreCode("en", null)           → "en"       (no website chosen)
+ *   toStoreCode("en", request)   → "roya_en"  (page URL /roya_en/…)
+ *   toStoreCode("ar", undefined) → in the browser: first segment of the page URL
+ *   toStoreCode("en", null)      → "en"       (server, no URL to read)
  *
  * A value that is already a store code (not a UI language) is returned as-is,
  * so it is safe to wrap any existing `Store` value.
  */
 export function toStoreCode(
     locale: string | null | undefined,
-    source: Request | string | null | undefined,
+    source?: Request | HeaderSource | string | null,
 ): string {
     if (locale && !isLocale(locale) && STORE_CODE_RE.test(locale)) return locale;
     const lang: Locale = isLocale(locale) ? locale : locales[0];
-
-    const cookieHeader = typeof source === "string" ? source : source?.headers.get("cookie");
-    const codes = getStoreCodesFromCookieHeader(cookieHeader);
-    // Right website beats right language: if this language's code is missing, keep
-    // the chosen website's other store view rather than falling back to the default site.
-    return codes[lang] || Object.values(codes)[0] || lang;
+    return storeCodeFromSource(source) || lang;
 }
 
 /** Shortcut: full store code for an incoming request + its language. */
@@ -87,20 +88,24 @@ export function getStoreCodeFromRequest(request: Request, locale: string): strin
     return toStoreCode(locale, request);
 }
 
+/** Replace (or add) the store code segment of an app path: ("/en/cart", "roya_ar") → "/roya_ar/cart". */
+export function withStoreCode(path: string, store: string, currentStore?: string | null): string {
+    const [pathname, ...rest] = (path || "/").split(/(?=[?#])/);
+    const segs = pathname.split("/").filter(Boolean);
+    const first = segs[0] || "";
+    if (first && (first === currentStore || first === store || isLocale(first))) segs.shift();
+    return `/${[store, ...segs].join("/")}${pathname.endsWith("/") && segs.length ? "/" : ""}${rest.join("")}`;
+}
+
 /**
- * Turn a Magento storefront URL into an app path for the current UI language.
+ * Turn a Magento storefront URL into an app path, keeping Magento's store code.
  *
- * Magento puts the store view code in the URL path when "Add Store Code to URLs"
- * is on, e.g. Roya: https://pro.btire.com/roya_en/all-tyres/car-tyres.html.
- * The app's first path segment is the UI language, and Magento's urlResolver only
- * knows the path without the store code, so `/roya_en/…` must become `/en/…`.
+ * Magento puts the store view code in the URL path ("Add Store Code to URLs"), e.g.
+ * https://pro.btire.com/roya_en/all-tyres/car-tyres.html. The app uses the very same
+ * path, so only the host is dropped. A URL without the store code gets it added.
  *
- * Only the exact store code that was sent in the Store header is replaced — no
- * website names or codes are assumed. A store code equal to the language (e.g.
- * `en`) is already a valid app path and is left as-is.
- *
- *   magentoUrlToAppPath("https://x/roya_en/all-tyres/a.html", "roya_en", "en") → "/en/all-tyres/a.html"
- *   magentoUrlToAppPath("https://x/en/all-tyres/a.html",      "en",      "en") → "/en/all-tyres/a.html"
+ *   magentoUrlToAppPath("https://x/roya_en/all-tyres/a.html", "roya_en", "en") → "/roya_en/all-tyres/a.html"
+ *   magentoUrlToAppPath("https://x/all-tyres/a.html",         "roya_en", "en") → "/roya_en/all-tyres/a.html"
  */
 export function magentoUrlToAppPath(
     url: string | null | undefined,
@@ -117,9 +122,8 @@ export function magentoUrlToAppPath(
     } catch { /* already a relative path */ }
 
     const lang: Locale = isLocale(locale) ? locale : locales[0];
+    const code = store && STORE_CODE_RE.test(store) ? store : lang;
     const segments = pathname.split("/");
-    if (store && segments[1] === store && store !== lang) {
-        segments[1] = lang;
-    }
-    return (segments.join("/") || "#") + search;
+    if (segments[1] !== code) segments.splice(1, 0, code);
+    return (segments.join("/").replace(/\/{2,}/g, "/") || "#") + search;
 }

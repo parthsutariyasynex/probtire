@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 import { useTranslation } from "@/hooks/useTranslation";
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
@@ -120,7 +121,7 @@ export default function DashboardPage() {
             params.set("searchYear", String(searchYear));
         }
         fetch(`/api/kleverapi/dashboard?${params.toString()}`, {
-            headers: { Authorization: `Bearer ${token}`, "x-locale": window.location.pathname.startsWith("/ar") ? "ar" : "en" },
+            headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLang() },
         })
             .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
             .then((d: MagentoDashboardCompare) => {

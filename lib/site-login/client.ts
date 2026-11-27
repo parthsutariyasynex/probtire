@@ -1,35 +1,37 @@
 "use client";
-// Client helper: remember the chosen website's store view codes in the cookie.
-import { SELECTED_WEBSITE_COOKIE, SELECTED_WEBSITE_MAX_AGE, serializeStoreCodes, type StoreCodes } from "@/lib/store/website";
+// Client helper: the store view code to open for a chosen website.
+// The website lives in the URL (/roya_en/…) — nothing is saved in a cookie.
+import { SELECTED_WEBSITE_COOKIE, STORE_CODE_RE } from "@/lib/store/website";
 import type { Locale } from "@/lib/i18n/config";
 
 /**
- * Save the store view codes of `websiteId` for every UI language, looked up from
- * kleverSiteLoginWebsites. If that lookup fails, `knownStoreCode` (from the
- * account the API just returned) is saved for the current language.
+ * Store view code of `websiteId` for `lang`, looked up from kleverSiteLoginWebsites.
+ * If that lookup fails, `knownStoreCode` (from the account the API just returned) is
+ * used, then the plain language code. Also drops the previous website's browser caches.
  */
 export async function rememberWebsite(
     websiteId: number | null | undefined,
     knownStoreCode: string | null | undefined,
     lang: Locale,
-): Promise<void> {
-    let codes: StoreCodes = knownStoreCode ? { [lang]: knownStoreCode } : {};
+): Promise<string> {
+    let code = "";
     if (websiteId != null) {
         try {
-            const res = await fetch("/api/kleverapi/site-login/websites", { cache: "no-store" });
+            const res = await fetch(`/api/kleverapi/site-login/websites?lang=${lang}`, { cache: "no-store" });
             const data = await res.json();
             const site = (data?.websites || []).find((w: any) => w.website_id === websiteId);
-            if (site?.store_codes) codes = { ...site.store_codes, ...codes };
-        } catch { /* keep knownStoreCode */ }
+            code = site?.store_codes?.[lang] || "";
+        } catch { /* use knownStoreCode */ }
     }
-    const value = serializeStoreCodes(codes);
+    if (!STORE_CODE_RE.test(code)) code = knownStoreCode && STORE_CODE_RE.test(knownStoreCode) ? knownStoreCode : lang;
+
     forgetWebsiteCaches();
-    document.cookie = value
-        ? `${SELECTED_WEBSITE_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=${SELECTED_WEBSITE_MAX_AGE}; samesite=lax`
-        : `${SELECTED_WEBSITE_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    // The website used to be kept in this cookie — the URL decides now.
+    document.cookie = `${SELECTED_WEBSITE_COOKIE}=; path=/; max-age=0; samesite=lax`;
     if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("website-changed"));
     }
+    return code;
 }
 
 /**

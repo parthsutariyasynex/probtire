@@ -35,6 +35,12 @@ export interface MagentoOrderViewExtras {
     order_info: MagentoOrderInfo | null;
     /** Magento's "Order Check" (confirm order) form — present only when Magento offers it to this login. */
     order_check: MagentoOrderCheck | null;
+    /**
+     * Row codes of the totals Magento's order page shows under the items, in its order
+     * (its <tfoot> row classes, e.g. ["subtotal", "grand_total", "totals-tax"]). A row Magento
+     * leaves out (e.g. "shipping" on an order without shipping) is not in the list. null when unread.
+     */
+    totals_rows: string[] | null;
 }
 
 /** Texts of Magento's "Order Check" form (#confirm-order-form), as Magento renders them. */
@@ -183,6 +189,16 @@ async function openSession(store: string, authHeader: string): Promise<Session |
     return { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "), base, expires: Date.now() + SESSION_TTL_MS };
 }
 
+/** Totals rows under Magento's order items table: the class of each <tr> in its first <tfoot>. */
+function parseTotalsRows(html: string): string[] | null {
+    const foot = html.match(/<tfoot[^>]*>([\s\S]*?)<\/tfoot>/)?.[1];
+    if (!foot) return null;
+    const rows = [...foot.matchAll(/<tr[^>]*\sclass="([^"]*)"/g)]
+        .map((m) => m[1].trim().split(/\s+/)[0])
+        .filter(Boolean);
+    return rows.length > 0 ? rows : null;
+}
+
 function parseOrderView(html: string): MagentoOrderViewExtras {
     const block = (id: string): MagentoLabeledValue | null => {
         const m = html.match(new RegExp(`<div id="${id}">\\s*<strong>([\\s\\S]*?)</strong>\\s*<span[^>]*>([\\s\\S]*?)</span>`));
@@ -198,6 +214,7 @@ function parseOrderView(html: string): MagentoOrderViewExtras {
         delivery_comment: block("delivery-comment"),
         order_comment: comment ? { label: decodeHtml(comment[1]), value: decodeHtml(comment[2]) } : null,
         order_info: parseOrderInfo(html),
+        totals_rows: parseTotalsRows(html),
         order_check: parseOrderCheck(html),
     };
 }

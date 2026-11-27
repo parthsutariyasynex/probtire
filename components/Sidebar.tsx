@@ -151,6 +151,7 @@ import { signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { stripLocaleFromPath, useStoreCode } from "@/lib/i18n/client";
 import { api } from "@/lib/api/api-client";
 import { SidebarSkeleton } from "@/components/skeletons";
 
@@ -216,8 +217,8 @@ function salesPersonPage(item: { code?: string; url?: string }) {
 }
 const routeFor = (item: { code: string; url?: string }) => SIDEBAR_ROUTES[item.code] ?? salesPersonPage(item)?.route ?? null;
 
-// Strip a leading /en or /ar locale segment + trailing slash for route comparison.
-const stripLocale = (p: string): string => (p.replace(/^\/(en|ar)(?=\/|$)/, "").replace(/\/$/, "") || "/");
+// Strip the leading store-code segment (/roya_en, /en …) + trailing slash for route comparison.
+const stripLocale = (p: string, store?: string): string => (stripLocaleFromPath(p, store).replace(/\/$/, "") || "/");
 
 // Maps API item code → local translation key so labels render in the active locale
 // regardless of whether Magento has store-view translations configured.
@@ -241,6 +242,7 @@ const Sidebar = () => {
     const pathname = usePathname();
     const { t, locale } = useTranslation();
     const lp = useLocalePath();
+    const storeCode = useStoreCode();
     const [sidebarData, setSidebarData] = useState<SidebarResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -325,7 +327,7 @@ const Sidebar = () => {
     // Determine the active item by matching the current (locale-stripped) path against each
     // item's mapped route list — exact match wins, else the longest prefix match (so overlapping
     // paths like /customer/address vs /customer/address-book don't both light up).
-    const normalizedPathname = stripLocale(pathname);
+    const normalizedPathname = stripLocale(pathname, storeCode);
     let activeCode = "";
     let bestMatchLength = -1;
 
@@ -338,7 +340,7 @@ const Sidebar = () => {
         if (!routes) {
             let pathOnly = item.url || "#";
             try { pathOnly = pathOnly.startsWith("http") ? new URL(pathOnly).pathname : pathOnly.split("?")[0].split("#")[0]; } catch { }
-            routes = [stripLocale(pathOnly)];
+            routes = [stripLocale(pathOnly, storeCode)];
         }
 
         for (const r of routes) {

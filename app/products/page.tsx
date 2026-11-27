@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import { Suspense, useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { ShoppingCart, X, Star, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChevronsUpDown, AlertTriangle, Info, Check, Filter, Search, Image as ImageIcon } from "lucide-react";
@@ -290,7 +291,7 @@ export default function ProductsPage() {
     // For Magento SEO URLs (/en/all-tyres/car-tyres.html), middleware injects it on
     // every navigation, so we must not duplicate it in the visible browser URL.
     const path = typeof window !== "undefined" ? window.location.pathname : "";
-    const isMagentoSeoUrl = !/^\/(en|ar)\/products(\/|$)?/.test(path);
+    const isMagentoSeoUrl = !/^\/[^/]+\/products(\/|$)?/.test(path);
 
     const browserHasCategoryId = (() => {
       if (typeof window === "undefined") return false;
@@ -408,12 +409,7 @@ export default function ProductsPage() {
         setError("");
         const token = authToken;
         if (!token) return;
-        let fetchLocale = "en";
-        if (window.location.pathname.startsWith("/ar")) fetchLocale = "ar";
-        else {
-          const cookieMatch = document.cookie.match(/NEXT_LOCALE=([^;]+)/);
-          if (cookieMatch?.[1] === "ar") fetchLocale = "ar";
-        }
+        const fetchLocale = getClientLang();
         const headers: HeadersInit = { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "x-locale": fetchLocale };
         const queryString = formatMagentoQueryParams(JSON.parse(debouncedFiltersKey), currentPage, sortBy);
         const url = `/api/category-products?${queryString}&categoryId=${categoryId}&pageSize=${PAGE_SIZE}&lang=${fetchLocale}`;
@@ -501,6 +497,34 @@ export default function ProductsPage() {
     if (nextFilters[code].length === 0) delete nextFilters[code];
     const nextLabels = { ...selectedFilterLabels };
     if (nextLabels[code]) { nextLabels[code] = nextLabels[code].filter(l => l.value !== value); if (nextLabels[code].length === 0) delete nextLabels[code]; }
+    setSelectedFilters(nextFilters);
+    setSelectedFilterLabels(nextLabels);
+    setCurrentPage(1);
+  };
+
+  // Active filter chips — width / height / rim from the size search show as ONE chip
+  // in Magento's size format ("215/65 R16", "195 R14" when there is no height).
+  const SIZE_CODES = ["width", "height", "rim"];
+  const filterChips = useMemo(() => {
+    const first = (code: string) => selectedFilterLabels[code]?.[0]?.label || "";
+    const w = first("width"), h = first("height"), r = first("rim");
+    const chips: { key: string; label: string; remove: () => void }[] = [];
+    if (w || h || r) {
+      const label = [[w, h].filter(Boolean).join("/"), r ? `R${r}` : ""].filter(Boolean).join(" ");
+      chips.push({ key: "size", label, remove: () => removeSizeFilter() });
+    }
+    Object.entries(selectedFilterLabels).forEach(([code, items]) => {
+      if (SIZE_CODES.includes(code)) return;
+      items.forEach((item) => chips.push({ key: `${code}-${item.value}`, label: item.label, remove: () => removeSpecificFilter(code, item.value) }));
+    });
+    return chips;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedFilterLabels, selectedFilters]);
+
+  const removeSizeFilter = () => {
+    const nextFilters = { ...selectedFilters };
+    const nextLabels = { ...selectedFilterLabels };
+    SIZE_CODES.forEach((c) => { delete nextFilters[c]; delete nextLabels[c]; });
     setSelectedFilters(nextFilters);
     setSelectedFilterLabels(nextLabels);
     setCurrentPage(1);
@@ -898,11 +922,11 @@ export default function ProductsPage() {
               {/* Active filter chips */}
               {Object.keys(selectedFilterLabels).length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar-hide py-1">
-                  {Object.entries(selectedFilterLabels).flatMap(([code, items]) => items.map((item) => (
-                    <div key={`${code}-${item.value}`} className="flex items-center gap-1 bg-gray-100 px-2.5 py-1 rounded-full text-caption font-bold text-gray-700 whitespace-nowrap flex-shrink-0">
-                      {item.label} <button onClick={() => removeSpecificFilter(code, item.value)} className="text-gray-400"><X size={12} /></button>
+                  {filterChips.map((chip) => (
+                    <div key={chip.key} className="flex items-center gap-1 bg-gray-100 px-2.5 py-1 rounded-full text-caption font-bold text-gray-700 whitespace-nowrap flex-shrink-0">
+                      <span dir="ltr">{chip.label}</span> <button onClick={chip.remove} className="text-gray-400"><X size={12} /></button>
                     </div>
-                  )))}
+                  ))}
                   <button onClick={clearAllFilters} className="text-caption font-black text-red-500 uppercase whitespace-nowrap flex-shrink-0 px-2">{t("m.clear-all")}</button>
                 </div>
               )}
@@ -937,11 +961,11 @@ export default function ProductsPage() {
                         {t("sidebar.favoriteProducts")} <button onClick={() => setIsFavorite(false)} className="hover:text-red-700"><X size={14} /></button>
                       </div>
                     )}
-                    {Object.entries(selectedFilterLabels).flatMap(([code, items]) => items.map((item) => (
-                      <div key={`${code}-${item.value}`} className="flex items-center gap-1 bg-white border border-gray-200 px-4 py-2 rounded-full text-body-sm font-bold text-gray-700 shadow-sm whitespace-nowrap flex-shrink-0">
-                        {item.label} <button onClick={() => removeSpecificFilter(code, item.value)} className="hover:text-red-500 text-gray-400"><X size={14} strokeWidth={2.5} /></button>
+                    {filterChips.map((chip) => (
+                      <div key={chip.key} className="flex items-center gap-1 bg-white border border-gray-200 px-4 py-2 rounded-full text-body-sm font-bold text-gray-700 shadow-sm whitespace-nowrap flex-shrink-0">
+                        <span dir="ltr">{chip.label}</span> <button onClick={chip.remove} className="hover:text-red-500 text-gray-400"><X size={14} strokeWidth={2.5} /></button>
                       </div>
-                    )))}
+                    ))}
                   </div>
                   {Object.keys(selectedFilters).length > 0 && (
                     <button onClick={clearAllFilters} className="text-caption font-black text-red-500 uppercase flex items-center gap-1.5 bg-red-50 px-2.5 py-1 rounded-full flex-shrink-0"><X size={12} strokeWidth={3} /> {t("m.clear")}</button>

@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 
@@ -11,7 +12,7 @@ import Sidebar from "@/components/Sidebar";
 import Filters from "@/components/Filters";
 import OrdersTable, { Order, OrdersTableLayout } from "@/components/OrdersTable";
 import Pagination from "@/components/Pagination";
-import { MyOrdersSkeleton, SidebarSkeleton, OrdersTableSkeleton } from "@/components/skeletons";
+import { MyOrdersSkeleton, SidebarSkeleton, OrdersTableSkeleton, FiltersBarSkeleton } from "@/components/skeletons";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { toast } from "react-hot-toast";
 
@@ -123,7 +124,7 @@ function MyOrdersPageContent() {
         setLayoutSettled(false);
         setLayoutError(null);
         fetch("/api/kleverapi/my-orders/layout", {
-            headers: { Authorization: `Bearer ${authToken}`, "x-locale": window.location.pathname.startsWith("/ar") ? "ar" : "en" },
+            headers: { Authorization: `Bearer ${authToken}`, "x-locale": getClientLang() },
         })
             .then(async (r) => {
                 const d = await r.json().catch(() => null);
@@ -193,7 +194,7 @@ function MyOrdersPageContent() {
         try {
             // Fetch a large enough page size to get all orders for counts
             const res = await fetch(`/api/kleverapi/my-orders?pageSize=1000&currentPage=1`, {
-                headers: { Authorization: `Bearer ${token}`, "x-locale": typeof window !== "undefined" && window.location.pathname.startsWith("/ar") ? "ar" : "en" },
+                headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLang() },
             });
             const data = await res.json();
             if (res.ok) {
@@ -224,7 +225,7 @@ function MyOrdersPageContent() {
             if (company && company !== "All") params.append("companyCode", company);
 
             const res = await fetch(`/api/kleverapi/my-orders?${params.toString()}`, {
-                headers: { Authorization: `Bearer ${token}`, "x-locale": window.location.pathname.startsWith("/ar") ? "ar" : "en" },
+                headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLang() },
                 cache: "no-store",
             });
 
@@ -318,7 +319,7 @@ function MyOrdersPageContent() {
             const res = await fetch(`/api/kleverapi/order/${entityId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
-                    "x-locale": window.location.pathname.startsWith("/ar") ? "ar" : "en",
+                    "x-locale": getClientLang(),
                 },
             });
             if (res.status === 403) {
@@ -457,6 +458,9 @@ function MyOrdersPageContent() {
                             )}
                         </button>
                     </div>
+
+                    {/* Filter box placeholder until Magento's filter layout arrives (no pop-in) */}
+                    {!tableLayout && !layoutError && <FiltersBarSkeleton />}
 
                     {tableLayout?.filters && (
                         <Filters

@@ -1,24 +1,21 @@
 import { getSession } from "next-auth/react";
-import { LOCALE_COOKIE } from "@/lib/i18n/config";
+import { getClientLang, getClientStoreCode } from "@/lib/store/client-store";
+import { STORE_HEADER } from "@/lib/store/website";
 
 const BASE_URL = "/api";
 const MAX_AUTH_RETRIES = 3;
 const AUTH_RETRY_DELAY = 800;
 
 /**
- * Read the current locale — checks URL first (most up-to-date during switch),
- * then falls back to cookie.
+ * UI language of the current page — the language of the URL's store code
+ * (/roya_ar/… → "ar"), as resolved by the server.
  */
 export function getClientLocale(): string {
-    if (typeof window === "undefined") return "en";
-    // URL is the source of truth (cookie may lag behind during language switch)
-    const pathSegments = window.location.pathname.split("/").filter(Boolean);
-    if (pathSegments[0] === "ar") return "ar";
-    if (pathSegments[0] === "en") return "en";
-    // Fallback to cookie
-    const match = document.cookie.match(new RegExp(`${LOCALE_COOKIE}=([^;]+)`));
-    return match?.[1] || "en";
+    return getClientLang();
 }
+
+/** Magento store view code of the current page (first segment of its URL). */
+export { getClientStoreCode };
 
 /**
  * Get auth token — tries NextAuth session first, falls back to localStorage.
@@ -105,8 +102,9 @@ async function apiClient(
         ...customConfig,
         headers: {
             ...(!isFormData && { "Content-Type": "application/json" }),
-            // Pass the current locale to API routes via a custom header
+            // Pass the current locale + the URL's store code to API routes
             "x-locale": getClientLocale(),
+            [STORE_HEADER]: getClientStoreCode(),
             ...headers,
         },
     };

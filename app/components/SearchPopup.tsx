@@ -6,6 +6,7 @@ import { Search, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useRouter } from "next/navigation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { getClientStoreCode } from "@/lib/store/client-store";
 
 interface SearchPopupProps {
     isOpen: boolean;
@@ -73,10 +74,10 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
         if (!isOpen) setQuery("");
     }, [isOpen]);
 
-    // Load Magento's tyre-size list once per website + language (store cookie / locale decide it)
+    // Load Magento's tyre-size list once per website + language (the URL's store code decides it)
     React.useEffect(() => {
         if (!isOpen) return;
-        const key = `${locale}|${typeof document !== "undefined" ? document.cookie.match(/selected_store=([^;]*)/)?.[1] ?? "" : ""}`;
+        const key = `${locale}|${getClientStoreCode()}`;
         if (loadedFor === key && magento) return;
         let cancelled = false;
         setIsLoading(true);

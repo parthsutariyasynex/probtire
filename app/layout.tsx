@@ -56,11 +56,14 @@ export default async function RootLayout({
 
   const locale = localeValue as Locale;
   const dir = localeDirection[locale];
+  // Magento store view code from the URL's first segment (set by middleware).
+  const headerStore = headerList.get("x-store");
+  const store = headerStore && /^[a-z0-9_]+$/i.test(headerStore) ? headerStore : locale;
 
   return (
     <html lang={locale} dir={dir}>
       <body className={`${rubik.variable} font-rubik`}>
-        <LocaleProvider initialLocale={locale}>
+        <LocaleProvider initialLocale={locale} initialStore={store}>
           <TranslationWrapper>
             <ReduxProvider>
               <NextAuthProvider>

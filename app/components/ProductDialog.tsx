@@ -11,7 +11,8 @@ interface ProductDialogProps {
 }
 
 export default function ProductDialog({ product, isOpen, onClose }: ProductDialogProps) {
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl: isRtlContext, locale } = useTranslation();
+  const isRtl = isRtlContext || locale === "ar" || (typeof document !== "undefined" && (document.documentElement.dir === "rtl" || document.documentElement.lang === "ar"));
   const p = (product || {}) as any;
 
   const getAttr = (code: string) => {
@@ -55,9 +56,14 @@ export default function ProductDialog({ product, isOpen, onClose }: ProductDialo
     <Drawer isOpen={isOpen} onClose={onClose}>
       <div className="flex flex-col h-full bg-white" dir={isRtl ? "rtl" : "ltr"}>
         {/* Yellow Header */}
-        <div className="bg-brand-yellow px-4 md:px-8 py-4 md:py-6 flex items-center justify-center relative flex-shrink-0">
-          <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center tracking-tight">
-            <span dir="ltr">{p.tyre_size || ""}</span> {p.pattern || p.name ? ` - ${p.pattern || p.name}` : ""}
+        <div
+          className={`bg-brand-yellow min-h-[56px] py-2 flex items-center relative flex-shrink-0 ${
+            isRtl ? "justify-start pr-4 pl-12 text-right" : "justify-start pl-4 pr-12 text-left"
+          }`}
+        >
+          {/* Tyre size and pattern: wrapped in dir="ltr" to maintain number format, positioned on start edge */}
+          <h2 className="text-body-lg md:text-h4 font-bold text-black tracking-tight break-words">
+            <span dir="ltr">{[p.tyre_size, p.pattern || p.name].filter(Boolean).join(" - ")}</span>
           </h2>
         </div>
 
@@ -72,8 +78,9 @@ export default function ProductDialog({ product, isOpen, onClose }: ProductDialo
                 <span className="text-body-sm md:text-body-lg font-bold text-gray-800 flex-shrink-0">
                   {row.label}
                 </span>
-                <span className="text-body-sm md:text-body-lg font-normal text-black ltr:text-right rtl:text-left truncate">
-                  {row.value || "-"}
+                <span className="text-body-sm md:text-body-lg font-normal text-black text-end truncate min-w-0">
+                  {/* bdi: sizes/codes like "275/50 R20 109W" keep their order inside Arabic rows */}
+                  <bdi>{row.value || "-"}</bdi>
                 </span>
               </div>
             ))}

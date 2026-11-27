@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown, RotateCcw, Search, X } from "lucide-react";
 import { api } from "@/lib/api/api-client";
 import { useTranslation } from "@/hooks/useTranslation";
+import { getClientStoreCode } from "@/lib/store/client-store";
 
 interface Option {
     value: string;
@@ -207,8 +208,50 @@ const Skeleton = ({ className }: { className?: string }) => (
     <div className={`animate-pulse bg-gray-200 rounded ${className}`}></div>
 );
 
+/** One size from Magento's own size list for the store (see getMagentoTyreSizeSearch). */
+type MagentoSize = { width: string; height: string; rim: string };
+
+const NONE = "None";
+const NONE_OPTION: Option = { value: NONE, label: NONE };
+
+/** Magento-style order: numbers ascending, then text, "None" last. */
+const sortOptions = (list: Option[]): Option[] =>
+    [...list].sort((a, b) => {
+        if (a.value === NONE) return 1;
+        if (b.value === NONE) return -1;
+        const na = parseFloat(a.value), nb = parseFloat(b.value);
+        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+        return a.value.localeCompare(b.value, undefined, { numeric: true });
+    });
+
+const uniqueOptions = (values: string[]): Option[] =>
+    sortOptions([...new Set(values.filter(Boolean))].map((v) => ({ value: v, label: v })));
+
+// Magento's size list per store + language, shared by every bar on the page (one request).
+const sizeListCache = new Map<string, Promise<MagentoSize[] | null>>();
+const loadMagentoSizes = (key: string): Promise<MagentoSize[] | null> => {
+    let p = sizeListCache.get(key);
+    if (!p) {
+        p = api.get("/kleverapi/quick-order/search?view=tyre-sizes")
+            .then((d: any) => {
+                const sizes: MagentoSize[] = Array.isArray(d?.sizes)
+                    ? d.sizes.map((s: any) => ({
+                        width: String(s.width ?? "").trim(),
+                        height: String(s.height ?? "").trim(),
+                        rim: String(s.rim ?? "").trim(),
+                    })).filter((s: MagentoSize) => s.width)
+                    : [];
+                return sizes.length > 0 ? sizes : null;
+            })
+            .catch(() => null);
+        p.then((v) => { if (!v) sizeListCache.delete(key); }); // retry next time if it failed
+        sizeListCache.set(key, p);
+    }
+    return p;
+};
+
 const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialValues, vertical = false }) => {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const [widthList, setWidthList] = useState<Option[]>([]);
     const [heightList, setHeightList] = useState<Option[]>([]);
     const [rimList, setRimList] = useState<Option[]>([]);
@@ -221,7 +264,11 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
     const [loadingHeight, setLoadingHeight] = useState(false);
     const [loadingRim, setLoadingRim] = useState(false);
 
-    const hasInitialized = useRef(false);
+    // Magento's size list for this store: undefined = loading, null = unavailable (use GraphQL lists).
+    const [sizes, setSizes] = useState<MagentoSize[] | null | undefined>(undefined);
+
+    // Latest request per list, so a slow older response never overwrites a newer one.
+    const reqIds = useRef({ width: 0, height: 0, rim: 0 });
 
     // Sync state with initialValues (important for external resets)
     useEffect(() => {
@@ -231,6 +278,18 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
             setRim(initialValues.rim || "");
         }
     }, [initialValues?.width, initialValues?.height, initialValues?.rim]);
+
+    // Load Magento's size list once per store + language
+    useEffect(() => {
+        let cancelled = false;
+        setSizes(undefined);
+        setLoadingWidth(true);
+        setLoadingHeight(true);
+        setLoadingRim(true);
+        const key = `${locale}|${getClientStoreCode()}`;
+        loadMagentoSizes(key).then((list) => { if (!cancelled) setSizes(list); });
+        return () => { cancelled = true; };
+    }, [locale]);
 
     // Parse items to always use Label as Value (Request from senior dev)
     const parseOptions = (data: any, type: string): Option[] => {
@@ -254,82 +313,94 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
                 const label = String(item.label ?? item.size ?? item.value ?? (typeof item === 'string' ? item : ""));
                 return { value: label, label };
             })
-            .filter(opt => opt.label && opt.label !== "undefined" && opt.label !== "None");
+            // Keep Magento's "None" (sizes without a height, e.g. 195 R14C) — Magento lists it too
+            .filter(opt => opt.label && opt.label !== "undefined");
     };
 
-    const NONE_OPTION: Option = { value: "None", label: "None" };
-
+    // Fallback only (Magento size list unreadable): Magento's GraphQL lists.
     const fetchList = async (
+        kind: "width" | "height" | "rim",
         endpoint: string,
         setter: (list: Option[]) => void,
         loadingSetter: (v: boolean) => void,
-        type: string,
         addNoneFallback: boolean = false
     ) => {
-        if (!endpoint) return;
+        const id = ++reqIds.current[kind];
         loadingSetter(true);
+        let options: Option[] = [];
         try {
             const data = await api.get(endpoint);
-            const options = parseOptions(data, type);
-            if (options.length === 0 && addNoneFallback) {
-                setter([NONE_OPTION]);
-            } else {
-                setter(options);
-            }
+            options = sortOptions(parseOptions(data, kind));
         } catch (err) {
             console.error(`[HorizontalFilter] ${endpoint} error:`, err);
-            setter(addNoneFallback ? [NONE_OPTION] : []);
-        } finally {
-            loadingSetter(false);
         }
+        if (id !== reqIds.current[kind]) return; // a newer request owns this list
+        setter(options.length === 0 && addNoneFallback ? [NONE_OPTION] : options);
+        loadingSetter(false);
     };
 
-    // 1. Initial Load
+    // Option lists — straight from Magento's size list when available, else from GraphQL.
+    // Width
     useEffect(() => {
-        fetchList("/tyre-size/width", setWidthList, setLoadingWidth, "Width");
-        fetchList("/tyre-size/height", setHeightList, setLoadingHeight, "Heights");
-        fetchList("/tyre-size/rim", setRimList, setLoadingRim, "Rims");
-    }, []);
-
-    // 2. Cascade Height — add "None" fallback if API returns empty
-    useEffect(() => {
-        if (!hasInitialized.current) return;
-        if (width) {
-            fetchList(`/tyre-size/height?width=${width}`, setHeightList, setLoadingHeight, "Height", true);
-            setHeight("");
-            setRim("");
+        if (sizes === undefined) return;
+        if (sizes) {
+            setWidthList(uniqueOptions(sizes.map((s) => s.width)));
+            setLoadingWidth(false);
         } else {
-            fetchList("/tyre-size/height", setHeightList, setLoadingHeight, "All Heights");
-            setRimList([]);
+            fetchList("width", "/tyre-size/width", setWidthList, setLoadingWidth);
         }
-    }, [width]);
+    }, [sizes]);
 
-    // 3. Cascade Rim — if height is "None", fetch rim by width only
+    // Height — the heights Magento has for the chosen width ("None" for sizes without one)
     useEffect(() => {
-        if (!hasInitialized.current) return;
-        if (width && height === "None") {
-            // Height is "None" → fetch rims using width only
-            fetchList(`/tyre-size/rim?width=${width}`, setRimList, setLoadingRim, "Rim");
-        } else if (width && height) {
-            fetchList(`/tyre-size/rim?width=${width}&height=${height}`, setRimList, setLoadingRim, "Rim");
-        } else if (width) {
-            fetchList(`/tyre-size/rim?width=${width}`, setRimList, setLoadingRim, "Rims by width");
+        if (sizes === undefined) return;
+        if (sizes) {
+            const pool = width ? sizes.filter((s) => s.width === width) : sizes;
+            setHeightList(uniqueOptions(pool.map((s) => s.height || NONE)));
+            setLoadingHeight(false);
         } else {
-            fetchList("/tyre-size/rim", setRimList, setLoadingRim, "All Rims");
+            const q = width ? `?width=${encodeURIComponent(width)}` : "";
+            fetchList("height", `/tyre-size/height${q}`, setHeightList, setLoadingHeight, !!width);
         }
-        if (width && height) setRim("");
-    }, [width, height]);
+    }, [sizes, width]);
 
-    useEffect(() => { hasInitialized.current = true; }, []);
+    // Rim — the rims Magento has for the chosen width + height
+    useEffect(() => {
+        if (sizes === undefined) return;
+        if (sizes) {
+            const pool = sizes.filter((s) =>
+                (!width || s.width === width) &&
+                (!height || (height === NONE ? !s.height : s.height === height)));
+            setRimList(uniqueOptions(pool.map((s) => s.rim)));
+            setLoadingRim(false);
+        } else {
+            const p = new URLSearchParams();
+            if (width) p.set("width", width);
+            if (height) p.set("height", height);
+            const q = p.toString();
+            fetchList("rim", `/tyre-size/rim${q ? `?${q}` : ""}`, setRimList, setLoadingRim);
+        }
+    }, [sizes, width, height]);
 
-    const handleSearchClick = () => onSearch(width, height === "None" ? "" : height, rim);
+    // Changing width clears height + rim; changing height clears rim (user picks only).
+    const handleWidthChange = (v: string) => {
+        if (v === width) return;
+        setWidth(v);
+        setHeight("");
+        setRim("");
+    };
+    const handleHeightChange = (v: string) => {
+        if (v === height) return;
+        setHeight(v);
+        setRim("");
+    };
+
+    const handleSearchClick = () => onSearch(width, height === NONE ? "" : height, rim);
 
     const handleReset = () => {
         setWidth("");
         setHeight("");
         setRim("");
-        fetchList("/tyre-size/height", setHeightList, setLoadingHeight, "All Heights");
-        fetchList("/tyre-size/rim", setRimList, setLoadingRim, "All Rims");
         onSearch("", "", "");
     };
 
@@ -340,7 +411,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
                     <label className="text-caption font-black text-gray-400 uppercase tracking-widest">{t("m.width")}</label>
                     <div className="h-[48px]">
                         {loadingWidth ? <Skeleton className="w-full h-full" /> : (
-                            <SearchableDropdown label="Width" placeholder={t("m.width")} options={widthList} value={width} onChange={setWidth} loading={loadingWidth} direction="down" />
+                            <SearchableDropdown label="Width" placeholder={t("m.width")} options={widthList} value={width} onChange={handleWidthChange} loading={loadingWidth} direction="down" />
                         )}
                     </div>
                 </div>
@@ -348,7 +419,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
                     <label className="text-caption font-black text-gray-400 uppercase tracking-widest">{t("m.height")}</label>
                     <div className="h-[48px]">
                         {loadingHeight ? <Skeleton className="w-full h-full" /> : (
-                            <SearchableDropdown label="Height" placeholder={t("m.height")} options={heightList} value={height} onChange={setHeight} loading={loadingHeight} emptyMessage={t("filter.noHeights")} direction="down" />
+                            <SearchableDropdown label="Height" placeholder={t("m.height")} options={heightList} value={height} onChange={handleHeightChange} loading={loadingHeight} emptyMessage={t("filter.noHeights")} direction="down" />
                         )}
                     </div>
                 </div>
@@ -391,13 +462,13 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
 
             <div className="w-[200px] flex-shrink-0 h-[44px]">
                 {loadingWidth ? <Skeleton className="w-full h-full" /> : (
-                    <SearchableDropdown label="Width" placeholder={t("m.width")} options={widthList} value={width} onChange={setWidth} loading={loadingWidth} direction="up" />
+                    <SearchableDropdown label="Width" placeholder={t("m.width")} options={widthList} value={width} onChange={handleWidthChange} loading={loadingWidth} direction="up" />
                 )}
             </div>
 
             <div className="w-[200px] flex-shrink-0 h-[44px]">
                 {loadingHeight ? <Skeleton className="w-full h-full" /> : (
-                    <SearchableDropdown label="Height" placeholder={t("m.height")} options={heightList} value={height} onChange={setHeight} loading={loadingHeight} emptyMessage={t("filter.noHeights")} direction="up" />
+                    <SearchableDropdown label="Height" placeholder={t("m.height")} options={heightList} value={height} onChange={handleHeightChange} loading={loadingHeight} emptyMessage={t("filter.noHeights")} direction="up" />
                 )}
             </div>
 

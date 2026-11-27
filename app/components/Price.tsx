@@ -25,7 +25,7 @@ export default function Price({ amount, className = "", symbolClassName = "" }: 
     const [currency, setCurrency] = useState<string | null>(null);
 
     useEffect(() => {
-        const store = toStoreCode(locale, document.cookie);
+        const store = toStoreCode(locale);
         const known = currencyByStore.get(store);
         if (known) { setCurrency(known); return; }
         let cancelled = false;

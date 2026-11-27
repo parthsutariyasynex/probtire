@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -79,7 +80,7 @@ const ACTION_COL_WIDTH = '110px';
 const EMPTY_CACHE_PREFIX = "fav_empty_msg_v1";
 function emptyCacheKey(token: string | null): string | null {
     if (!token || typeof document === "undefined") return null;
-    return `${EMPTY_CACHE_PREFIX}|${toStoreCode(getClientLocale(), document.cookie)}|${token.slice(-24)}`;
+    return `${EMPTY_CACHE_PREFIX}|${toStoreCode(getClientLocale())}|${token.slice(-24)}`;
 }
 function readEmptyCache(token: string | null): string | null {
     const key = emptyCacheKey(token);
@@ -375,7 +376,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
     const handleShowProductDetail = async (product: Product) => {
         try {
             const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-            const fetchLocale = typeof window !== "undefined" && window.location.pathname.startsWith("/ar") ? "ar" : "en";
+            const fetchLocale = getClientLang();
             const headers: HeadersInit = { "Content-Type": "application/json", "x-locale": fetchLocale };
             if (token) headers["Authorization"] = `Bearer ${token}`;
 
@@ -900,7 +901,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 onClose={() => setIsImageModalOpen(false)}
             >
                 <div className="flex flex-col h-full bg-white">
-                    <div className="bg-brand-yellow px-4 md:px-8 py-4 md:py-6 flex items-center justify-center relative flex-shrink-0">
+                    <div className="bg-brand-yellow px-14 py-2 min-h-[56px] flex items-center justify-center relative flex-shrink-0">
                         <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center uppercase tracking-tight">
                             {previewProduct ? <span dir="ltr">{previewProduct.pattern || '-'} - {previewProduct.tyre_size || '-'}</span> : t("m.preview")}
                         </h2>

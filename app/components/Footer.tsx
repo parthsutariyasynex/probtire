@@ -34,7 +34,7 @@ const Footer: React.FC = () => {
     // The footer gets bottom padding there so the bar never covers it.
     const isProductsPage = Boolean(pathname?.includes("/products") || pathname?.endsWith(".html"));
 
-    const store = typeof document !== "undefined" ? toStoreCode(locale, document.cookie) : locale;
+    const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
     const [footer, setFooter] = useState<FooterData | null>(() => footerCache.get(store) ?? null);
 
     useEffect(() => {

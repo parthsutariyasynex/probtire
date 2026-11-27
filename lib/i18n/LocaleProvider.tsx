@@ -1,55 +1,55 @@
 "use client";
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { isValidLocale, Locale, defaultLocale } from "./config";
+import { Locale, defaultLocale } from "./config";
+import { setClientStore } from "@/lib/store/client-store";
+import { storeCodeFromPath } from "@/lib/store/website";
 
 export const LocaleContext = createContext<Locale>(defaultLocale);
+/** Magento store view code of the current URL (e.g. "roya_ar"). */
+export const StoreContext = createContext<string>(defaultLocale);
 
 /**
- * Read locale from browser URL (most reliable source on client).
+ * Locale + store code of the page, as the server resolved them from the URL's first
+ * segment (middleware → x-locale / x-store → RootLayout). Both are fixed for the page:
+ * switching website or language is a full page load.
  */
-function getBrowserLocale(): Locale {
-    if (typeof window === "undefined") return defaultLocale;
-    if (window.location.pathname.startsWith("/ar")) return "ar";
-    if (window.location.pathname.startsWith("/en")) return "en";
-    return defaultLocale;
-}
-
 export function LocaleProvider({
     children,
-    initialLocale
+    initialLocale,
+    initialStore,
 }: {
     children: React.ReactNode;
-    initialLocale: Locale
+    initialLocale: Locale;
+    initialStore?: string;
 }) {
-    const [locale, setLocale] = useState<Locale>(initialLocale);
+    const store = initialStore || initialLocale;
+    // Record for plain helpers (api-client, utils) before any child effect runs.
+    setClientStore(store, initialLocale);
+
     const pathname = usePathname();
 
-    // Sync locale from browser URL on mount AND on every client navigation.
-    // This fixes AR leaking into EN when navigating between locales.
+    // A client-side navigation to another store code (e.g. a hard-coded link) needs the
+    // server to resolve the new website/language — reload that URL once.
     useEffect(() => {
-        const urlLocale = getBrowserLocale();
-        if (urlLocale !== locale) {
-            setLocale(urlLocale);
+        const urlStore = storeCodeFromPath(window.location.pathname);
+        if (urlStore && urlStore !== store) {
+            // Guard against a reload loop if the server cannot resolve that code.
+            const key = `store-reload:${window.location.pathname}`;
+            try {
+                if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 10_000) return;
+                sessionStorage.setItem(key, String(Date.now()));
+            } catch { /* storage unavailable */ }
+            window.location.reload();
         }
-    }, [pathname]);
-
-    // Listen for language switch events (from LanguageSwitcher)
-    useEffect(() => {
-        const handleLocaleChanged = (e: Event) => {
-            const newLocale = (e as CustomEvent).detail;
-            if (isValidLocale(newLocale)) {
-                setLocale(newLocale);
-            }
-        };
-        window.addEventListener("locale-changed", handleLocaleChanged);
-        return () => window.removeEventListener("locale-changed", handleLocaleChanged);
-    }, []);
+    }, [pathname, store]);
 
     return (
-        <LocaleContext.Provider value={locale}>
-            {children}
+        <LocaleContext.Provider value={initialLocale}>
+            <StoreContext.Provider value={store}>
+                {children}
+            </StoreContext.Provider>
         </LocaleContext.Provider>
     );
 }
