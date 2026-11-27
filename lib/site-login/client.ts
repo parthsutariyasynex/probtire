@@ -49,8 +49,12 @@ export function forgetWebsiteCaches(): void {
     try {
         sessionStorage.removeItem("defaultCategoryId");
     } catch { /* storage unavailable */ }
-    // Checkout state of the previous website's cart (multi-address steps, chosen methods,
-    // which uploaded files are PO / payment) — each website has its own Magento cart.
+    // Checkout state of the previous website's cart (multi-address steps, chosen methods) —
+    // each website has its own Magento cart.
+    // Kept on purpose: "payment_commitment_file_names" / "po_file_names" (which uploaded file is a
+    // payment / PO file). The files stay in the customer's Magento cart across logout/login, and
+    // Magento's file list carries no type — wiping these made payment files show under PO after
+    // logging in again. Checkout drops any name Magento's current cart no longer has.
     try {
         for (const key of [
             "multi_shipping_assignments",
@@ -58,8 +62,6 @@ export function forgetWebsiteCaches(): void {
             "multi_shipping_methods",
             "multi_shipping_billing_address_id",
             "multi_shipping_payment_method",
-            "payment_commitment_file_names",
-            "po_file_names",
         ]) localStorage.removeItem(key);
     } catch { /* storage unavailable */ }
 }
