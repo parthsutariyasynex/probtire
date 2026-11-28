@@ -192,7 +192,21 @@ export function AttachmentsView(props: BtViewProps) {
                     {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
                         <tr key={`${a.account_id}-${a.id}`}>
                             <td className={td}><WebsiteBadge name={a.website} /></td>
-                            <td className={`${td} font-bold text-black whitespace-nowrap`}>{a.order_number}</td>
+                            <td className={`${td} whitespace-nowrap`}>
+                                {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
+                                {a.order_id > 0 ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => props.onViewOrder(a.account_id, a.order_id, a.order_path)}
+                                        title={t("orders.viewOrder")}
+                                        className="font-bold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors cursor-pointer"
+                                    >
+                                        {a.order_number}
+                                    </button>
+                                ) : (
+                                    <span className="font-bold text-black">{a.order_number}</span>
+                                )}
+                            </td>
                             {showCompany && <td className={td}>{a.company || "—"}</td>}
                             {showCompany && <td className={`${td} whitespace-nowrap`}>{a.company_code || "—"}</td>}
                             <td className={`${td} max-w-[260px]`}>
