@@ -72,7 +72,7 @@
 
 //   const handleLogout = async () => {
 //     localStorage.removeItem("token");
-//     await signOut({ callbackUrl: `${window.location.origin}${lp("/login")}` });
+//     await signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` });
 //   };
 
 //   useEffect(() => {
@@ -211,7 +211,7 @@ import { useLocalePath } from "@/hooks/useLocalePath";
 import { isValidLocale } from "@/lib/i18n/config";
 import { toStoreCode } from "@/lib/store/website";
 import { getClientStoreConfig } from "@/lib/store/client-config";
-import { setLocaleCookie } from "@/lib/i18n/client";
+import { setLocaleCookie, useStoreCode } from "@/lib/i18n/client";
 
 interface NavLink {
   label: string;
@@ -224,7 +224,7 @@ interface NavLink {
 
 // Returns the menu item's href as-is — the middleware mirrors Magento's SEO URL
 // structure in the browser and rewrites internally to the right Next.js page.
-// Items already include the locale prefix (/en/...) and `.html` for category URLs.
+// Items already include Magento's store code (/roya_en/...) and `.html` for category URLs.
 function resolveNavHref(item: NavLink): string {
   return item.href || "#";
 }
@@ -249,19 +249,14 @@ export default function Navbar() {
     return () => { cancelled = true; };
   }, [locale]);
 
-  // Store code lives in the URL path prefix (e.g. /V101_en/all-tyres) — not a query param.
-  // Fall back to ?store= for any legacy URLs that still carry it.
-  const STORE_CODE_RE = /^[A-Za-z0-9]+_(en|ar)$/;
-  const pathnameFirstSeg = pathname?.split("/").filter(Boolean)[0] || "";
-  const currentStore = (STORE_CODE_RE.test(pathnameFirstSeg) || isValidLocale(pathnameFirstSeg))
-    ? pathnameFirstSeg
-    : (searchParams?.get("store") || "");
+  // Store code = first segment of the URL (e.g. /roya_en/all-tyres), as resolved by the server.
+  const currentStore = useStoreCode();
 
-  // Strip locale or store-code prefix from a path for prefix-agnostic comparison.
+  // Strip the store-code prefix from a path for prefix-agnostic comparison.
   const stripPrefix = (path: string) => {
     const segs = (path || "").split("/").filter(Boolean);
     const first = segs[0] || "";
-    if (isValidLocale(first) || STORE_CODE_RE.test(first)) return "/" + segs.slice(1).join("/") || "/";
+    if (isValidLocale(first) || first === currentStore) return "/" + segs.slice(1).join("/") || "/";
     return path || "/";
   };
 
@@ -371,7 +366,7 @@ export default function Navbar() {
   const cartCount = cart?.items_count || 0;
 
   const handleLogout = async () => {
-    await handleGlobalLogout(lp("/login"));
+    await handleGlobalLogout(lp("/customer/account/login"));
   };
 
   useEffect(() => {
@@ -453,8 +448,8 @@ export default function Navbar() {
     let cancelled = false;
 
     // Keyed by store view: each website has its own menu
-    const store = typeof document !== "undefined" ? toStoreCode(locale, document.cookie) : locale;
-    const CACHE_KEY = `navmenu_v9_${isSalesPerson ? "sp_" : ""}${locale}_${store}`;
+    const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
+    const CACHE_KEY = `navmenu_v10_${isSalesPerson ? "sp_" : ""}${locale}_${store}`;
     const CACHE_TTL = 5 * 60 * 1000; // 5 min max session cache
 
     const toLinks = (raw: any[]): NavLink[] =>

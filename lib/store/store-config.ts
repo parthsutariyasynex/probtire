@@ -121,15 +121,15 @@ export async function getRequestStoreConfig(request: Request, locale: string): P
     return getStoreConfig(toStoreCode(locale, request), locale);
 }
 
-/** Store view code + UI language of the current server-component render (reads cookies/headers). */
+/** Store view code + UI language of the current server-component render (from the URL, via middleware headers). */
 export async function getCurrentStore(): Promise<{ store: string; locale: Locale }> {
     const { cookies, headers } = await import("next/headers");
     const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
     const fromHeader = headerList.get("x-locale");
     const fromCookie = cookieStore.get("NEXT_LOCALE")?.value;
     const locale = [fromHeader, fromCookie].find((v): v is Locale => !!v && isValidLocale(v)) ?? defaultLocale;
-    const cookieHeader = cookieStore.getAll().map((c) => `${c.name}=${encodeURIComponent(c.value)}`).join("; ");
-    return { store: toStoreCode(locale, cookieHeader), locale };
+    // x-store = first segment of the page URL (set by middleware); Referer as a fallback.
+    return { store: toStoreCode(locale, { headers: headerList }), locale };
 }
 
 /** Store config for the current server-component render (reads cookies/headers). */

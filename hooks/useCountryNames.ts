@@ -12,7 +12,7 @@ const loaded = new Map<string, Record<string, string>>();
 
 export function useCountryNames() {
     const locale = getClientLocale();
-    const store = typeof document !== "undefined" ? toStoreCode(locale, document.cookie) : locale;
+    const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
     const [countries, setCountries] = useState<Record<string, string>>(() => loaded.get(store) ?? {});
 
     useEffect(() => {

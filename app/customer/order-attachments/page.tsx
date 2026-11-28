@@ -142,7 +142,7 @@ export default function OrderAttachmentsPage() {
 
     const handleViewOrder = (orderId: string) => {
         if (!orderId) return;
-        router.push(lp(`/my-orders/${orderId}`));
+        router.push(lp(`/sales/order/view/order_id/${orderId}`));
     };
 
     const handleMarkAsPaid = async (attachmentId: string, orderId: string) => {
@@ -307,7 +307,7 @@ export default function OrderAttachmentsPage() {
                                             value={searchText}
                                             onChange={(e) => setSearchText(e.target.value)}
                                             placeholder={layout.search.placeholder ?? undefined}
-                                            className={`${inputClass} flex-1`}
+                                            className={`${inputClass} w-full sm:w-[392px]`}
                                         />
                                         {layout.companyCode && (
                                             <input
@@ -321,7 +321,7 @@ export default function OrderAttachmentsPage() {
                                         {layout.search.button && (
                                             <button
                                                 type="submit"
-                                                className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                                className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
                                             >
                                                 {layout.search.button}
                                             </button>

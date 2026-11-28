@@ -14,8 +14,10 @@ import { useLocalePath } from "@/hooks/useLocalePath";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
-import { savePending, safeRedirectUrl, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
+import { savePending, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
 import { switchLocale } from "@/components/LanguageSwitcher";
+import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { withStoreCode } from "@/lib/store/website";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 
 const COUNTRY_CODES = [
@@ -23,6 +25,35 @@ const COUNTRY_CODES = [
   { code: "+91", country: "India", arCountry: "भारत", iso: "in", flagClass: "iti__flag iti__in" },
   { code: "+971", country: "United Arab Emirates", arCountry: "الإمارات العربية المتحدة", iso: "ae", flagClass: "iti__flag iti__ae" },
 ];
+
+// function safeRedirectUrl(url: string | null | undefined, locale: string): string {
+//   if (!url || url.includes("/login") || url === `/${locale}` || url === `/${locale}/`) {
+//     return `/${locale}/products`;
+//   }
+//   return url;
+// }
+
+
+// Validate callbackUrl after login. Falls back to /{store}/ (root) which middleware
+// redirects to the first Magento category page (e.g. /roya_en/all-tyres/car-tyres.html).
+// The callback keeps its path but moves to the store code of the website just opened.
+function safeRedirectUrl(
+  url: string | null | undefined,
+  currentStore: string,
+  targetStore: string
+): string {
+  const fallback = `/${targetStore}/`;
+
+  if (!url || url.trim() === "" || !url.startsWith("/") || url.startsWith("//")) {
+    return fallback;
+  }
+
+  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) {
+    return fallback;
+  }
+
+  return withStoreCode(url, targetStore, currentStore);
+}
 
 export default function LoginPage() {
   return (
@@ -40,15 +71,16 @@ function LoginPageContent() {
   const [mode, setMode] = useState<"password" | "otp">("password");
   const [redirecting, setRedirecting] = useState(false);
 
-  const locale =
-    typeof window !== "undefined" &&
-      window.location.pathname.startsWith("/ar")
-      ? "ar"
-      : "en";
+  // Language + Magento store code of this login URL (/roya_ar/login → "ar", "roya_ar").
+  const locale = useLocale();
+  const currentStore = useStoreCode();
 
-  const redirectAfterLogin = () => {
+  // Store code of the website being opened (set before signIn) — wins over the login URL's.
+  const targetStoreRef = useRef<string | null>(null);
+
+  const redirectAfterLogin = (targetStore: string = targetStoreRef.current || currentStore) => {
     const callbackParam = searchParams.get("callbackUrl");
-    const finalUrl = safeRedirectUrl(callbackParam, locale);
+    const finalUrl = safeRedirectUrl(callbackParam, currentStore, targetStore);
     console.log("[TEMP DEBUG] Final redirect URL:", finalUrl);
     setRedirecting(true);
     // router.replace caused a login loop when the fallback is /${locale}/ (root).
@@ -140,7 +172,7 @@ function LoginPageContent() {
 
   // ── Klever Site Login ────────────────────────────────────────────────
   // 1. /api/kleverapi/site-login/verify  → login_key + websites (password or OTP checked once)
-  // 2. one website  → open it directly; several → "Choose your website"
+  // 2. one website  → open it directly; several → "Choose your website" on /btaccount
   // 3. signIn("credentials", { login_key, account_id }) → authorize() → kleverSiteLoginSelect
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
 
@@ -157,8 +189,8 @@ function LoginPageContent() {
 
   // Reset the password on the chosen website: remember its store views, then open the page.
   const openForgotPassword = async (site: { website_id: number; store_codes: Record<string, string> }) => {
-    await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
-    window.location.href = lp("/forgot-password");
+    const store = await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
+    window.location.href = `/${store}/customer/account/forgotpassword`;
   };
 
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
@@ -174,12 +206,14 @@ function LoginPageContent() {
   const openWebsite = async (loginKey: string, account: SiteLoginAccount) => {
     setOpeningAccountId(account.account_id);
     // Remember the website's store views (from the API) so every call uses them.
-    await rememberWebsite(account.website_id, account.store_code, locale);
+    // Store code of the chosen website in this language — the URL to open after login.
+    const targetStore = await rememberWebsite(account.website_id, account.store_code, locale);
+    targetStoreRef.current = targetStore;
     try {
       const res = await signIn("credentials", {
         login_key: loginKey,
         account_id: String(account.account_id),
-        store_code: account.store_code || "",
+        store_code: targetStore,
         email: mode === "password" ? email : "",
         locale,
         redirect: false,
@@ -188,7 +222,7 @@ function LoginPageContent() {
         const sess: any = await getSession();
         if (sess?.accessToken) localStorage.setItem("token", sess.accessToken);
         toast.success(t("login.loginSuccess"));
-        redirectAfterLogin();
+        redirectAfterLogin(targetStore);
         return;
       }
     } catch { /* fall through */ }
@@ -249,16 +283,17 @@ function LoginPageContent() {
     return <ProductListingSkeleton />;
   }
 
+  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
+
   const switchModeTo = (next: "password" | "otp") => {
     const cb = searchParams.get("callbackUrl");
     const cbParam = cb ? `&callbackUrl=${encodeURIComponent(cb)}` : "";
     setMode(next);
     setOtpSent(false);
     setErrors({});
-    window.history.replaceState(null, "", lp(`/login?mode=${next}${cbParam}`));
+    window.history.replaceState(null, "", lp(`/customer/account/login?mode=${next}${cbParam}`));
   };
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
   const tabClass = (active: boolean) =>
     `flex-1 h-10 px-2 rounded-[3px] text-body-sm font-semibold transition-colors cursor-pointer border ${active
@@ -418,7 +453,7 @@ function LoginPageContent() {
 
             {/* Forgot password — per website (websites from the Site Login API) */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <Link href={lp("/forgot-password")} className="text-gray-500 hover:text-black">
+              <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
                 {t("login.forgotPasswordFor")}
               </Link>
               {forgotSites.map((site) => (

@@ -7,8 +7,10 @@ import { useDispatch } from 'react-redux';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
-import { stripLocaleFromPath, useLocale } from '@/lib/i18n/client';
+import { stripLocaleFromPath, useLocale, useStoreCode } from '@/lib/i18n/client';
 import { handleGlobalLogout } from '@/lib/auth/utils';
+import { installAuthFetchGuard, setSessionActive } from '@/lib/auth/session-guard';
+import { clearAuthTokenCache } from '@/lib/api/api-client';
 import { RouteAwareContent } from '@/components/skeletons';
 import { LoadingOverlayProvider } from '@/contexts/LoadingOverlayContext';
 
@@ -21,6 +23,8 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const locale = useLocale();
+  // Magento store code of the URL (/roya_en/…) — login/logout stay on this website.
+  const store = useStoreCode();
   const dispatch = useDispatch();
   // One-shot guard so the unauthenticated→login redirect fires at most once per mount
   // (prevents a hard-reload ping-pong if useSession briefly flaps).
@@ -34,9 +38,30 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   const [wasAuthenticated, setWasAuthenticated] = useState(false);
 
   // Strip locale prefix for route matching
-  const pathnameWithoutLocale = stripLocaleFromPath(pathname);
-  const publicPages = ['/login', '/btaccount', '/forgot-password', '/about', '/catalogue', '/locations', '/guides', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
+  const pathnameWithoutLocale = stripLocaleFromPath(pathname, store);
+  const publicPages = ['/login', '/btaccount', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout', '/about', '/catalogue', '/locations', '/guides', '/contact', '/cms/', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
   const isPublicPage = publicPages.some(p => pathnameWithoutLocale.startsWith(p));
+
+  // Login page of this website, returning to the current page afterwards (like Magento).
+  const loginUrlForCurrentPage = () => {
+    const back = `${window.location.pathname}${window.location.search}`;
+    return `${window.location.origin}/${store}/customer/account/login?callbackUrl=${encodeURIComponent(back)}`;
+  };
+
+  // Magento rejected the customer token (expired / revoked / invalid) on any API call:
+  // clear the session and open the Login page — never show an API error for it.
+  // Installed during render (not in an effect) so it is active before any child fetches.
+  if (typeof window !== 'undefined') {
+    setSessionActive(
+      isAuthenticated && !!(session as any)?.accessToken && (session as any)?.error !== 'MagentoTokenExpired',
+      status === 'unauthenticated' && isPublicPage,
+    );
+    installAuthFetchGuard(() => {
+      dispatch({ type: 'LOGOUT' });
+      clearAuthTokenCache();
+      handleGlobalLogout(loginUrlForCurrentPage());
+    });
+  }
 
   // Sync NextAuth session with Redux & LocalStorage
   useEffect(() => {
@@ -46,7 +71,7 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
       // Check if Magento token has expired (set by auth-options.ts JWT callback)
       if ((session as any)?.error === 'MagentoTokenExpired') {
         console.warn('[ProtectedLayout] MagentoTokenExpired detected — calling handleGlobalLogout. path:', pathname);
-        handleGlobalLogout(`${window.location.origin}/${locale}/login`);
+        handleGlobalLogout(loginUrlForCurrentPage());
         return;
       }
 
@@ -68,9 +93,9 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
     }
   }, [session, status, dispatch, isPublicPage, wasAuthenticated]);
 
-  const hideFooter = ['/login', '/btaccount', '/forgot-password'].some(p => pathnameWithoutLocale.startsWith(p));
+  const hideFooter = ['/login', '/btaccount', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   // The login page is a standalone screen (own logo, language link and footer).
-  const hideNavbar = pathnameWithoutLocale.startsWith('/login') || pathnameWithoutLocale.startsWith('/btaccount');
+  const hideNavbar = ['/login', '/btaccount', '/customer/account/login', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   const isLoading = status === 'loading';
 
   // Redirect unauthenticated users to login on protected pages.
@@ -86,12 +111,12 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
       const browserUrl = `${window.location.pathname}${window.location.search}`;
       console.warn('[ProtectedLayout] unauthenticated on protected page — redirecting to login. path:', browserUrl);
       localStorage.removeItem('token');
-      const loginUrl = `/${locale}/login?callbackUrl=${encodeURIComponent(browserUrl)}`;
+      const loginUrl = `/${store}/customer/account/login?callbackUrl=${encodeURIComponent(browserUrl)}`;
       router.replace(loginUrl);
     }
     // Reset the guard once the user is authenticated again (e.g. after login).
     if (status === 'authenticated') redirectedRef.current = false;
-  }, [status, isPublicPage, locale, pathname, router]);
+  }, [status, isPublicPage, store, pathname, router]);
 
   // Show route-matched skeleton while auth is resolving. Always use the same DOM
   // structure (no early return) so Navbar never remounts — eliminates the two-phase

@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -37,7 +38,7 @@ export default function CategoryProductsPage() {
     async function loadProducts() {
       try {
         setLoading(true);
-        const fetchLocale = typeof window !== "undefined" && window.location.pathname.startsWith("/ar") ? "ar" : "en";
+        const fetchLocale = getClientLang();
         const res = await fetch(`/api/category-products?categoryId=${categoryId}`, {
           headers: { "x-locale": fetchLocale },
         });

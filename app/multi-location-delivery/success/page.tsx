@@ -109,7 +109,7 @@ const MultiShippingSuccessContent = () => {
                                 className="flex border-b border-gray-100 last:border-b-0 border-l-4 border-l-brand-yellow py-5 px-6 items-start bg-[#fafafa]"
                             >
                                 <div className="w-[180px] md:w-[220px] flex-shrink-0">
-                                    <Link href={lp(`/my-orders/${order.order_id}`)} className="text-body md:text-body-lg font-black text-black underline hover:text-brand-yellow">
+                                    <Link href={lp(`/sales/order/view/order_id/${order.order_id}`)} className="text-body md:text-body-lg font-black text-black underline hover:text-brand-yellow">
                                         {order.order_increment_id}
                                     </Link>
                                 </div>

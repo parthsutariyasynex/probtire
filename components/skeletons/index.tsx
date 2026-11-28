@@ -3,6 +3,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { getClientStoreCode } from "@/lib/store/client-store";
 
 // ─── Skeleton primitives ──────────────────────────────────────────────────────
 const Pulse = ({ className = "" }: { className?: string }) => (
@@ -94,7 +96,7 @@ export function ProductCardSkeleton() {
 //         mobile card grid + pagination.
 export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
   const pathname = usePathname();
-  const isRtl = pathname?.startsWith("/ar");
+  const isRtl = useLocale() === "ar";
   // Real desktop header column widths (BASE + ACTION).
   const COL_WIDTHS = ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
 
@@ -701,23 +703,32 @@ export function MyOrdersSkeleton({ rows = 8 }: { rows?: number }) {
         <Pulse className="h-7 md:h-8 w-40 md:w-48" />
         <Pulse className="w-full sm:w-36 h-9 rounded-sm border-2 border-brand-yellow" />
       </div>
-      {/* Filter bar: STATUS dropdown + ORDER # search + Search/Reset buttons (matches Filters) */}
-      <div className="bg-white p-3 rounded-sm border border-[#ddd] mb-3">
-        <div className="flex flex-col md:flex-row gap-3 md:gap-5 items-end">
-          <div className="flex flex-col gap-1.5 w-full md:w-48">
-            <Pulse className="h-3 w-24 rounded" />
-            <Pulse className="h-[38px] w-full rounded-md" />
-          </div>
-          <div className="flex flex-col gap-1.5 flex-1">
-            <Pulse className="h-3 w-28 rounded" />
-            <Pulse className="h-[38px] w-full rounded-md" />
-          </div>
-          <Pulse className="h-[38px] w-full md:w-24 rounded-md" />
-          <Pulse className="h-[38px] w-full md:w-24 rounded-md" />
-        </div>
-      </div>
+      <FiltersBarSkeleton />
       {/* Orders table */}
       <OrdersTableSkeleton rows={rows} />
+    </div>
+  );
+}
+
+// ─── Filters bar skeleton (components/Filters.tsx) ──────────────────────────────
+// Same box + fixed widths as the real bar: STATUS 200px, ORDER # 240px, Search/Reset.
+export function FiltersBarSkeleton() {
+  return (
+    <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 w-full md:w-fit md:max-w-full">
+      <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap">
+        <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
+          <Pulse className="h-3 w-28 rounded" />
+          <Pulse className="h-[38px] w-full rounded-md" />
+        </div>
+        <div className="flex flex-col gap-1.5 w-full md:w-[240px] flex-shrink-0">
+          <Pulse className="h-3 w-28 rounded" />
+          <Pulse className="h-[38px] w-full rounded-md" />
+        </div>
+        <div className="flex gap-2 w-full md:w-auto flex-shrink-0">
+          <Pulse className="h-[38px] flex-1 md:flex-none md:w-[92px] rounded-md" />
+          <Pulse className="h-[38px] flex-1 md:flex-none md:w-[84px] rounded-md" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -1569,23 +1580,22 @@ export function OrderAttachmentsSkeleton({ rows = 6 }: { rows?: number }) {
       {/* Title */}
       <Pulse className="h-7 md:h-8 w-48 mb-6 md:mb-10" />
 
-      {/* Search row (input + button) */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-6 md:mb-8">
-        <Pulse className="w-full sm:w-[200px] h-[40px] rounded-md border border-subtle" />
-        <Pulse className="w-full sm:w-24 h-[40px] rounded-md" />
-      </div>
-
-      {/* Filters card (2 dropdowns + reset) */}
-      <div className="bg-white border border-subtle rounded-md p-4 md:p-6 mb-6 md:mb-10 flex flex-col sm:flex-row gap-4 items-end shadow-sm">
-        <div className="w-full sm:w-auto sm:min-w-[200px] space-y-2">
-          <Pulse className="h-3 w-28" />
-          <Pulse className="w-full h-[40px] rounded-md border border-gray-300" />
+      {/* Magento filter bar (matches the real form): search 392px + Search button,
+          then 2 dropdowns (192px) + Reset; full width on mobile */}
+      <div className="mb-5">
+        <div className="flex flex-col sm:flex-row gap-2 mb-2">
+          <Pulse className="w-full sm:w-[392px] h-9 rounded-none" />
+          <Pulse className="w-full sm:w-[104px] h-9 rounded-none" />
         </div>
-        <div className="w-full sm:w-auto sm:min-w-[200px] space-y-2">
-          <Pulse className="h-3 w-28" />
-          <Pulse className="w-full h-[40px] rounded-md border border-gray-300" />
+        <div className="flex flex-col sm:flex-row gap-2 items-end">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="w-full sm:w-48 space-y-1.5">
+              <Pulse className="h-3 w-24" />
+              <Pulse className="w-full h-9 rounded-none" />
+            </div>
+          ))}
+          <Pulse className="w-full sm:w-[92px] h-9 rounded-none" />
         </div>
-        <Pulse className="w-full sm:w-32 h-[40px] rounded-md" />
       </div>
 
       <OrderAttachmentsTableSkeleton rows={rows} />
@@ -1784,19 +1794,22 @@ export function MultiLocationShippingSkeleton({ groups = 1 }: { groups?: number 
 }
 
 // ─── Multi-Location Delivery / Review Skeleton ───────────────────────────────
-// Matches /multi-location-delivery/review: max-w-[1240px] pt-6 md:pt-10,
+// Matches /multi-location-delivery/review: max-w-[1440px] pt-6 md:pt-10,
 // Billing Information section (2-col cards bg-surface-muted with bg-[#e2e2e2]
 // header strips) + Shipping Information section with N 3-column groups
-// (shipping addr + customer PO + items table) using bg-subtle strips.
+// (shipping addr + customer PO + items table with per-address totals) using
+// bg-subtle strips, then a single Grand Total box above the actions.
 export function MultiLocationReviewSkeleton({ groups = 1 }: { groups?: number }) {
   return (
     <div className="bg-white min-h-screen font-sans pb-10 md:pb-20">
       <div className="max-w-[1440px] mx-auto pt-6 md:pt-10 px-3 sm:px-4">
-        {/* Centered title */}
+        {/* Centered title + "Billing Information" sub-heading */}
         <div className="flex justify-center mb-3 md:mb-4">
           <Pulse className="h-7 md:h-8 w-56 md:w-72" />
         </div>
-
+        <div className="flex justify-center mb-6 md:mb-8">
+          <Pulse className="h-5 w-44" />
+        </div>
 
         {/* Billing + Payment 2-col block */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-12">
@@ -1816,7 +1829,7 @@ export function MultiLocationReviewSkeleton({ groups = 1 }: { groups?: number })
           ))}
         </div>
 
-        <hr className="border-transparent my-8 md:my-16" />
+        <hr className="border-transparent my-2 md:my-4" />
 
         {/* Shipping Information sub-header */}
         <div className="flex justify-center mb-4">
@@ -1836,11 +1849,12 @@ export function MultiLocationReviewSkeleton({ groups = 1 }: { groups?: number })
                 <div className="bg-subtle py-2.5 px-4 md:px-6 text-center">
                   <Pulse className="h-3 w-24 mx-auto" />
                 </div>
-                <div className="p-5 md:p-8 space-y-1.5 flex-grow">
-                  <Pulse className="h-3.5 w-2/3" />
-                  <Pulse className="h-3.5 w-1/2" />
-                  <Pulse className="h-3.5 w-3/4" />
-                  <Pulse className="h-3.5 w-1/2" />
+                {/* Magento address lines: name, street, city, country, T: phone */}
+                <div className="p-4 md:p-5 space-y-2.5 flex-grow">
+                  <Pulse className="h-3.5 w-2/5" />
+                  <Pulse className="h-3.5 w-1/5" />
+                  <Pulse className="h-3.5 w-1/6" />
+                  <Pulse className="h-3.5 w-1/4" />
                   <Pulse className="h-3.5 w-1/3" />
                 </div>
               </div>
@@ -1875,17 +1889,23 @@ export function MultiLocationReviewSkeleton({ groups = 1 }: { groups?: number })
                     <Pulse className="h-3 w-8" />
                     <Pulse className="h-3 w-10" />
                   </div>
-                  {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="flex justify-between py-3 border-b border-gray-200 last:border-b-0">
-                      <Pulse className="h-3 flex-1 max-w-[100px]" />
-                      <Pulse className="h-3 w-12" />
-                      <Pulse className="h-3 w-6" />
-                      <Pulse className="h-3 w-12" />
+                  {Array.from({ length: 1 }).map((_, i) => (
+                    <div key={i} className="flex justify-between gap-3 py-3">
+                      <div className="flex-1 max-w-[120px] space-y-1.5">
+                        <Pulse className="h-3 w-full" />
+                        <Pulse className="h-3 w-4/5" />
+                        <Pulse className="h-3 w-3/5" />
+                      </div>
+                      <Pulse className="h-3 w-14" />
+                      <Pulse className="h-3 w-5" />
+                      <Pulse className="h-3 w-14" />
                     </div>
                   ))}
-                  <div className="space-y-1.5 mt-3 pt-2 border-t border-gray-300">
-                    <div className="flex justify-end gap-3"><Pulse className="h-3 w-20" /><Pulse className="h-3 w-12" /></div>
-                    <div className="flex justify-end gap-3"><Pulse className="h-3 w-28" /><Pulse className="h-3 w-12" /></div>
+                  {/* Per-address totals: items total, VAT, total for this address */}
+                  <div className="space-y-3 mt-3 pt-4 border-t border-gray-200">
+                    <div className="flex justify-end gap-4"><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /></div>
+                    <div className="flex justify-end gap-4"><Pulse className="h-3 w-16" /><Pulse className="h-3 w-14" /></div>
+                    <div className="flex justify-end gap-4"><Pulse className="h-3.5 w-36" /><Pulse className="h-3.5 w-16" /></div>
                   </div>
                 </div>
               </div>
@@ -1893,14 +1913,10 @@ export function MultiLocationReviewSkeleton({ groups = 1 }: { groups?: number })
           </div>
         ))}
 
-        {/* Order totals (subtotal, shipping, tax lines, grand total) */}
-        <div className="mt-8 md:mt-12 mb-6 md:mb-8 flex justify-center md:justify-end">
-          <div className="w-full max-w-md space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex justify-between"><Pulse className="h-4 w-32" /><Pulse className="h-4 w-20" /></div>
-            ))}
-            <div className="flex justify-between pt-2"><Pulse className="h-6 w-36" /><Pulse className="h-6 w-28" /></div>
-          </div>
+        {/* Grand total — one line, right-aligned, bordered box */}
+        <div className="mt-6 md:mt-8 border border-gray-200 border-b-0 bg-white px-4 md:px-6 py-4 md:py-5 flex justify-end items-center gap-2">
+          <Pulse className="h-5 w-28" />
+          <Pulse className="h-6 w-24" />
         </div>
 
         {/* Footer actions */}
@@ -2614,14 +2630,14 @@ export function FooterSkeleton() {
 }
 
 // Helper to extract base path from pathname, removing locale and store code prefixes
-function getBasePath(pathname: string): string {
+function getBasePath(pathname: string, store?: string): string {
   if (!pathname) return "/";
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 0) return "/";
 
   const first = segments[0];
-  const STORE_CODE_RE = /^[A-Za-z0-9_]+_(en|ar)$/;
-  if (first === "ar" || first === "en" || STORE_CODE_RE.test(first)) {
+  // First segment = the page's store code (/roya_en/…) or a plain language code.
+  if (first === "ar" || first === "en" || first === (store || (typeof window !== "undefined" ? getClientStoreCode() : ""))) {
     segments.shift();
   }
 
@@ -2640,10 +2656,10 @@ function getBasePath(pathname: string): string {
 // parent layout already renders the real Navbar/Footer).
 function renderSkeletonForPath(base: string): React.ReactNode {
   // Auth pages
-  if (base.startsWith("/login") || base.startsWith("/btaccount")) {
+  if (base.startsWith("/login") || base.startsWith("/btaccount") || base.startsWith("/customer/account/login") || base.startsWith("/customer/account/logout")) {
     return <LoginSkeleton />;
   }
-  if (base.startsWith("/forgot-password") || base.startsWith("/change-password")) {
+  if (base.startsWith("/forgot-password") || base.startsWith("/customer/account/forgotpassword") || base.startsWith("/change-password")) {
     return <AuthFormSkeleton />;
   }
 
@@ -2651,16 +2667,17 @@ function renderSkeletonForPath(base: string): React.ReactNode {
   // NOTE: /checkout/cart and /checkout/success must be matched BEFORE /checkout
   // because startsWith("/checkout") would otherwise win for those URLs.
   if (base.startsWith("/cart") || base.startsWith("/checkout/cart")) return <CartPageSkeleton />;
-  if (base.startsWith("/checkout/success")) return <CheckoutSuccessSkeleton />;
+  if (base.startsWith("/checkout/success") || base.startsWith("/checkout/onepage/success")) return <CheckoutSuccessSkeleton />;
   if (base.startsWith("/checkout")) return <CheckoutSkeleton />;
   if (base.startsWith("/quick-order")) return <QuickOrderSkeleton />;
 
   // Multi-location delivery flow — order matters (most specific first)
-  if (base.startsWith("/multi-location-delivery/success")) return <MultiLocationSuccessSkeleton />;
-  if (base.startsWith("/multi-location-delivery/billing")) return <MultiLocationBillingSkeleton />;
-  if (base.startsWith("/multi-location-delivery/shipping")) return <MultiLocationShippingSkeleton groups={2} />;
-  if (base.startsWith("/multi-location-delivery/review")) return <MultiLocationReviewSkeleton groups={1} />;
-  if (base.startsWith("/multi-location-delivery")) return <MultiLocationDeliverySkeleton />;
+  // (Magento's own URLs: /multishipping/checkout/addresses|shipping|billing|overview|success)
+  if (base.startsWith("/multi-location-delivery/success") || base.startsWith("/multishipping/checkout/success")) return <MultiLocationSuccessSkeleton />;
+  if (base.startsWith("/multi-location-delivery/billing") || base.startsWith("/multishipping/checkout/billing")) return <MultiLocationBillingSkeleton />;
+  if (base.startsWith("/multi-location-delivery/shipping") || base.startsWith("/multishipping/checkout/shipping")) return <MultiLocationShippingSkeleton groups={2} />;
+  if (base.startsWith("/multi-location-delivery/review") || base.startsWith("/multishipping/checkout/overview")) return <MultiLocationReviewSkeleton groups={1} />;
+  if (base.startsWith("/multi-location-delivery") || base.startsWith("/multishipping/checkout")) return <MultiLocationDeliverySkeleton />;
 
   // Top-level favorites / wishlist. /wishlist AND the friendly slugs /favourite-products,
   // /favorite-products all render the SAME favourites page (app/wishlist/page.tsx re-exports
@@ -2855,7 +2872,7 @@ function renderSkeletonForPath(base: string): React.ReactNode {
 // to avoid showing two navbars during auth check.
 export function RouteAwareContent() {
   const pathname = usePathname();
-  const base = getBasePath(pathname);
+  const base = getBasePath(pathname, useStoreCode());
   return <>{renderSkeletonForPath(base)}</>;
 }
 
@@ -2863,14 +2880,14 @@ export function RouteAwareContent() {
 // Use this where no parent layout is providing the real Navbar.
 export function RouteAwareSkeleton() {
   const pathname = usePathname();
-  const base = getBasePath(pathname);
+  const base = getBasePath(pathname, useStoreCode());
   // Match ProtectedLayout's footer-hiding logic — auth pages have no footer.
-  const hideFooter = ["/login", "/btaccount", "/register", "/forgot-password"].some((p) => base.startsWith(p));
+  const hideFooter = ["/login", "/btaccount", "/register", "/forgot-password", "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout"].some((p) => base.startsWith(p));
 
   return (
     <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
       {/* The login page is standalone (no navbar) — match ProtectedLayout. */}
-      {!base.startsWith("/login") && !base.startsWith("/btaccount") && <NavbarSkeleton />}
+      {!base.startsWith("/login") && !base.startsWith("/btaccount") && !base.startsWith("/customer/account/login") && <NavbarSkeleton />}
       <main className="flex-1 flex flex-col w-full relative">
         {renderSkeletonForPath(base)}
       </main>

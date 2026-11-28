@@ -113,7 +113,7 @@
 //                             return (
 //                                 <li key={item.code} className="flex-shrink-0">
 //                                     <button
-//                                         onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/login")}` })}
+//                                         onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })}
 //                                         className="block w-full ltr:text-left rtl:text-right py-3 px-6 lg:px-4 text-gray-600 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap font-medium text-body md:text-body-lg"
 //                                     >
 //                                         {item.label}
@@ -151,6 +151,7 @@ import { signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { stripLocaleFromPath, useStoreCode } from "@/lib/i18n/client";
 import { api } from "@/lib/api/api-client";
 import { SidebarSkeleton } from "@/components/skeletons";
 
@@ -176,18 +177,18 @@ interface SidebarResponse {
 // this mapping (the Next routes are frontend-defined) — so it lives here.
 //   href  = the friendly route the sidebar link should point to
 //   match = every path (incl. Magento-style aliases + sub-pages) that should highlight the item
-// All locale-less; the /en|/ar prefix is stripped before matching and re-added via lp() for href.
-const SIDEBAR_ROUTES: Record<string, { href: string; match: string[] }> = {
-    my_account: { href: "/customer/account", match: ["/customer/account"] },
-    my_statement: { href: "/customer/statement", match: ["/customer/statement", "/mystatement"] },
-    manage_subaccounts: { href: "/customer/subaccounts/manage", match: ["/customer/subaccounts/manage", "/subaccounts/manage", "/subaccount/my-account"] },
-    my_orders: { href: "/my-orders", match: ["/my-orders", "/sales/order/history", "/sales/order/view"] },
-    my_order_attachments: { href: "/customer/order-attachments", match: ["/customer/order-attachments", "/orderupload/upload/view"] },
-    favourite_products: { href: "/wishlist", match: ["/wishlist"] },
-    address_book: { href: "/customer/address-book", match: ["/customer/address-book", "/customer/address", "/address-book"] },
-    dashboard: { href: "/customer/dashboard", match: ["/customer/dashboard", "/customertarget"] },
-    my_forecast: { href: "/customer/forecast", match: ["/customer/forecast", "/orderupload/upload/viewforcast"] },
-    notifications: { href: "/customer/notifications", match: ["/customer/notifications", "/usernotifications"] },
+// Paths that mark an item active (locale-less). Links themselves are Magento's own URLs from its account menu.
+const SIDEBAR_ROUTES: Record<string, { match: string[] }> = {
+    my_account: { match: ["/customer/account"] },
+    my_statement: { match: ["/customer/statement", "/mystatement"] },
+    manage_subaccounts: { match: ["/customer/subaccounts/manage", "/subaccounts/manage", "/subaccount/my-account"] },
+    my_orders: { match: ["/my-orders", "/sales/order/history", "/sales/order/view"] },
+    my_order_attachments: { match: ["/customer/order-attachments", "/orderupload/upload/view"] },
+    favourite_products: { match: ["/wishlist"] },
+    address_book: { match: ["/customer/address-book", "/customer/address", "/address-book"] },
+    dashboard: { match: ["/customer/dashboard", "/customertarget"] },
+    my_forecast: { match: ["/customer/forecast", "/orderupload/upload/viewforcast"] },
+    notifications: { match: ["/customer/notifications", "/usernotifications"] },
 };
 
 // Sales person pages that Magento's account menu has but the sidebar API doesn't return —
@@ -216,8 +217,8 @@ function salesPersonPage(item: { code?: string; url?: string }) {
 }
 const routeFor = (item: { code: string; url?: string }) => SIDEBAR_ROUTES[item.code] ?? salesPersonPage(item)?.route ?? null;
 
-// Strip a leading /en or /ar locale segment + trailing slash for route comparison.
-const stripLocale = (p: string): string => (p.replace(/^\/(en|ar)(?=\/|$)/, "").replace(/\/$/, "") || "/");
+// Strip the leading store-code segment (/roya_en, /en …) + trailing slash for route comparison.
+const stripLocale = (p: string, store?: string): string => (stripLocaleFromPath(p, store).replace(/\/$/, "") || "/");
 
 // Maps API item code → local translation key so labels render in the active locale
 // regardless of whether Magento has store-view translations configured.
@@ -241,6 +242,7 @@ const Sidebar = () => {
     const pathname = usePathname();
     const { t, locale } = useTranslation();
     const lp = useLocalePath();
+    const storeCode = useStoreCode();
     const [sidebarData, setSidebarData] = useState<SidebarResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -325,7 +327,7 @@ const Sidebar = () => {
     // Determine the active item by matching the current (locale-stripped) path against each
     // item's mapped route list — exact match wins, else the longest prefix match (so overlapping
     // paths like /customer/address vs /customer/address-book don't both light up).
-    const normalizedPathname = stripLocale(pathname);
+    const normalizedPathname = stripLocale(pathname, storeCode);
     let activeCode = "";
     let bestMatchLength = -1;
 
@@ -338,7 +340,7 @@ const Sidebar = () => {
         if (!routes) {
             let pathOnly = item.url || "#";
             try { pathOnly = pathOnly.startsWith("http") ? new URL(pathOnly).pathname : pathOnly.split("?")[0].split("#")[0]; } catch { }
-            routes = [stripLocale(pathOnly)];
+            routes = [stripLocale(pathOnly, storeCode)];
         }
 
         for (const r of routes) {
@@ -360,14 +362,9 @@ const Sidebar = () => {
             <nav className="p-0 lg:p-4">
                 <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
                     {visibleItems.map((item) => {
-                        // Prefer the mapped friendly Next route (locale-prefixed); fall back to the
-                        // backend Magento path if this item isn't in the map.
-                        let href: string;
-                        const mapped = routeFor(item)?.href;
-                        if (mapped) {
-                            href = lp(mapped);
-                        } else {
-                            href = item.url || "#";
+                        // Magento's own URL for this account link (same as the Magento site, store code included).
+                        let href: string = item.url || "#";
+                        {
                             try {
                                 if (href.startsWith("http")) {
                                     const urlObj = new URL(href);
@@ -388,7 +385,7 @@ const Sidebar = () => {
                             return (
                                 <li key={item.code} className="flex-shrink-0">
                                     <button
-                                        onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/login")}` })}
+                                        onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })}
                                         className="block w-full ltr:text-left rtl:text-right py-3 px-6 lg:px-4 text-black/70 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap font-bold uppercase text-body-sm"
                                     >
                                         {t(SIDEBAR_LABEL_KEYS[item.code] ?? "") || item.label}

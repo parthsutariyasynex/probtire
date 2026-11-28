@@ -27,6 +27,28 @@ interface AddressGroup {
     orderComment?: string;
 }
 
+/** Address lines exactly as Magento's address renderer prints them (empty parts left out). */
+const AddressLines: React.FC<{ address: Address; country: string; phonePrefix: string }> = ({ address, country, phonePrefix }) => {
+    const ltr = { dir: "ltr" as const, style: { unicodeBidi: "isolate" as const } };
+    const name = [address.firstname, address.lastname].filter(Boolean).join(" ");
+    const streets = String(address.street || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    // Magento: "{city}, {region}, {postcode}" — only the parts it has
+    const cityLine = [address.city ? `${address.city},` : "", address.region ? `${address.region},` : "", address.postcode || ""]
+        .filter(Boolean).join(" ").trim();
+    return (
+        <>
+            {name && <p {...ltr}>{name}</p>}
+            {address.company && <p {...ltr}>{address.company}</p>}
+            {streets.map((s, i) => <p key={i} {...ltr}>{s}</p>)}
+            {cityLine && <p {...ltr}>{cityLine}</p>}
+            {country && <p>{country}</p>}
+            {address.telephone && <p {...ltr}>{phonePrefix} {address.telephone}</p>}
+        </>
+    );
+};
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 const MultiShippingReviewPage: React.FC = () => {
     const router = useRouter();
     const { t } = useTranslation();
@@ -49,6 +71,7 @@ const MultiShippingReviewPage: React.FC = () => {
     } = useCheckout();
     const countryName = useCountryNames();
     const taxTitle = useMagentoLabel("Tax", t("cart.vat"));
+    const addressTotalTitle = useMagentoLabel("Total for this address", t("m.total-for-this-address"));
     // Shipping method + amount per customer address, from Magento's quote addresses.
     const [shippingByAddress, setShippingByAddress] = useState<Record<string, { title: string; amount: number }>>({});
     const loadedRef = useRef(false);
@@ -64,7 +87,31 @@ const MultiShippingReviewPage: React.FC = () => {
     const paymentInputRef = useRef<HTMLInputElement>(null);
 
 
-    const refreshPaymentFiles = useCallback(async () => {
+    // Customer PO uploads per delivery address. Magento keeps one file store per quote
+    // (type "po" / "payment"), so the address a PO file was dropped on is remembered here.
+    const PO_FILES_KEY = "multi_shipping_po_files";
+    const [poFilesByAddr, setPoFilesByAddrState] = useState<Record<string, string[]>>({});
+    const poFilesRef = useRef<Record<string, string[]>>({});
+    const [uploadingPoAddr, setUploadingPoAddr] = useState<string | null>(null);
+    const [storedFiles, setStoredFiles] = useState<Array<{ name: string; url: string | null }>>([]);
+
+    const setPoFilesByAddr = useCallback((next: Record<string, string[]>) => {
+        poFilesRef.current = next;
+        setPoFilesByAddrState(next);
+        try {
+            if (Object.values(next).some((l) => l.length > 0)) localStorage.setItem(PO_FILES_KEY, JSON.stringify(next));
+            else localStorage.removeItem(PO_FILES_KEY);
+        } catch { /* storage unavailable */ }
+    }, []);
+
+    useEffect(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(PO_FILES_KEY) || "{}");
+            if (saved && typeof saved === "object") { poFilesRef.current = saved; setPoFilesByAddrState(saved); }
+        } catch { /* ignore */ }
+    }, []);
+
+    const refreshPaymentFiles = useCallback(async (): Promise<string[]> => {
         try {
             const raw: any = await getPoUpload();
             // Magento may send the list as JSON text.
@@ -106,13 +153,19 @@ const MultiShippingReviewPage: React.FC = () => {
                 const name = String(item?.fileName || item?.filename || item?.file_name || item?.name || item?.label || (url ? fileNameOf(url) : ""));
                 return { name, type: String(item?.type || item?.file_type || ""), url };
             });
-            // When Magento says which upload a file belongs to, show only the payment ones.
-            const typed = entries.some(e => e.type);
-            setPaymentFiles(entries
-                .filter(e => e.name && (!typed || e.type.toLowerCase() === "payment"))
+            const named = entries.filter(e => e.name);
+            setStoredFiles(named.map(e => ({ name: e.name, url: e.url || magentoFileUrl(e.name) })));
+            // When Magento says which upload a file belongs to, show only the payment ones;
+            // otherwise leave out the files uploaded as a customer PO.
+            const typed = named.some(e => e.type);
+            const poNames = new Set(Object.values(poFilesRef.current).flat());
+            setPaymentFiles(named
+                .filter(e => typed ? e.type.toLowerCase() === "payment" : !poNames.has(e.name))
                 .map(e => ({ name: e.name, url: e.url || magentoFileUrl(e.name) })));
+            return named.map(e => e.name);
         } catch (err) {
             console.error("Failed to load payment commitment files:", err);
+            return [];
         }
     }, [getPoUpload]);
 
@@ -166,6 +219,54 @@ const MultiShippingReviewPage: React.FC = () => {
         }
     };
 
+    // Upload customer PO files for one delivery address (Magento type "po").
+    const handlePoFiles = async (addrId: string, allFiles: File[]) => {
+        const files = allFiles.filter(isAllowedFile);
+        if (files.length === 0) return;
+        setUploadingPoAddr(addrId);
+        try {
+            for (const file of files) {
+                const before = await refreshPaymentFiles();
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("type", "po");
+                await uploadPoFile(formData);
+                // Magento stores the file as "<name>-<n>.<ext>"; its list can lag a moment.
+                let stored = file.name;
+                for (const wait of [0, 400, 800, 1500]) {
+                    if (wait) await new Promise((r) => setTimeout(r, wait));
+                    const created = (await refreshPaymentFiles()).filter((n) => !before.includes(n));
+                    const match = created.find((n) => n === file.name || n.replace(/-\d+(\.[^.]+)$/, "$1") === file.name)
+                        || (created.length === 1 ? created[0] : "");
+                    if (match) { stored = match; break; }
+                }
+                const current = poFilesRef.current;
+                setPoFilesByAddr({ ...current, [addrId]: [...(current[addrId] || []).filter((n) => n !== stored), stored] });
+                toast.success(t("checkout.uploadedSuccess").replace("{0}", file.name));
+            }
+        } catch (error: any) {
+            toast.error((typeof error === "string" ? error : error?.message) || t("checkout.failedUploadFiles"));
+        } finally {
+            setUploadingPoAddr(null);
+            await refreshPaymentFiles();
+        }
+    };
+
+    const handleRemovePoFile = async (addrId: string, name: string) => {
+        setUploadingPoAddr(addrId);
+        try {
+            await deletePoFile(name);
+            const current = poFilesRef.current;
+            setPoFilesByAddr({ ...current, [addrId]: (current[addrId] || []).filter((n) => n !== name) });
+            toast.success(t("checkout.fileRemovedSuccess"));
+        } catch (error: any) {
+            toast.error((typeof error === "string" ? error : error?.message) || t("checkout.failedRemoveFile"));
+        } finally {
+            setUploadingPoAddr(null);
+            await refreshPaymentFiles();
+        }
+    };
+
     const [groups, setGroups] = useState<AddressGroup[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isPlacingOrder, setIsPlacingOrder] = useState(false);
@@ -189,7 +290,7 @@ const MultiShippingReviewPage: React.FC = () => {
                 const savedBillingId = localStorage.getItem('multi_shipping_billing_address_id');
 
                 if (!savedAssignments || savedItems.length === 0) {
-                    router.push(lp('/multi-location-delivery'));
+                    router.push(lp('/multishipping/checkout/addresses'));
                     return;
                 }
 
@@ -199,7 +300,7 @@ const MultiShippingReviewPage: React.FC = () => {
                 const pMethod = paymentMethods.find(m => m.code === savedPaymentCode);
                 if (!bAddr || !pMethod) {
                     toast.error(t("multi.missingBilling"));
-                    router.push(lp('/multi-location-delivery/billing'));
+                    router.push(lp('/multishipping/checkout/billing'));
                     return;
                 }
                 setBillingAddress(bAddr);
@@ -330,9 +431,10 @@ const MultiShippingReviewPage: React.FC = () => {
             localStorage.removeItem('multi_shipping_billing_address_id');
             localStorage.removeItem('multi_shipping_payment_method');
             localStorage.removeItem('multi_shipping_items');
+            localStorage.removeItem(PO_FILES_KEY);
 
             // Redirect with comma-separated entity_ids — success page will call the API
-            router.push(lp(`/multi-location-delivery/success?order_id=${entityIds.join(",")}`));
+            router.push(lp(`/multishipping/checkout/success?order_id=${entityIds.join(",")}`));
         } catch (err: any) {
             console.error("Multi-Shipping Place Order Error:", err);
             toast.error(err.message || t("multi.orderFailed"));
@@ -341,9 +443,25 @@ const MultiShippingReviewPage: React.FC = () => {
         }
     };
 
+    // Magento's tax line title with its rate, e.g. "VAT (15%)".
+    const taxLabel = useMemo(() => {
+        const lines = (totals?.taxes || []).filter((x) => x.label);
+        const base = lines.length === 1 ? lines[0].label : taxTitle;
+        if (/%/.test(base) || !totals?.subtotal || !totals.tax_amount) return base;
+        const pct = round2((totals.tax_amount / totals.subtotal) * 100);
+        return `${base} (${Number.isInteger(pct) ? pct : pct.toFixed(2).replace(/0+$/, "")}%)`;
+    }, [totals, taxTitle]);
+
     if (isLoading || isCartLoading || isCheckoutLoading) {
         return <MultiLocationReviewSkeleton groups={1} />;
     }
+
+    // Magento's tax total shared over the addresses by their amount (items + shipping),
+    // so the per-address lines add up to Magento's own tax total.
+    const shippingSum = Object.values(shippingByAddress).reduce((s, m) => s + m.amount, 0);
+    const taxBase = (totals?.subtotal || 0) + shippingSum;
+    const addressTax = (itemTotal: number, shippingAmount: number) =>
+        totals && taxBase > 0 ? round2((totals.tax_amount * (itemTotal + shippingAmount)) / taxBase) : 0;
 
 
     return (
@@ -366,14 +484,7 @@ const MultiShippingReviewPage: React.FC = () => {
                         </div>
                         <div className="p-5 md:p-8 text-body md:text-body-lg text-black leading-[1.7]">
                             {billingAddress ? (
-                                <>
-                                    <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.firstname} {billingAddress.lastname}</p>
-                                    <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.company}</p>
-                                    <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.street}</p>
-                                    <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{billingAddress.city}, {billingAddress.postcode}</p>
-                                    <p className="mb-0.5">{countryName(billingAddress.country_id)}</p>
-                                    <p className="mt-3" dir="ltr" style={{ unicodeBidi: "isolate" }}>{t("multi.phonePrefix")} {billingAddress.telephone}</p>
-                                </>
+                                <AddressLines address={billingAddress} country={countryName(billingAddress.country_id)} phonePrefix={t("multi.phonePrefix")} />
                             ) : <p className="text-gray-400">{t("multi.loadingBilling")}</p>}
                         </div>
                     </div>
@@ -462,6 +573,9 @@ const MultiShippingReviewPage: React.FC = () => {
                 {groups.map((group, index) => {
                     const itemTotal = group.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
                     const shipping = shippingByAddress[group.address.id];
+                    const shippingAmount = shipping?.amount || 0;
+                    const tax = addressTax(itemTotal, shippingAmount);
+                    const addressTotal = round2(itemTotal + shippingAmount + tax);
 
                     return (
                         <div key={group.address.id} className="mb-12 md:mb-24 last:mb-0">
@@ -475,16 +589,8 @@ const MultiShippingReviewPage: React.FC = () => {
                                     <div className="bg-subtle py-2.5 px-4 md:px-6 text-center">
                                         <h2 className="text-label font-[900] text-black uppercase tracking-widest">{t("multi.shippingTo")}</h2>
                                     </div>
-                                    <div className="p-5 md:p-8 text-body md:text-body-lg text-black leading-[1.7] flex-grow">
-                                        <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{group.address.firstname} {group.address.lastname}</p>
-                                        <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{group.address.company}</p>
-                                        <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{group.address.street}</p>
-                                        <p className="mb-0.5" dir="ltr" style={{ unicodeBidi: "isolate" }}>{group.address.city}, {group.address.postcode}</p>
-                                        <p className="mb-0.5">{countryName(group.address.country_id)}</p>
-                                        <p className="mt-3" dir="ltr" style={{ unicodeBidi: "isolate" }}>{t("multi.phonePrefix")} {group.address.telephone}</p>
-                                        {group.address.custom_attributes?.find(a => a.attribute_code === 'vat_number')?.value && (
-                                            <p>{t("multi.vatNumber")} {group.address.custom_attributes.find(a => a.attribute_code === 'vat_number')?.value}</p>
-                                        )}
+                                    <div className="p-4 md:p-5 text-body text-black leading-[1.7] flex-grow">
+                                        <AddressLines address={group.address} country={countryName(group.address.country_id)} phonePrefix={t("multi.phonePrefix")} />
                                     </div>
                                 </div>
 
@@ -495,7 +601,7 @@ const MultiShippingReviewPage: React.FC = () => {
                                     </div>
                                     <div className="p-5 md:p-8 space-y-4 md:space-y-6 flex-grow">
                                         <div>
-                                            <p className="text-label font-bold text-black uppercase mb-2">{t("multi.poNumber")}</p>
+                                            <p className="text-body-sm font-bold text-black mb-2">{t("multi.poNumber")}</p>
                                             <input
                                                 type="text"
                                                 value={groupData[group.address.id]?.poNumber || ""}
@@ -504,16 +610,60 @@ const MultiShippingReviewPage: React.FC = () => {
                                             />
                                         </div>
                                         <div>
-                                            <p className="text-label font-bold text-black uppercase mb-2">{t("multi.uploadPo")}</p>
-                                            <div className="border-2 border-dashed border-gray-300 bg-white p-5 md:p-8 flex flex-col items-center justify-center text-center">
-                                                <p className="text-body md:text-body-lg font-bold text-gray-800 mb-2">{t("multi.dropFiles")}</p>
-                                                <p className="text-micro text-gray-400 font-medium uppercase tracking-tighter">
+                                            <p className="text-body-sm text-black mb-2">{t("multi.uploadPo")}</p>
+                                            <label
+                                                className={`border-2 border-dashed border-gray-300 bg-white p-5 md:p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-gray-500 transition-colors ${uploadingPoAddr === group.address.id ? "opacity-60 pointer-events-none" : ""}`}
+                                                onDragOver={(e) => e.preventDefault()}
+                                                onDrop={(e) => { e.preventDefault(); handlePoFiles(group.address.id, Array.from(e.dataTransfer.files || [])); }}
+                                            >
+                                                <input
+                                                    type="file"
+                                                    multiple
+                                                    accept={UPLOAD_ACCEPT}
+                                                    className="hidden"
+                                                    disabled={uploadingPoAddr !== null}
+                                                    onChange={(e) => {
+                                                        const files = Array.from(e.target.files || []);
+                                                        e.target.value = "";
+                                                        handlePoFiles(group.address.id, files);
+                                                    }}
+                                                />
+                                                <p className="text-body md:text-body-lg text-gray-800 mb-2">
+                                                    {uploadingPoAddr === group.address.id ? t("common.loading") : t("multi.dropFiles")}
+                                                </p>
+                                                <p className="text-body-sm text-gray-700">
                                                     {t("m.allowed-file-types")} : {UPLOAD_TYPES_TEXT}
                                                 </p>
-                                            </div>
+                                            </label>
+                                            {(poFilesByAddr[group.address.id] || []).length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mt-2">
+                                                    {(poFilesByAddr[group.address.id] || []).map((name) => {
+                                                        const url = storedFiles.find((f) => f.name === name)?.url || magentoFileUrl(name);
+                                                        return (
+                                                            <div
+                                                                key={name}
+                                                                role={url ? "link" : undefined}
+                                                                title={name}
+                                                                onClick={() => { if (url) window.open(url, "_blank", "noopener,noreferrer"); }}
+                                                                className={`flex items-stretch border border-dashed border-gray-400 bg-white text-body-sm ${url ? "cursor-pointer hover:border-black" : ""}`}
+                                                            >
+                                                                <span className={`px-2.5 py-2 break-all ${url ? "hover:underline" : ""}`}>{name}</span>
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={uploadingPoAddr !== null}
+                                                                    onClick={(e) => { e.stopPropagation(); handleRemovePoFile(group.address.id, name); }}
+                                                                    className="px-2 bg-[#e02b27] text-white hover:opacity-90 disabled:opacity-50"
+                                                                >
+                                                                    {t("m.remove")}
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
                                         </div>
                                         <div>
-                                            <p className="text-label font-bold text-black uppercase mb-2">{t("multi.orderComment")}</p>
+                                            <p className="text-body-sm font-bold text-black mb-2">{t("multi.orderComment")}</p>
                                             <textarea
                                                 value={groupData[group.address.id]?.comment || ""}
                                                 onChange={(e) => handleDataChange(group.address.id, 'comment', e.target.value)}
@@ -529,16 +679,16 @@ const MultiShippingReviewPage: React.FC = () => {
                                         <table className="w-full text-left border-collapse">
                                             <thead>
                                                 <tr className="border-b border-transparent">
-                                                    <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black uppercase">{t("item")}</th>
-                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black uppercase text-right">{t("price")}</th>
-                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black uppercase text-center">{t("qty")}</th>
+                                                    <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black">{t("item")}</th>
+                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black text-right">{t("price")}</th>
+                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black text-center">{t("qty")}</th>
                                                     <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black uppercase text-right">{t("multi.itemsTotal")}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="bg-transparent">
                                                 {group.items.map((item) => (
                                                     <tr key={item.itemId}>
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 text-label md:text-body font-medium text-gray-600 align-top uppercase leading-tight">
+                                                        <td className="py-3 md:py-4 px-2 md:px-4 text-body-sm text-gray-700 align-top leading-snug">
                                                             {item.name}
                                                         </td>
                                                         <td className="py-3 md:py-4 px-2 md:px-3 text-label md:text-body font-bold text-black text-right align-top whitespace-nowrap">
@@ -553,17 +703,28 @@ const MultiShippingReviewPage: React.FC = () => {
                                                     </tr>
                                                 ))}
                                             </tbody>
-                                            <tfoot>
+                                            {/* Magento's per-address totals: items, shipping (when charged), tax, total */}
+                                            <tfoot className="border-t border-gray-200">
                                                 <tr>
-                                                    <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-caption md:text-body-sm font-[900] text-black uppercase">{t("multi.itemsTotal")}</td>
-                                                    <td className="py-2 px-2 md:px-4 text-right text-caption md:text-body-sm font-bold text-black whitespace-nowrap"><Price amount={itemTotal} /></td>
+                                                    <td colSpan={3} className="pt-4 pb-2 px-2 md:px-4 text-right text-body-sm text-black uppercase">{t("multi.itemsTotal")}</td>
+                                                    <td className="pt-4 pb-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={itemTotal} /></td>
                                                 </tr>
-                                                {shipping && (
+                                                {shipping && shippingAmount > 0 && (
                                                     <tr>
-                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-caption md:text-body-sm font-[900] text-black uppercase">{shipping.title}</td>
-                                                        <td className="py-2 px-2 md:px-4 text-right text-caption md:text-body-sm font-bold text-black whitespace-nowrap"><Price amount={shipping.amount} /></td>
+                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-body-sm text-black">{shipping.title}</td>
+                                                        <td className="py-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={shippingAmount} /></td>
                                                     </tr>
                                                 )}
+                                                {totals && (
+                                                    <tr>
+                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-body-sm text-black">{taxLabel}</td>
+                                                        <td className="py-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={tax} /></td>
+                                                    </tr>
+                                                )}
+                                                <tr>
+                                                    <td colSpan={3} className="py-2 pb-4 px-2 md:px-4 text-right text-body-sm font-bold text-black">{addressTotalTitle}</td>
+                                                    <td className="py-2 pb-4 px-2 md:px-4 text-right text-body-sm font-bold text-black whitespace-nowrap"><Price amount={addressTotal} /></td>
+                                                </tr>
                                             </tfoot>
                                         </table>
                                     </div>
@@ -574,36 +735,18 @@ const MultiShippingReviewPage: React.FC = () => {
                 })}
 
                 {/* Order totals — exactly Magento's cart totals (all addresses, incl. Magento's tax lines) */}
+                {/* Grand total — Magento's cart grand total (all addresses), one line like Magento */}
                 {totals && (
-                    <div className="mt-8 md:mt-12 mb-6 md:mb-8 flex justify-center md:justify-end">
-                        <div className="w-full max-w-md space-y-2">
-                            <div className="flex justify-between text-body md:text-body-lg font-bold text-black">
-                                <span className="uppercase">{t("multi.itemsTotal")}</span>
-                                <Price amount={totals.subtotal} />
-                            </div>
-                            {Object.keys(shippingByAddress).length > 0 && (
-                                <div className="flex justify-between text-body md:text-body-lg font-bold text-black">
-                                    <span className="uppercase">{t("multi.shippingTotal")}</span>
-                                    <Price amount={Object.values(shippingByAddress).reduce((sum, m) => sum + m.amount, 0)} />
-                                </div>
-                            )}
-                            {/* One tax row, titled as Magento's checkout titles it */}
-                            <div className="flex justify-between text-body md:text-body-lg font-bold text-black">
-                                <span>{taxTitle}</span>
-                                <Price amount={totals.tax_amount} />
-                            </div>
-                            <div className="flex justify-between text-h3-sm sm:text-subheading md:text-h3 font-bold text-black uppercase pt-2">
-                                <span>{t("multi.grandTotal")}</span>
-                                <Price amount={totals.grand_total} />
-                            </div>
-                        </div>
+                    <div className="mt-6 md:mt-8 border border-gray-200 border-b-0 bg-white px-4 md:px-6 py-4 md:py-5 flex justify-end items-baseline gap-2">
+                        <span className="text-body-lg md:text-body-xl text-black">{t("multi.grandTotal")}</span>
+                        <span className="text-body-lg md:text-h4 font-bold text-black"><Price amount={totals.grand_total} /></span>
                     </div>
                 )}
 
                 {/* Final Actions */}
                 <div className="bg-surface-muted p-4 sm:p-6 md:p-8 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
                     <button
-                        onClick={() => router.push(lp('/multi-location-delivery/billing'))}
+                        onClick={() => router.push(lp('/multishipping/checkout/billing'))}
                         className="w-full sm:w-auto bg-black text-white px-6 md:px-10 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.15em] hover:opacity-90 transition-opacity text-center font-sans"
                     >
                         {t("multi.backToBilling")}

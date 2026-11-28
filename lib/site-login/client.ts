@@ -1,35 +1,37 @@
 "use client";
-// Client helper: remember the chosen website's store view codes in the cookie.
-import { SELECTED_WEBSITE_COOKIE, SELECTED_WEBSITE_MAX_AGE, serializeStoreCodes, type StoreCodes } from "@/lib/store/website";
+// Client helper: the store view code to open for a chosen website.
+// The website lives in the URL (/roya_en/…) — nothing is saved in a cookie.
+import { SELECTED_WEBSITE_COOKIE, STORE_CODE_RE } from "@/lib/store/website";
 import type { Locale } from "@/lib/i18n/config";
 
 /**
- * Save the store view codes of `websiteId` for every UI language, looked up from
- * kleverSiteLoginWebsites. If that lookup fails, `knownStoreCode` (from the
- * account the API just returned) is saved for the current language.
+ * Store view code of `websiteId` for `lang`, looked up from kleverSiteLoginWebsites.
+ * If that lookup fails, `knownStoreCode` (from the account the API just returned) is
+ * used, then the plain language code. Also drops the previous website's browser caches.
  */
 export async function rememberWebsite(
     websiteId: number | null | undefined,
     knownStoreCode: string | null | undefined,
     lang: Locale,
-): Promise<void> {
-    let codes: StoreCodes = knownStoreCode ? { [lang]: knownStoreCode } : {};
+): Promise<string> {
+    let code = "";
     if (websiteId != null) {
         try {
-            const res = await fetch("/api/kleverapi/site-login/websites", { cache: "no-store" });
+            const res = await fetch(`/api/kleverapi/site-login/websites?lang=${lang}`, { cache: "no-store" });
             const data = await res.json();
             const site = (data?.websites || []).find((w: any) => w.website_id === websiteId);
-            if (site?.store_codes) codes = { ...site.store_codes, ...codes };
-        } catch { /* keep knownStoreCode */ }
+            code = site?.store_codes?.[lang] || "";
+        } catch { /* use knownStoreCode */ }
     }
-    const value = serializeStoreCodes(codes);
+    if (!STORE_CODE_RE.test(code)) code = knownStoreCode && STORE_CODE_RE.test(knownStoreCode) ? knownStoreCode : lang;
+
     forgetWebsiteCaches();
-    document.cookie = value
-        ? `${SELECTED_WEBSITE_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=${SELECTED_WEBSITE_MAX_AGE}; samesite=lax`
-        : `${SELECTED_WEBSITE_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    // The website used to be kept in this cookie — the URL decides now.
+    document.cookie = `${SELECTED_WEBSITE_COOKIE}=; path=/; max-age=0; samesite=lax`;
     if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("website-changed"));
     }
+    return code;
 }
 
 /**
@@ -47,8 +49,12 @@ export function forgetWebsiteCaches(): void {
     try {
         sessionStorage.removeItem("defaultCategoryId");
     } catch { /* storage unavailable */ }
-    // Checkout state of the previous website's cart (multi-address steps, chosen methods,
-    // which uploaded files are PO / payment) — each website has its own Magento cart.
+    // Checkout state of the previous website's cart (multi-address steps, chosen methods) —
+    // each website has its own Magento cart.
+    // Kept on purpose: "payment_commitment_file_names" / "po_file_names" (which uploaded file is a
+    // payment / PO file). The files stay in the customer's Magento cart across logout/login, and
+    // Magento's file list carries no type — wiping these made payment files show under PO after
+    // logging in again. Checkout drops any name Magento's current cart no longer has.
     try {
         for (const key of [
             "multi_shipping_assignments",
@@ -56,8 +62,6 @@ export function forgetWebsiteCaches(): void {
             "multi_shipping_methods",
             "multi_shipping_billing_address_id",
             "multi_shipping_payment_method",
-            "payment_commitment_file_names",
-            "po_file_names",
         ]) localStorage.removeItem(key);
     } catch { /* storage unavailable */ }
 }

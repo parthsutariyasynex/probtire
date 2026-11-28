@@ -1,7 +1,8 @@
 "use client";
 
 import { useContext } from "react";
-import { LocaleContext } from "./LocaleProvider";
+import { LocaleContext, StoreContext } from "./LocaleProvider";
+import { getClientLang, getClientStoreCode } from "@/lib/store/client-store";
 import {
     locales,
     defaultLocale,
@@ -11,18 +12,6 @@ import {
 } from "./config";
 
 /**
- * Extract locale from pathname.
- */
-export function getLocaleFromPathname(pathname: string): Locale {
-    const segments = pathname.split("/").filter(Boolean);
-    const first = segments[0];
-    if (first && isValidLocale(first)) {
-        return first;
-    }
-    return defaultLocale;
-}
-
-/**
  * React hook: returns the current locale from context.
  */
 export function useLocale(): Locale {
@@ -30,39 +19,32 @@ export function useLocale(): Locale {
 }
 
 /**
- * Read locale from browser URL (client-only helper).
+ * React hook: Magento store view code of the current URL (e.g. "roya_ar").
  */
-export function getBrowserLocale(): Locale {
-    if (typeof window === "undefined") return defaultLocale;
-    if (window.location.pathname.startsWith("/ar")) return "ar";
-    if (window.location.pathname.startsWith("/en")) return "en";
-
-    const match = document.cookie.match(new RegExp(`${LOCALE_COOKIE}=([^;]+)`));
-    if (match && isValidLocale(match[1])) return match[1];
-    return defaultLocale;
+export function useStoreCode(): string {
+    return useContext(StoreContext);
 }
 
 /**
- * Get the path without the locale prefix.
+ * UI language of the current page (client-only helper; from the URL's store code).
  */
-export function stripLocaleFromPath(pathname: string): string {
+export function getBrowserLocale(): Locale {
+    return getClientLang();
+}
+
+/**
+ * Get the path without the store-code prefix ("/roya_en/cart" → "/cart").
+ * Only the current page's store code or a plain language code is stripped, so a
+ * middleware-rewritten path such as "/products" is left as it is.
+ */
+export function stripLocaleFromPath(pathname: string, store?: string | null): string {
     const segments = pathname.split("/").filter(Boolean);
     const first = segments[0];
-    if (first && isValidLocale(first)) {
+    const current = store || (typeof window !== "undefined" ? getClientStoreCode() : null);
+    if (first && (isValidLocale(first) || first === current)) {
         return "/" + segments.slice(1).join("/") || "/";
     }
     return pathname;
-}
-
-/**
- * Build locale-prefixed path from current path.
- */
-export function switchLocalePath(
-    currentPath: string,
-    newLocale: Locale
-): string {
-    const stripped = stripLocaleFromPath(currentPath);
-    return `/${newLocale}${stripped === "/" ? "" : stripped}`;
 }
 
 /**

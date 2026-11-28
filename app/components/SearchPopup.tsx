@@ -6,6 +6,7 @@ import { Search, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useRouter } from "next/navigation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { getClientStoreCode } from "@/lib/store/client-store";
 
 interface SearchPopupProps {
     isOpen: boolean;
@@ -73,10 +74,10 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
         if (!isOpen) setQuery("");
     }, [isOpen]);
 
-    // Load Magento's tyre-size list once per website + language (store cookie / locale decide it)
+    // Load Magento's tyre-size list once per website + language (the URL's store code decides it)
     React.useEffect(() => {
         if (!isOpen) return;
-        const key = `${locale}|${typeof document !== "undefined" ? document.cookie.match(/selected_store=([^;]*)/)?.[1] ?? "" : ""}`;
+        const key = `${locale}|${getClientStoreCode()}`;
         if (loadedFor === key && magento) return;
         let cancelled = false;
         setIsLoading(true);
@@ -106,6 +107,15 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
         if (e) e.preventDefault();
         const searchVal = term || query;
         if (!searchVal.trim()) return;
+
+        // Typed size → Magento's own size first (exact label/lookup match, or the only suggestion),
+        // so sizes like "17.5X06.0 R17.5" keep Magento's width/height/rim. Digit parsing is the fallback.
+        const norm = (v: string) => v.toLowerCase().replace(/\s+/g, "");
+        const typedNorm = norm(searchVal);
+        const exact = magento?.sizes.find((sz) =>
+            norm(sz.label) === typedNorm || sz.lookup.toLowerCase().split(/\s+/).some((l) => l === searchVal.trim().toLowerCase() || norm(l) === typedNorm));
+        const magentoSize = exact || (suggestions.length === 1 ? suggestions[0] : undefined);
+        if (magentoSize) { handleSuggestionClick(magentoSize); return; }
 
         const parsed = parseTyreSize(searchVal.trim());
 

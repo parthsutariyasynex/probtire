@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import { useEffect, useCallback } from "react";
 
@@ -21,7 +22,7 @@ export default function DirectionSync() {
   }, []);
 
   const getLocaleFromUrl = useCallback(() => {
-    return window.location.pathname.startsWith("/ar") ? "ar" : "en";
+    return getClientLang();
   }, []);
 
   // 1. On mount — set direction from current URL

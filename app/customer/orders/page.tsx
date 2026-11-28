@@ -92,7 +92,7 @@ export default function MyOrdersPage() {
     // Auth guard
     useEffect(() => {
         if (authStatus === "unauthenticated") {
-            router.replace(lp("/login?callback=/customer/orders"));
+            router.replace(lp("/customer/account/login?callback=/customer/orders"));
         }
     }, [authStatus, router]);
 

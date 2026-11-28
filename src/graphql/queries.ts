@@ -1425,6 +1425,31 @@ export const STANDARD_PRODUCTS_QUERY = /* GraphQL */ `
   }
 `;
 
+// Magento's layered navigation — the catalog search the Magento storefront's sidebar runs:
+// the category's products for the selected filters (Magento's attribute codes, as in the
+// storefront URL), Magento's sort / paging, and the aggregations (groups, options, counts, order).
+export const LAYERED_NAV_PRODUCTS_QUERY = /* GraphQL */ `
+  query LayeredNavProducts(
+    $filter: ProductAttributeFilterInput!
+    $sort: ProductAttributeSortInput
+    $search: String
+    $pageSize: Int!
+    $currentPage: Int!
+  ) {
+    products(filter: $filter, sort: $sort, search: $search, pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      page_info { current_page page_size total_pages }
+      items { sku item_code }
+      aggregations {
+        attribute_code
+        label
+        count
+        options { label value count }
+      }
+    }
+  }
+`;
+
 export const STANDARD_FILTERS_QUERY = /* GraphQL */ `
   query StandardFilters($categoryId: String!) {
     products(

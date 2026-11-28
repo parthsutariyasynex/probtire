@@ -29,12 +29,10 @@ const FilterItem = memo(({
     isChecked: boolean;
     onCheckboxChange: (code: string, value: string, checked: boolean) => void
 }) => {
-    const { t } = useTranslation();
-    // Translate known filter values (brand, origin, stock) using data.* keys
-    const translatedLabel = t(`data.${option.label}`) !== `data.${option.label}` ? t(`data.${option.label}`) : option.label;
-    const isSizeFilter = groupCode === "tyre_size";
+    // Option text exactly as Magento's storefront shows it (from the API); <bdi> keeps
+    // values such as "275/50 R20" in order inside Arabic text.
     return (
-        <label dir={isSizeFilter ? "ltr" : undefined} className="flex items-center justify-between cursor-pointer group/label">
+        <label className="flex items-center justify-between cursor-pointer group/label">
             <div className="flex items-center gap-3">
                 <div className="relative flex items-center justify-center">
                     <input
@@ -48,7 +46,7 @@ const FilterItem = memo(({
                     </svg>
                 </div>
                 <span className={`text-body transition-colors leading-tight ${isChecked ? 'text-black font-bold' : 'text-gray-600 font-medium group-hover/label:text-black'}`}>
-                    {translatedLabel}
+                    <bdi>{option.label}</bdi>
                 </span>
             </div>
             <span className="text-caption font-bold text-gray-400 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 group-hover/label:bg-gray-100 transition-colors">
@@ -90,7 +88,7 @@ const FilterGroup = memo(({
                 aria-expanded={isExpanded}
             >
                 <div className="flex items-center gap-2">
-                    <span className="font-bold text-gray-900 text-body-xl">{t(`filter.${group.code}`) !== `filter.${group.code}` ? t(`filter.${group.code}`) : group.label}</span>
+                    <span className="font-bold text-gray-900 text-body-xl">{group.label}</span>
                 </div>
                 <div className={`text-gray-400 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
                     <ChevronDown className="w-4 h-4" strokeWidth={2.5} />
@@ -102,11 +100,10 @@ const FilterGroup = memo(({
                     {group.options.length > 5 && (
                         <div className="relative mb-1">
                             {(() => {
-                                const translatedGroupLabel = t(`filter.${group.code}`) !== `filter.${group.code}` ? t(`filter.${group.code}`) : group.label;
                                 return (
                                     <input
                                         type="text"
-                                        placeholder={`${t("m.search")} ${translatedGroupLabel}...`}
+                                        placeholder={`${t("m.search")} ${group.label}...`}
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         className="w-full py-1.5 px-2 text-xs border border-gray-200 rounded-md outline-none focus:border-brand-yellow transition-colors"

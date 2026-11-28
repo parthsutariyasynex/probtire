@@ -1,28 +1,25 @@
 "use client";
 
-import { useLocale } from "../lib/i18n/client";
+import { useStoreCode } from "../lib/i18n/client";
+import { withStoreCode } from "../lib/store/website";
 
 /**
- * Returns a function that prefixes any path with the current locale.
+ * Returns a function that prefixes any path with the current URL's store code.
  *
  * Usage:
  *   const lp = useLocalePath();
- *   <Link href={lp("/products")}>        → /en/products or /ar/products
- *   router.push(lp("/checkout"));        → /en/checkout or /ar/checkout
+ *   <Link href={lp("/products")}>        → /roya_en/products, /roya_ar/products, /en/products …
+ *   router.push(lp("/checkout"));        → /roya_en/checkout
  *
- * If the path already has a locale prefix, it's returned as-is.
+ * A path that already starts with the current store code is returned as-is; one that
+ * starts with a plain language code ("/en/…") gets the current store code instead.
  */
 export function useLocalePath() {
-  const locale = useLocale();
+  const store = useStoreCode();
 
   return (path: string): string => {
-    // Already has locale prefix
-    if (path.startsWith("/en/") || path.startsWith("/ar/") || path === "/en" || path === "/ar") {
-      return path;
-    }
-    // Root path
-    if (path === "/") return `/${locale}`;
-    // Normal path
-    return `/${locale}${path}`;
+    const first = path.split(/[?#]/)[0].split("/").filter(Boolean)[0];
+    if (first === store) return path;
+    return withStoreCode(path, store, store);
   };
 }

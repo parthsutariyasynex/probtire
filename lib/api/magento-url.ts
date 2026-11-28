@@ -2,16 +2,15 @@
 // This module provides the `getBaseUrl(request)` function that all API route
 // handlers should use instead of `process.env.NEXT_PUBLIC_BASE_URL`.
 //
-// It reads the locale from:
-//   1. The `x-locale` header (set by the API client on the frontend)
-//   2. The `NEXT_LOCALE` cookie (set by middleware)
-//   3. Falls back to the default locale ("en")
+// The Magento store code (website + language) comes from the page URL: the `x-store`
+// header or the Referer (see lib/store/website toStoreCode). The UI language comes
+// from ?lang=, the `x-locale` header, then the `NEXT_LOCALE` cookie.
 //
 // Usage:
 //   import { getBaseUrl } from "@/lib/api/magento-url";
 //   const BASE_URL = getBaseUrl(request);
 
-import { toStoreCode } from "@/lib/store/website";
+import { toStoreCode, storeCodeFromPath } from "@/lib/store/website";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const VALID_LOCALES = ["en", "ar"];
@@ -50,11 +49,12 @@ export function getLocaleFromRequest(request: Request): string {
         return headerLocale;
     }
 
-    // 3. Check Referer URL (browser sends this automatically)
-    const referer = request.headers.get("referer") || "";
-    if (referer.includes("/ar/")) return "ar";
+    // 3. Referer whose store code is a plain language code (/ar/…). Website store codes
+    //    (/roya_ar/…) carry their language in x-locale, sent with every client call.
+    const refererStore = storeCodeFromPath(request.headers.get("referer"));
+    if (refererStore && VALID_LOCALES.includes(refererStore)) return refererStore;
 
-    // 4. Check cookie
+    // 4. Check cookie (middleware sets it from the language of the last URL opened)
     const cookieHeader = request.headers.get("cookie") || "";
     const match = cookieHeader.match(new RegExp(`${LOCALE_COOKIE}=([^;]+)`));
     if (match && VALID_LOCALES.includes(match[1])) {

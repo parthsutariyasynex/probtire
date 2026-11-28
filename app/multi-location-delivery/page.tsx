@@ -192,7 +192,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
             localStorage.setItem('multi_shipping_items', JSON.stringify(items));
             localStorage.removeItem('multi_shipping_methods');
             toast.success(t("multi.assignSuccess"));
-            router.push(lp('/multi-location-delivery/shipping'));
+            router.push(lp('/multishipping/checkout/shipping'));
         } catch (err: any) {
             console.error("Assignment error:", err);
             toast.error(err.message || t("multi.assignFailed"));

@@ -7,23 +7,42 @@ import {
     type Locale,
 } from "@/lib/i18n/client";
 import { defaultLocale, localeNames } from "@/lib/i18n/config";
+import { getClientLang, getClientStoreCode } from "@/lib/store/client-store";
+import { withStoreCode } from "@/lib/store/website";
+
+/**
+ * Same website, other UI language: the store view code Magento lists for it
+ * (Site Login API), e.g. "roya_en" → "roya_ar". A plain language code maps to itself.
+ */
+async function storeCodeForLocale(currentStore: string, newLocale: Locale): Promise<string> {
+    try {
+        const res = await fetch(`/api/kleverapi/site-login/websites?lang=${newLocale}`, { cache: "no-store" });
+        const data = await res.json();
+        const site = (Array.isArray(data?.websites) ? data.websites : [])
+            .find((w: any) => w?.store_codes && Object.values(w.store_codes).includes(currentStore));
+        const code = site?.store_codes?.[newLocale];
+        if (typeof code === "string" && code) return code;
+    } catch { /* fall back to the language's default store view */ }
+    return newLocale;
+}
 
 /**
  * Switch the UI language (shared by the navbar switcher and the login page link):
- * cookie → instant direction/data update → full navigation so middleware runs fresh.
+ * same website in the other language → full navigation to that store code's URL
+ * (/roya_en/cart → /roya_ar/cart), so middleware resolves it fresh.
  */
-export function switchLocale(newLocale: Locale): void {
-    // 1. Update cookie
+export async function switchLocale(newLocale: Locale): Promise<void> {
+    const currentStore = getClientStoreCode();
+    const target = await storeCodeForLocale(currentStore, newLocale);
+
+    // Remember the language for URLs typed without a store code.
     setLocaleCookie(newLocale);
 
-    // 2. Notify DirectionSync + data-fetching components instantly
+    // Notify DirectionSync + data-fetching components instantly
     window.dispatchEvent(new CustomEvent("locale-changed", { detail: newLocale }));
 
-    // 3. Full page navigation — ensures middleware runs, cookies are set,
-    //    and all server/client state is fresh
-    const currentPath = window.location.pathname;
-    const stripped = currentPath.replace(/^\/(en|ar)/, "") || "/";
-    window.location.href = `/${newLocale}${stripped === "/" ? "" : stripped}${window.location.search}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    window.location.href = withStoreCode(current, target, currentStore);
 }
 
 /**
@@ -39,7 +58,7 @@ export default function LanguageSwitcher() {
 
     // After hydration, read the real locale from the browser URL
     useEffect(() => {
-        const locale = window.location.pathname.startsWith("/ar") ? "ar" : "en";
+        const locale = getClientLang();
         setCurrentLocale(locale);
     }, []);
 

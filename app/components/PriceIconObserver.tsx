@@ -1,4 +1,5 @@
 "use client";
+import { getClientLang } from "@/lib/store/client-store";
 
 import { useEffect } from "react";
 
@@ -35,7 +36,7 @@ export default function PriceIconObserver() {
         const toArabicDigits = (str: string) => str.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
         function replaceSARWithIcon() {
-            const isAr = window.location.pathname.startsWith("/ar");
+            const isAr = getClientLang() === "ar";
 
             targetSelectors.forEach(selector => {
                 document.querySelectorAll(selector).forEach(el => {
