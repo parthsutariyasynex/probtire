@@ -8,6 +8,8 @@ import Price from "@/app/components/Price";
 import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { OrderDetailSkeleton } from "@/components/skeletons";
@@ -21,6 +23,12 @@ export default function OrderDetailsPage() {
 
     const lp = useLocalePath();
     const { orderId } = useParams();
+    // Opened from /btaccount ("View Order") → ?btaccount=<menu item>: offer the way back (/btaccount?p=<menu item>).
+    const [btBack, setBtBack] = useState<string | null>(null);
+    useEffect(() => {
+        const v = new URLSearchParams(window.location.search).get("btaccount");
+        setBtBack(v && ["statement", "orders", "attachments", "notifications"].includes(v) ? v : null);
+    }, []);
     const { refetchCart } = useCart();
     // Labels Magento itself translates for this store view ("" until loaded / when Magento has none).
     const magentoSubtotalLabel = useMagentoLabel("Subtotal", "");
@@ -552,6 +560,16 @@ export default function OrderDetailsPage() {
 
                 {/* Right Content */}
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 text-xs">
+                    {/* Back to the /btaccount menu item this order was opened from */}
+                    {btBack && (
+                        <Link
+                            href={lp(`/btaccount?p=${btBack}`)}
+                            className="mb-5 inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors"
+                        >
+                            <ChevronLeft size={14} strokeWidth={2.5} className="rtl:rotate-180" />
+                            {t("btaccount.backToAccount")}
+                        </Link>
+                    )}
                     {/* Header Section */}
                     <div className="flex flex-col mb-10">
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 md:mb-10 border-b-2 border-brand-yellow pb-2 gap-2 sm:gap-0">

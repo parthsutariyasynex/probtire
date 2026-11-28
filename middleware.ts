@@ -22,6 +22,8 @@ const APP_ROUTES = new Set([
     "multi-location-delivery", "popup-demo",
     // Post-login website picker (protected — intentionally NOT in PUBLIC_ROUTES)
     "select-website",
+    // "Choose your website" after the login check (public: the visitor is not signed in yet)
+    "btaccount",
     // Magento-native system URLs that have re-export pages in app/
     "sales", "wishlist",
     // CMS-page Next.js implementations (visible browser URLs may use Magento slugs)
@@ -31,7 +33,7 @@ const APP_ROUTES = new Set([
 
 // Routes that don't require auth.
 const PUBLIC_ROUTES = [
-    "/login", "/register", "/forgot-password",
+    "/login", "/btaccount", "/register", "/forgot-password",
     "/about", "/locations", "/guides", "/catalogue",
     "/privacy-policy", "/return-exchange-policy", "/terms-conditions",
 ];

@@ -4,7 +4,8 @@ import type { SiteLoginAccount } from "./types";
 const MAGENTO_GRAPHQL = (process.env.NEXT_PUBLIC_MAGENTO_BASE_URL || "") + "/graphql";
 
 export class SiteLoginError extends Error {
-    constructor(message: string, public status = 401) {
+    /** `extensions.category` of the GraphQL error (graphql-authentication, graphql-input, …). */
+    constructor(message: string, public status = 401, public category?: string) {
         super(message);
     }
 }
@@ -41,7 +42,7 @@ export async function siteLoginGraphql<T = any>(
     }
     if (Array.isArray(json?.errors) && json.errors.length > 0) {
         console.error("[site-login] GraphQL error:", JSON.stringify(json.errors).slice(0, 300));
-        throw new SiteLoginError(json.errors[0]?.message || "Login failed", 401);
+        throw new SiteLoginError(json.errors[0]?.message || "Login failed", 401, json.errors[0]?.extensions?.category);
     }
     return json?.data as T;
 }

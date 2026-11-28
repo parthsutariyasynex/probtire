@@ -12,9 +12,9 @@ import { RootState } from "@/store/store";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
-import WebsiteChooser from "@/components/WebsiteChooser";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
+import { savePending, safeRedirectUrl, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
 import { switchLocale } from "@/components/LanguageSwitcher";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 
@@ -23,34 +23,6 @@ const COUNTRY_CODES = [
   { code: "+91", country: "India", arCountry: "भारत", iso: "in", flagClass: "iti__flag iti__in" },
   { code: "+971", country: "United Arab Emirates", arCountry: "الإمارات العربية المتحدة", iso: "ae", flagClass: "iti__flag iti__ae" },
 ];
-
-// function safeRedirectUrl(url: string | null | undefined, locale: string): string {
-//   if (!url || url.includes("/login") || url === `/${locale}` || url === `/${locale}/`) {
-//     return `/${locale}/products`;
-//   }
-//   return url;
-// }
-
-
-// Validate callbackUrl after login. Falls back to /{locale}/ (root) which
-// middleware redirects to the first Magento category page (e.g. /en/all-tyres/car-tyres.html).
-// Previously hardcoded to /en/products — that bypassed the category landing entirely.
-function safeRedirectUrl(
-  url: string | null | undefined,
-  locale: string
-): string {
-  const fallback = `/${locale}/`;
-
-  if (!url || url.trim() === "") {
-    return fallback;
-  }
-
-  if (url.includes("/login") || url === `/${locale}` || url === `/${locale}/`) {
-    return fallback;
-  }
-
-  return url;
-}
 
 export default function LoginPage() {
   return (
@@ -170,7 +142,6 @@ function LoginPageContent() {
   // 1. /api/kleverapi/site-login/verify  → login_key + websites (password or OTP checked once)
   // 2. one website  → open it directly; several → "Choose your website"
   // 3. signIn("credentials", { login_key, account_id }) → authorize() → kleverSiteLoginSelect
-  const [siteLogin, setSiteLogin] = useState<SiteLoginVerifyResult | null>(null);
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
 
   // Websites for the "Forgot your password?" links (Site Login API, labels in UI language).
@@ -193,7 +164,6 @@ function LoginPageContent() {
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
 
   const resetToForm = () => {
-    setSiteLogin(null);
     setOpeningAccountId(null);
     setPassword("");
     setOtp("");
@@ -253,13 +223,22 @@ function LoginPageContent() {
         return;
       }
 
-      if (data.accounts.length === 1) {
+      // Magento's next_step: "open" = one website → log in to it now; "choose" = several →
+      // /btaccount. (Older responses without next_step: decide by the number of websites.)
+      if (data.next_step === "open" || (!data.next_step && data.accounts.length === 1)) {
         await openWebsite(data.login_key, data.accounts[0]);
         return;
       }
 
-      setSiteLogin({ login_key: data.login_key, accounts: data.accounts });
-      setLoading(false);
+      savePending({
+        login_key: data.login_key,
+        accounts: data.accounts,
+        email: mode === "password" ? email : "",
+        mode,
+        callbackUrl: searchParams.get("callbackUrl"),
+        expiresAt: Date.now() + LOGIN_KEY_TTL_MS,
+      });
+      router.push(lp("/btaccount"));
     } catch {
       toast.error(failMessage());
       setLoading(false);
@@ -268,21 +247,6 @@ function LoginPageContent() {
 
   if (redirecting) {
     return <ProductListingSkeleton />;
-  }
-
-  if (siteLogin) {
-    return (
-      <div className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-        <WebsiteChooser
-          accounts={siteLogin.accounts}
-          lang={locale}
-          busyAccountId={openingAccountId}
-          onSelect={(account) => openWebsite(siteLogin.login_key, account)}
-          onUseAnotherAccount={resetToForm}
-        />
-        <footer className="py-5 text-center text-xs text-gray-500 font-rubik">{t("login.footer")}</footer>
-      </div>
-    );
   }
 
   const switchModeTo = (next: "password" | "otp") => {
