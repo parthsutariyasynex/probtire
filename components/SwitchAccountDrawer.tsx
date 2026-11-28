@@ -1,0 +1,85 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
+import AccountsDrawer from "@/components/AccountsDrawer";
+import { useLocalePath } from "@/hooks/useLocalePath";
+import { useLocale } from "@/lib/i18n/client";
+import { rememberWebsite } from "@/lib/site-login/client";
+import type { SiteLoginAccount } from "@/lib/site-login/types";
+
+// "Switch accounts" drawer (profile menu in the navbar): the customer's other companies, same
+// cards as "Choose your website". Picking one switches the session to it (kleverSiteLoginSwitch,
+// done server-side by the NextAuth jwt callback — same as /select-website) and opens its home page.
+
+const TEXT = {
+    en: { failed: "Could not switch website. Please try again." },
+    ar: { failed: "تعذر تبديل الموقع. حاول مرة أخرى." },
+} as const;
+
+export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+    const { data: session, update } = useSession();
+    const locale = useLocale();
+    const lp = useLocalePath();
+    const lang: "en" | "ar" = locale === "ar" ? "ar" : "en";
+    const text = TEXT[lang];
+
+    const [accounts, setAccounts] = useState<SiteLoginAccount[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [switchingId, setSwitchingId] = useState<number | null>(null);
+    const accessToken = (session as any)?.accessToken as string | undefined;
+
+    // Load the customer's companies each time the popup opens.
+    useEffect(() => {
+        if (!isOpen || !accessToken) return;
+        let cancelled = false;
+        setLoading(true);
+        fetch("/api/kleverapi/site-login/accounts", {
+            headers: { Authorization: `Bearer ${accessToken}`, "x-locale": lang },
+            cache: "no-store",
+        })
+            .then((r) => r.json())
+            .then((d) => { if (!cancelled) setAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
+            .catch(() => { if (!cancelled) setAccounts([]); })
+            .finally(() => { if (!cancelled) setLoading(false); });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, lang]);
+
+    const goHome = () => { window.location.href = lp("/"); };
+
+    const handleSelect = async (account: SiteLoginAccount) => {
+        if (switchingId !== null) return;
+        if (account.current) {
+            const store = await rememberWebsite(account.website_id, account.store_code, lang);
+            window.location.href = `/${store}/`;
+            return;
+        }
+        setSwitchingId(account.account_id);
+        try {
+            const next: any = await update({ switchAccountId: account.account_id });
+            if (next?.accessToken && next.accessToken !== accessToken) {
+                localStorage.setItem("token", next.accessToken);
+                const store = await rememberWebsite(account.website_id, next.storeCode || account.store_code, lang);
+                // Full navigation to the website's own address (/roya_en/…) so middleware + session match it.
+                window.location.href = `/${store}/`;
+                return;
+            }
+        } catch { /* fall through */ }
+        toast.error(text.failed);
+        setSwitchingId(null);
+    };
+
+    return (
+        <AccountsDrawer
+            isOpen={isOpen}
+            onClose={onClose}
+            accounts={accounts}
+            lang={lang}
+            loading={loading}
+            busyAccountId={switchingId}
+            onSelect={(account) => void handleSelect(account)}
+        />
+    );
+}

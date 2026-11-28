@@ -14,6 +14,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useLocale } from "@/lib/i18n/client";
 import Sidebar from "@/components/Sidebar";
+import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import { NotificationsSkeleton, SidebarSkeleton } from "@/components/skeletons";
 
 /**
@@ -141,6 +142,7 @@ export default function NotificationsPage() {
 
             {/* MAIN CONTENT */}
             <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white" dir={isRtl ? "rtl" : "ltr"}>
+                <WebsiteSwitchGate kind="notifications">
                 <h1 className="text-h3 md:text-h1-sm font-semibold text-black mb-5 uppercase tracking-tight" >
                     {t('notifications.title')}
                 </h1>
@@ -323,6 +325,7 @@ export default function NotificationsPage() {
                         </div>
                     </div>
                 )}
+                </WebsiteSwitchGate>
             </main>
         </div>
     );

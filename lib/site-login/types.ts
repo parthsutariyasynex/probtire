@@ -15,6 +15,9 @@ export type SiteLoginAccount = {
 export type SiteLoginVerifyResult = {
     login_key: string;
     accounts: SiteLoginAccount[];
+    /** "open" = one website, log in to it now; "choose" = several, go to /btaccount. */
+    next_step?: "open" | "choose" | string | null;
+    choose_path?: string | null;
 };
 
 

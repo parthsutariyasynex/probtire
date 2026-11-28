@@ -3,7 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { KLEVER_MENU_ITEMS_QUERY } from "@/src/graphql/queries";
 import { magentoUrlToAppPath, STORE_HEADER, SELECTED_WEBSITE_COOKIE } from "@/lib/store/website";
 import { resolveStore, type StoreEntry } from "@/lib/store/store-registry";
-import { defaultLocale } from "@/lib/i18n/config";
+import { defaultLocale, isValidLocale } from "@/lib/i18n/config";
 
 // ─── i18n / store config ────────────────────────────────────────────────────
 // Every page URL starts with Magento's store view code (/roya_en/…, /roya_ar/…, /en/…).
@@ -15,6 +15,8 @@ const LOCALE_COOKIE = "NEXT_LOCALE";
 // none (e.g. a typed "/cart"). Every prefixed URL is served from its own store code.
 const LAST_STORE_COOKIE = "last_store";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+// Magento's cross-website account page: its address has NO store code (https://pro.btire.com/btaccount).
+const BTACCOUNT = "btaccount";
 
 // ─── Route config ───────────────────────────────────────────────────────────
 // Internal Next.js routes (app routes that should be served as-is, not rewritten).
@@ -25,8 +27,12 @@ const APP_ROUTES = new Set([
     "multi-location-delivery", "multishipping", "popup-demo",
     // Post-login website picker (protected — intentionally NOT in PUBLIC_ROUTES)
     "select-website",
+    // "Choose your website" after the login check (public: the visitor is not signed in yet)
+    "btaccount",
     // Magento-native system URLs that have re-export pages in app/
     "sales", "wishlist",
+    // Magento's account-menu addresses (each has a re-export page in app/)
+    "mystatement", "subaccounts", "orderupload", "customertarget", "usernotifications",
     // CMS-page Next.js implementations (visible browser URLs may use Magento slugs)
     "about", "locations", "guides", "catalogue",
     "privacy-policy", "return-exchange-policy", "terms-conditions",
@@ -36,7 +42,7 @@ const APP_ROUTES = new Set([
 
 // Routes that don't require auth.
 const PUBLIC_ROUTES = [
-    "/login", "/register", "/forgot-password",
+    "/login", "/btaccount", "/register", "/forgot-password",
     // Magento's own login / forgot-password / logout URLs
     "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout",
     "/about", "/locations", "/guides", "/catalogue", "/contact",
@@ -223,6 +229,34 @@ export async function middleware(request: NextRequest) {
     const firstSegment = segments[0];
     const cookieHeader = request.headers.get("cookie");
 
+    // ── 1b. /btaccount — no store code in its address, like Magento ──────
+    // It belongs to no single website (it lists all of them), so it is served as is and never
+    // gets the /{store}/ prefix. Language: ?lang=ar|en, else the language cookie, else default.
+    if (firstSegment === BTACCOUNT && segments.length === 1) {
+        const lang = languageOf(request);
+        const headers = new Headers(request.headers);
+        headers.set("x-locale", lang);
+        headers.set(STORE_HEADER, lang); // a plain language code — not a website
+        const response = NextResponse.next({ request: { headers } });
+        response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        return response;
+    }
+
+    // ── 1c. "/" — the login page has NO slug and no store code (https://pro.btire.com/) ──
+    // A signed-out visitor sees the login page right there; the language is ?lang=ar|en (or the
+    // cookie). A signed-in visitor falls through to the normal landing redirect below.
+    if (pathname === "/" && !(await getSessionToken(request))) {
+        const lang = languageOf(request);
+        const headers = new Headers(request.headers);
+        headers.set("x-locale", lang);
+        headers.set(STORE_HEADER, lang); // a plain language code — not a website
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        const response = NextResponse.rewrite(url, { request: { headers } });
+        response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        return response;
+    }
+
     const resolved = await resolveStore(firstSegment, cookieHeader);
 
     // Magento's website list could not be loaded and the segment is not a plain
@@ -245,6 +279,14 @@ export async function middleware(request: NextRequest) {
     const restSegments = segments.slice(1);
     const pathnameWithoutStore = "/" + restSegments.join("/");
 
+    // /en/btaccount, /roya_ar/btaccount … → /btaccount (the language moves to ?lang=)
+    if (restSegments[0] === BTACCOUNT && restSegments.length === 1) {
+        const to = request.nextUrl.clone();
+        to.pathname = "/" + BTACCOUNT;
+        if (!to.searchParams.has("lang") && locale !== DEFAULT_LOCALE) to.searchParams.set("lang", locale);
+        return NextResponse.redirect(to);
+    }
+
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", locale);
     requestHeaders.set(STORE_HEADER, store);
@@ -262,23 +304,34 @@ export async function middleware(request: NextRequest) {
         if (query) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
         return withCookies(NextResponse.rewrite(url, { request: { headers: requestHeaders } }));
     };
-    const redirectToLogin = () => {
+    // The login page has no slug: it lives at "/" (language: ?lang=ar). Every way to it ends there.
+    const loginAddress = (callbackUrl?: string) => {
         const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = `/${store}/customer/account/login`;
+        loginUrl.pathname = "/";
         loginUrl.search = "";
-        loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
-        return NextResponse.redirect(loginUrl);
+        if (callbackUrl) loginUrl.searchParams.set("callbackUrl", callbackUrl);
+        if (locale !== DEFAULT_LOCALE) loginUrl.searchParams.set("lang", locale);
+        return loginUrl;
     };
+    const redirectToLogin = () => NextResponse.redirect(loginAddress(`${pathname}${request.nextUrl.search}`));
 
     const token = await getSessionToken(request);
     const isAuthenticated = !!token;
+
+    // /en/customer/account/login, /roya_ar/login … (old links, redirects) → "/", keeping ?mode / ?callbackUrl
+    if (!isAuthenticated && (pathnameWithoutStore === "/login" || pathnameWithoutStore === "/customer/account/login")) {
+        const to = request.nextUrl.clone();
+        to.pathname = "/";
+        if (locale !== DEFAULT_LOCALE && !to.searchParams.has("lang")) to.searchParams.set("lang", locale);
+        return NextResponse.redirect(to);
+    }
 
     // ── 3a. Root /{store} → redirect to login or first Magento category ──
     if (pathnameWithoutStore === "/") {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.search = "";
         if (!isAuthenticated) {
-            redirectUrl.pathname = `/${store}/customer/account/login`;
+            return NextResponse.redirect(loginAddress());
         } else {
             const landing = await getDefaultLandingPath(store, locale);
             redirectUrl.pathname = landing ?? `/${store}/products`;
@@ -353,6 +406,13 @@ function maintenance(request: NextRequest, requestHeaders: Headers): NextRespons
 }
 
 /** Store code to prefix a URL without one: last store opened, else the language default. */
+/** Language of an address without a store code: ?lang=ar|en, else the language cookie, else default. */
+function languageOf(request: NextRequest) {
+    const q = request.nextUrl.searchParams.get("lang");
+    const c = request.cookies.get(LOCALE_COOKIE)?.value;
+    return q && isValidLocale(q) ? q : c && isValidLocale(c) ? c : DEFAULT_LOCALE;
+}
+
 async function fallbackStore(request: NextRequest): Promise<string> {
     const cookieHeader = request.headers.get("cookie");
     const last = request.cookies.get(LAST_STORE_COOKIE)?.value;

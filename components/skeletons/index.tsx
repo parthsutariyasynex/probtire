@@ -2656,7 +2656,8 @@ function getBasePath(pathname: string, store?: string): string {
 // parent layout already renders the real Navbar/Footer).
 function renderSkeletonForPath(base: string): React.ReactNode {
   // Auth pages
-  if (base.startsWith("/login") || base.startsWith("/customer/account/login") || base.startsWith("/customer/account/logout")) {
+  // "/" is the login page (no slug) for a signed-out visitor.
+  if (base === "/" || base.startsWith("/login") || base.startsWith("/btaccount") || base.startsWith("/customer/account/login") || base.startsWith("/customer/account/logout")) {
     return <LoginSkeleton />;
   }
   if (base.startsWith("/forgot-password") || base.startsWith("/customer/account/forgotpassword") || base.startsWith("/change-password")) {
@@ -2882,12 +2883,12 @@ export function RouteAwareSkeleton() {
   const pathname = usePathname();
   const base = getBasePath(pathname, useStoreCode());
   // Match ProtectedLayout's footer-hiding logic — auth pages have no footer.
-  const hideFooter = ["/login", "/register", "/forgot-password", "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout"].some((p) => base.startsWith(p));
+  const hideFooter = base === "/" || ["/login", "/btaccount", "/register", "/forgot-password", "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout"].some((p) => base.startsWith(p));
 
   return (
     <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
       {/* The login page is standalone (no navbar) — match ProtectedLayout. */}
-      {!base.startsWith("/login") && !base.startsWith("/customer/account/login") && <NavbarSkeleton />}
+      {base !== "/" && !base.startsWith("/login") && !base.startsWith("/btaccount") && !base.startsWith("/customer/account/login") && <NavbarSkeleton />}
       <main className="flex-1 flex flex-col w-full relative">
         {renderSkeletonForPath(base)}
       </main>

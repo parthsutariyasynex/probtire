@@ -1,0 +1,439 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { Download, ExternalLink, Trash2, CheckCheck } from "lucide-react";
+import { useTranslation } from "@/hooks/useTranslation";
+import {
+    BtError,
+    btCall,
+    type BtAttachmentRow,
+    type BtFilter,
+    type BtFilterOptions,
+    type BtNotificationRow,
+    type BtOrderRow,
+    type BtStatement,
+    type BtTable,
+} from "@/lib/site-login/btaccount-client";
+import {
+    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, StatusBadge, Table, TextField, WebsiteBadge, td, th,
+} from "./BtUi";
+
+// The four /btaccount tables + the statement form. Each reads the data of ALL the customer's
+// websites together from Magento (Klever_AccountWebsiteSwitch), 20 rows per page, newest first.
+
+export type BtViewProps = {
+    /** login_key (straight after login) — null = use the logged-in session's token. */
+    loginKey: string | null;
+    lang: "en" | "ar";
+    options: BtFilterOptions | null;
+    /** The login_key is expired / used up → back to /login. */
+    onAuthError: (e: BtError) => void;
+    /** "View Order": log in to that website, then open the order there. */
+    onViewOrder: (accountId: number, orderId: number, orderPath?: string | null) => void;
+    /** Pin the table / form to this website (account id): the page's own Website dropdown chose it. */
+    fixedWebsite?: number | null;
+};
+
+// ── data hook ───────────────────────────────────────────────────────────────
+function useBtTable<Row>(
+    op: "orders" | "attachments" | "notifications",
+    { loginKey, lang, onAuthError }: Pick<BtViewProps, "loginKey" | "lang" | "onAuthError">,
+    filter: BtFilter,
+    page: number,
+    tick: number,
+) {
+    const [data, setData] = useState<BtTable<Row> | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const filterKey = JSON.stringify(filter);
+
+    useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
+        setError(null);
+        btCall<BtTable<Row>>(op, { login_key: loginKey, lang, currentPage: page, filter })
+            .then((d) => { if (!cancelled) setData(d); })
+            .catch((e: BtError) => {
+                if (cancelled) return;
+                if (e.isAuth) onAuthError(e);
+                else { setError(e.message); setData(null); }
+            })
+            .finally(() => { if (!cancelled) setLoading(false); });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [op, loginKey, lang, page, filterKey, tick]);
+
+    return { data, loading, error };
+}
+
+// ── filter state (draft = what is typed, applied = what the table uses) ─────
+type Draft = { website: string; status: string; company: string; order_number: string; company_code: string; document_type: string; invoice_due: string };
+const EMPTY: Draft = { website: "", status: "", company: "", order_number: "", company_code: "", document_type: "", invoice_due: "" };
+
+function toFilter(d: Draft): BtFilter {
+    const f: BtFilter = {};
+    if (d.website) f.account_id = Number(d.website);
+    if (d.status) f.status = d.status;
+    if (d.company) f.company_id = Number(d.company);
+    if (d.order_number) f.order_number = d.order_number;
+    if (d.company_code) f.company_code = d.company_code;
+    if (d.document_type) f.document_type = d.document_type;
+    if (d.invoice_due) f.invoice_due = d.invoice_due;
+    return f;
+}
+
+function useFilters(fixedWebsite?: number | null) {
+    const base: BtFilter = fixedWebsite ? { account_id: fixedWebsite } : {};
+    const [draft, setDraft] = useState<Draft>(EMPTY);
+    const [applied, setApplied] = useState<BtFilter>(base);
+    const [page, setPage] = useState(1);
+    const set = (k: keyof Draft) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
+    const search = () => { setApplied({ ...toFilter(draft), ...base }); setPage(1); };
+    const reset = () => { setDraft(EMPTY); setApplied(base); setPage(1); };
+    return { draft, set, applied, page, setPage, search, reset };
+}
+
+const viewOrderBtn = "inline-flex items-center gap-1.5 rounded-sm border border-gray-900 bg-white px-3 py-1.5 text-label font-bold uppercase tracking-wide text-gray-900 hover:bg-gray-900 hover:text-white transition-colors cursor-pointer active:scale-95";
+
+// ── My Orders ───────────────────────────────────────────────────────────────
+export function OrdersView(props: BtViewProps) {
+    const { t } = useTranslation();
+    const f = useFilters(props.fixedWebsite);
+    const { data, loading, error } = useBtTable<BtOrderRow>("orders", props, f.applied, f.page, 0);
+    const showCompany = !!data?.show_company;
+    const all = t("btaccount.all");
+    const cols = showCompany ? 10 : 8;
+    return (
+        <>
+            <FilterBar onSearch={f.search} onReset={f.reset}>
+                {!props.fixedWebsite && (
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                )}
+                <SelectField label={t("btaccount.filterByStatus")} value={f.draft.status} onChange={f.set("status")} allLabel={all}
+                    options={props.options?.statuses ?? []} />
+                {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
+                    <SelectField label={t("btaccount.filterByCompany")} value={f.draft.company} onChange={f.set("company")} allLabel={all}
+                        options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
+                )}
+                <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
+                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
+            </FilterBar>
+            <Card>
+                <Table minWidth={showCompany ? 1100 : 900} head={<>
+                    <th className={th}>{t("btaccount.website")}</th>
+                    <th className={th}>{t("orders.orderId")}</th>
+                    <th className={th}>{t("orders.sapOrder")}</th>
+                    <th className={th}>{t("orders.date")}</th>
+                    <th className={th}>{t("orders.orderedBy")}</th>
+                    {showCompany && <th className={th}>{t("orders.company")}</th>}
+                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
+                    <th className={`${th} ltr:text-right rtl:text-left`}>{t("orders.orderTotal")}</th>
+                    <th className={th}>{t("orders.status")}</th>
+                    <th className={th}>{t("orders.action")}</th>
+                </>}>
+                    {loading ? <SkeletonRows cols={cols} /> : (data?.items ?? []).map((o) => (
+                        <tr key={`${o.account_id}-${o.order_id}`}>
+                            <td className={td}><WebsiteBadge name={o.website} /></td>
+                            <td className={`${td} font-bold text-black whitespace-nowrap`}>{o.order_number}</td>
+                            <td className={`${td} text-gray-600 whitespace-nowrap`}>{o.sap_order_number || "—"}</td>
+                            <td className={`${td} whitespace-nowrap`}>{o.date}</td>
+                            <td className={td}>{o.ordered_by || "—"}</td>
+                            {showCompany && <td className={td}>{o.company || "—"}</td>}
+                            {showCompany && <td className={`${td} whitespace-nowrap`}>{o.company_code || "—"}</td>}
+                            <td className={`${td} font-bold text-black whitespace-nowrap tabular-nums ltr:text-right rtl:text-left`}>{o.order_total}</td>
+                            <td className={td}><StatusBadge value={o.status} /></td>
+                            <td className={td}>
+                                <button type="button" className={viewOrderBtn} onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
+                                    <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                </Table>
+                {!loading && <Message error={error} empty={!error && (data?.items.length ?? 0) === 0} />}
+                <Pager current={data?.current_page ?? f.page} total={data?.total_pages ?? 1} records={data?.total_count ?? 0} onChange={f.setPage} />
+            </Card>
+        </>
+    );
+}
+
+// ── My Order Attachments ────────────────────────────────────────────────────
+export function AttachmentsView(props: BtViewProps) {
+    const { t } = useTranslation();
+    const f = useFilters(props.fixedWebsite);
+    const { data, loading, error } = useBtTable<BtAttachmentRow>("attachments", props, f.applied, f.page, 0);
+    const showCompany = !!data?.show_company;
+    const all = t("btaccount.all");
+    return (
+        <>
+            <FilterBar onSearch={f.search} onReset={f.reset}>
+                {!props.fixedWebsite && (
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                )}
+                <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
+                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
+                {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
+                    <SelectField label={t("btaccount.filterByCompany")} value={f.draft.company} onChange={f.set("company")} allLabel={all}
+                        options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
+                )}
+                <SelectField label={t("orderAttachments.document")} value={f.draft.document_type} onChange={f.set("document_type")} allLabel={all}
+                    options={props.options?.document_types ?? []} />
+                <SelectField label={t("orderAttachments.invoiceDue")} value={f.draft.invoice_due} onChange={f.set("invoice_due")} allLabel={all}
+                    options={props.options?.invoice_due ?? []} />
+            </FilterBar>
+            <Card>
+                <Table minWidth={showCompany ? 1150 : 950} head={<>
+                    <th className={th}>{t("btaccount.website")}</th>
+                    <th className={th}>{t("orderAttachments.orderHash")}</th>
+                    {showCompany && <th className={th}>{t("orders.company")}</th>}
+                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
+                    <th className={th}>{t("orderAttachments.fileName")}</th>
+                    <th className={th}>{t("orderAttachments.documentType")}</th>
+                    <th className={th}>{t("orderAttachments.createdOn")}</th>
+                    <th className={th}>{t("orderAttachments.invoiceDue")}</th>
+                    <th className={th}>{t("orderAttachments.payment")}</th>
+                </>}>
+                    {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
+                        <tr key={`${a.account_id}-${a.id}`}>
+                            <td className={td}><WebsiteBadge name={a.website} /></td>
+                            <td className={`${td} whitespace-nowrap`}>
+                                {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
+                                {a.order_id > 0 ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => props.onViewOrder(a.account_id, a.order_id, a.order_path)}
+                                        title={t("orders.viewOrder")}
+                                        className="font-bold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors cursor-pointer"
+                                    >
+                                        {a.order_number}
+                                    </button>
+                                ) : (
+                                    <span className="font-bold text-black">{a.order_number}</span>
+                                )}
+                            </td>
+                            {showCompany && <td className={td}>{a.company || "—"}</td>}
+                            {showCompany && <td className={`${td} whitespace-nowrap`}>{a.company_code || "—"}</td>}
+                            <td className={`${td} max-w-[260px]`}>
+                                {a.file_url ? (
+                                    <a href={a.file_url} target="_blank" rel="noopener noreferrer" title={a.file_name}
+                                        className="block truncate font-semibold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors">
+                                        {a.file_name}
+                                    </a>
+                                ) : (
+                                    <span className="block truncate" title={a.file_name}>{a.file_name}</span>
+                                )}
+                            </td>
+                            <td className={td}>{a.document_type || "—"}</td>
+                            <td className={`${td} whitespace-nowrap`}>{a.created_on}</td>
+                            <td className={`${td} whitespace-nowrap`}>{a.invoice_due || "—"}</td>
+                            <td className={td}><StatusBadge value={a.payment_status} /></td>
+                        </tr>
+                    ))}
+                </Table>
+                {!loading && <Message error={error} empty={!error && (data?.items.length ?? 0) === 0} emptyText={t("orderAttachments.noRecords")} />}
+                <Pager current={data?.current_page ?? f.page} total={data?.total_pages ?? 1} records={data?.total_count ?? 0} onChange={f.setPage} />
+            </Card>
+        </>
+    );
+}
+
+// ── Notifications ───────────────────────────────────────────────────────────
+export function NotificationsView(props: BtViewProps) {
+    const { t } = useTranslation();
+    const f = useFilters(props.fixedWebsite);
+    const [tick, setTick] = useState(0);
+    const [busy, setBusy] = useState<string | null>(null);
+    const { data, loading, error } = useBtTable<BtNotificationRow>("notifications", props, f.applied, f.page, tick);
+
+    // Mark as Read / Remove: always the row's own account_id with its id, then reload this page.
+    const act = async (op: "notification-mark-read" | "notification-remove", n: BtNotificationRow) => {
+        const key = `${op}-${n.account_id}-${n.id}`;
+        setBusy(key);
+        try {
+            await btCall(op, { login_key: props.loginKey, lang: props.lang, account_id: n.account_id, id: n.id });
+            setTick((x) => x + 1);
+        } catch (e) {
+            const err = e as BtError;
+            if (err.isAuth) props.onAuthError(err);
+            else toast.error(err.message || t("btaccount.actionFailed"));
+        } finally {
+            setBusy(null);
+        }
+    };
+
+    const small = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 py-1.5 text-label font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait active:scale-95";
+    return (
+        <>
+            {!props.fixedWebsite && (
+                <FilterBar onSearch={f.search} onReset={f.reset}>
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                </FilterBar>
+            )}
+            <Card>
+                <Table minWidth={820} head={<>
+                    <th className={`${th} w-[130px]`}>{t("common.date")}</th>
+                    <th className={`${th} w-[170px]`}>{t("btaccount.website")}</th>
+                    <th className={th}>{t("notifications.title")}</th>
+                    <th className={th}></th>
+                </>}>
+                    {loading ? <SkeletonRows cols={4} /> : (data?.items ?? []).map((n) => (
+                        <tr key={`${n.account_id}-${n.id}`}>
+                            <td className={`${td} whitespace-nowrap text-gray-600`}>{n.date}</td>
+                            <td className={td}><WebsiteBadge name={n.website} /></td>
+                            <td className={td}>
+                                <div className="flex items-start gap-2.5">
+                                    <span className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-brand-yellow"}`} aria-hidden="true" />
+                                    <div className="min-w-0">
+                                        <p className={n.is_read ? "font-medium text-gray-700" : "font-bold text-black"}>
+                                            {n.title}
+                                            {!n.is_read && <span className="ms-2 rounded-sm bg-brand-yellow px-1.5 py-0.5 align-middle text-caption font-bold uppercase text-black">{t("btaccount.new")}</span>}
+                                        </p>
+                                        {n.message && n.message !== n.title && <p className="mt-0.5 text-body-sm text-gray-500">{n.message}</p>}
+                                    </div>
+                                </div>
+                            </td>
+                            <td className={`${td} ltr:text-right rtl:text-left`}>
+                                <div className="flex flex-nowrap items-center justify-end gap-2">
+                                    {n.order_id > 0 && (
+                                        <button type="button" className={`${small} border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white`} onClick={() => props.onViewOrder(n.account_id, n.order_id, n.order_path)}>
+                                            <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
+                                        </button>
+                                    )}
+                                    {!n.is_read && (
+                                        <button type="button" disabled={busy !== null} className={`${small} border-brand-yellow bg-brand-yellow text-black hover:bg-brand-yellow-dark`} onClick={() => act("notification-mark-read", n)}>
+                                            <CheckCheck size={13} strokeWidth={2.5} /> {t("btaccount.markAsRead")}
+                                        </button>
+                                    )}
+                                    <button type="button" disabled={busy !== null} className={`${small} border-gray-300 text-gray-700 hover:border-red-500 hover:bg-red-50 hover:text-red-600`} onClick={() => act("notification-remove", n)}>
+                                        <Trash2 size={13} strokeWidth={2.5} /> {t("btaccount.remove")}
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                </Table>
+                {!loading && <Message error={error} empty={!error && (data?.items.length ?? 0) === 0} emptyText={t("btaccount.noNotifications")} />}
+                <Pager current={data?.current_page ?? f.page} total={data?.total_pages ?? 1} records={data?.total_count ?? 0} onChange={f.setPage} />
+            </Card>
+        </>
+    );
+}
+
+// ── My Statement (PDF from SAP of the chosen website) ───────────────────────
+const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsite }: BtViewProps) {
+    const { t } = useTranslation();
+    // Magento's defaults: start = today − 1 month, end = today.
+    const defaults = useMemo(() => {
+        const end = new Date();
+        const start = new Date(end);
+        start.setMonth(start.getMonth() - 1);
+        return { start: isoDate(start), end: isoDate(end) };
+    }, []);
+    const [website, setWebsite] = useState(fixedWebsite ? String(fixedWebsite) : "");
+    const [type, setType] = useState("");
+    const [from, setFrom] = useState(defaults.start);
+    const [to, setTo] = useState(defaults.end);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    // Statement types are per website: Al-Talayi / Imdad offer Account statement (preselected),
+    // Aging and Transaction History; Roya / Afaq / Arkan start on "-- Select Type --".
+    const entry = options?.statement_types_by_website?.find((w) => String(w.account_id) === website);
+    const types = entry?.types ?? options?.statement_types ?? []; // older backend: one global list
+    const placeholder = entry?.placeholder || null;
+
+    useEffect(() => {
+        if (!options) return;
+        setWebsite((p) => p || String(options.websites[0]?.account_id ?? ""));
+    }, [options]);
+
+    // Choosing another website switches the type list: preselect Magento's choice, else the
+    // placeholder (empty value → the button stays off), else the first type.
+    useEffect(() => {
+        if (!options || !website) return;
+        const w = options.statement_types_by_website?.find((x) => String(x.account_id) === website);
+        const list = w?.types ?? options.statement_types ?? [];
+        setType(list.find((x) => x.selected)?.value ?? (w?.placeholder ? "" : list[0]?.value ?? ""));
+        setError(null);
+    }, [options, website]);
+
+    const download = useCallback(async () => {
+        setBusy(true);
+        setError(null);
+        try {
+            const r = await btCall<BtStatement>("statement", {
+                login_key: loginKey, lang, account_id: Number(website), start_date: from, end_date: to, statement_type: type,
+            });
+            const bytes = Uint8Array.from(atob(r.pdf_base64), (c) => c.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes], { type: r.content_type || "application/pdf" }));
+            const a = Object.assign(document.createElement("a"), { href: url, download: r.file_name || "statement.pdf" });
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (e) {
+            const err = e as BtError;
+            if (err.isAuth) onAuthError(err);
+            else setError(err.message || t("statement.downloadFailed")); // SAP / date messages, shown under the form
+        } finally {
+            setBusy(false);
+        }
+    }, [loginKey, lang, website, from, to, type, onAuthError, t]);
+
+    const field = "w-full h-[45px] px-4 rounded-sm border border-gray-300 bg-white text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all";
+    const label = "block text-body font-bold text-gray-800 mb-2";
+    const disabled = busy || !website || !type || !from || !to;
+    return (
+        <div className="max-w-[720px]">
+            <Card>
+                <div className="bg-gray-900 px-5 py-3">
+                    <h2 className="text-body-lg font-bold uppercase tracking-wide text-white">{t("m.get-your-statement")}</h2>
+                </div>
+                <div className="p-5 md:p-6">
+                    {!fixedWebsite && (
+                        <div className="mb-5">
+                            <label className={label}>{t("btaccount.website")}</label>
+                            <select value={website} onChange={(e) => setWebsite(e.target.value)} className={`${field} cursor-pointer`}>
+                                {(options?.websites ?? []).map((w) => <option key={w.account_id} value={w.account_id}>{w.label}</option>)}
+                            </select>
+                        </div>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                        <div>
+                            <label className={label}>{t("m.start-date")}</label>
+                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
+                        </div>
+                        <div>
+                            <label className={label}>{t("m.end-date")}</label>
+                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
+                        </div>
+                    </div>
+                    <div className="mb-7">
+                        <label className={label}>{t("statement.statementType")}</label>
+                        <select value={type} onChange={(e) => { setType(e.target.value); setError(null); }} className={`${field} cursor-pointer`}>
+                            {placeholder && <option value="">{placeholder}</option>}
+                            {types.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                        </select>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={download}
+                        disabled={disabled}
+                        className="inline-flex items-center justify-center gap-2.5 bg-brand-yellow text-black px-8 py-3 font-bold uppercase tracking-widest rounded-sm hover:bg-brand-yellow-dark transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                        <Download size={16} strokeWidth={2.5} />
+                        {busy ? t("common.loading") : t("m.get-statement")}
+                    </button>
+                    {busy && <p className="mt-3 text-body-sm text-gray-500">{t("common.loading")}</p>}
+                    {error && <p className="mt-4 rounded-sm border-l-4 border-red-500 bg-red-50 px-4 py-3 text-body-sm font-semibold text-red-700">{error}</p>}
+                </div>
+            </Card>
+        </div>
+    );
+}

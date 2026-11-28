@@ -12,11 +12,12 @@ import { RootState } from "@/store/store";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
-import WebsiteChooser from "@/components/WebsiteChooser";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
+import { savePending, callbackStore, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
+import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 import { switchLocale } from "@/components/LanguageSwitcher";
-import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 
@@ -48,11 +49,13 @@ function safeRedirectUrl(
     return fallback;
   }
 
-  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) {
+  // The login page has no store code in its own address; the callback carries its own.
+  const own = callbackStore(url, currentStore);
+  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${own}` || url === `/${own}/`) {
     return fallback;
   }
 
-  return withStoreCode(url, targetStore, currentStore);
+  return withStoreCode(url, targetStore, own);
 }
 
 export default function LoginPage() {
@@ -62,8 +65,6 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
-const PENDING_SITE_LOGIN_KEY = "pending_site_login";
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
@@ -174,24 +175,9 @@ function LoginPageContent() {
 
   // ── Klever Site Login ────────────────────────────────────────────────
   // 1. /api/kleverapi/site-login/verify  → login_key + websites (password or OTP checked once)
-  // 2. one website  → open it directly; several → "Choose your website"
+  // 2. one website  → open it directly; several → "Choose your website" on /btaccount
   // 3. signIn("credentials", { login_key, account_id }) → authorize() → kleverSiteLoginSelect
-  const [siteLogin, setSiteLogin] = useState<SiteLoginVerifyResult | null>(null);
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
-
-  // Restore the "Choose your website" step after a language switch (same tab, 10 min max).
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(PENDING_SITE_LOGIN_KEY);
-      if (!raw) return;
-      sessionStorage.removeItem(PENDING_SITE_LOGIN_KEY);
-      const saved = JSON.parse(raw);
-      if (saved?.login_key && Array.isArray(saved.accounts) && saved.accounts.length > 1
-        && Date.now() - Number(saved.savedAt || 0) < 10 * 60 * 1000) {
-        setSiteLogin({ login_key: saved.login_key, accounts: saved.accounts });
-      }
-    } catch { /* ignore */ }
-  }, []);
 
   // Websites for the "Forgot your password?" links (Site Login API, labels in UI language).
   const [forgotSites, setForgotSites] = useState<{ website_id: number; label: string; store_codes: Record<string, string> }[]>([]);
@@ -213,7 +199,6 @@ function LoginPageContent() {
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
 
   const resetToForm = () => {
-    setSiteLogin(null);
     setOpeningAccountId(null);
     setPassword("");
     setOtp("");
@@ -275,13 +260,24 @@ function LoginPageContent() {
         return;
       }
 
-      if (data.accounts.length === 1) {
+      // Magento's next_step: "open" = one website → log in to it now; "choose" = several →
+      // /btaccount. (Older responses without next_step: decide by the number of websites.)
+      if (data.next_step === "open" || (!data.next_step && data.accounts.length === 1)) {
         await openWebsite(data.login_key, data.accounts[0]);
         return;
       }
 
-      setSiteLogin({ login_key: data.login_key, accounts: data.accounts });
-      setLoading(false);
+      savePending({
+        login_key: data.login_key,
+        accounts: data.accounts,
+        email: mode === "password" ? email : "",
+        mode,
+        callbackUrl: searchParams.get("callbackUrl"),
+        loginStore: currentStore,
+        expiresAt: Date.now() + LOGIN_KEY_TTL_MS,
+      });
+      // /btaccount has no store code in its address (like Magento); Arabic is ?lang=ar.
+      router.push(btAccountUrl(locale));
     } catch {
       toast.error(failMessage());
       setLoading(false);
@@ -294,43 +290,14 @@ function LoginPageContent() {
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
-  if (siteLogin) {
-    // Website names/logos in the UI language (public Site Login list, by website_id).
-    const localizedAccounts = siteLogin.accounts.map((a) => {
-      const site: any = forgotSites.find((s) => s.website_id === a.website_id);
-      return site ? { ...a, label: site.label || a.label, logo: site.logo || a.logo } : a;
-    });
-    // Switching language reloads the page — keep the pending choice for this tab.
-    const switchChooserLocale = () => {
-      try {
-        sessionStorage.setItem(PENDING_SITE_LOGIN_KEY, JSON.stringify({ ...siteLogin, savedAt: Date.now() }));
-      } catch { /* storage unavailable — user logs in again */ }
-      switchLocale(otherLocale);
-    };
-    return (
-      <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-        <div className="w-full flex justify-end px-4 sm:px-6 pt-4 font-rubik">
-          <button
-            type="button"
-            onClick={switchChooserLocale}
-            disabled={openingAccountId !== null}
-            className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer disabled:opacity-50"
-            lang={otherLocale}
-          >
-            {localeNames[otherLocale]}
-          </button>
-        </div>
-        <WebsiteChooser
-          accounts={localizedAccounts}
-          lang={locale}
-          busyAccountId={openingAccountId}
-          onSelect={(account) => openWebsite(siteLogin.login_key, account)}
-          onUseAnotherAccount={resetToForm}
-        />
-        <footer className="py-5 text-center text-xs text-gray-500 font-rubik">{t("login.footer")}</footer>
-      </div>
-    );
-  }
+  // Language: on "/" (no store code) it is ?lang=ar like the live site, English = no parameter.
+  const switchLoginLanguage = (next: Locale) => {
+    if (window.location.pathname !== "/") { switchLocale(next); return; }
+    setLocaleCookie(next);
+    const q = new URLSearchParams(window.location.search);
+    if (next === "ar") q.set("lang", "ar"); else q.delete("lang");
+    window.location.href = `/${q.toString() ? `?${q}` : ""}`;
+  };
 
   const switchModeTo = (next: "password" | "otp") => {
     const cb = searchParams.get("callbackUrl");
@@ -338,7 +305,10 @@ function LoginPageContent() {
     setMode(next);
     setOtpSent(false);
     setErrors({});
-    window.history.replaceState(null, "", lp(`/customer/account/login?mode=${next}${cbParam}`));
+    // The login page lives at "/" (no slug); other addresses (e.g. a signed-in visitor) keep theirs.
+    const atRoot = window.location.pathname === "/";
+    const lang = atRoot && locale === "ar" ? "&lang=ar" : "";
+    window.history.replaceState(null, "", atRoot ? `/?mode=${next}${cbParam}${lang}` : lp(`/customer/account/login?mode=${next}${cbParam}`));
   };
 
 
@@ -356,7 +326,7 @@ function LoginPageContent() {
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <button
           type="button"
-          onClick={() => switchLocale(otherLocale)}
+          onClick={() => switchLoginLanguage(otherLocale)}
           className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
           lang={otherLocale}
         >

@@ -851,6 +851,8 @@ export const KLEVER_SITE_LOGIN_VERIFY_MUTATION = /* GraphQL */ `
   mutation KleverSiteLoginVerify($input: KleverSiteLoginVerifyInput!) {
     kleverSiteLoginVerify(input: $input) {
       login_key
+      next_step
+      choose_path
       accounts { ${SITE_LOGIN_ACCOUNT_FIELDS} }
     }
   }

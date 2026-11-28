@@ -5,7 +5,7 @@ import { siteLoginGraphql, cleanAccounts, SiteLoginError } from "@/lib/site-logi
 
 // POST — Site Login step 1 (GraphQL: kleverSiteLoginVerify).
 // Body: { email, password } or { mobile, countryCode, otp }, optional { lang }.
-// Returns { login_key, accounts[] }. The login_key is then exchanged for a token by
+// Returns { login_key, accounts[], next_step } (next_step: "open" = one website, "choose" = /btaccount). The login_key is then exchanged for a token by
 // NextAuth (authorize → kleverSiteLoginSelect), so the password/OTP is used only once.
 export async function POST(request: NextRequest) {
     try {
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
         if (!result?.login_key || accounts.length === 0) {
             return NextResponse.json({ message: "Login failed" }, { status: 401 });
         }
-        return NextResponse.json({ login_key: result.login_key, accounts });
+        return NextResponse.json({ login_key: result.login_key, accounts, next_step: result.next_step ?? null, choose_path: result.choose_path ?? null });
     } catch (error: any) {
         const status = error instanceof SiteLoginError ? error.status : 500;
         return NextResponse.json({ message: error?.message || "Login failed" }, { status });

@@ -39,8 +39,10 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
 
   // Strip locale prefix for route matching
   const pathnameWithoutLocale = stripLocaleFromPath(pathname, store);
-  const publicPages = ['/login', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout', '/about', '/catalogue', '/locations', '/guides', '/contact', '/cms/', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
-  const isPublicPage = publicPages.some(p => pathnameWithoutLocale.startsWith(p));
+  const publicPages = ['/login', '/btaccount', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout', '/about', '/catalogue', '/locations', '/guides', '/contact', '/cms/', '/privacy-policy', '/return-exchange-policy', '/terms-conditions'];
+  // The login page is served at "/" (middleware rewrite → /login): the browser address is just "/".
+  const atLoginRoot = pathnameWithoutLocale === '/';
+  const isPublicPage = atLoginRoot || publicPages.some(p => pathnameWithoutLocale.startsWith(p));
 
   // Login page of this website, returning to the current page afterwards (like Magento).
   const loginUrlForCurrentPage = () => {
@@ -93,9 +95,9 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
     }
   }, [session, status, dispatch, isPublicPage, wasAuthenticated]);
 
-  const hideFooter = ['/login', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
+  const hideFooter = atLoginRoot || ['/login', '/btaccount', '/forgot-password', '/customer/account/login', '/customer/account/forgotpassword', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   // The login page is a standalone screen (own logo, language link and footer).
-  const hideNavbar = ['/login', '/customer/account/login', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
+  const hideNavbar = atLoginRoot || ['/login', '/btaccount', '/customer/account/login', '/customer/account/logout'].some(p => pathnameWithoutLocale.startsWith(p));
   const isLoading = status === 'loading';
 
   // Redirect unauthenticated users to login on protected pages.
