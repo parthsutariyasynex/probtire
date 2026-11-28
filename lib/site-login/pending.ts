@@ -55,12 +55,22 @@ export function clearPending(): void {
     try { sessionStorage.removeItem(KEY); } catch { /* storage unavailable */ }
 }
 
+/**
+ * Store code a callbackUrl starts with (/roya_en/sales/… → roya_en). The login page and /btaccount
+ * have no store code in their own address, so the callback carries its own. Magento store codes
+ * are "<website>_<lang>" or a plain language ("en", "ar"); anything else is not one.
+ */
+export function callbackStore(url: string | null | undefined, fallback: string): string {
+    const first = (url || "").split(/[?#]/)[0].split("/").filter(Boolean)[0] || "";
+    return /^([a-z0-9]+_)?(en|ar)$/i.test(first) ? first : fallback;
+}
+
 // Validate callbackUrl after login. Falls back to /{store}/ (root) which middleware redirects to
 // the first Magento category page (e.g. /roya_en/all-tyres/car-tyres.html). The callback keeps its
 // path but moves to the store code of the website just opened (same rule as the login page).
 export function safeRedirectUrl(url: string | null | undefined, currentStore: string, targetStore: string): string {
     const fallback = `/${targetStore}/`;
     if (!url || url.trim() === "" || !url.startsWith("/") || url.startsWith("//")) return fallback;
-    if (url.includes("/login") || url.includes("/btaccount") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) return fallback;
-    return withStoreCode(url, targetStore, currentStore);
+    if (url.includes("/login") || url.includes("/btaccount") || url.includes("/customer/account/logout") || url === `/${callbackStore(url, currentStore)}` || url === `/${callbackStore(url, currentStore)}/`) return fallback;
+    return withStoreCode(url, targetStore, callbackStore(url, currentStore));
 }

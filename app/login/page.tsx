@@ -14,10 +14,10 @@ import { useLocalePath } from "@/hooks/useLocalePath";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
-import { savePending, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
+import { savePending, callbackStore, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
 import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 import { switchLocale } from "@/components/LanguageSwitcher";
-import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 
@@ -49,11 +49,13 @@ function safeRedirectUrl(
     return fallback;
   }
 
-  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) {
+  // The login page has no store code in its own address; the callback carries its own.
+  const own = callbackStore(url, currentStore);
+  if (url.includes("/login") || url.includes("/customer/account/logout") || url === `/${own}` || url === `/${own}/`) {
     return fallback;
   }
 
-  return withStoreCode(url, targetStore, currentStore);
+  return withStoreCode(url, targetStore, own);
 }
 
 export default function LoginPage() {
@@ -288,13 +290,25 @@ function LoginPageContent() {
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
+  // Language: on "/" (no store code) it is ?lang=ar like the live site, English = no parameter.
+  const switchLoginLanguage = (next: Locale) => {
+    if (window.location.pathname !== "/") { switchLocale(next); return; }
+    setLocaleCookie(next);
+    const q = new URLSearchParams(window.location.search);
+    if (next === "ar") q.set("lang", "ar"); else q.delete("lang");
+    window.location.href = `/${q.toString() ? `?${q}` : ""}`;
+  };
+
   const switchModeTo = (next: "password" | "otp") => {
     const cb = searchParams.get("callbackUrl");
     const cbParam = cb ? `&callbackUrl=${encodeURIComponent(cb)}` : "";
     setMode(next);
     setOtpSent(false);
     setErrors({});
-    window.history.replaceState(null, "", lp(`/customer/account/login?mode=${next}${cbParam}`));
+    // The login page lives at "/" (no slug); other addresses (e.g. a signed-in visitor) keep theirs.
+    const atRoot = window.location.pathname === "/";
+    const lang = atRoot && locale === "ar" ? "&lang=ar" : "";
+    window.history.replaceState(null, "", atRoot ? `/?mode=${next}${cbParam}${lang}` : lp(`/customer/account/login?mode=${next}${cbParam}`));
   };
 
 
@@ -312,7 +326,7 @@ function LoginPageContent() {
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <button
           type="button"
-          onClick={() => switchLocale(otherLocale)}
+          onClick={() => switchLoginLanguage(otherLocale)}
           className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
           lang={otherLocale}
         >

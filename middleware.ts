@@ -233,13 +233,26 @@ export async function middleware(request: NextRequest) {
     // It belongs to no single website (it lists all of them), so it is served as is and never
     // gets the /{store}/ prefix. Language: ?lang=ar|en, else the language cookie, else default.
     if (firstSegment === BTACCOUNT && segments.length === 1) {
-        const queryLang = request.nextUrl.searchParams.get("lang");
-        const cookieLang = request.cookies.get(LOCALE_COOKIE)?.value;
-        const lang = queryLang && isValidLocale(queryLang) ? queryLang : cookieLang && isValidLocale(cookieLang) ? cookieLang : DEFAULT_LOCALE;
+        const lang = languageOf(request);
         const headers = new Headers(request.headers);
         headers.set("x-locale", lang);
         headers.set(STORE_HEADER, lang); // a plain language code — not a website
         const response = NextResponse.next({ request: { headers } });
+        response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        return response;
+    }
+
+    // ── 1c. "/" — the login page has NO slug and no store code (https://pro.btire.com/) ──
+    // A signed-out visitor sees the login page right there; the language is ?lang=ar|en (or the
+    // cookie). A signed-in visitor falls through to the normal landing redirect below.
+    if (pathname === "/" && !(await getSessionToken(request))) {
+        const lang = languageOf(request);
+        const headers = new Headers(request.headers);
+        headers.set("x-locale", lang);
+        headers.set(STORE_HEADER, lang); // a plain language code — not a website
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        const response = NextResponse.rewrite(url, { request: { headers } });
         response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
         return response;
     }
@@ -291,23 +304,34 @@ export async function middleware(request: NextRequest) {
         if (query) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
         return withCookies(NextResponse.rewrite(url, { request: { headers: requestHeaders } }));
     };
-    const redirectToLogin = () => {
+    // The login page has no slug: it lives at "/" (language: ?lang=ar). Every way to it ends there.
+    const loginAddress = (callbackUrl?: string) => {
         const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = `/${store}/customer/account/login`;
+        loginUrl.pathname = "/";
         loginUrl.search = "";
-        loginUrl.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
-        return NextResponse.redirect(loginUrl);
+        if (callbackUrl) loginUrl.searchParams.set("callbackUrl", callbackUrl);
+        if (locale !== DEFAULT_LOCALE) loginUrl.searchParams.set("lang", locale);
+        return loginUrl;
     };
+    const redirectToLogin = () => NextResponse.redirect(loginAddress(`${pathname}${request.nextUrl.search}`));
 
     const token = await getSessionToken(request);
     const isAuthenticated = !!token;
+
+    // /en/customer/account/login, /roya_ar/login … (old links, redirects) → "/", keeping ?mode / ?callbackUrl
+    if (!isAuthenticated && (pathnameWithoutStore === "/login" || pathnameWithoutStore === "/customer/account/login")) {
+        const to = request.nextUrl.clone();
+        to.pathname = "/";
+        if (locale !== DEFAULT_LOCALE && !to.searchParams.has("lang")) to.searchParams.set("lang", locale);
+        return NextResponse.redirect(to);
+    }
 
     // ── 3a. Root /{store} → redirect to login or first Magento category ──
     if (pathnameWithoutStore === "/") {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.search = "";
         if (!isAuthenticated) {
-            redirectUrl.pathname = `/${store}/customer/account/login`;
+            return NextResponse.redirect(loginAddress());
         } else {
             const landing = await getDefaultLandingPath(store, locale);
             redirectUrl.pathname = landing ?? `/${store}/products`;
@@ -382,6 +406,13 @@ function maintenance(request: NextRequest, requestHeaders: Headers): NextRespons
 }
 
 /** Store code to prefix a URL without one: last store opened, else the language default. */
+/** Language of an address without a store code: ?lang=ar|en, else the language cookie, else default. */
+function languageOf(request: NextRequest) {
+    const q = request.nextUrl.searchParams.get("lang");
+    const c = request.cookies.get(LOCALE_COOKIE)?.value;
+    return q && isValidLocale(q) ? q : c && isValidLocale(c) ? c : DEFAULT_LOCALE;
+}
+
 async function fallbackStore(request: NextRequest): Promise<string> {
     const cookieHeader = request.headers.get("cookie");
     const last = request.cookies.get(LAST_STORE_COOKIE)?.value;
