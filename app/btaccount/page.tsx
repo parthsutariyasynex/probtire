@@ -6,7 +6,8 @@ import { signIn, getSession, useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { STORE_HEADER, withStoreCode } from "@/lib/store/website";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
 import { switchLocale } from "@/components/LanguageSwitcher";
@@ -53,6 +54,7 @@ export default function BtAccountPage() {
   const { t } = useTranslation();
   const lp = useLocalePath();
   const locale = useLocale();
+  const currentStore = useStoreCode(); // store code of this page's URL (/en/btaccount → "en")
   const { data: session, status: authStatus, update } = useSession();
 
   const [pending, setPending] = useState<PendingSiteLogin | null>(null);
@@ -82,7 +84,7 @@ export default function BtAccountPage() {
     if (!pendingChecked) return;
     if (pending) { setMode("key"); return; }
     if (authStatus === "authenticated") setMode("token");
-    else if (authStatus === "unauthenticated") router.replace(lp("/login"));
+    else if (authStatus === "unauthenticated") router.replace(lp("/customer/account/login"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingChecked, pending, authStatus]);
 
@@ -93,7 +95,7 @@ export default function BtAccountPage() {
     clearPending();
     try { localStorage.removeItem("token"); } catch { /* storage unavailable */ }
     if (message) toast.error(message);
-    router.replace(lp("/login"));
+    router.replace(lp("/customer/account/login"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
@@ -124,7 +126,7 @@ export default function BtAccountPage() {
   useEffect(() => {
     if (mode !== "token") return;
     let cancelled = false;
-    fetch("/api/kleverapi/site-login/accounts", { cache: "no-store", headers: { "x-locale": locale } })
+    fetch(`/api/kleverapi/site-login/accounts?lang=${locale}`, { cache: "no-store", headers: { "x-locale": locale, [STORE_HEADER]: currentStore } })
       .then((r) => (r.status === 401 ? Promise.reject(new Error("auth")) : r.json()))
       .then((d) => { if (!cancelled) setTokenAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
       .catch((e) => { if (!cancelled && e?.message === "auth") backToLogin(t("btaccount.sessionExpired")); });
@@ -182,13 +184,13 @@ export default function BtAccountPage() {
   const openWebsiteWithKey = async (account: SiteLoginAccount, target?: string) => {
     if (!pending || openingAccountId !== null) return;
     setOpeningAccountId(account.account_id);
-    // Remember the website's store views (from the API) so every call uses them.
-    await rememberWebsite(account.website_id, account.store_code, locale);
+    // Store code of the chosen website in this language — its address starts with it (/roya_en/…).
+    const targetStore = await rememberWebsite(account.website_id, account.store_code, locale);
     try {
       const res = await signIn("credentials", {
         login_key: pending.login_key,
         account_id: String(account.account_id),
-        store_code: account.store_code || "",
+        store_code: targetStore,
         email: pending.mode === "password" ? pending.email : "",
         locale,
         redirect: false,
@@ -200,7 +202,7 @@ export default function BtAccountPage() {
         clearPending();
         setRedirecting(true);
         // Full-page navigation so the session cookie is always sent (same as the login page).
-        window.location.href = target ?? safeRedirectUrl(pending.callbackUrl, locale);
+        window.location.href = target ? withStoreCode(target, targetStore, currentStore) : safeRedirectUrl(pending.callbackUrl, currentStore, targetStore);
         return;
       }
     } catch { /* fall through */ }
@@ -212,17 +214,19 @@ export default function BtAccountPage() {
     if (openingAccountId !== null) return;
     setOpeningAccountId(account.account_id);
     try {
+      let targetStore: string;
       if (!account.current) {
         const before: any = await getSession();
         const next: any = await update({ switchAccountId: account.account_id });
         if (!next?.accessToken || next.accessToken === before?.accessToken) throw new Error("switch failed");
         localStorage.setItem("token", next.accessToken);
-        await rememberWebsite(account.website_id, next.storeCode || account.store_code, locale);
+        targetStore = await rememberWebsite(account.website_id, next.storeCode || account.store_code, locale);
       } else {
-        await rememberWebsite(account.website_id, account.store_code, locale);
+        targetStore = await rememberWebsite(account.website_id, account.store_code, locale);
       }
       setRedirecting(true);
-      window.location.href = target ?? lp("/");
+      // Full navigation to the chosen website's own address (/roya_en/…) so middleware + session match it.
+      window.location.href = target ? withStoreCode(target, targetStore, currentStore) : `/${targetStore}/`;
     } catch {
       toast.error(t("btaccount.actionFailed"));
       setOpeningAccountId(null);
@@ -244,12 +248,13 @@ export default function BtAccountPage() {
     const slug = (orderPath || "").replace(/^\/+/, "");
     // Only the known order slug is used as the address; anything else falls back to our own order URL.
     const path = /^sales\/order\/view\/order_id\/\d+$/.test(slug) ? `/${slug}` : `/my-orders/${orderId}`;
-    void openWebsite(account, `${lp(path)}?btaccount=${current?.key ?? "orders"}`);
+    // Path only — openWebsite puts the opened website's store code in front (/roya_en/sales/order/view/…).
+    void openWebsite(account, `${path}?btaccount=${current?.key ?? "orders"}`);
   };
 
   // Sign Out: forget the login_key; with a session also end it.
   const signOutAll = () => {
-    if (mode === "token") void handleGlobalLogout(`${window.location.origin}${lp("/login")}`);
+    if (mode === "token") void handleGlobalLogout(`${window.location.origin}${lp("/customer/account/login")}`);
     else backToLogin();
   };
 

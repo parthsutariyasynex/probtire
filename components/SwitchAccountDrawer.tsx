@@ -52,8 +52,8 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
     const handleSelect = async (account: SiteLoginAccount) => {
         if (switchingId !== null) return;
         if (account.current) {
-            await rememberWebsite(account.website_id, account.store_code, lang);
-            goHome();
+            const store = await rememberWebsite(account.website_id, account.store_code, lang);
+            window.location.href = `/${store}/`;
             return;
         }
         setSwitchingId(account.account_id);
@@ -61,9 +61,9 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
             const next: any = await update({ switchAccountId: account.account_id });
             if (next?.accessToken && next.accessToken !== accessToken) {
                 localStorage.setItem("token", next.accessToken);
-                await rememberWebsite(account.website_id, next.storeCode || account.store_code, lang);
-                // Full navigation so the new cookie + session are sent with every request.
-                goHome();
+                const store = await rememberWebsite(account.website_id, next.storeCode || account.store_code, lang);
+                // Full navigation to the website's own address (/roya_en/…) so middleware + session match it.
+                window.location.href = `/${store}/`;
                 return;
             }
         } catch { /* fall through */ }

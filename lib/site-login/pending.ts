@@ -6,6 +6,7 @@
 // tab only, gone when the tab closes) and opens /btaccount. They are removed when a website is
 // opened (that uses the key up), on sign out, when the key expires, or when the login fails.
 import type { SiteLoginAccount } from "./types";
+import { withStoreCode } from "@/lib/store/website";
 
 export type PendingSiteLogin = {
     login_key: string;
@@ -52,11 +53,12 @@ export function clearPending(): void {
     try { sessionStorage.removeItem(KEY); } catch { /* storage unavailable */ }
 }
 
-// Validate callbackUrl after login. Falls back to /{locale}/ (root) which
-// middleware redirects to the first Magento category page (e.g. /en/all-tyres/car-tyres.html).
-export function safeRedirectUrl(url: string | null | undefined, locale: string): string {
-    const fallback = `/${locale}/`;
-    if (!url || url.trim() === "") return fallback;
-    if (url.includes("/login") || url.includes("/btaccount") || url === `/${locale}` || url === `/${locale}/`) return fallback;
-    return url;
+// Validate callbackUrl after login. Falls back to /{store}/ (root) which middleware redirects to
+// the first Magento category page (e.g. /roya_en/all-tyres/car-tyres.html). The callback keeps its
+// path but moves to the store code of the website just opened (same rule as the login page).
+export function safeRedirectUrl(url: string | null | undefined, currentStore: string, targetStore: string): string {
+    const fallback = `/${targetStore}/`;
+    if (!url || url.trim() === "" || !url.startsWith("/") || url.startsWith("//")) return fallback;
+    if (url.includes("/login") || url.includes("/btaccount") || url.includes("/customer/account/logout") || url === `/${currentStore}` || url === `/${currentStore}/`) return fallback;
+    return withStoreCode(url, targetStore, currentStore);
 }

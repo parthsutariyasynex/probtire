@@ -1,4 +1,5 @@
 "use client";
+import { STORE_HEADER, storeCodeFromPath } from "@/lib/store/website";
 // Browser helper + types for the /btaccount page (see app/api/kleverapi/btaccount/[op]/route.ts).
 
 export class BtError extends Error {
@@ -18,7 +19,12 @@ export async function btCall<T = any>(
 ): Promise<T> {
     const res = await fetch(`/api/kleverapi/btaccount/${op}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "x-locale": body.lang,
+            // Website of this page (/roya_en/btaccount → roya_en): a session token only works there.
+            ...(storeCodeFromPath(window.location.pathname) ? { [STORE_HEADER]: storeCodeFromPath(window.location.pathname)! } : {}),
+        },
         body: JSON.stringify(body),
         cache: "no-store",
     });
