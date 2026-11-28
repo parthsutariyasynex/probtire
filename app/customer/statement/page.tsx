@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
+import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import PortalDropdown from "@/components/PortalDropdown";
 import { StatementSkeleton, SidebarSkeleton } from "@/components/skeletons";
 import { useSession } from "next-auth/react";
@@ -194,6 +195,7 @@ export default function MyStatementPage() {
 
                 {/* Right Content */}
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0">
+                    <WebsiteSwitchGate kind="statement">
                     <h1 className="text-h3 sm:text-h3 md:text-[26px] font-bold text-black mb-5 uppercase tracking-wide">
                         {t("statement.title")}
                     </h1>
@@ -273,6 +275,7 @@ export default function MyStatementPage() {
                             </div>
                         </div>
                     </div>
+                    </WebsiteSwitchGate>
                 </main>
             </div>
         </div>

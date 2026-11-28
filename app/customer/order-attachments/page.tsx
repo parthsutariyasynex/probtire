@@ -7,6 +7,7 @@ import useSWR from "swr";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import PortalDropdown from "@/components/PortalDropdown";
 import toast from "react-hot-toast";
 import { redirectToLogin } from "@/utils/helpers";
@@ -278,6 +279,7 @@ export default function OrderAttachmentsPage() {
                 <Sidebar />
 
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0" dir={isRtl ? "rtl" : "ltr"}>
+                    <WebsiteSwitchGate kind="attachments">
                     {layoutError ? (
                         <div className="bg-red-50 border border-red-100 text-red-700 p-4 md:p-8 rounded-md flex flex-col sm:flex-row sm:items-center gap-3">
                             <span className="text-body-lg font-medium flex-1">{t("orderAttachments.magentoUnavailable")}</span>
@@ -451,6 +453,7 @@ export default function OrderAttachmentsPage() {
                             )}
                         </>
                     )}
+                    </WebsiteSwitchGate>
                 </main>
             </div>
         </div>

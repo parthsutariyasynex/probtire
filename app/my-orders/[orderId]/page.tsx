@@ -11,6 +11,7 @@ import { useRouter, useParams } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import BackToWebsite from "@/components/websites/BackToWebsite";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { OrderDetailSkeleton } from "@/components/skeletons";
@@ -789,6 +790,8 @@ export default function OrderDetailsPage() {
                         </>)}
                     </div>
 
+                    {/* Opened from another website's table (Website dropdown): "Back to <website>" */}
+                    <BackToWebsite />
                     {/* Back to the /btaccount menu item this order was opened from */}
                     {btBack && (
                         <Link

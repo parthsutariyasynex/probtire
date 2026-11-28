@@ -663,6 +663,7 @@
   "btaccount.actionFailed": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   "btaccount.noNotifications": "لا توجد إشعارات",
   "btaccount.backToAccount": "العودة إلى حساب BTire",
+  "btaccount.backTo": "العودة إلى",
   "common.loading": "جارٍ التحميل...",
   "common.error": "خطأ",
   "common.success": "نجاح",

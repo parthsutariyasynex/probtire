@@ -657,6 +657,7 @@
   "btaccount.actionFailed": "Something went wrong. Please try again.",
   "btaccount.noNotifications": "No notifications",
   "btaccount.backToAccount": "Back To BTire Account",
+  "btaccount.backTo": "Back to",
   "common.loading": "Loading...",
   "common.error": "Error",
   "common.success": "Success",

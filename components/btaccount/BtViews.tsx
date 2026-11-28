@@ -31,6 +31,8 @@ export type BtViewProps = {
     onAuthError: (e: BtError) => void;
     /** "View Order": log in to that website, then open the order there. */
     onViewOrder: (accountId: number, orderId: number, orderPath?: string | null) => void;
+    /** Pin the table / form to this website (account id): the page's own Website dropdown chose it. */
+    fixedWebsite?: number | null;
 };
 
 // ── data hook ───────────────────────────────────────────────────────────────
@@ -81,13 +83,14 @@ function toFilter(d: Draft): BtFilter {
     return f;
 }
 
-function useFilters() {
+function useFilters(fixedWebsite?: number | null) {
+    const base: BtFilter = fixedWebsite ? { account_id: fixedWebsite } : {};
     const [draft, setDraft] = useState<Draft>(EMPTY);
-    const [applied, setApplied] = useState<BtFilter>({});
+    const [applied, setApplied] = useState<BtFilter>(base);
     const [page, setPage] = useState(1);
     const set = (k: keyof Draft) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
-    const search = () => { setApplied(toFilter(draft)); setPage(1); };
-    const reset = () => { setDraft(EMPTY); setApplied({}); setPage(1); };
+    const search = () => { setApplied({ ...toFilter(draft), ...base }); setPage(1); };
+    const reset = () => { setDraft(EMPTY); setApplied(base); setPage(1); };
     return { draft, set, applied, page, setPage, search, reset };
 }
 
@@ -96,7 +99,7 @@ const viewOrderBtn = "inline-flex items-center gap-1.5 rounded-sm border border-
 // ── My Orders ───────────────────────────────────────────────────────────────
 export function OrdersView(props: BtViewProps) {
     const { t } = useTranslation();
-    const f = useFilters();
+    const f = useFilters(props.fixedWebsite);
     const { data, loading, error } = useBtTable<BtOrderRow>("orders", props, f.applied, f.page, 0);
     const showCompany = !!data?.show_company;
     const all = t("btaccount.all");
@@ -104,8 +107,10 @@ export function OrdersView(props: BtViewProps) {
     return (
         <>
             <FilterBar onSearch={f.search} onReset={f.reset}>
-                <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
-                    options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                {!props.fixedWebsite && (
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                )}
                 <SelectField label={t("btaccount.filterByStatus")} value={f.draft.status} onChange={f.set("status")} allLabel={all}
                     options={props.options?.statuses ?? []} />
                 {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
@@ -157,15 +162,17 @@ export function OrdersView(props: BtViewProps) {
 // ── My Order Attachments ────────────────────────────────────────────────────
 export function AttachmentsView(props: BtViewProps) {
     const { t } = useTranslation();
-    const f = useFilters();
+    const f = useFilters(props.fixedWebsite);
     const { data, loading, error } = useBtTable<BtAttachmentRow>("attachments", props, f.applied, f.page, 0);
     const showCompany = !!data?.show_company;
     const all = t("btaccount.all");
     return (
         <>
             <FilterBar onSearch={f.search} onReset={f.reset}>
-                <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
-                    options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                {!props.fixedWebsite && (
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
                 <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
                 {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
@@ -236,7 +243,7 @@ export function AttachmentsView(props: BtViewProps) {
 // ── Notifications ───────────────────────────────────────────────────────────
 export function NotificationsView(props: BtViewProps) {
     const { t } = useTranslation();
-    const f = useFilters();
+    const f = useFilters(props.fixedWebsite);
     const [tick, setTick] = useState(0);
     const [busy, setBusy] = useState<string | null>(null);
     const { data, loading, error } = useBtTable<BtNotificationRow>("notifications", props, f.applied, f.page, tick);
@@ -260,10 +267,12 @@ export function NotificationsView(props: BtViewProps) {
     const small = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 py-1.5 text-label font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait active:scale-95";
     return (
         <>
-            <FilterBar onSearch={f.search} onReset={f.reset}>
-                <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
-                    options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
-            </FilterBar>
+            {!props.fixedWebsite && (
+                <FilterBar onSearch={f.search} onReset={f.reset}>
+                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
+                        options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
+                </FilterBar>
+            )}
             <Card>
                 <Table minWidth={820} head={<>
                     <th className={`${th} w-[130px]`}>{t("common.date")}</th>
@@ -317,7 +326,7 @@ export function NotificationsView(props: BtViewProps) {
 // ── My Statement (PDF from SAP of the chosen website) ───────────────────────
 const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-export function StatementView({ loginKey, lang, options, onAuthError }: BtViewProps) {
+export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsite }: BtViewProps) {
     const { t } = useTranslation();
     // Magento's defaults: start = today − 1 month, end = today.
     const defaults = useMemo(() => {
@@ -326,7 +335,7 @@ export function StatementView({ loginKey, lang, options, onAuthError }: BtViewPr
         start.setMonth(start.getMonth() - 1);
         return { start: isoDate(start), end: isoDate(end) };
     }, []);
-    const [website, setWebsite] = useState("");
+    const [website, setWebsite] = useState(fixedWebsite ? String(fixedWebsite) : "");
     const [type, setType] = useState("");
     const [from, setFrom] = useState(defaults.start);
     const [to, setTo] = useState(defaults.end);
@@ -387,12 +396,14 @@ export function StatementView({ loginKey, lang, options, onAuthError }: BtViewPr
                     <h2 className="text-body-lg font-bold uppercase tracking-wide text-white">{t("m.get-your-statement")}</h2>
                 </div>
                 <div className="p-5 md:p-6">
-                    <div className="mb-5">
-                        <label className={label}>{t("btaccount.website")}</label>
-                        <select value={website} onChange={(e) => setWebsite(e.target.value)} className={`${field} cursor-pointer`}>
-                            {(options?.websites ?? []).map((w) => <option key={w.account_id} value={w.account_id}>{w.label}</option>)}
-                        </select>
-                    </div>
+                    {!fixedWebsite && (
+                        <div className="mb-5">
+                            <label className={label}>{t("btaccount.website")}</label>
+                            <select value={website} onChange={(e) => setWebsite(e.target.value)} className={`${field} cursor-pointer`}>
+                                {(options?.websites ?? []).map((w) => <option key={w.account_id} value={w.account_id}>{w.label}</option>)}
+                            </select>
+                        </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                         <div>
                             <label className={label}>{t("m.start-date")}</label>
