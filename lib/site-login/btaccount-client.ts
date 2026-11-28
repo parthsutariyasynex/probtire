@@ -47,13 +47,24 @@ export type BtChoices = {
     menu: BtMenuItem[];
 };
 
+export type BtStatementType = { value: string; label: string; selected?: boolean | null };
+
 export type BtFilterOptions = {
     websites: { account_id: number; label: string; store_code: string }[];
     statuses: { value: string; label: string }[];
     companies: { value: string; label: string; company_name: string | null; account_id: number | null; website: string | null }[];
     document_types: { value: string; label: string }[];
     invoice_due: { value: string; label: string }[];
-    statement_types: { value: string; label: string }[];
+    /** Types of the website of the `account_id` asked for (Al-Talayi's when none). */
+    statement_types: BtStatementType[];
+    /** Statement types are per website, as on each live website. */
+    statement_types_by_website?: {
+        account_id: number;
+        website: string;
+        /** "-- Select Type --": show it as the first, empty option (Roya, Afaq, Arkan). null = none. */
+        placeholder: string | null;
+        types: BtStatementType[];
+    }[];
 };
 
 export type BtFilter = {

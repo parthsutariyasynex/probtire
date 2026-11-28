@@ -31,7 +31,8 @@ export const BT_FILTER_OPTIONS_QUERY = /* GraphQL */ `
       companies { value label company_name account_id website }
       document_types { value label }
       invoice_due { value label }
-      statement_types { value label }
+      statement_types { value label selected }
+      statement_types_by_website { account_id website placeholder types { value label selected } }
     }
   }
 `;
