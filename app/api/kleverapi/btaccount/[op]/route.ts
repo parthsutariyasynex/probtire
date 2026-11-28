@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
 import { siteLoginGraphql, SiteLoginError } from "@/lib/site-login/server";
 import { getRequestToken } from "@/lib/api/auth-helper";
 import { getLocaleFromRequest } from "@/lib/api/magento-url";
 import { toStoreCode } from "@/lib/store/website";
 import {
+    BT_ACCOUNTS_QUERY,
     BT_ATTACHMENTS_QUERY,
     BT_CHOICES_QUERY,
     BT_FILTER_OPTIONS_QUERY,
@@ -29,6 +31,8 @@ type Op = {
     field: string;
     /** Variables taken from the request body. */
     build: (b: any) => Record<string, unknown>;
+    /** The query declares no variables (login_key / lang are not sent). */
+    noVars?: boolean;
 };
 
 const int = (v: unknown): number | undefined => {
@@ -53,6 +57,7 @@ function filterOf(raw: any): Record<string, unknown> {
 const table = (b: any) => ({ currentPage: int(b.currentPage) ?? 1, filter: filterOf(b.filter) });
 
 const OPS: Record<string, Op> = {
+    "accounts": { query: BT_ACCOUNTS_QUERY, field: "kleverSiteLoginAccounts", build: () => ({}), noVars: true },
     "choices": { query: BT_CHOICES_QUERY, field: "kleverSiteLoginChoices", build: () => ({}) },
     "filter-options": { query: BT_FILTER_OPTIONS_QUERY, field: "kleverAccountFilterOptions", build: (b) => ({ account_id: int(b.account_id) }) },
     "orders": { query: BT_ORDERS_QUERY, field: "kleverAccountOrders", build: table },
@@ -71,6 +76,21 @@ const OPS: Record<string, Op> = {
         }),
     },
 };
+
+/**
+ * Store view of the logged-in customer's own website (kept in the NextAuth session at login).
+ * /btaccount has no store code in its address, and a customer token only works with the store
+ * view of its own website — so the session, not the page URL, tells which one.
+ */
+async function sessionStoreCode(request: NextRequest): Promise<string | null> {
+    try {
+        const jwt: any = await getToken({ req: request as any, secret: process.env.NEXTAUTH_SECRET });
+        const code = jwt?.storeCode;
+        return typeof code === "string" && /^[a-z0-9_]+$/i.test(code) ? code : null;
+    } catch {
+        return null;
+    }
+}
 
 const statusOf = (category?: string): number =>
     category === "graphql-authentication" ? 401
@@ -95,7 +115,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!loginKey && !token) {
         return NextResponse.json({ message: "Please log in again.", category: "graphql-authentication" }, { status: 401 });
     }
-    // The menu needs the login_key (it is the login screen's menu).
+    // The menu needs the login_key (it is the login screen's menu); the websites list needs the session.
     if (!loginKey && opName === "choices") {
         return NextResponse.json({ message: "login_key required" }, { status: 400 });
     }
@@ -103,11 +123,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     try {
         const data = await siteLoginGraphql(
             op.query,
-            { ...op.build(body), ...(loginKey ? { login_key: loginKey } : {}), lang },
+            op.noVars ? {} : { ...op.build(body), ...(loginKey ? { login_key: loginKey } : {}), lang },
             {
                 // A customer token only works with the store view of its own website (the one the
                 // login chose, kept in the selected_store cookie); a login_key works with any.
-                store: token ? toStoreCode(getLocaleFromRequest(request), request) : lang,
+                store: token ? (await sessionStoreCode(request)) ?? toStoreCode(getLocaleFromRequest(request), request) : lang,
                 token,
                 cookies: request.headers.get("cookie"),
             },

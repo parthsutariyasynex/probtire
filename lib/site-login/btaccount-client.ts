@@ -1,5 +1,4 @@
 "use client";
-import { STORE_HEADER, storeCodeFromPath } from "@/lib/store/website";
 // Browser helper + types for the /btaccount page (see app/api/kleverapi/btaccount/[op]/route.ts).
 
 export class BtError extends Error {
@@ -14,23 +13,29 @@ export class BtError extends Error {
 
 /** POST one /btaccount operation (login_key, or the logged-in session when it is null); throws BtError with Magento's message on failure. */
 export async function btCall<T = any>(
-    op: "choices" | "filter-options" | "orders" | "attachments" | "notifications" | "notification-mark-read" | "notification-remove" | "statement",
+    op: "accounts" | "choices" | "filter-options" | "orders" | "attachments" | "notifications" | "notification-mark-read" | "notification-remove" | "statement",
     body: { login_key?: string | null; lang: string } & Record<string, unknown>,
 ): Promise<T> {
     const res = await fetch(`/api/kleverapi/btaccount/${op}`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "x-locale": body.lang,
-            // Website of this page (/roya_en/btaccount → roya_en): a session token only works there.
-            ...(storeCodeFromPath(window.location.pathname) ? { [STORE_HEADER]: storeCodeFromPath(window.location.pathname)! } : {}),
-        },
+        // /btaccount has no store code in its address; in session mode the server takes the
+        // website from the session itself.
+        headers: { "Content-Type": "application/json", "x-locale": body.lang },
         body: JSON.stringify(body),
         cache: "no-store",
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new BtError(data?.message || `Error ${res.status}`, res.status, data?.category);
     return data as T;
+}
+
+/** Address of /btaccount (no store code, like Magento): ?p=<menu item> and ?lang=ar for Arabic. */
+export function btAccountUrl(lang: string, p?: string | null): string {
+    const q = new URLSearchParams();
+    if (p && p !== "dashboard") q.set("p", p);
+    if (lang === "ar") q.set("lang", "ar");
+    const s = q.toString();
+    return `/btaccount${s ? `?${s}` : ""}`;
 }
 
 export type BtMenuItem = { key: string; label: string; path: string | null; has_table: boolean };

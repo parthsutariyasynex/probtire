@@ -3,6 +3,13 @@
 // NOT used up by these calls — only kleverSiteLoginSelect uses it up). Reference: the backend's
 // "BTire Account (/btaccount) – GraphQL guide".
 
+/** Session mode: the websites of the logged-in customer (needs the token, no login_key). */
+export const BT_ACCOUNTS_QUERY = /* GraphQL */ `
+  query BtAccounts {
+    kleverSiteLoginAccounts { account_id name current website_id website_code label logo store_code store_url }
+  }
+`;
+
 /** Menu + website cards. */
 export const BT_CHOICES_QUERY = /* GraphQL */ `
   query BtChoices($login_key: String!, $lang: String) {

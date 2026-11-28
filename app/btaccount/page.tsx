@@ -6,11 +6,10 @@ import { signIn, getSession, useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
-import { useLocale, useStoreCode } from "@/lib/i18n/client";
-import { STORE_HEADER, withStoreCode } from "@/lib/store/website";
+import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
+import { withStoreCode } from "@/lib/store/website";
 import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
-import { switchLocale } from "@/components/LanguageSwitcher";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 import AccountsDrawer from "@/components/AccountsDrawer";
 import BtSidebar from "@/components/btaccount/BtSidebar";
@@ -19,6 +18,7 @@ import type { SiteLoginAccount } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { handleGlobalLogout } from "@/lib/auth/utils";
 import {
+  btAccountUrl,
   btCall,
   type BtChoices,
   type BtError,
@@ -126,10 +126,9 @@ export default function BtAccountPage() {
   useEffect(() => {
     if (mode !== "token") return;
     let cancelled = false;
-    fetch(`/api/kleverapi/site-login/accounts?lang=${locale}`, { cache: "no-store", headers: { "x-locale": locale, [STORE_HEADER]: currentStore } })
-      .then((r) => (r.status === 401 ? Promise.reject(new Error("auth")) : r.json()))
-      .then((d) => { if (!cancelled) setTokenAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
-      .catch((e) => { if (!cancelled && e?.message === "auth") backToLogin(t("btaccount.sessionExpired")); });
+    btCall<SiteLoginAccount[]>("accounts", { lang: locale })
+      .then((d) => { if (!cancelled) setTokenAccounts(Array.isArray(d) ? d : []); })
+      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, locale]);
@@ -176,7 +175,7 @@ export default function BtAccountPage() {
     setViewKey(key);
     updatePending({ view: key });
     // Keep the open page in the address (same as the live site) so a reload / language switch comes back to it.
-    window.history.replaceState(null, "", lp(`/btaccount${key === "dashboard" ? "" : `?p=${key}`}`));
+    window.history.replaceState(null, "", btAccountUrl(locale, key));
   };
 
   // ── Open a website, key mode: kleverSiteLoginSelect (via NextAuth) → token → session. Uses the key up. ──
@@ -202,7 +201,7 @@ export default function BtAccountPage() {
         clearPending();
         setRedirecting(true);
         // Full-page navigation so the session cookie is always sent (same as the login page).
-        window.location.href = target ? withStoreCode(target, targetStore, currentStore) : safeRedirectUrl(pending.callbackUrl, currentStore, targetStore);
+        window.location.href = target ? withStoreCode(target, targetStore, currentStore) : safeRedirectUrl(pending.callbackUrl, pending.loginStore || currentStore, targetStore);
         return;
       }
     } catch { /* fall through */ }
@@ -263,13 +262,19 @@ export default function BtAccountPage() {
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 
+  // Language: ?lang=ar (English = no parameter), like the live site; the same menu item stays open.
+  const switchBtLanguage = (next: Locale) => {
+    setLocaleCookie(next);
+    window.location.href = btAccountUrl(next, viewKey);
+  };
+
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-      {/* Language link (top corner) — same as the login page; the login_key survives the reload */}
+      {/* Language link (top corner) — ?lang=ar like the live site; the login_key survives the reload */}
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <button
           type="button"
-          onClick={() => switchLocale(otherLocale)}
+          onClick={() => switchBtLanguage(otherLocale)}
           className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
           lang={otherLocale}
         >

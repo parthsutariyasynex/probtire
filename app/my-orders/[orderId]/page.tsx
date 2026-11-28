@@ -792,7 +792,7 @@ export default function OrderDetailsPage() {
                     {/* Back to the /btaccount menu item this order was opened from */}
                     {btBack && (
                         <Link
-                            href={lp(`/btaccount?p=${btBack}`)}
+                            href={`/btaccount?p=${btBack}${locale === "ar" ? "&lang=ar" : ""}`}
                             className="mb-5 inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors"
                         >
                             <ChevronLeft size={14} strokeWidth={2.5} className="rtl:rotate-180" />

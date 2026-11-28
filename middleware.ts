@@ -3,7 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { KLEVER_MENU_ITEMS_QUERY } from "@/src/graphql/queries";
 import { magentoUrlToAppPath, STORE_HEADER, SELECTED_WEBSITE_COOKIE } from "@/lib/store/website";
 import { resolveStore, type StoreEntry } from "@/lib/store/store-registry";
-import { defaultLocale } from "@/lib/i18n/config";
+import { defaultLocale, isValidLocale } from "@/lib/i18n/config";
 
 // ─── i18n / store config ────────────────────────────────────────────────────
 // Every page URL starts with Magento's store view code (/roya_en/…, /roya_ar/…, /en/…).
@@ -15,6 +15,8 @@ const LOCALE_COOKIE = "NEXT_LOCALE";
 // none (e.g. a typed "/cart"). Every prefixed URL is served from its own store code.
 const LAST_STORE_COOKIE = "last_store";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+// Magento's cross-website account page: its address has NO store code (https://pro.btire.com/btaccount).
+const BTACCOUNT = "btaccount";
 
 // ─── Route config ───────────────────────────────────────────────────────────
 // Internal Next.js routes (app routes that should be served as-is, not rewritten).
@@ -227,6 +229,21 @@ export async function middleware(request: NextRequest) {
     const firstSegment = segments[0];
     const cookieHeader = request.headers.get("cookie");
 
+    // ── 1b. /btaccount — no store code in its address, like Magento ──────
+    // It belongs to no single website (it lists all of them), so it is served as is and never
+    // gets the /{store}/ prefix. Language: ?lang=ar|en, else the language cookie, else default.
+    if (firstSegment === BTACCOUNT && segments.length === 1) {
+        const queryLang = request.nextUrl.searchParams.get("lang");
+        const cookieLang = request.cookies.get(LOCALE_COOKIE)?.value;
+        const lang = queryLang && isValidLocale(queryLang) ? queryLang : cookieLang && isValidLocale(cookieLang) ? cookieLang : DEFAULT_LOCALE;
+        const headers = new Headers(request.headers);
+        headers.set("x-locale", lang);
+        headers.set(STORE_HEADER, lang); // a plain language code — not a website
+        const response = NextResponse.next({ request: { headers } });
+        response.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+        return response;
+    }
+
     const resolved = await resolveStore(firstSegment, cookieHeader);
 
     // Magento's website list could not be loaded and the segment is not a plain
@@ -248,6 +265,14 @@ export async function middleware(request: NextRequest) {
     const locale = entry.lang;
     const restSegments = segments.slice(1);
     const pathnameWithoutStore = "/" + restSegments.join("/");
+
+    // /en/btaccount, /roya_ar/btaccount … → /btaccount (the language moves to ?lang=)
+    if (restSegments[0] === BTACCOUNT && restSegments.length === 1) {
+        const to = request.nextUrl.clone();
+        to.pathname = "/" + BTACCOUNT;
+        if (!to.searchParams.has("lang") && locale !== DEFAULT_LOCALE) to.searchParams.set("lang", locale);
+        return NextResponse.redirect(to);
+    }
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", locale);

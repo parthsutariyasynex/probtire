@@ -15,6 +15,7 @@ import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { savePending, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
+import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 import { switchLocale } from "@/components/LanguageSwitcher";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
@@ -270,9 +271,11 @@ function LoginPageContent() {
         email: mode === "password" ? email : "",
         mode,
         callbackUrl: searchParams.get("callbackUrl"),
+        loginStore: currentStore,
         expiresAt: Date.now() + LOGIN_KEY_TTL_MS,
       });
-      router.push(lp("/btaccount"));
+      // /btaccount has no store code in its address (like Magento); Arabic is ?lang=ar.
+      router.push(btAccountUrl(locale));
     } catch {
       toast.error(failMessage());
       setLoading(false);

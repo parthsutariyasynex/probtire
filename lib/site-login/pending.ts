@@ -16,6 +16,8 @@ export type PendingSiteLogin = {
     mode: "password" | "otp";
     /** callbackUrl of the login page, used when a website is opened without a specific target. */
     callbackUrl: string | null;
+    /** Store code of the login page's address (/roya_en/customer/account/login → roya_en): the callbackUrl starts with it. */
+    loginStore?: string;
     /** When the login_key stops working (ms since epoch). */
     expiresAt: number;
     /** Sidebar item (menu key) that was open — restored after a reload. */
