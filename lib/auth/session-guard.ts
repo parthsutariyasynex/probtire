@@ -44,6 +44,21 @@ let sessionActive = false;
 let guestOnPublicPage = false;
 let handlingFailure = false;
 let onFailure: (() => void) | null = null;
+// While the customer switches to another website the session already holds the NEW website's token,
+// but the page (its address / store code) is still the OLD one until the navigation lands: background
+// calls in that gap are refused by Magento (token and store of different websites) and must not log
+// the customer out.
+let pausedUntil = 0;
+
+/** Ignore Magento auth errors for `ms` — call right before switching the session to another website. */
+export function pauseAuthGuard(ms = 20000): void {
+    pausedUntil = Date.now() + ms;
+}
+
+/** End the pause (the switch failed: a real auth error must log out again). */
+export function resumeAuthGuard(): void {
+    pausedUntil = 0;
+}
 
 /**
  * ProtectedLayout keeps this in sync with the NextAuth session:
@@ -101,7 +116,7 @@ export function installAuthFetchGuard(handler: () => void): void {
         if (handlingFailure) return pending();
 
         const response = await originalFetch(input, init);
-        if (response.ok || guestOnPublicPage || AUTH_PAGES_RE.test(window.location.pathname)) return response;
+        if (response.ok || guestOnPublicPage || Date.now() < pausedUntil || AUTH_PAGES_RE.test(window.location.pathname)) return response;
 
         let authFailure = response.status === 401 && sessionActive;
         if (!authFailure && response.status >= 400) {

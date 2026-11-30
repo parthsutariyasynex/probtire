@@ -17,6 +17,7 @@ import BtPanel from "@/components/btaccount/BtPanel";
 import type { SiteLoginAccount } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { handleGlobalLogout } from "@/lib/auth/utils";
+import { pauseAuthGuard, resumeAuthGuard } from "@/lib/auth/session-guard";
 import {
   btAccountUrl,
   btCall,
@@ -218,6 +219,7 @@ export default function BtAccountPage() {
       let targetStore: string;
       if (!account.current) {
         const before: any = await getSession();
+        pauseAuthGuard(); // the session gets the new website's token while this page is still the old one
         const next: any = await update({ switchAccountId: account.account_id });
         if (!next?.accessToken || next.accessToken === before?.accessToken) throw new Error("switch failed");
         localStorage.setItem("token", next.accessToken);
@@ -230,6 +232,7 @@ export default function BtAccountPage() {
       // Full navigation to the chosen website's own address (/roya_en/…) so middleware + session match it.
       window.location.href = dest;
     } catch {
+      resumeAuthGuard();
       toast.error(t("btaccount.actionFailed"));
       setOpeningAccountId(null);
     }
