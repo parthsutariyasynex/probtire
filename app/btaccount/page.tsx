@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, getSession, useSession } from "next-auth/react";
 import toast from "react-hot-toast";
@@ -50,7 +50,9 @@ import {
 type Mode = "key" | "token";
 const VIEW_KEYS = ["dashboard", "statement", "orders", "attachments", "notifications"];
 
-export default function BtAccountPage() {
+export default function BtAccountPage({ searchParams }: { searchParams?: Promise<{ p?: string }> }) {
+  // ?p= of the address: known on the server, so the server-rendered loading screen is already this page's.
+  const initialView = (searchParams ? use(searchParams) : {}).p;
   const router = useRouter();
   const { t } = useTranslation();
   const lp = useLocalePath();
@@ -64,7 +66,7 @@ export default function BtAccountPage() {
   // Address the browser is leaving for (View Order, a website…): shows THAT page's skeleton meanwhile.
   const [redirecting, setRedirecting] = useState<string | null>(null);
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
-  const [viewKey, setViewKey] = useState("dashboard");
+  const [viewKey, setViewKey] = useState(initialView && VIEW_KEYS.includes(initialView) ? initialView : "dashboard");
   const [choices, setChoices] = useState<BtChoices | null>(null);
   const [options, setOptions] = useState<BtFilterOptions | null>(null);
   const [tokenAccounts, setTokenAccounts] = useState<SiteLoginAccount[]>([]);
@@ -264,7 +266,7 @@ export default function BtAccountPage() {
   };
 
   if (redirecting) return <RedirectSkeleton href={redirecting} />;
-  if (!mode) return <BtAccountSkeleton />;
+  if (!mode) return <BtAccountSkeleton view={viewKey} />;
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 

@@ -2,7 +2,7 @@
 
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
 import { getClientStoreCode } from "@/lib/store/client-store";
 import { baseFromHref, skeletonKeyFor, type SkeletonKey } from "./route-map";
@@ -2026,11 +2026,15 @@ export function LoginSkeleton() {
   );
 }
 
-// /btaccount (BTire Account): its own screen — language link, the account menu card on the left and
-// the page (title, filters, table) on the right. NOT the login skeleton.
-export function BtAccountSkeleton() {
+// /btaccount (BTire Account): its own screen — language link + the account menu card on the left and
+// the page on the right. Which page is on the right depends on the address (?p=…):
+//   (none) / dashboard → "Choose your website" (logo, title, website cards)
+//   statement          → title + the statement form
+//   orders | attachments | notifications → title + filters + table
+export function BtAccountSkeleton({ view }: { view?: string | null }) {
+  const kind = !view || view === "dashboard" ? "dashboard" : view === "statement" ? "form" : "table";
   return (
-    <div data-skeleton="btaccount" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
+    <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <Pulse className="h-4 w-14 rounded" />
       </div>
@@ -2048,34 +2052,82 @@ export function BtAccountSkeleton() {
             </div>
           </div>
         </aside>
-        <div className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-6 lg:py-10">
-          <Pulse className="h-7 w-56 rounded" />
-          <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow/40" aria-hidden="true" />
-          <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="space-y-1.5">
-                  <Pulse className="h-3 w-16 rounded" />
-                  <Pulse className="h-10 w-full rounded-sm" />
+
+        {kind === "dashboard" && (
+          <div className="flex-1 min-w-0">
+            <WebsiteCardsSkeleton />
+          </div>
+        )}
+
+        {kind !== "dashboard" && (
+          <div className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-6 lg:py-10">
+            <Pulse className="h-7 w-56 rounded" />
+            <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow/40" aria-hidden="true" />
+            {kind === "form" ? (
+              <div className="max-w-[720px] rounded-md border border-gray-200 bg-white overflow-hidden">
+                <Pulse className="h-11 w-full rounded-none bg-gray-300" />
+                <div className="p-5 md:p-6 space-y-5">
+                  <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  </div>
+                  <div className="space-y-2"><Pulse className="h-3 w-24 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  <Pulse className="h-12 w-48 rounded-sm" />
                 </div>
-              ))}
-            </div>
-            <div className="mt-4 flex gap-2">
-              <Pulse className="h-9 w-24 rounded-sm" />
-              <Pulse className="h-9 w-24 rounded-sm" />
-            </div>
-          </div>
-          <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
-            <Pulse className="h-11 w-full rounded-none bg-gray-300" />
-            {Array.from({ length: 8 }).map((_, r) => (
-              <div key={r} className="flex items-center gap-6 px-4 py-4 border-t border-gray-100">
-                {Array.from({ length: 6 }).map((__, c) => (
-                  <Pulse key={c} className="h-3.5 flex-1 rounded" />
-                ))}
               </div>
-            ))}
+            ) : (
+              <>
+                <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="space-y-1.5">
+                        <Pulse className="h-3 w-16 rounded" />
+                        <Pulse className="h-10 w-full rounded-sm" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Pulse className="h-9 w-24 rounded-sm" />
+                    <Pulse className="h-9 w-24 rounded-sm" />
+                  </div>
+                </div>
+                <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
+                  <Pulse className="h-11 w-full rounded-none bg-gray-300" />
+                  {Array.from({ length: 8 }).map((_, r) => (
+                    <div key={r} className="flex items-center gap-6 px-4 py-4 border-t border-gray-100">
+                      {Array.from({ length: 6 }).map((__, c) => (
+                        <Pulse key={c} className="h-3.5 flex-1 rounded" />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// "Choose your website": logo, title, subtitle and the website cards (the /btaccount Dashboard and
+// /select-website share this).
+function WebsiteCardsSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center">
+      <Pulse className="h-12 sm:h-14 w-40 rounded" />
+      <Pulse className="mt-6 h-7 w-56 rounded" />
+      <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
+      <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
+      <div className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-[184px] rounded-[3px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3">
+            <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
+            <Pulse className="h-4 w-24 rounded" />
+            <Pulse className="h-3 w-32 rounded" />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -2085,21 +2137,7 @@ export function BtAccountSkeleton() {
 export function SelectWebsiteSkeleton() {
   return (
     <div data-skeleton="select-website" className="flex-1 w-full bg-canvas font-rubik">
-      <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center">
-        <Pulse className="h-12 sm:h-14 w-40 rounded" />
-        <Pulse className="mt-6 h-7 w-56 rounded" />
-        <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
-        <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
-        <div className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-[184px] rounded-[3px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3">
-              <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
-              <Pulse className="h-4 w-24 rounded" />
-              <Pulse className="h-3 w-32 rounded" />
-            </div>
-          ))}
-        </div>
-      </div>
+      <WebsiteCardsSkeleton />
     </div>
   );
 }
@@ -2732,10 +2770,10 @@ function getBasePath(pathname: string, store?: string): string {
 
 // The skeleton of ONE page — picked by skeletonKeyFor (./route-map.ts), the single place that maps an
 // address to its skeleton. Content only: no NavbarSkeleton / FooterSkeleton.
-function renderSkeletonByKey(key: SkeletonKey): React.ReactNode {
+function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.ReactNode {
   switch (key) {
     case "login": return <LoginSkeleton />;
-    case "btaccount": return <BtAccountSkeleton />;
+    case "btaccount": return <BtAccountSkeleton view={view} />;
     case "select-website": return <SelectWebsiteSkeleton />;
     case "auth-form": return <AuthFormSkeleton />;
 
@@ -2856,18 +2894,20 @@ function mark(key: SkeletonKey, node: React.ReactNode): React.ReactNode {
 // to avoid showing two navbars during auth check.
 export function RouteAwareContent() {
   const pathname = usePathname();
-  const key = skeletonKeyFor(getBasePath(pathname, useStoreCode()));
-  return <>{mark(key, renderSkeletonByKey(key))}</>;
+  const base = getBasePath(pathname, useStoreCode());
+  const key = skeletonKeyFor(base);
+  const view = useSearchParams()?.get("p"); // /btaccount?p=orders → the orders screen
+  return <>{mark(key, renderSkeletonByKey(key, key === "btaccount" ? view : null))}</>;
 }
 
 // The full page: NavbarSkeleton + content + FooterSkeleton.
-function SkeletonFrame({ keyOf }: { keyOf: SkeletonKey }) {
+function SkeletonFrame({ keyOf, view }: { keyOf: SkeletonKey; view?: string | null }) {
   return (
     <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
       {/* The login page and /btaccount are standalone (no navbar) — match ProtectedLayout. */}
       {!STANDALONE.has(keyOf) && <NavbarSkeleton />}
       <main className="flex-1 flex flex-col w-full relative">
-        {mark(keyOf, renderSkeletonByKey(keyOf))}
+        {mark(keyOf, renderSkeletonByKey(keyOf, view))}
       </main>
       {!NO_FOOTER.has(keyOf) && <FooterSkeleton />}
     </div>
@@ -2878,7 +2918,9 @@ function SkeletonFrame({ keyOf }: { keyOf: SkeletonKey }) {
 // Use this where no parent layout is providing the real Navbar.
 export function RouteAwareSkeleton() {
   const pathname = usePathname();
-  return <SkeletonFrame keyOf={skeletonKeyFor(getBasePath(pathname, useStoreCode()))} />;
+  const key = skeletonKeyFor(getBasePath(pathname, useStoreCode()));
+  const view = useSearchParams()?.get("p"); // /btaccount?p=orders → the orders screen
+  return <SkeletonFrame keyOf={key} view={key === "btaccount" ? view : null} />;
 }
 
 // What to show while the browser is leaving for `href` (after login, after opening a website, …):
@@ -2886,5 +2928,7 @@ export function RouteAwareSkeleton() {
 // category, i.e. the product listing.
 export function RedirectSkeleton({ href }: { href?: string | null }) {
   const base = baseFromHref(href || "");
-  return <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} />;
+  // /btaccount?p=orders → the orders screen of /btaccount, plain /btaccount → its Dashboard
+  const view = base.startsWith("/btaccount") ? new URLSearchParams((href || "").split("?")[1]?.split("#")[0] || "").get("p") : null;
+  return <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
 }
