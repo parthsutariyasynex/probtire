@@ -1574,10 +1574,12 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
-export function OrderAttachmentsSkeleton({ rows = 6 }: { rows?: number }) {
-  // Root padding mirrors the real <main>: px-4 md:px-6 lg:px-8 py-10.
+export function OrderAttachmentsSkeleton({ rows = 6, inPage = false }: { rows?: number; inPage?: boolean }) {
+  // Root padding mirrors the real <main>: px-4 md:px-6 lg:px-8 py-10. `inPage`: rendered INSIDE the page's
+  // own <main> (which already has its padding) while the page loads its layout — the same title +
+  // filters + table + pager as the route-level skeleton, so the loading screen never changes shape.
   return (
-    <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-10">
+    <div className={inPage ? "w-full" : "flex-1 w-full px-4 md:px-6 lg:px-8 py-10"}>
       {/* Title */}
       <Pulse className="h-7 md:h-8 w-48 mb-6 md:mb-10" />
 
@@ -2809,6 +2811,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
         <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
           <SidebarSkeleton />
           <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+            <WebsiteBarSkeleton className="mb-5" />
             <NotificationsSkeleton />
           </main>
         </div>
@@ -2871,10 +2874,23 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
     <div className="flex flex-col lg:flex-row flex-1 w-full">
       <SidebarSkeleton />
       <div className="flex-1 min-w-0">
+        {WEBSITE_BAR_KEYS.has(key) && (
+          <div className="px-4 md:px-6 lg:px-8 pt-4 md:pt-6 lg:pt-5">
+            <WebsiteBarSkeleton />
+          </div>
+        )}
         {pageSkeleton}
       </div>
     </div>
   );
+}
+
+// My Orders, My Statement, My Order Attachments and Notifications start with the "Website" dropdown
+// (components/websites/WebsiteSwitchGate). Their first loading screen keeps its place — a bar of the same
+// size — so the page does not jump down when the real dropdown appears.
+const WEBSITE_BAR_KEYS: ReadonlySet<SkeletonKey> = new Set<SkeletonKey>(["account-orders", "account-statement", "account-attachments"]);
+function WebsiteBarSkeleton({ className = "" }: { className?: string }) {
+  return <div className={`h-10 w-[290px] max-w-full animate-pulse rounded bg-gray-200 ${className}`} aria-hidden="true" />;
 }
 
 /** Screens that stand alone (no navbar around them): the login page and /btaccount. */

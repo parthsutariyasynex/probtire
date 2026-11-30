@@ -11,7 +11,7 @@ import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import PortalDropdown from "@/components/PortalDropdown";
 import toast from "react-hot-toast";
 import { redirectToLogin } from "@/utils/helpers";
-import { OrderAttachmentsTableSkeleton } from "@/components/skeletons";
+import { OrderAttachmentsSkeleton, OrderAttachmentsTableSkeleton } from "@/components/skeletons";
 import Pagination from "@/components/Pagination";
 import type { MagentoAttachmentsLayout, AttachmentColumnKey } from "@/src/lib/magentoOrderView";
 
@@ -291,7 +291,8 @@ export default function OrderAttachmentsPage() {
                             </button>
                         </div>
                     ) : layoutLoading || !layout ? (
-                        <OrderAttachmentsTableSkeleton rows={6} />
+                        // Heading + filters are not known yet: the whole page's skeleton (same as the route-level one)
+                        <OrderAttachmentsSkeleton rows={6} inPage />
                     ) : (
                         <>
                             {layout.title && (
