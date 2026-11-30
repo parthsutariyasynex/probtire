@@ -8,7 +8,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
-import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
+import { BtAccountSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
 import { localeNames, type Locale } from "@/lib/i18n/config";
 import AccountsDrawer from "@/components/AccountsDrawer";
@@ -60,7 +60,8 @@ export default function BtAccountPage() {
   const [pending, setPending] = useState<PendingSiteLogin | null>(null);
   const [pendingChecked, setPendingChecked] = useState(false);
   const [mode, setMode] = useState<Mode | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
+  // Address the browser is leaving for (View Order, a website…): shows THAT page's skeleton meanwhile.
+  const [redirecting, setRedirecting] = useState<string | null>(null);
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
   const [viewKey, setViewKey] = useState("dashboard");
   const [choices, setChoices] = useState<BtChoices | null>(null);
@@ -199,9 +200,10 @@ export default function BtAccountPage() {
         if (sess?.accessToken) localStorage.setItem("token", sess.accessToken);
         toast.success(t("login.loginSuccess"));
         clearPending();
-        setRedirecting(true);
+        const dest = target ? withStoreCode(target, targetStore, currentStore) : safeRedirectUrl(pending.callbackUrl, pending.loginStore || currentStore, targetStore);
+        setRedirecting(dest);
         // Full-page navigation so the session cookie is always sent (same as the login page).
-        window.location.href = target ? withStoreCode(target, targetStore, currentStore) : safeRedirectUrl(pending.callbackUrl, pending.loginStore || currentStore, targetStore);
+        window.location.href = dest;
         return;
       }
     } catch { /* fall through */ }
@@ -223,9 +225,10 @@ export default function BtAccountPage() {
       } else {
         targetStore = await rememberWebsite(account.website_id, account.store_code, locale);
       }
-      setRedirecting(true);
+      const dest = target ? withStoreCode(target, targetStore, currentStore) : `/${targetStore}/`;
+      setRedirecting(dest);
       // Full navigation to the chosen website's own address (/roya_en/…) so middleware + session match it.
-      window.location.href = target ? withStoreCode(target, targetStore, currentStore) : `/${targetStore}/`;
+      window.location.href = dest;
     } catch {
       toast.error(t("btaccount.actionFailed"));
       setOpeningAccountId(null);
@@ -257,8 +260,8 @@ export default function BtAccountPage() {
     else backToLogin();
   };
 
-  if (redirecting) return <ProductListingSkeleton />;
-  if (!mode) return <LoginSkeleton />;
+  if (redirecting) return <RedirectSkeleton href={redirecting} />;
+  if (!mode) return <BtAccountSkeleton />;
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
 

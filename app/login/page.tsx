@@ -11,7 +11,7 @@ import { sendOtp } from "@/store/actions/authActions";
 import { RootState } from "@/store/store";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
-import { LoginSkeleton, ProductListingSkeleton } from "@/components/skeletons";
+import { LoginSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import type { SiteLoginAccount, SiteLoginVerifyResult } from "@/lib/site-login/types";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { savePending, callbackStore, LOGIN_KEY_TTL_MS } from "@/lib/site-login/pending";
@@ -72,7 +72,8 @@ function LoginPageContent() {
   const { t } = useTranslation();
   const lp = useLocalePath();
   const [mode, setMode] = useState<"password" | "otp">("password");
-  const [redirecting, setRedirecting] = useState(false);
+  // Address the browser is leaving for after login: shows THAT page's skeleton meanwhile.
+  const [redirecting, setRedirecting] = useState<string | null>(null);
 
   // Language + Magento store code of this login URL (/roya_ar/login → "ar", "roya_ar").
   const locale = useLocale();
@@ -85,7 +86,7 @@ function LoginPageContent() {
     const callbackParam = searchParams.get("callbackUrl");
     const finalUrl = safeRedirectUrl(callbackParam, currentStore, targetStore);
     console.log("[TEMP DEBUG] Final redirect URL:", finalUrl);
-    setRedirecting(true);
+    setRedirecting(finalUrl);
     // router.replace caused a login loop when the fallback is /${locale}/ (root).
     // Middleware checks auth server-side on root, but during a soft navigation the
     // session cookie isn't reliably sent yet → checkAuth() returns false → redirects
@@ -285,7 +286,7 @@ function LoginPageContent() {
   };
 
   if (redirecting) {
-    return <ProductListingSkeleton />;
+    return <RedirectSkeleton href={redirecting} />;
   }
 
   const otherLocale: Locale = locale === "ar" ? "en" : "ar";
