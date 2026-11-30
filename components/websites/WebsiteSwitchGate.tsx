@@ -38,14 +38,27 @@ export default function WebsiteSwitchGate({ kind, children }: { kind: WebsitePag
     const [selected, setSelected] = useState<number | null>(null); // null = the website logged in to
     const [options, setOptions] = useState<BtFilterOptions | null>(null);
     const [busy, setBusy] = useState(false);
+    // The websites are still being loaded: keep the dropdown's place (a skeleton bar) so the page does not
+    // jump down when it appears. A customer known (in this tab) to have ONE website gets no bar.
+    const [loaded, setLoaded] = useState(false);
+    const [reserveBar, setReserveBar] = useState(true);
+    useEffect(() => {
+        try { if (sessionStorage.getItem("bt_single_website") === "1") setReserveBar(false); } catch { /* storage unavailable */ }
+    }, []);
 
     // The customer's websites (own first).
     useEffect(() => {
         if (status !== "authenticated") return;
         let cancelled = false;
         btCall<SiteLoginAccount[]>("accounts", { lang: locale })
-            .then((d) => { if (!cancelled) setAccounts(Array.isArray(d) ? d : []); })
-            .catch(() => { if (!cancelled) setAccounts([]); }); // no dropdown; the page works as before
+            .then((d) => {
+                if (cancelled) return;
+                const list = Array.isArray(d) ? d : [];
+                setAccounts(list);
+                setLoaded(true);
+                try { sessionStorage.setItem("bt_single_website", list.length < 2 ? "1" : "0"); } catch { /* storage unavailable */ }
+            })
+            .catch(() => { if (!cancelled) { setAccounts([]); setLoaded(true); } }); // no dropdown; the page works as before
         return () => { cancelled = true; };
     }, [status, locale]);
 
@@ -82,7 +95,16 @@ export default function WebsiteSwitchGate({ kind, children }: { kind: WebsitePag
         window.location.href = `${withStoreCode(path, store, pageStore)}?from=${current.account_id}&fromPage=${kind}`;
     };
 
-    if (accounts.length < 2 || !current) return <>{children}</>;
+    if (accounts.length < 2 || !current) {
+        return (
+            <>
+                {!loaded && reserveBar && status !== "unauthenticated" && (
+                    <div className="mb-5 h-10 w-[290px] animate-pulse rounded bg-gray-200" aria-hidden="true" />
+                )}
+                {children}
+            </>
+        );
+    }
 
     const viewProps: BtViewProps = {
         loginKey: null, // the logged-in session, no login_key

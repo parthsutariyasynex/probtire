@@ -2,9 +2,10 @@
 
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
 import { getClientStoreCode } from "@/lib/store/client-store";
+import { baseFromHref, skeletonKeyFor, type SkeletonKey } from "./route-map";
 
 // ─── Skeleton primitives ──────────────────────────────────────────────────────
 const Pulse = ({ className = "" }: { className?: string }) => (
@@ -1573,10 +1574,12 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
   );
 }
 
-export function OrderAttachmentsSkeleton({ rows = 6 }: { rows?: number }) {
-  // Root padding mirrors the real <main>: px-4 md:px-6 lg:px-8 py-10.
+export function OrderAttachmentsSkeleton({ rows = 6, inPage = false }: { rows?: number; inPage?: boolean }) {
+  // Root padding mirrors the real <main>: px-4 md:px-6 lg:px-8 py-10. `inPage`: rendered INSIDE the page's
+  // own <main> (which already has its padding) while the page loads its layout — the same title +
+  // filters + table + pager as the route-level skeleton, so the loading screen never changes shape.
   return (
-    <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-10">
+    <div className={inPage ? "w-full" : "flex-1 w-full px-4 md:px-6 lg:px-8 py-10"}>
       {/* Title */}
       <Pulse className="h-7 md:h-8 w-48 mb-6 md:mb-10" />
 
@@ -1991,7 +1994,7 @@ export function PageSkeleton({ children }: { children: React.ReactNode }) {
 export function LoginSkeleton() {
   // Mirrors the standalone login page: language link, logo, welcome text, card, footer.
   return (
-    <div className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
+    <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <Pulse className="h-4 w-14 rounded" />
       </div>
@@ -2021,6 +2024,122 @@ export function LoginSkeleton() {
       <div className="py-5 flex justify-center">
         <Pulse className="h-3 w-12 rounded" />
       </div>
+    </div>
+  );
+}
+
+// /btaccount (BTire Account): its own screen — language link + the account menu card on the left and
+// the page on the right. Which page is on the right depends on the address (?p=…):
+//   (none) / dashboard → "Choose your website" (logo, title, website cards)
+//   statement          → title + the statement form
+//   orders | attachments | notifications → title + filters + table
+export function BtAccountSkeleton({ view }: { view?: string | null }) {
+  const kind = !view || view === "dashboard" ? "dashboard" : view === "statement" ? "form" : "table";
+  return (
+    <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
+      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
+        <Pulse className="h-4 w-14 rounded" />
+      </div>
+      <div className="flex flex-col lg:flex-row flex-1 w-full">
+        <aside className="w-full lg:w-60 xl:w-64 flex-shrink-0 lg:px-4 lg:py-10">
+          <div className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-gray-200 lg:bg-white">
+            <div className="hidden lg:block border-b border-gray-100 bg-gray-900 px-5 py-4">
+              <Pulse className="h-2.5 w-20 rounded bg-gray-700" />
+              <Pulse className="mt-2 h-4 w-28 rounded bg-gray-700" />
+            </div>
+            <div className="flex flex-row lg:flex-col gap-2 p-2 overflow-x-auto">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Pulse key={i} className="h-10 w-32 lg:w-full flex-shrink-0 rounded-md" />
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {kind === "dashboard" && (
+          <div className="flex-1 min-w-0">
+            <WebsiteCardsSkeleton />
+          </div>
+        )}
+
+        {kind !== "dashboard" && (
+          <div className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-6 lg:py-10">
+            <Pulse className="h-7 w-56 rounded" />
+            <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow/40" aria-hidden="true" />
+            {kind === "form" ? (
+              <div className="max-w-[720px] rounded-md border border-gray-200 bg-white overflow-hidden">
+                <Pulse className="h-11 w-full rounded-none bg-gray-300" />
+                <div className="p-5 md:p-6 space-y-5">
+                  <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  </div>
+                  <div className="space-y-2"><Pulse className="h-3 w-24 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+                  <Pulse className="h-12 w-48 rounded-sm" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div key={i} className="space-y-1.5">
+                        <Pulse className="h-3 w-16 rounded" />
+                        <Pulse className="h-10 w-full rounded-sm" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Pulse className="h-9 w-24 rounded-sm" />
+                    <Pulse className="h-9 w-24 rounded-sm" />
+                  </div>
+                </div>
+                <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
+                  <Pulse className="h-11 w-full rounded-none bg-gray-300" />
+                  {Array.from({ length: 8 }).map((_, r) => (
+                    <div key={r} className="flex items-center gap-6 px-4 py-4 border-t border-gray-100">
+                      {Array.from({ length: 6 }).map((__, c) => (
+                        <Pulse key={c} className="h-3.5 flex-1 rounded" />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// "Choose your website": logo, title, subtitle and the website cards (the /btaccount Dashboard and
+// /select-website share this).
+function WebsiteCardsSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center">
+      <Pulse className="h-12 sm:h-14 w-40 rounded" />
+      <Pulse className="mt-6 h-7 w-56 rounded" />
+      <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
+      <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
+      <div className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-[184px] rounded-[3px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3">
+            <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
+            <Pulse className="h-4 w-24 rounded" />
+            <Pulse className="h-3 w-32 rounded" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// /select-website: "Choose your website" after login — logo, title, website cards.
+export function SelectWebsiteSkeleton() {
+  return (
+    <div data-skeleton="select-website" className="flex-1 w-full bg-canvas font-rubik">
+      <WebsiteCardsSkeleton />
     </div>
   );
 }
@@ -2651,140 +2770,88 @@ function getBasePath(pathname: string, store?: string): string {
   return "/" + segments.join("/");
 }
 
-// Content-only renderer — picks the right skeleton based on path. Used by both
-// RouteAwareSkeleton (full page) and RouteAwareContent (inner only, when a
-// parent layout already renders the real Navbar/Footer).
-function renderSkeletonForPath(base: string): React.ReactNode {
-  // Auth pages
-  // "/" is the login page (no slug) for a signed-out visitor.
-  if (base === "/" || base.startsWith("/login") || base.startsWith("/btaccount") || base.startsWith("/customer/account/login") || base.startsWith("/customer/account/logout")) {
-    return <LoginSkeleton />;
-  }
-  if (base.startsWith("/forgot-password") || base.startsWith("/customer/account/forgotpassword") || base.startsWith("/change-password")) {
-    return <AuthFormSkeleton />;
-  }
+// The skeleton of ONE page — picked by skeletonKeyFor (./route-map.ts), the single place that maps an
+// address to its skeleton. Content only: no NavbarSkeleton / FooterSkeleton.
+function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.ReactNode {
+  switch (key) {
+    case "login": return <LoginSkeleton />;
+    case "btaccount": return <BtAccountSkeleton view={view} />;
+    case "select-website": return <SelectWebsiteSkeleton />;
+    case "auth-form": return <AuthFormSkeleton />;
 
-  // Cart / Checkout / Quick Order
-  // NOTE: /checkout/cart and /checkout/success must be matched BEFORE /checkout
-  // because startsWith("/checkout") would otherwise win for those URLs.
-  if (base.startsWith("/cart") || base.startsWith("/checkout/cart")) return <CartPageSkeleton />;
-  if (base.startsWith("/checkout/success") || base.startsWith("/checkout/onepage/success")) return <CheckoutSuccessSkeleton />;
-  if (base.startsWith("/checkout")) return <CheckoutSkeleton />;
-  if (base.startsWith("/quick-order")) return <QuickOrderSkeleton />;
+    case "cart": return <CartPageSkeleton />;
+    case "checkout-success": return <CheckoutSuccessSkeleton />;
+    case "checkout": return <CheckoutSkeleton />;
+    case "quick-order": return <QuickOrderSkeleton />;
 
-  // Multi-location delivery flow — order matters (most specific first)
-  // (Magento's own URLs: /multishipping/checkout/addresses|shipping|billing|overview|success)
-  if (base.startsWith("/multi-location-delivery/success") || base.startsWith("/multishipping/checkout/success")) return <MultiLocationSuccessSkeleton />;
-  if (base.startsWith("/multi-location-delivery/billing") || base.startsWith("/multishipping/checkout/billing")) return <MultiLocationBillingSkeleton />;
-  if (base.startsWith("/multi-location-delivery/shipping") || base.startsWith("/multishipping/checkout/shipping")) return <MultiLocationShippingSkeleton groups={2} />;
-  if (base.startsWith("/multi-location-delivery/review") || base.startsWith("/multishipping/checkout/overview")) return <MultiLocationReviewSkeleton groups={1} />;
-  if (base.startsWith("/multi-location-delivery") || base.startsWith("/multishipping/checkout")) return <MultiLocationDeliverySkeleton />;
+    case "ml-success": return <MultiLocationSuccessSkeleton />;
+    case "ml-billing": return <MultiLocationBillingSkeleton />;
+    case "ml-shipping": return <MultiLocationShippingSkeleton groups={2} />;
+    case "ml-review": return <MultiLocationReviewSkeleton groups={1} />;
+    case "ml-delivery": return <MultiLocationDeliverySkeleton />;
 
-  // Top-level favorites / wishlist. /wishlist AND the friendly slugs /favourite-products,
-  // /favorite-products all render the SAME favourites page (app/wishlist/page.tsx re-exports
-  // app/favorites/page.tsx; middleware rewrites the friendly slugs to /favorites — but
-  // usePathname keeps the original slug). So they must all use the favourites skeleton, not
-  // a product-card grid, and not the default no-sidebar skeleton.
-  if (
-    base.startsWith("/favorites") ||
-    base.startsWith("/wishlist") ||
-    base.includes("favourite-products") ||
-    base.includes("favorite-products")
-  ) {
-    // Mirror the real favourites page wrapper exactly (app/favorites/page.tsx): outer flex
-    // row + Sidebar + w-full bg-white. FavouriteProductsSkeleton already has its own
-    // internal padding (px-4 md:px-6 lg:px-8 py-4), so the wrapper stays bare.
-    return (
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-white font-rubik">
-        <SidebarSkeleton />
-        <div className="w-full bg-white">
-          <FavouriteProductsSkeleton count={10} />
+    case "favourites":
+      // Mirror the real favourites page wrapper exactly (app/favorites/page.tsx): outer flex
+      // row + Sidebar + w-full bg-white. FavouriteProductsSkeleton already has its own
+      // internal padding (px-4 md:px-6 lg:px-8 py-4), so the wrapper stays bare.
+      return (
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-white font-rubik">
+          <SidebarSkeleton />
+          <div className="w-full bg-white">
+            <FavouriteProductsSkeleton count={10} />
+          </div>
         </div>
-      </div>
-    );
+      );
+
+    case "notifications":
+      // Mirror the real wrapper EXACTLY (app/customer/notifications/page.tsx): Sidebar + <main flex-1
+      // min-w-0 px-4 md:px-6 lg:px-8>. The page's own loading skeleton uses this identical wrapper, so
+      // the route-level skeleton, the data-loading skeleton and the loaded page are one continuous layout.
+      return (
+        <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
+          <SidebarSkeleton />
+          <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+            <WebsiteBarSkeleton className="mb-5" />
+            <NotificationsSkeleton />
+          </main>
+        </div>
+      );
+
+    case "about": return <AboutSkeleton />;
+    case "locations": return <LocationsSkeleton />;
+    case "guides": return <GuidesSkeleton />;
+    case "catalogue": return <CatalogueSkeleton />;
+    case "cms-text": return <CmsPageSkeleton sections={6} />;
+    case "product-listing": return <ProductListingSkeleton />;
   }
 
-  // Top-level notifications. /customer/notifications + friendly /notifications,
-  // /my-notifications, /usernotifications all render the notifications page. Mirror its real
-  // wrapper EXACTLY (app/customer/notifications/page.tsx): <div w-full py-4 md:py-10> →
-  // <div flex-col lg:flex-row gap-0> → Sidebar + <main flex-1 min-w-0 px-4 md:px-6 lg:px-8>.
-  // The page's initial-load skeleton uses this identical wrapper, so the route-level skeleton,
-  // the data-loading skeleton, and the loaded page are one continuous layout — no shift.
-  if (base.includes("notifications")) {
-    return (
-      <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
-        <SidebarSkeleton />
-        <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
-          <NotificationsSkeleton />
-        </main>
-      </div>
-    );
-  }
-
-  // For dashboard / user profile pages that require a Sidebar layout
-  const isDashboardRoute =
-    base.startsWith("/my-account") ||
-    base.startsWith("/customer/") ||
-    base.startsWith("/my-orders") ||
-    base.startsWith("/address-book") ||
-    // Friendly account slugs (middleware rewrites these to /customer/* but usePathname
-    // keeps the original slug) — they must enter the sidebar-wrapped dashboard block too.
-    base.includes("order-attachments") ||
-    base.includes("orderupload") ||
-    base.startsWith("/dashboard") ||
-    base.startsWith("/business-overview") ||
-    base.startsWith("/customertarget") ||
-    // My Orders friendly slugs (middleware rewrites orders/sales/history → /my-orders, but
-    // usePathname keeps the slug). Without these, /orders or /sales/order/history fell through
-    // to the default ProductListingSkeleton — the "products skeleton" seen on My Orders.
-    base.startsWith("/orders") ||
-    base.startsWith("/sales") ||
-    base.startsWith("/history");
-
-  if (isDashboardRoute) {
-    let pageSkeleton: React.ReactNode = <DashboardSkeleton />;
-
-    // ORDER detail comes BEFORE the list check — /my-orders/[id] and /sales/order/view/*
-    if (/^\/my-orders\/[^/]+/.test(base) || base.includes("/sales/order/view") || base.includes("/order/view")) {
-      pageSkeleton = <OrderDetailSkeleton />;
-    } else if (base.includes("order-attachments") || base.includes("orderupload")) {
-      // Catches /customer/order-attachments AND the friendly /my-order-attachments,
-      // /order-attachments, /orderupload (orderupload is an attachments alias, not orders).
-      pageSkeleton = <OrderAttachmentsSkeleton />;
-    } else if (
-      // My Orders list — real path + friendly slugs (orders / sales / history /
-      // sales/order/history) that all rewrite to /my-orders.
-      base.startsWith("/my-orders") ||
-      base.startsWith("/orders") ||
-      base.startsWith("/sales") ||
-      base.startsWith("/history")
-    ) {
-      pageSkeleton = <MyOrdersSkeleton />;
-    } else if (base.includes("/orders")) {
-      pageSkeleton = <OrdersTableSkeleton />;
-    } else if (base.includes("/customer-stocks") || base.includes("/customerstock")) {
+  // The account area: sidebar + the page's own skeleton.
+  let pageSkeleton: React.ReactNode = <DashboardSkeleton />;
+  switch (key) {
+    case "account-order-detail": pageSkeleton = <OrderDetailSkeleton />; break;
+    case "account-forecast": pageSkeleton = <ForecastSkeleton />; break;
+    case "account-attachments": pageSkeleton = <OrderAttachmentsSkeleton />; break;
+    case "account-orders": pageSkeleton = <MyOrdersSkeleton />; break;
+    case "account-orders-table": pageSkeleton = <OrdersTableSkeleton />; break;
+    case "account-customer-stocks":
       pageSkeleton = (
         <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
           <OrdersTableSkeleton />
         </main>
       );
-    } else if (base.includes("/sales-visit")) {
+      break;
+    case "account-sales-visit":
       pageSkeleton = (
         <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
           <div className="max-w-[780px]"><FormSkeleton fields={8} /></div>
         </main>
       );
-    } else if (base.includes("/statement") || base.includes("/mystatement")) {
-      pageSkeleton = <StatementSkeleton />;
-    } else if (base.includes("/forecast") || base.includes("/viewforcast")) {
-      pageSkeleton = <ForecastSkeleton />;
-    } else if (base.includes("/favourite-products")) {
-      pageSkeleton = <FavouriteProductsSkeleton />;
-    } else if (base.includes("/wishlist")) {
-      pageSkeleton = <WishlistSkeleton />;
-    } else if (base.includes("/address-book/edit") || base.includes("/address/edit")) {
-      pageSkeleton = <EditAddressSkeleton />;
-    } else if (base.includes("/address-book") || base.includes("/address")) {
+      break;
+    case "account-statement": pageSkeleton = <StatementSkeleton />; break;
+    case "account-favourite-products": pageSkeleton = <FavouriteProductsSkeleton />; break;
+    case "account-wishlist": pageSkeleton = <WishlistSkeleton />; break;
+    case "account-address-edit": pageSkeleton = <EditAddressSkeleton />; break;
+    case "account-address-book":
       // Wrap in the real page's <main p-…><div max-w-[1200px]> so the content-only
       // AddressBookSkeleton gets the same padding/width as the loaded Address Book page.
       pageSkeleton = (
@@ -2794,78 +2861,48 @@ function renderSkeletonForPath(base: string): React.ReactNode {
           </div>
         </main>
       );
-    } else if (base.includes("/manage-accounts") || base.includes("/subaccounts")) {
-      pageSkeleton = <ManageAccountsSkeleton />;
-    } else if (
-      base.startsWith("/my-account") ||
-      base.includes("/account")
-    ) {
-      pageSkeleton = <AccountSkeleton />;
-    } else if (
-      base.startsWith("/customer/dashboard") ||
-      base.startsWith("/dashboard") ||
-      base.startsWith("/business-overview") ||
-      base.startsWith("/customertarget")
-    ) {
-      pageSkeleton = <DashboardSkeleton />;
-    }
+      break;
+    case "account-manage-accounts": pageSkeleton = <ManageAccountsSkeleton />; break;
+    case "account-account": pageSkeleton = <AccountSkeleton />; break;
+    case "account-dashboard": pageSkeleton = <DashboardSkeleton />; break;
+  }
 
-    return (
-      // Full width (w-full, NO max-w/mx-auto) to match the real account pages — they render
-      // full-bleed (sidebar + w-full main). A centered max-w here caused a centered→full-width
-      // shift between the route-level skeleton and the loaded page.
-      <div className="flex flex-col lg:flex-row flex-1 w-full">
-        <SidebarSkeleton />
-        <div className="flex-1 min-w-0">
-          {pageSkeleton}
-        </div>
+  return (
+    // Full width (w-full, NO max-w/mx-auto) to match the real account pages — they render
+    // full-bleed (sidebar + w-full main). A centered max-w here caused a centered→full-width
+    // shift between the route-level skeleton and the loaded page.
+    <div className="flex flex-col lg:flex-row flex-1 w-full">
+      <SidebarSkeleton />
+      <div className="flex-1 min-w-0">
+        {WEBSITE_BAR_KEYS.has(key) && (
+          <div className="px-4 md:px-6 lg:px-8 pt-4 md:pt-6 lg:pt-5">
+            <WebsiteBarSkeleton />
+          </div>
+        )}
+        {pageSkeleton}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
-  // Dedicated CMS-style pages (banner + custom content)
-  if (base.startsWith("/about") || base.includes("about-us")) return <AboutSkeleton />;
-  if (
-    base.startsWith("/locations") ||
-    base.includes("branch-locations") ||
-    base.includes("branches") ||
-    base.includes("our-branches") ||
-    base.includes("contact") ||
-    base.includes("contact-us")
-  ) {
-    return <LocationsSkeleton />;
-  }
-  if (
-    base.startsWith("/guides") ||
-    base.includes("user-guides") ||
-    base.includes("tyre-guides")
-  ) {
-    return <GuidesSkeleton />;
-  }
-  if (
-    base.startsWith("/catalogue") ||
-    base.includes("catalog") ||
-    base.includes("product-catalogue") ||
-    base.includes("product-catalog")
-  ) {
-    return <CatalogueSkeleton />;
-  }
+// My Orders, My Statement, My Order Attachments and Notifications start with the "Website" dropdown
+// (components/websites/WebsiteSwitchGate). Their first loading screen keeps its place — a bar of the same
+// size — so the page does not jump down when the real dropdown appears.
+const WEBSITE_BAR_KEYS: ReadonlySet<SkeletonKey> = new Set<SkeletonKey>(["account-orders", "account-statement", "account-attachments"]);
+function WebsiteBarSkeleton({ className = "" }: { className?: string }) {
+  return <div className={`h-10 w-[290px] max-w-full animate-pulse rounded bg-gray-200 ${className}`} aria-hidden="true" />;
+}
 
-  // Text-only CMS pages (privacy, terms, return-exchange)
-  if (
-    base.startsWith("/privacy-policy") ||
-    base.startsWith("/privacy") ||
-    base.startsWith("/terms-conditions") ||
-    base.startsWith("/terms") ||
-    base.startsWith("terms-of-service") ||
-    base.startsWith("/return-exchange-policy") ||
-    base.startsWith("/returns-exchange")
-  ) {
-    return <CmsPageSkeleton sections={6} />;
-  }
+/** Screens that stand alone (no navbar around them): the login page and /btaccount. */
+const STANDALONE: ReadonlySet<SkeletonKey> = new Set<SkeletonKey>(["login", "btaccount"]);
+/** Pages without a footer. */
+const NO_FOOTER: ReadonlySet<SkeletonKey> = new Set<SkeletonKey>(["login", "btaccount", "auth-form"]);
 
-  // Default fallback: product listing style or generic grid
-  return <ProductListingSkeleton />;
+// Dev builds mark the skeleton with data-skeleton="<key>" (display: contents — no layout effect) so
+// a test can tell WHICH skeleton is on screen.
+function mark(key: SkeletonKey, node: React.ReactNode): React.ReactNode {
+  if (process.env.NODE_ENV === "production") return node;
+  return <div className="contents" data-skeleton={key}>{node}</div>;
 }
 
 // Renders the path-appropriate skeleton WITHOUT a NavbarSkeleton or FooterSkeleton wrapper.
@@ -2874,25 +2911,40 @@ function renderSkeletonForPath(base: string): React.ReactNode {
 export function RouteAwareContent() {
   const pathname = usePathname();
   const base = getBasePath(pathname, useStoreCode());
-  return <>{renderSkeletonForPath(base)}</>;
+  const key = skeletonKeyFor(base);
+  const view = useSearchParams()?.get("p"); // /btaccount?p=orders → the orders screen
+  return <>{mark(key, renderSkeletonByKey(key, key === "btaccount" ? view : null))}</>;
+}
+
+// The full page: NavbarSkeleton + content + FooterSkeleton.
+function SkeletonFrame({ keyOf, view }: { keyOf: SkeletonKey; view?: string | null }) {
+  return (
+    <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
+      {/* The login page and /btaccount are standalone (no navbar) — match ProtectedLayout. */}
+      {!STANDALONE.has(keyOf) && <NavbarSkeleton />}
+      <main className="flex-1 flex flex-col w-full relative">
+        {mark(keyOf, renderSkeletonByKey(keyOf, view))}
+      </main>
+      {!NO_FOOTER.has(keyOf) && <FooterSkeleton />}
+    </div>
+  );
 }
 
 // Full-page route-aware skeleton: NavbarSkeleton + content + FooterSkeleton.
 // Use this where no parent layout is providing the real Navbar.
 export function RouteAwareSkeleton() {
   const pathname = usePathname();
-  const base = getBasePath(pathname, useStoreCode());
-  // Match ProtectedLayout's footer-hiding logic — auth pages have no footer.
-  const hideFooter = base === "/" || ["/login", "/btaccount", "/register", "/forgot-password", "/customer/account/login", "/customer/account/forgotpassword", "/customer/account/logout"].some((p) => base.startsWith(p));
+  const key = skeletonKeyFor(getBasePath(pathname, useStoreCode()));
+  const view = useSearchParams()?.get("p"); // /btaccount?p=orders → the orders screen
+  return <SkeletonFrame keyOf={key} view={key === "btaccount" ? view : null} />;
+}
 
-  return (
-    <div className="flex flex-col min-h-screen bg-white max-w-[1920px] mx-auto w-full">
-      {/* The login page is standalone (no navbar) — match ProtectedLayout. */}
-      {base !== "/" && !base.startsWith("/login") && !base.startsWith("/btaccount") && !base.startsWith("/customer/account/login") && <NavbarSkeleton />}
-      <main className="flex-1 flex flex-col w-full relative">
-        {renderSkeletonForPath(base)}
-      </main>
-      {!hideFooter && <FooterSkeleton />}
-    </div>
-  );
+// What to show while the browser is leaving for `href` (after login, after opening a website, …):
+// the skeleton of THAT page — not a fixed one. The store root ("/roya_en/") opens the first
+// category, i.e. the product listing.
+export function RedirectSkeleton({ href }: { href?: string | null }) {
+  const base = baseFromHref(href || "");
+  // /btaccount?p=orders → the orders screen of /btaccount, plain /btaccount → its Dashboard
+  const view = base.startsWith("/btaccount") ? new URLSearchParams((href || "").split("?")[1]?.split("#")[0] || "").get("p") : null;
+  return <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
 }

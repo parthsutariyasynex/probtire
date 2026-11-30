@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { redirectToLogin } from "@/utils/helpers";
 import { rememberWebsite } from "@/lib/site-login/client";
+import { pauseAuthGuard, resumeAuthGuard } from "@/lib/auth/session-guard";
 import { STORE_HEADER, storeCodeFromPath } from "@/lib/store/website";
 import type { SiteLoginAccount } from "@/lib/site-login/types";
 import WebsiteChooser from "@/components/WebsiteChooser";
@@ -89,6 +90,9 @@ export default function SelectWebsitePage() {
         }
         setSwitchingId(account.account_id);
         try {
+            // The session gets the new website's token while this page is still the old one: Magento
+            // refuses background calls in that gap — the session guard must not log out for it.
+            pauseAuthGuard();
             const updated: any = await update({ switchAccountId: account.account_id });
             if (updated?.accessToken && updated.accessToken !== accessToken) {
                 localStorage.setItem("token", updated.accessToken);
@@ -96,6 +100,7 @@ export default function SelectWebsitePage() {
                 return;
             }
         } catch { /* fall through */ }
+        resumeAuthGuard();
         toast.error(text.failed);
         setSwitchingId(null);
     };

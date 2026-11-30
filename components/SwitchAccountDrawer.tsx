@@ -7,6 +7,7 @@ import AccountsDrawer from "@/components/AccountsDrawer";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useLocale } from "@/lib/i18n/client";
 import { rememberWebsite } from "@/lib/site-login/client";
+import { pauseAuthGuard, resumeAuthGuard } from "@/lib/auth/session-guard";
 import type { SiteLoginAccount } from "@/lib/site-login/types";
 
 // "Switch accounts" drawer (profile menu in the navbar): the customer's other companies, same
@@ -58,6 +59,9 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
         }
         setSwitchingId(account.account_id);
         try {
+            // The session gets the new website's token while this page is still the old one: Magento
+            // refuses background calls in that gap — the session guard must not log out for it.
+            pauseAuthGuard();
             const next: any = await update({ switchAccountId: account.account_id });
             if (next?.accessToken && next.accessToken !== accessToken) {
                 localStorage.setItem("token", next.accessToken);
@@ -67,6 +71,7 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
                 return;
             }
         } catch { /* fall through */ }
+        resumeAuthGuard();
         toast.error(text.failed);
         setSwitchingId(null);
     };
