@@ -134,8 +134,7 @@ export default function WebsiteSwitchGate({ kind, children }: { kind: WebsitePag
 
             {other ? (
                 <div key={`${kind}-${other.account_id}`}>
-                    <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide">{t(TITLE_KEY[kind])}</h1>
-                    <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow" aria-hidden="true" />
+                    <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide mb-6">{t(TITLE_KEY[kind])}</h1>
                     {kind === "orders" && <OrdersView {...viewProps} />}
                     {kind === "attachments" && <AttachmentsView {...viewProps} />}
                     {kind === "notifications" && <NotificationsView {...viewProps} />}
