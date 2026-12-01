@@ -396,7 +396,11 @@ const CheckoutPageUI: React.FC = () => {
                     .filter((n): n is string => !!n && !poNames.includes(n));
                 const names = [...typedPayment, ...fromBrowser.filter((n) => !typedPayment.includes(n))];
                 setPaymentCommitmentNames(names);
-                savePaymentNames(names);
+                // Magento's list has no type, so this record is the ONLY thing that tells a payment file
+                // from a PO file. Never shrink it because Magento's list lacks a name right now (an empty
+                // / partial answer just after signing in would otherwise move every payment file under
+                // "Customer PO Number" for good). Names leave it only when the customer removes the file.
+                savePaymentNames([...saved.filter((n) => !names.includes(n)), ...names].slice(-200));
             })
             .catch(() => setPaymentCommitmentNames(saved));
     }, [fetchStoredFiles]);
@@ -441,7 +445,8 @@ const CheckoutPageUI: React.FC = () => {
             await deletePoFile(name);
             setPaymentCommitmentNames((prev) => {
                 const next = prev.filter((n) => n !== name);
-                savePaymentNames(next);
+                // the saved record keeps its other names (see the note where it is loaded)
+                savePaymentNames(readNames("payment_commitment_file_names").filter((n) => n !== name));
                 return next;
             });
             toast.success(t("checkout.fileRemoved"));
