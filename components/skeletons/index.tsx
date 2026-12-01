@@ -1996,7 +1996,7 @@ export function LoginSkeleton() {
   return (
     <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <Pulse className="h-4 w-14 rounded" />
+        <Pulse className="h-8 w-[88px] rounded-full" />
       </div>
       <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
         <Pulse className="h-12 sm:h-14 w-40 rounded" />
@@ -2038,7 +2038,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
   return (
     <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <Pulse className="h-4 w-14 rounded" />
+        <Pulse className="h-8 w-[88px] rounded-full" />
       </div>
       <div className="flex flex-col lg:flex-row flex-1 w-full">
         <aside className="w-full lg:w-60 xl:w-64 flex-shrink-0 lg:px-4 lg:py-10">

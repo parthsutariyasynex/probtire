@@ -19,7 +19,8 @@ import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 import { switchLocale } from "@/components/LanguageSwitcher";
 import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
-import { localeNames, type Locale } from "@/lib/i18n/config";
+import { type Locale } from "@/lib/i18n/config";
+import LanguagePill from "@/components/LanguagePill";
 
 const COUNTRY_CODES = [
   { code: "+966", country: "Saudi Arabia", arCountry: "المملكة العربية السعودية", iso: "sa", flagClass: "iti__flag iti__sa" },
@@ -293,8 +294,6 @@ function LoginPageContent() {
     return <RedirectSkeleton href={redirecting} />;
   }
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
-
   // Language: on "/" (no store code) it is ?lang=ar like the live site, English = no parameter.
   const switchLoginLanguage = (next: Locale) => {
     if (window.location.pathname !== "/") { switchLocale(next); return; }
@@ -327,16 +326,9 @@ function LoginPageContent() {
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      {/* Language link (top corner) */}
+      {/* Language switcher (top corner): the navbar's EN | AR pill */}
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <button
-          type="button"
-          onClick={() => switchLoginLanguage(otherLocale)}
-          className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
-          lang={otherLocale}
-        >
-          {localeNames[otherLocale]}
-        </button>
+        <LanguagePill current={locale} onChange={switchLoginLanguage} />
       </div>
 
       <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">

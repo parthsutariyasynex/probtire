@@ -10,7 +10,8 @@ import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { BtAccountSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
-import { localeNames, type Locale } from "@/lib/i18n/config";
+import { type Locale } from "@/lib/i18n/config";
+import LanguagePill from "@/components/LanguagePill";
 import AccountsDrawer from "@/components/AccountsDrawer";
 import BtSidebar from "@/components/btaccount/BtSidebar";
 import BtPanel from "@/components/btaccount/BtPanel";
@@ -268,8 +269,6 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   if (redirecting) return <RedirectSkeleton href={redirecting} />;
   if (!mode) return <BtAccountSkeleton view={viewKey} />;
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
-
   // Language: ?lang=ar (English = no parameter), like the live site; the same menu item stays open.
   const switchBtLanguage = (next: Locale) => {
     setLocaleCookie(next);
@@ -278,16 +277,9 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-      {/* Language link (top corner) — ?lang=ar like the live site; the login_key survives the reload */}
+      {/* Language switcher (top corner): the navbar's EN | AR pill — ?lang=ar like the live site; the login_key survives the reload */}
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <button
-          type="button"
-          onClick={() => switchBtLanguage(otherLocale)}
-          className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
-          lang={otherLocale}
-        >
-          {localeNames[otherLocale]}
-        </button>
+        <LanguagePill current={locale} onChange={switchBtLanguage} />
       </div>
 
       <div className="flex flex-col lg:flex-row flex-1 w-full">
