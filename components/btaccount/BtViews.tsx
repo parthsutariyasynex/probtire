@@ -405,7 +405,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                             onChange={(v) => setWebsite(v)}
                             options={(options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))}
                             placeholder={t("m.select")}
-                            buttonClassName={dropBtn}
+                            buttonClassName={dropBtn} alwaysDown
                         />
                     </div>
                 )}
@@ -426,7 +426,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                         onChange={(v) => { setType(v); setError(null); }}
                         options={types.map((x) => ({ value: x.value, label: x.label }))}
                         placeholder={t("statement.selectType")}
-                        buttonClassName={dropBtn}
+                        buttonClassName={dropBtn} alwaysDown
                     />
                 </div>
                 <div className="flex flex-col gap-4">

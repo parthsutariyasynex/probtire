@@ -15,6 +15,8 @@ interface PortalDropdownProps {
     ltrLabels?: boolean;
     /** Show a search box above the options that filters them as you type (like Magento's select2). */
     searchable?: boolean;
+    /** Always open downwards (default: flips up when there is little room below). */
+    alwaysDown?: boolean;
 }
 
 export default function PortalDropdown({
@@ -27,6 +29,7 @@ export default function PortalDropdown({
     minWidth = 70,
     ltrLabels = false,
     searchable = false,
+    alwaysDown = false,
 }: PortalDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -41,14 +44,14 @@ export default function PortalDropdown({
         if (!triggerRef.current) return;
         const rect = triggerRef.current.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom;
-        const openUp = spaceBelow < 200 && rect.top > 200;
+        const openUp = !alwaysDown && spaceBelow < 200 && rect.top > 200;
         setPos({
             top: openUp ? 0 : rect.bottom + 4,
             left: rect.left,
             width: Math.max(rect.width, minWidth),
             openUp,
         });
-    }, [minWidth]);
+    }, [minWidth, alwaysDown]);
 
     // Auto-close on scroll or resize to prevent "floating" dropdowns
     useEffect(() => {
