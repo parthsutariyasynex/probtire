@@ -1992,16 +1992,16 @@ export function PageSkeleton({ children }: { children: React.ReactNode }) {
 
 // ─── Login Skeleton ──────────────────────────────────────────────────────────
 export function LoginSkeleton() {
-  // Mirrors the standalone login page: language pill, ONE card (logo + welcome text + tabs + form), footer.
+  // Mirrors the standalone login page: language pill, logo, ONE card (welcome text + tabs + form), footer.
   return (
     <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
         <Pulse className="h-8 w-[88px] rounded-full" />
       </div>
       <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <div className="mt-2 sm:mt-4 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-4">
+        <Pulse className="h-12 sm:h-14 w-40 rounded" />
+        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-4">
           <div className="flex flex-col items-center">
-            <Pulse className="h-12 sm:h-14 w-40 rounded mb-6" />
             <Pulse className="h-7 w-56 rounded" />
             <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
             <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
