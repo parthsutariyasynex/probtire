@@ -279,7 +279,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   };
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
+    <div data-page="btaccount" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
       <BtHeader
         name={welcomeName}
         accounts={accounts}

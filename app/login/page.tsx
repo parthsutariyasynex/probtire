@@ -325,7 +325,7 @@ function LoginPageContent() {
     `w-full h-11 bg-white px-3 text-sm rounded-[3px] border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 ${hasError ? "border-red-500" : "border-gray-300 focus:border-brand-yellow"}`;
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
+    <div data-page="login" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       {/* White header: BTire logo in the centre, EN | AR pill on the right, a yellow line underneath */}
       <header className="w-full bg-white border-b-2 border-brand-yellow">
         <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">

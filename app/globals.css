@@ -79,6 +79,15 @@
     --scrollbar-width: 0px;
   }
 
+  /* Full-width screens with their own header (login, /btaccount): no reserved scrollbar strip on the
+     right (it showed as a blank white band). The scrollbar still appears when the page is tall. */
+  html:has([data-page="login"]),
+  html:has([data-page="btaccount"]),
+  html:has([data-skeleton="login"]),
+  html:has([data-skeleton="btaccount"]) {
+    scrollbar-gutter: auto;
+  }
+
   /* ─── RTL Support ─────────────────────────────────────────────────── */
   [dir="rtl"] {
     text-align: right;
