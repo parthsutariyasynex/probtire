@@ -12,6 +12,9 @@ export const td = "px-4 py-3 align-middle text-body text-gray-800";
 // "Structured" table look of the site's own My Orders table (components/OrdersTable): yellow header,
 // black bold uppercase labels, bordered cells, outlined status, text actions.
 export const refTh = "px-2 xl:px-4 py-2 border border-[#ddd] whitespace-nowrap text-center first:ltr:text-left first:rtl:text-right";
+/** Left-aligned variant (the attachments table). */
+export const refThLeft = "px-3 py-2 border border-[#ddd] whitespace-nowrap ltr:text-left rtl:text-right text-body-sm";
+export const refTdLeft = "px-3 py-2 border border-[#ddd] align-middle text-black text-body";
 export const refTd = "px-2 xl:px-4 py-1.5 border border-[#ddd] align-middle text-black text-body";
 
 /** White card with a soft shadow around a table / form. */
@@ -19,7 +22,7 @@ export function Card({ children }: { children: React.ReactNode }) {
     return <div className="bg-white rounded-md border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">{children}</div>;
 }
 
-export function Table({ head, children, minWidth = 760, variant = "default" }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number; variant?: "default" | "ref" }) {
+export function Table({ head, children, minWidth = 760, variant = "default", striped = false }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number; variant?: "default" | "ref"; /** Alternate row shading (ref variant). */ striped?: boolean }) {
     const ref = variant === "ref";
     return (
         <div className="overflow-x-auto">
@@ -28,7 +31,7 @@ export function Table({ head, children, minWidth = 760, variant = "default" }: {
                     <tr className={ref ? "bg-brand-yellow text-black text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
                 </thead>
                 <tbody className={ref
-                    ? "[&>tr]:border-b [&>tr]:border-gray-200 [&>tr]:transition-colors [&>tr:hover]:bg-gray-50/50"
+                    ? `[&>tr]:border-b [&>tr]:border-gray-200 [&>tr]:transition-colors [&>tr:hover]:bg-gray-50/50 ${striped ? "[&>tr:nth-child(even)]:bg-gray-50" : ""}`
                     : "divide-y divide-gray-100 [&>tr:nth-child(even)]:bg-gray-50/70 [&>tr]:transition-colors [&>tr:hover]:bg-brand-yellow-light/50"}>
                     {children}
                 </tbody>

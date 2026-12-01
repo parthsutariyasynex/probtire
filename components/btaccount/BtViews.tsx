@@ -16,7 +16,7 @@ import {
     type BtTable,
 } from "@/lib/site-login/btaccount-client";
 import {
-    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTh, td, th,
+    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTdLeft, refTh, refThLeft, td, th,
 } from "./BtUi";
 
 // The four /btaccount tables + the statement form. Each reads the data of ALL the customer's
@@ -185,51 +185,51 @@ export function AttachmentsView(props: BtViewProps) {
                     options={props.options?.invoice_due ?? []} />
             </FilterBar>
             <Card>
-                <Table minWidth={showCompany ? 1150 : 950} head={<>
-                    <th className={th}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("orderAttachments.orderHash")}</th>
-                    {showCompany && <th className={th}>{t("orders.company")}</th>}
-                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
-                    <th className={th}>{t("orderAttachments.fileName")}</th>
-                    <th className={th}>{t("orderAttachments.documentType")}</th>
-                    <th className={th}>{t("orderAttachments.createdOn")}</th>
-                    <th className={th}>{t("orderAttachments.invoiceDue")}</th>
-                    <th className={th}>{t("orderAttachments.payment")}</th>
+                <Table variant="ref" striped minWidth={showCompany ? 1150 : 950} head={<>
+                    <th className={refThLeft}>{t("btaccount.website")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.orderHash")}</th>
+                    {showCompany && <th className={refThLeft}>{t("orders.company")}</th>}
+                    {showCompany && <th className={refThLeft}>{t("orders.companyCode")}</th>}
+                    <th className={refThLeft}>{t("orderAttachments.fileName")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.documentType")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.createdOn")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.invoiceDue")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.payment")}</th>
                 </>}>
                     {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
                         <tr key={`${a.account_id}-${a.id}`}>
-                            <td className={td}><WebsiteBadge name={a.website} /></td>
-                            <td className={`${td} whitespace-nowrap`}>
+                            <td className={refTdLeft}><WebsiteBadge name={a.website} /></td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>
                                 {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
                                 {a.order_id > 0 ? (
                                     <button
                                         type="button"
                                         onClick={() => props.onViewOrder(a.account_id, a.order_id, a.order_path)}
                                         title={t("orders.viewOrder")}
-                                        className="font-bold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors cursor-pointer"
+                                        className="font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer"
                                     >
                                         {a.order_number}
                                     </button>
                                 ) : (
-                                    <span className="font-bold text-black">{a.order_number}</span>
+                                    <span className="font-medium text-black">{a.order_number}</span>
                                 )}
                             </td>
-                            {showCompany && <td className={td}>{a.company || "—"}</td>}
-                            {showCompany && <td className={`${td} whitespace-nowrap`}>{a.company_code || "—"}</td>}
-                            <td className={`${td} max-w-[260px]`}>
+                            {showCompany && <td className={refTdLeft}>{a.company || ""}</td>}
+                            {showCompany && <td className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
+                            <td className={`${refTdLeft} max-w-[260px]`}>
                                 {a.file_url ? (
                                     <a href={a.file_url} target="_blank" rel="noopener noreferrer" title={a.file_name}
-                                        className="block truncate font-semibold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors">
+                                        className="inline-block break-all font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors">
                                         {a.file_name}
                                     </a>
                                 ) : (
-                                    <span className="block truncate" title={a.file_name}>{a.file_name}</span>
+                                    <span className="inline-block break-all">{a.file_name}</span>
                                 )}
                             </td>
-                            <td className={td}>{a.document_type || "—"}</td>
-                            <td className={`${td} whitespace-nowrap`}>{a.created_on}</td>
-                            <td className={`${td} whitespace-nowrap`}>{a.invoice_due || "—"}</td>
-                            <td className={td}><StatusBadge value={a.payment_status} /></td>
+                            <td className={refTdLeft}>{a.document_type || ""}</td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
+                            <td className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
                         </tr>
                     ))}
                 </Table>
