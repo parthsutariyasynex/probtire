@@ -2040,43 +2040,55 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
             <Pulse className="h-7 w-56 rounded" />
             <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow/40" aria-hidden="true" />
             {kind === "form" ? (
-              <div className="max-w-[720px] rounded-md border border-gray-200 bg-white overflow-hidden">
-                <Pulse className="h-11 w-full rounded-none bg-gray-300" />
-                <div className="p-5 md:p-6 space-y-5">
-                  <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
-                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
+              <div className="max-w-[700px] border border-gray-200 bg-white overflow-hidden shadow-sm">
+                <div className="bg-surface-muted px-4 py-3 border-b border-gray-200"><Pulse className="h-4 w-40 rounded" /></div>
+                <div className="p-3 md:p-5">
+                  <div className="mb-4 space-y-2"><Pulse className="h-3 w-16 rounded" /><Pulse className="h-[45px] w-full rounded-none" /></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-4">
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-[45px] w-full rounded-none" /></div>
+                    <div className="space-y-2"><Pulse className="h-3 w-20 rounded" /><Pulse className="h-[45px] w-full rounded-none" /></div>
                   </div>
-                  <div className="space-y-2"><Pulse className="h-3 w-24 rounded" /><Pulse className="h-11 w-full rounded-sm" /></div>
-                  <Pulse className="h-12 w-48 rounded-sm" />
+                  <div className="mb-6 md:mb-10 space-y-2"><Pulse className="h-3 w-24 rounded" /><Pulse className="h-[45px] w-full rounded-none" /></div>
+                  <Pulse className="h-[49px] w-full rounded-sm" />
                 </div>
               </div>
             ) : (
               <>
+                {/* Filters + Search/Reset on ONE row (wide screens), like the real page */}
                 <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="space-y-1.5">
-                        <Pulse className="h-3 w-16 rounded" />
-                        <Pulse className="h-10 w-full rounded-sm" />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex gap-2">
-                    <Pulse className="h-9 w-24 rounded-sm" />
-                    <Pulse className="h-9 w-24 rounded-sm" />
-                  </div>
-                </div>
-                <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
-                  <Pulse className="h-11 w-full rounded-none bg-gray-300" />
-                  {Array.from({ length: 8 }).map((_, r) => (
-                    <div key={r} className="flex items-center gap-6 px-4 py-4 border-t border-gray-100">
-                      {Array.from({ length: 6 }).map((__, c) => (
-                        <Pulse key={c} className="h-3.5 flex-1 rounded" />
+                  <div className="xl:flex xl:items-end xl:gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+                      {Array.from({ length: view === "attachments" ? 5 : view === "notifications" ? 1 : 4 }).map((_, i) => (
+                        <div key={i} className="space-y-1.5">
+                          <Pulse className="h-3 w-16 rounded" />
+                          <Pulse className="h-10 w-full rounded-sm" />
+                        </div>
                       ))}
                     </div>
-                  ))}
+                    <div className="mt-4 xl:mt-0 flex gap-2 xl:flex-shrink-0">
+                      <Pulse className="h-10 w-24 rounded-sm" />
+                      <Pulse className="h-10 w-24 rounded-sm" />
+                    </div>
+                  </div>
+                </div>
+                {/* Structured table: yellow header, bordered cells */}
+                <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <div className="min-w-[760px] border border-[#ddd]">
+                      <div className="flex divide-x divide-[#ddd] bg-brand-yellow/60 border-b border-[#ddd]">
+                        {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((_, c) => (
+                          <div key={c} className="flex-1 px-3 py-3"><Pulse className="h-3.5 w-3/4 rounded bg-black/10" /></div>
+                        ))}
+                      </div>
+                      {Array.from({ length: 8 }).map((_, r) => (
+                        <div key={r} className={`flex divide-x divide-[#ddd] border-b border-gray-200 last:border-b-0 ${r % 2 ? "bg-gray-50/60" : ""}`}>
+                          {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((__, c) => (
+                            <div key={c} className="flex-1 px-3 py-3.5"><Pulse className="h-3.5 w-4/5 rounded" /></div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </>
             )}
