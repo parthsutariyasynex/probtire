@@ -2038,27 +2038,29 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
   const kind = !view || view === "dashboard" ? "dashboard" : view === "statement" ? "form" : "table";
   return (
     <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <Pulse className="h-8 w-[88px] rounded-full" />
+      <div className="bg-white w-full">
+        <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <span />
+          <Pulse className="h-8 sm:h-10 lg:h-12 w-28 rounded" />
+          <div className="justify-self-end flex items-center gap-3">
+            <Pulse className="h-8 w-[88px] rounded-full" />
+            <Pulse className="hidden md:block h-9 w-36 rounded-full" />
+          </div>
+        </div>
       </div>
+      <div className="bg-brand-yellow w-full min-h-[48px]" />
       <div className="flex flex-col lg:flex-row flex-1 w-full">
-        <aside className="w-full lg:w-60 xl:w-64 flex-shrink-0 lg:px-4 lg:py-10">
-          <div className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-gray-200 lg:bg-white">
-            <div className="hidden lg:block border-b border-gray-100 bg-gray-900 px-5 py-4">
-              <Pulse className="h-2.5 w-20 rounded bg-gray-700" />
-              <Pulse className="mt-2 h-4 w-28 rounded bg-gray-700" />
-            </div>
-            <div className="flex flex-row lg:flex-col gap-2 p-2 overflow-x-auto">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Pulse key={i} className="h-10 w-32 lg:w-full flex-shrink-0 rounded-md" />
-              ))}
-            </div>
+        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted lg:border-r border-gray-200">
+          <div className="flex flex-row lg:flex-col gap-2 p-2 lg:p-4 overflow-x-auto bg-[#f5f5f5]">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Pulse key={i} className="h-9 w-32 lg:w-full flex-shrink-0 rounded-sm" />
+            ))}
           </div>
         </aside>
 
         {kind === "dashboard" && (
           <div className="flex-1 min-w-0">
-            <WebsiteCardsSkeleton />
+            <WebsiteCardsSkeleton noLogo />
           </div>
         )}
 
@@ -2116,11 +2118,11 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
 
 // "Choose your website": logo, title, subtitle and the website cards (the /btaccount Dashboard and
 // /select-website share this).
-function WebsiteCardsSkeleton() {
+function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
   return (
     <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center">
-      <Pulse className="h-12 sm:h-14 w-40 rounded" />
-      <Pulse className="mt-6 h-7 w-56 rounded" />
+      {!noLogo && <Pulse className="h-12 sm:h-14 w-40 rounded" />}
+      <Pulse className={`${noLogo ? "mt-2" : "mt-6"} h-7 w-56 rounded`} />
       <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
       <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
       <div className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

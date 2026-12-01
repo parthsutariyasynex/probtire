@@ -33,6 +33,8 @@ type Props = {
     currentAccountId?: number | null;
     onUseAnotherAccount?: () => void;
     loading?: boolean;
+    /** BTire logo above the title (off on /btaccount, whose header already shows it). */
+    showLogo?: boolean;
 };
 
 export default function WebsiteChooser({
@@ -43,6 +45,7 @@ export default function WebsiteChooser({
     currentAccountId = null,
     onUseAnotherAccount,
     loading = false,
+    showLogo = true,
 }: Props) {
     const text = TEXT[lang];
     const isAr = lang === "ar";
@@ -51,9 +54,9 @@ export default function WebsiteChooser({
     return (
         <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="flex-1 w-full bg-canvas font-rubik">
             <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center">
-                <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
+                {showLogo && <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />}
 
-                <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900">{text.title}</h1>
+                <h1 className={`${showLogo ? "mt-6" : "mt-2"} text-2xl sm:text-[28px] font-bold text-gray-900`}>{text.title}</h1>
                 <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
                 <p className="mt-4 max-w-[480px] text-sm sm:text-base text-gray-600 leading-relaxed">
                     {text.subtitle}

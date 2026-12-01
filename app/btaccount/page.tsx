@@ -11,7 +11,7 @@ import { withStoreCode } from "@/lib/store/website";
 import { BtAccountSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
 import { type Locale } from "@/lib/i18n/config";
-import LanguagePill from "@/components/LanguagePill";
+import BtHeader from "@/components/btaccount/BtHeader";
 import AccountsDrawer from "@/components/AccountsDrawer";
 import BtSidebar from "@/components/btaccount/BtSidebar";
 import BtPanel from "@/components/btaccount/BtPanel";
@@ -266,6 +266,9 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     else backToLogin();
   };
 
+  // "Welcome back" name: the signed-in user, else the account's name from the website list.
+  const welcomeName = (session?.user?.name || accounts.find((a) => a.name)?.name || pending?.email?.split("@")[0] || "").trim();
+
   if (redirecting) return <RedirectSkeleton href={redirecting} />;
   if (!mode) return <BtAccountSkeleton view={viewKey} />;
 
@@ -277,10 +280,14 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-      {/* Language switcher (top corner): the navbar's EN | AR pill — ?lang=ar like the live site; the login_key survives the reload */}
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <LanguagePill current={locale} onChange={switchBtLanguage} />
-      </div>
+      <BtHeader
+        name={welcomeName}
+        accounts={accounts}
+        locale={locale}
+        onLocaleChange={switchBtLanguage}
+        onOpenWebsite={(a) => void openWebsite(a)}
+        disabled={openingAccountId !== null}
+      />
 
       <div className="flex flex-col lg:flex-row flex-1 w-full">
         <BtSidebar
@@ -304,6 +311,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
             />
           ) : (
             <WebsiteChooser
+              showLogo={false}
               accounts={accounts}
               lang={locale}
               loading={mode === "token" && tokenAccounts.length === 0}
