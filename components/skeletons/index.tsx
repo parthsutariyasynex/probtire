@@ -735,145 +735,113 @@ export function FiltersBarSkeleton() {
 }
 
 // ─── Order Detail Skeleton ────────────────────────────────────────────────────
+// Mirrors app/my-orders/[orderId]/page.tsx in its real order: the "Items Ordered" card (tab header,
+// table, totals), then the order heading + status + date + the three action buttons, then
+// "Order Information" (4 cards, 2 x 2), then "Order Attachments" (table).
 export function OrderDetailSkeleton() {
   return (
-    <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-10 min-w-0 text-xs space-y-10">
-      {/* Header Section */}
-      <div className="flex flex-col mb-10">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 md:mb-10 border-b-2 border-brand-yellow pb-2 gap-2 sm:gap-0 w-full">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
-            <Pulse className="h-8 w-56 rounded bg-black/10" />
-            <Pulse className="h-6 w-20 rounded-full" />
-          </div>
-          <Pulse className="h-4 w-32 rounded" />
-        </div>
-        <div className="flex flex-col sm:flex-row justify-start items-stretch sm:items-center gap-3 w-full">
-          <Pulse className="h-10 w-full sm:w-32 rounded" />
-          <Pulse className="h-10 w-full sm:w-36 rounded" />
-        </div>
-      </div>
-
-      {/* Items Ordered Table */}
+    <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 min-w-0 text-xs">
+      {/* Items Ordered card */}
       <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
-        <div className="border-b border-subtle px-3 md:px-6 py-3 md:py-4 bg-gray-50">
-          <Pulse className="h-4 w-32 rounded" />
+        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
+          <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-28 rounded" /></div>
         </div>
-        {/* Desktop Table */}
+        {/* Desktop table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left min-w-[500px]">
             <thead className="bg-gray-50/50 border-b border-subtle">
               <tr>
                 <th className="px-3 md:px-6 py-3 md:py-4"><Pulse className="h-3 w-28 rounded" /></th>
-                <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
-                <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
                 <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3 w-10 mx-auto rounded" /></th>
-                <th className="px-3 md:px-6 py-3 md:py-4 text-right"><Pulse className="h-3 w-20 ml-auto rounded" /></th>
+                <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3 w-12 mx-auto rounded" /></th>
+                <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3 w-8 mx-auto rounded" /></th>
+                <th className="px-3 md:px-6 py-3 md:py-4 text-right"><Pulse className="h-3 w-24 ml-auto rounded" /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle">
               {Array.from({ length: 3 }).map((_, idx) => (
-                <tr key={idx} className={idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}>
-                  <td className="px-3 md:px-6 py-3 md:py-5"><Pulse className="h-3 w-48 rounded" /></td>
+                <tr key={idx} className={idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}>
+                  <td className="px-3 md:px-6 py-3 md:py-5"><Pulse className="h-3 w-56 rounded" /></td>
                   <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-24 mx-auto rounded" /></td>
                   <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-16 mx-auto rounded" /></td>
-                  <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-8 mx-auto rounded" /></td>
+                  <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-14 mx-auto rounded" /></td>
                   <td className="px-3 md:px-6 py-3 md:py-5 text-right"><Pulse className="h-3 w-20 ml-auto rounded" /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {/* Mobile Card View */}
+        {/* Mobile cards */}
         <div className="md:hidden divide-y divide-subtle">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className={`p-4 space-y-3 ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
+            <div key={idx} className={`p-4 space-y-3 ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
               <Pulse className="h-4 w-3/4 rounded" />
               <Pulse className="h-3 w-1/3 rounded" />
-              <div className="flex justify-between items-center">
-                <Pulse className="h-3 w-16 rounded" />
-                <Pulse className="h-3 w-12 rounded" />
-              </div>
-              <div className="flex justify-between items-center">
-                <Pulse className="h-3 w-12 rounded" />
-                <Pulse className="h-3 w-8 rounded" />
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                <Pulse className="h-3.5 w-16 rounded" />
-                <Pulse className="h-3.5 w-20 rounded" />
-              </div>
+              <div className="flex justify-between items-center"><Pulse className="h-3 w-16 rounded" /><Pulse className="h-3 w-12 rounded" /></div>
+              <div className="flex justify-between items-center pt-2 border-t border-gray-100"><Pulse className="h-3.5 w-16 rounded" /><Pulse className="h-3.5 w-20 rounded" /></div>
             </div>
           ))}
         </div>
-        {/* Order Summary */}
+        {/* Totals: item(s) total, VAT, grand total, total qty */}
         <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
           <div className="w-full max-w-[340px] space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex justify-between items-center">
-                <Pulse className="h-3.5 w-24 rounded" />
-                <Pulse className="h-3.5 w-20 rounded" />
-              </div>
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex justify-between items-center"><Pulse className="h-3.5 w-24 rounded" /><Pulse className="h-3.5 w-20 rounded" /></div>
             ))}
             <div className="h-px bg-gray-200 my-2" />
-            <div className="flex justify-between items-center">
-              <Pulse className="h-4 w-28 rounded" />
-              <Pulse className="h-4 w-24 rounded" />
-            </div>
+            <div className="flex justify-between items-center"><Pulse className="h-4 w-28 rounded" /><Pulse className="h-4 w-24 rounded" /></div>
+            <div className="flex justify-between items-center pt-2"><Pulse className="h-3.5 w-20 rounded" /><Pulse className="h-3.5 w-6 rounded" /></div>
           </div>
         </div>
       </div>
 
-      {/* Order Information Section */}
-      <div className="mb-10">
-        <div className="border-b-2 border-brand-yellow inline-block pb-1 mb-10">
-          <Pulse className="h-5 w-40 rounded" />
+      {/* Order heading, status, date + Reorder / Cancel / Print */}
+      <div className="flex flex-col mb-10">
+        <div className="flex flex-col mb-6">
+          <div className="flex flex-wrap items-center gap-3 md:gap-8">
+            <Pulse className="h-8 w-64 rounded bg-black/10" />
+            <Pulse className="h-8 w-24 rounded-sm" />
+          </div>
+          <Pulse className="mt-2 h-3.5 w-28 rounded" />
         </div>
+        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 w-full">
+          <Pulse className="h-10 w-full sm:w-32 rounded-sm" />
+          <Pulse className="h-10 w-full sm:w-40 rounded-sm" />
+          <Pulse className="h-10 w-full sm:w-36 rounded-sm" />
+        </div>
+      </div>
+
+      {/* Order Information: 4 cards */}
+      <div className="mb-10">
+        <div className="border-b border-gray-300 pb-3 mb-6"><Pulse className="h-6 w-48 rounded" /></div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white border border-subtle rounded-md shadow-sm overflow-hidden">
-              <div className="bg-gray-50 px-5 py-3 border-b border-subtle">
+            <div key={i} className="bg-white border border-subtle overflow-hidden">
+              <div className="bg-[#f5f5f5] px-5 py-3.5"><Pulse className="h-3.5 w-36 rounded" /></div>
+              <div className="p-4 md:p-6 space-y-2 min-h-[160px]">
+                <Pulse className="h-3.5 w-40 rounded" />
+                <Pulse className="h-3 w-24 rounded" />
                 <Pulse className="h-3 w-32 rounded" />
-              </div>
-              <div className="p-4 md:p-6 space-y-2 min-h-[140px]">
-                <Pulse className="h-3.5 w-48 rounded" />
-                <Pulse className="h-3 w-3/4 rounded" />
-                <Pulse className="h-3 w-2/3 rounded" />
-                <Pulse className="h-3 w-1/2 rounded" />
+                <Pulse className="h-3 w-28 rounded" />
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Order Attachments Section */}
+      {/* Order Attachments */}
       <div className="mb-12">
-        <div className="border-b-2 border-brand-yellow inline-block pb-1 mb-10">
-          <Pulse className="h-5 w-44 rounded" />
-        </div>
-        <div className="bg-white border border-subtle rounded-md overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
-              <thead className="bg-gray-50 border-b border-subtle">
-                <tr className="h-[50px]">
-                  <th className="px-3 md:px-6 py-3 md:py-4 text-left"><Pulse className="h-3.5 w-20 rounded" /></th>
-                  <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3.5 w-12 mx-auto rounded" /></th>
-                  <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3.5 w-20 mx-auto rounded" /></th>
-                  <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3.5 w-20 mx-auto rounded" /></th>
-                  <th className="px-3 md:px-6 py-3 md:py-4 text-center"><Pulse className="h-3.5 w-16 mx-auto rounded" /></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-subtle">
-                {Array.from({ length: 3 }).map((_, idx) => (
-                  <tr key={idx} className={idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}>
-                    <td className="px-3 md:px-6 py-3 md:py-5 text-left"><Pulse className="h-3 w-36 rounded" /></td>
-                    <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-16 mx-auto rounded" /></td>
-                    <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-20 mx-auto rounded" /></td>
-                    <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-3 w-20 mx-auto rounded" /></td>
-                    <td className="px-3 md:px-6 py-3 md:py-5 text-center"><Pulse className="h-5 w-16 mx-auto rounded-full" /></td>
-                  </tr>
+        <div className="border-b border-gray-300 pb-3 mb-6"><Pulse className="h-6 w-52 rounded" /></div>
+        <div className="bg-white overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="h-[50px]">
+                {["w-16", "w-20", "w-16", "w-16", "w-12"].map((w, i) => (
+                  <th key={i} className="border border-gray-200 px-3 md:px-6 py-3 text-center"><Pulse className={`h-3.5 mx-auto rounded ${w}`} /></th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+          </table>
         </div>
       </div>
     </div>
