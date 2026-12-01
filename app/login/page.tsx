@@ -3,7 +3,7 @@
 import "intl-tel-input/build/css/intlTelInput.css";
 import { Suspense, useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
+// import Link from "next/link"; // used only by the "Forgot your password?" row (commented out below)
 import { signIn, signOut, useSession, getSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -180,6 +180,9 @@ function LoginPageContent() {
   // 3. signIn("credentials", { login_key, account_id }) → authorize() → kleverSiteLoginSelect
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
 
+  // "Forgot your password?" row (under the Log in button) is commented out — website list + handler below.
+  // To bring it back, uncomment this block, the `Link` import and the JSX row in the form.
+  /*
   // Websites for the "Forgot your password?" links (Site Login API, labels in UI language).
   const [forgotSites, setForgotSites] = useState<{ website_id: number; label: string; store_codes: Record<string, string> }[]>([]);
   useEffect(() => {
@@ -196,6 +199,7 @@ function LoginPageContent() {
     const store = await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
     window.location.href = `/${store}/customer/account/forgotpassword`;
   };
+  */
 
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
 
@@ -469,7 +473,7 @@ function LoginPageContent() {
               {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
             </button>
 
-            {/* Forgot password — per website (websites from the Site Login API) */}
+            {/* Forgot password row — commented out: "Forgot your password?" + the website list (Al-Talayi, Roya, Afaq, Arkan, Imdad).
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
                 {t("login.forgotPasswordFor")}
@@ -485,6 +489,7 @@ function LoginPageContent() {
                 </button>
               ))}
             </div>
+            */}
           </form>
         </div>
       </main>
