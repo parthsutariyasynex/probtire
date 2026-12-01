@@ -288,7 +288,6 @@ export function NotificationsView(props: BtViewProps) {
                             <td className={refTdLeft}><WebsiteBadge name={n.website} /></td>
                             <td className={refTdLeft}>
                                 <div className="flex items-start gap-2.5">
-                                    <span className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-brand-yellow"}`} aria-hidden="true" />
                                     <p className={n.is_read ? "font-normal text-[#666]" : "font-semibold text-black"}>
                                         {/* The title opens the order (on its website), like "View Order" did */}
                                         {n.order_id > 0 ? (
@@ -297,7 +296,6 @@ export function NotificationsView(props: BtViewProps) {
                                                 {n.title}
                                             </button>
                                         ) : n.title}
-                                        {!n.is_read && <span className="ms-2 rounded-sm bg-brand-yellow px-1.5 py-0.5 align-middle text-caption font-bold uppercase text-black">{t("btaccount.new")}</span>}
                                     </p>
                                 </div>
                             </td>
