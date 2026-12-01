@@ -389,12 +389,12 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     const label = "block text-body font-bold text-gray-800 mb-2";
     const disabled = busy || !website || !type || !from || !to;
     return (
-        <div className="max-w-[720px]">
+        <div className="max-w-[700px]">
             <Card>
                 <div className="bg-surface-muted px-5 py-3 border-b border-gray-200">
                     <h2 className="text-body-lg font-bold uppercase tracking-wide text-black">{t("m.get-your-statement")}</h2>
                 </div>
-                <div className="p-5 md:p-6">
+                <div className="p-5">
                     {!fixedWebsite && (
                         <div className="mb-5">
                             <label className={label}>{t("btaccount.website")}</label>
@@ -424,7 +424,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                         type="button"
                         onClick={download}
                         disabled={disabled}
-                        className="inline-flex items-center justify-center gap-2.5 bg-brand-yellow text-black px-8 py-3 font-bold uppercase tracking-widest rounded-sm hover:bg-brand-yellow-dark transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                        className="flex w-full items-center justify-center gap-2.5 bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold uppercase tracking-widest rounded-sm hover:bg-brand-yellow-dark transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                     >
                         <Download size={16} strokeWidth={2.5} />
                         {busy ? t("common.loading") : t("m.get-statement")}
