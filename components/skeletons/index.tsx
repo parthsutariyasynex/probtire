@@ -1995,12 +1995,15 @@ export function LoginSkeleton() {
   // Mirrors the standalone login page: language pill, logo, ONE card (welcome text + tabs + form), footer.
   return (
     <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <Pulse className="h-8 w-[88px] rounded-full" />
+      <div className="w-full bg-white border-b-2 border-brand-yellow/50">
+        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <span />
+          <Pulse className="h-10 sm:h-12 w-32 rounded" />
+          <Pulse className="h-8 w-[88px] rounded-full justify-self-end" />
+        </div>
       </div>
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <Pulse className="h-12 sm:h-14 w-40 rounded" />
-        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-4">
+      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
+        <div className="w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-4">
           <div className="flex flex-col items-center">
             <Pulse className="h-7 w-56 rounded" />
             <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />

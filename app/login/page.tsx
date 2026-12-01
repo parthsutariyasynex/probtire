@@ -326,16 +326,18 @@ function LoginPageContent() {
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      {/* Language switcher (top corner): the navbar's EN | AR pill */}
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <LanguagePill current={locale} onChange={switchLoginLanguage} />
-      </div>
+      {/* White header: BTire logo in the centre, EN | AR pill on the right, a yellow line underneath */}
+      <header className="w-full bg-white border-b-2 border-brand-yellow">
+        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <span aria-hidden="true" />
+          <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-10 sm:h-12 w-auto" />
+          <div className="justify-self-end"><LanguagePill current={locale} onChange={switchLoginLanguage} /></div>
+        </div>
+      </header>
 
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
-
+      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
         {/* One white card: welcome title + description, then the login tabs and form */}
-        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
+        <div className="w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
           <div className="flex flex-col items-center">
             <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
             <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
