@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useCheckout, MultiShippingMethodChoice } from "@/modules/checkout/hooks/useCheckout";
 import { useCountryNames } from "@/hooks/useCountryNames";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ const MultiShippingBillingPage: React.FC = () => {
         addresses,
         // Magento's multi-address billing payment methods (kleverMultishippingPaymentMethods) —
         // the same list as Magento's /multishipping/checkout/billing page for this store view.
-        multiShippingPaymentMethods: paymentMethods,
+        multiShippingPaymentMethods: allPaymentMethods,
         multiShippingPaymentMethodsLoaded: paymentMethodsLoaded,
         multiShippingPaymentMethodsError: paymentMethodsError,
         isLoading: isCheckoutLoading,
@@ -31,6 +31,13 @@ const MultiShippingBillingPage: React.FC = () => {
     } = useCheckout();
 
     const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+    // "Cash On Delivery" is hidden for now (commented out of the list). To show it again, remove this filter
+    // and use `allPaymentMethods` directly.
+    const paymentMethods = useMemo(
+        () => allPaymentMethods.filter((m) => !/cash\s*_?on\s*_?delivery/i.test(`${m.code} ${m.title}`)),
+        [allPaymentMethods]
+    );
+
     const [selectedPaymentCode, setSelectedPaymentCode] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
