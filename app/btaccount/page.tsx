@@ -12,7 +12,6 @@ import { BtAccountSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
 import { type Locale } from "@/lib/i18n/config";
 import BtHeader from "@/components/btaccount/BtHeader";
-import AccountsDrawer from "@/components/AccountsDrawer";
 import BtSidebar from "@/components/btaccount/BtSidebar";
 import BtPanel from "@/components/btaccount/BtPanel";
 import type { SiteLoginAccount } from "@/lib/site-login/types";
@@ -71,8 +70,6 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   const [choices, setChoices] = useState<BtChoices | null>(null);
   const [options, setOptions] = useState<BtFilterOptions | null>(null);
   const [tokenAccounts, setTokenAccounts] = useState<SiteLoginAccount[]>([]);
-  // "Choose your website" drawer, opened from the top-right button of a data page.
-  const [showChooser, setShowChooser] = useState(false);
 
   // 1) Which page to open: ?p=… (from the sidebar / "Back To BTire Account"), else the one that was open.
   useEffect(() => {
@@ -307,7 +304,6 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
               options={options}
               onAuthError={onAuthError}
               onViewOrder={viewOrder}
-              onChooseWebsite={() => setShowChooser(true)}
             />
           ) : (
             <WebsiteChooser
@@ -323,16 +319,6 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
           )}
         </div>
       </div>
-      {/* Right-side drawer: open ONE website (same list as the Dashboard) */}
-      <AccountsDrawer
-        isOpen={showChooser}
-        title={t("sidebar.chooseWebsite")}
-        onClose={() => setShowChooser(false)}
-        accounts={accounts}
-        lang={locale}
-        busyAccountId={openingAccountId}
-        onSelect={(account) => void openWebsite(account)}
-      />
       <footer className="py-5 text-center text-xs text-gray-500 font-rubik">{t("login.footer")}</footer>
     </div>
   );
