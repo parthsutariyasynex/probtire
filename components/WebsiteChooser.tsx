@@ -14,7 +14,7 @@ const TEXT = {
         another: "Use another account",
         opening: "Opening…",
         dashTitle: "Your websites",
-        dashSubtitle: "Open a website to place orders, or use the menu to see the statements and orders of all your websites.",
+        dashSubtitle: "Open a website to place orders, or use the menu to see your statements and orders from all websites.",
         open: "Open website",
         account: "Account",
     },
@@ -88,11 +88,11 @@ export default function WebsiteChooser({
                                         type="button"
                                         disabled={busy}
                                         onClick={() => onSelect(account)}
-                                        className={`group relative w-full h-full flex flex-col items-center gap-3 border-2 bg-white px-4 pt-6 pb-5 transition-all cursor-pointer ${dash ? "rounded-none" : "rounded-[3px]"}
+                                        className={`group relative w-full h-full flex flex-col items-center bg-white transition-all cursor-pointer ${dash ? "rounded-none border px-5 pt-7 pb-5 gap-0" : "rounded-[3px] border-2 px-4 pt-6 pb-5 gap-3"}
                                             focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2
                                             disabled:cursor-wait
                                             ${dash
-                                                ? (isCurrent || isBusy ? "border-brand-yellow" : "border-gray-200 hover:border-black")
+                                                ? (isCurrent || isBusy ? "border-black" : "border-gray-200 hover:border-black hover:shadow-md")
                                                 : isCurrent || isBusy
                                                     ? "border-brand-yellow shadow-[0_6px_20px_rgba(245,178,27,0.25)]"
                                                     : "border-gray-200 hover:border-brand-yellow hover:shadow-[0_6px_20px_rgba(245,178,27,0.2)] hover:-translate-y-0.5"}
@@ -103,7 +103,7 @@ export default function WebsiteChooser({
                                                 {text.current}
                                             </span>
                                         )}
-                                        <div className="flex h-[72px] w-[150px] items-center justify-center rounded-[3px] border border-gray-100 bg-white p-2">
+                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[64px] w-full" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
                                             {account.logo ? (
                                                 <img
                                                     src={account.logo}
@@ -116,7 +116,7 @@ export default function WebsiteChooser({
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-base font-bold text-gray-900">{account.label || account.website_code}</p>
+                                        <p className={dash ? "mt-5 text-base font-semibold text-gray-900" : "text-base font-bold text-gray-900"}>{account.label || account.website_code}</p>
                                         {isBusy ? (
                                             <span className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700">
                                                 <span className="h-3.5 w-3.5 rounded-full border-2 border-brand-yellow border-t-transparent animate-spin" />
@@ -124,11 +124,16 @@ export default function WebsiteChooser({
                                             </span>
                                         ) : (
                                             account.name && (dash
-                                                ? <p className="text-sm text-gray-700 -mt-1 break-words" dir="auto"><span className="text-gray-400">{text.account}: </span><span className="font-semibold">{account.name}</span></p>
+                                                ? (
+                                                    <div className="mt-4 mb-5 w-full border-t border-gray-100 pt-3 text-center">
+                                                        <p className="text-[10px] font-medium uppercase tracking-widest text-gray-400">{text.account}</p>
+                                                        <p className="mt-0.5 truncate text-sm text-gray-700" dir="auto" title={account.name}>{account.name}</p>
+                                                    </div>
+                                                )
                                                 : <p className="text-xs text-gray-500 -mt-1">{account.name}</p>)
                                         )}
                                         {dash && !isBusy && (
-                                            <span className="mt-auto w-full bg-brand-yellow py-2 text-xs font-bold uppercase tracking-wide text-black transition-colors group-hover:bg-black group-hover:text-white">
+                                            <span className="mt-auto w-full border border-black py-2.5 text-xs font-semibold uppercase tracking-wide text-black transition-colors group-hover:bg-black group-hover:text-white">
                                                 {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
                                             </span>
                                         )}
