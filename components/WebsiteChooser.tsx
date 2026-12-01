@@ -92,7 +92,7 @@ export default function WebsiteChooser({
                                             focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2
                                             disabled:cursor-wait
                                             ${dash
-                                                ? (isCurrent || isBusy ? "border-black" : "border-gray-200 hover:border-black hover:shadow-md")
+                                                ? (isCurrent || isBusy ? "border-brand-yellow" : "border-gray-200 hover:border-brand-yellow hover:shadow-md")
                                                 : isCurrent || isBusy
                                                     ? "border-brand-yellow shadow-[0_6px_20px_rgba(245,178,27,0.25)]"
                                                     : "border-gray-200 hover:border-brand-yellow hover:shadow-[0_6px_20px_rgba(245,178,27,0.2)] hover:-translate-y-0.5"}
@@ -133,7 +133,7 @@ export default function WebsiteChooser({
                                                 : <p className="text-xs text-gray-500 -mt-1">{account.name}</p>)
                                         )}
                                         {dash && !isBusy && (
-                                            <span className="mt-auto w-full border border-black py-2.5 text-xs font-semibold uppercase tracking-wide text-black transition-colors group-hover:bg-black group-hover:text-white">
+                                            <span className="mt-auto w-full border border-black py-2.5 text-xs font-semibold uppercase tracking-wide text-black transition-colors group-hover:bg-brand-yellow group-hover:border-brand-yellow">
                                                 {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
                                             </span>
                                         )}
