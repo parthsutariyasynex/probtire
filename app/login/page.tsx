@@ -332,11 +332,10 @@ function LoginPageContent() {
       </div>
 
       <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
-
-        {/* One white card: welcome title + description, then the login tabs and form */}
-        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
+        {/* One white card: logo, welcome title + description, then the login tabs and form */}
+        <div className="mt-2 sm:mt-4 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
           <div className="flex flex-col items-center">
+            <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto mb-6" />
             <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
             <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
             <p className="mt-4 text-center text-sm sm:text-base text-gray-600 leading-relaxed">
