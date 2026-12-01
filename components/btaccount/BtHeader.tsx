@@ -48,14 +48,14 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
 
             {/* Yellow bar: the websites of this customer (opens the website) */}
             <nav className="bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
-                <ul className="flex items-center lg:justify-center gap-6 lg:gap-10 min-h-[48px] px-4 overflow-x-auto whitespace-nowrap">
+                <ul className="flex items-stretch lg:justify-center gap-0 min-h-[48px] px-4 overflow-x-auto whitespace-nowrap">
                     {accounts.map((a) => (
-                        <li key={a.account_id}>
+                        <li key={a.account_id} className="flex">
                             <button
                                 type="button"
                                 disabled={disabled}
                                 onClick={() => onOpenWebsite(a)}
-                                className="text-sm font-semibold text-black hover:underline underline-offset-4 decoration-2 cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                                className="px-5 lg:px-6 text-sm font-semibold text-black transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-60"
                             >
                                 {a.label || a.name}
                             </button>
