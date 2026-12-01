@@ -3,7 +3,7 @@
 import "intl-tel-input/build/css/intlTelInput.css";
 import { Suspense, useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-// import Link from "next/link"; // used only by the "Forgot your password?" row (commented out below)
+import Link from "next/link";
 import { signIn, signOut, useSession, getSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -317,44 +317,51 @@ function LoginPageContent() {
 
 
   const tabClass = (active: boolean) =>
-    `flex-1 h-10 px-2 rounded-[3px] text-body-sm font-semibold transition-colors cursor-pointer border ${active
-      ? "bg-brand-yellow border-brand-yellow text-black"
-      : "bg-white border-gray-200 text-gray-700 hover:border-brand-yellow hover:text-black"}`;
+    `flex-1 h-11 px-2 rounded-none text-xs sm:text-sm font-semibold uppercase transition-colors cursor-pointer border ${active
+      ? "bg-black border-black text-white"
+      : "bg-gray-200 border-gray-200 text-gray-700 hover:bg-gray-300"}`;
 
   const inputClass = (hasError: boolean) =>
-    `w-full h-11 bg-white px-3 text-sm rounded-[3px] border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 ${hasError ? "border-red-500" : "border-gray-300 focus:border-brand-yellow"}`;
+    `w-full h-12 bg-white px-3 text-sm rounded-none border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 ${hasError ? "border-red-500" : "border-gray-300 focus:border-brand-yellow"}`;
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      {/* Language switcher (top corner): the navbar's EN | AR pill */}
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <LanguagePill current={locale} onChange={switchLoginLanguage} />
-      </div>
+      {/* Header: BTire logo | Bridgestone Altalayi logo | language pill */}
+      <header className="bg-white w-full">
+        <div className="mx-auto max-w-[1400px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-8 sm:h-10 w-auto justify-self-start" />
+          <img src="/logo/atcl-bridgestone-logo-v1.jpg" alt="Bridgestone Altalayi" className="h-8 sm:h-11 w-auto" />
+          <div className="justify-self-end"><LanguagePill current={locale} onChange={switchLoginLanguage} /></div>
+        </div>
+      </header>
+      <nav className="bg-brand-yellow w-full hidden lg:block min-h-[48px]" aria-label="Main">
+        <ul className="flex items-center justify-center gap-10 min-h-[48px] text-sm font-semibold text-black">
+          <li>{t("nav.allTyres")}</li>
+          <li>{t("nav.aboutUs")}</li>
+          <li>{t("nav.branchLocations")}</li>
+          <li>{t("nav.userGuides")}</li>
+          <li>{t("nav.productCatalogue")}</li>
+        </ul>
+      </nav>
 
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
-
-        {/* One white card: welcome title + description, then the login tabs and form */}
-        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
-          <div className="flex flex-col items-center">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
-            <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
-            <p className="mt-4 text-center text-sm sm:text-base text-gray-600 leading-relaxed">
-              {t("login.welcomeSubtitle")}
-            </p>
-          </div>
+      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
+        {/* One white square card: REGISTERED CUSTOMERS, tabs, form */}
+        <div className="w-full max-w-[560px] bg-white rounded-none border border-gray-200 p-6 sm:p-8">
+          <h1 className="text-lg sm:text-xl font-semibold text-gray-900 uppercase tracking-wide pb-3 border-b border-gray-200">{t("login.title")}</h1>
 
           {/* Login method tabs */}
-          <div className="mt-6 flex gap-2" role="tablist">
-            <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
-              {t("login.tabEmail")}
-            </button>
+          <div className="mt-5 flex" role="tablist">
             <button type="button" role="tab" aria-selected={mode === "otp"} className={tabClass(mode === "otp")} onClick={() => switchModeTo("otp")}>
-              {t("login.tabOtp")}
+              {t("login.modeOtp")}
+            </button>
+            <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
+              {t("login.modePassword")}
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
+          <p className="mt-5 text-sm text-gray-700">{mode === "otp" ? t("login.signInWithMobile") : t("login.signInWithEmail")}</p>
+
+          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4" noValidate>
             {mode === "password" && (
               <>
                 <div className="flex flex-col gap-1.5">
@@ -397,7 +404,7 @@ function LoginPageContent() {
                   <label htmlFor="mobile-input" className="text-xs font-medium text-gray-700">
                     {t("login.mobileNumberLabel")} <span className="text-red-600">*</span>
                   </label>
-                  <div dir="ltr" className={`flex h-11 bg-white rounded-[3px] border transition-all focus-within:ring-2 focus-within:ring-brand-yellow/40 ${errors.mobile ? 'border-red-500' : 'border-gray-300 focus-within:border-brand-yellow'}`}>
+                  <div dir="ltr" className={`flex h-12 bg-white rounded-none border transition-all focus-within:ring-2 focus-within:ring-brand-yellow/40 ${errors.mobile ? 'border-red-500' : 'border-gray-300 focus-within:border-brand-yellow'}`}>
                     <div
                       className="px-3 flex items-center gap-2 border-r border-gray-200 cursor-pointer min-w-[104px] hover:bg-gray-50 transition-colors"
                       onClick={() => setShowDropdown(!showDropdown)}
@@ -463,12 +470,18 @@ function LoginPageContent() {
               type={mode === 'otp' && !otpSent ? 'button' : 'submit'}
               disabled={loading || reduxLoading}
               onClick={mode === 'otp' && !otpSent ? handleSendOtp : undefined}
-              className="mt-1 w-full h-11 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-base font-bold rounded-[3px] transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+              className="mt-1 w-full h-12 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-base font-bold uppercase rounded-none transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
             >
-              {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
+              {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.signIn"))}
             </button>
 
-            {/* Forgot password row — commented out: "Forgot your password?" + the website list (Al-Talayi, Roya, Afaq, Arkan, Imdad).
+            <div className="flex justify-end">
+              <Link href={lp("/customer/account/forgotpassword")} className="text-sm text-gray-700 hover:text-black underline-offset-4 hover:underline">
+                {t("login.forgotPassword")}
+              </Link>
+            </div>
+
+            {/* Previous forgot-password row (with the website list: Al-Talayi, Roya, Afaq, Arkan, Imdad) — kept commented out.
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
                 {t("login.forgotPasswordFor")}
