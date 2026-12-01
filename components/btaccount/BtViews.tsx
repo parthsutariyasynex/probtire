@@ -414,7 +414,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                     <div className="mb-7">
                         <label className={label}>{t("statement.statementType")}</label>
                         <select value={type} onChange={(e) => { setType(e.target.value); setError(null); }} className={`${field} cursor-pointer`}>
-                            <option value="">{t("m.select")}</option>
+                            <option value="">{t("statement.selectType")}</option>
                             {types.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                         </select>
                     </div>

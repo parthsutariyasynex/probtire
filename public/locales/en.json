@@ -9716,6 +9716,7 @@
   "dashboard.placeholderBusinessModel": "e.g. B2B",
   "dashboard.placeholderProducts": "e.g. Tyres and Wheels",
   "statement.statementType": "Statement Type",
+  "statement.selectType": "Select Type",
   "statement.wrongAccount": "Magento returned a statement for a different account, so it was not downloaded. Please contact support.",
   "subaccounts.manageTitle": "Manage Company Sub Accounts",
   "subaccounts.salesPersonTitle": "Sales Person Customers",
