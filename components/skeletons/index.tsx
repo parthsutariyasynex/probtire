@@ -1992,37 +1992,39 @@ export function PageSkeleton({ children }: { children: React.ReactNode }) {
 
 // ─── Login Skeleton ──────────────────────────────────────────────────────────
 export function LoginSkeleton() {
-  // Mirrors the standalone login page: header (logos + language pill), yellow nav bar, ONE square card, footer.
+  // Mirrors the standalone login page: language pill, logo, ONE card (welcome text + tabs + form), footer.
   return (
     <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      <div className="bg-white w-full">
-        <div className="mx-auto max-w-[1400px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
-          <Pulse className="h-8 sm:h-10 w-24 rounded justify-self-start" />
-          <Pulse className="h-8 sm:h-11 w-36 rounded" />
-          <Pulse className="h-8 w-[88px] rounded-full justify-self-end" />
-        </div>
+      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
+        <Pulse className="h-8 w-[88px] rounded-full" />
       </div>
-      <div className="bg-brand-yellow w-full hidden lg:block min-h-[48px]" />
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
-        <div className="w-full max-w-[560px] bg-white border border-gray-200 p-6 sm:p-8 space-y-4">
-          <Pulse className="h-6 w-56 rounded" />
-          <div className="flex !mt-5">
-            <Pulse className="h-11 flex-1" />
-            <Pulse className="h-11 flex-1" />
+      <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
+        <Pulse className="h-12 sm:h-14 w-40 rounded" />
+        <div className="mt-8 w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-4">
+          <div className="flex flex-col items-center">
+            <Pulse className="h-7 w-56 rounded" />
+            <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
+            <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
+            <Pulse className="mt-2 h-4 w-2/3 max-w-[260px] rounded" />
           </div>
-          <Pulse className="h-4 w-3/4 rounded" />
+          <div className="flex gap-2 !mt-6">
+            <Pulse className="h-10 flex-1 rounded-[3px]" />
+            <Pulse className="h-10 flex-1 rounded-[3px]" />
+          </div>
           <div className="space-y-1.5">
             <Pulse className="h-3 w-16 rounded" />
-            <Pulse className="h-12 w-full" />
+            <Pulse className="h-11 w-full rounded-[3px]" />
           </div>
           <div className="space-y-1.5">
             <Pulse className="h-3 w-20 rounded" />
-            <Pulse className="h-12 w-full" />
+            <Pulse className="h-11 w-full rounded-[3px]" />
           </div>
-          <Pulse className="h-12 w-full" />
-          <div className="flex justify-end"><Pulse className="h-4 w-36 rounded" /></div>
+          <Pulse className="h-11 w-full rounded-[3px]" />
         </div>
       </main>
+      <div className="py-5 flex justify-center">
+        <Pulse className="h-3 w-12 rounded" />
+      </div>
     </div>
   );
 }
