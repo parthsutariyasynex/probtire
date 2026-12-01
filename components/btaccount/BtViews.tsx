@@ -392,8 +392,8 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     return (
         <div className="max-w-[720px]">
             <Card>
-                <div className="bg-gray-900 px-5 py-3">
-                    <h2 className="text-body-lg font-bold uppercase tracking-wide text-white">{t("m.get-your-statement")}</h2>
+                <div className="bg-surface-muted px-5 py-3 border-b border-gray-200">
+                    <h2 className="text-body-lg font-bold uppercase tracking-wide text-black">{t("m.get-your-statement")}</h2>
                 </div>
                 <div className="p-5 md:p-6">
                     {!fixedWebsite && (
