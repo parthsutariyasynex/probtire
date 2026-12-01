@@ -106,7 +106,7 @@ export function OrdersView(props: BtViewProps) {
     const cols = showCompany ? 10 : 8;
     return (
         <>
-            <FilterBar onSearch={f.search} onReset={f.reset}>
+            <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                 {!props.fixedWebsite && (
                     <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
