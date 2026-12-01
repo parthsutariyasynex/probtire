@@ -2120,14 +2120,14 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
 // /select-website share this).
 function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center">
+    <div className={`mx-auto w-full ${noLogo ? "max-w-[1100px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center`}>
       {!noLogo && <Pulse className="h-12 sm:h-14 w-40 rounded" />}
       <Pulse className={`${noLogo ? "mt-2" : "mt-6"} h-7 w-56 rounded`} />
       <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
       <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
-      <div className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-[184px] rounded-[3px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3">
+      <div className={`mt-8 w-full ${noLogo ? "flex flex-wrap justify-center gap-5" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
+        {Array.from({ length: noLogo ? 5 : 3 }).map((_, i) => (
+          <div key={i} className={`h-[184px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3 ${noLogo ? "w-full sm:w-[200px] lg:w-[196px] rounded-none" : "rounded-[3px]"}`}>
             <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
             <Pulse className="h-4 w-24 rounded" />
             <Pulse className="h-3 w-32 rounded" />

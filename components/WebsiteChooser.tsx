@@ -13,6 +13,10 @@ const TEXT = {
         current: "Current",
         another: "Use another account",
         opening: "Opening…",
+        dashTitle: "Your websites",
+        dashSubtitle: "Open a website to place orders, or use the menu to see the statements and orders of all your websites.",
+        open: "Open website",
+        account: "Account",
     },
     ar: {
         title: "اختر الموقع",
@@ -20,6 +24,10 @@ const TEXT = {
         current: "الحالي",
         another: "استخدام حساب آخر",
         opening: "جارٍ الفتح…",
+        dashTitle: "مواقعك",
+        dashSubtitle: "افتح موقعاً لتقديم الطلبات، أو استخدم القائمة لعرض كشوف الحساب والطلبات لجميع مواقعك.",
+        open: "فتح الموقع",
+        account: "الحساب",
     },
 } as const;
 
@@ -35,6 +43,8 @@ type Props = {
     loading?: boolean;
     /** BTire logo above the title (off on /btaccount, whose header already shows it). */
     showLogo?: boolean;
+    /** "dashboard" = the /btaccount look: wider flat cards with an open button. */
+    variant?: "page" | "dashboard";
 };
 
 export default function WebsiteChooser({
@@ -46,42 +56,46 @@ export default function WebsiteChooser({
     onUseAnotherAccount,
     loading = false,
     showLogo = true,
+    variant = "page",
 }: Props) {
     const text = TEXT[lang];
     const isAr = lang === "ar";
     const busy = busyAccountId !== null;
+    const dash = variant === "dashboard";
 
     return (
         <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="flex-1 w-full bg-canvas font-rubik">
-            <div className="mx-auto w-full max-w-[760px] px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center">
+            <div className={`mx-auto w-full ${dash ? "max-w-[1100px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center`}>
                 {showLogo && <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />}
 
-                <h1 className={`${showLogo ? "mt-6" : "mt-2"} text-2xl sm:text-[28px] font-bold text-gray-900`}>{text.title}</h1>
+                <h1 className={`${showLogo ? "mt-6" : "mt-2"} text-2xl sm:text-[28px] font-bold text-gray-900`}>{dash ? text.dashTitle : text.title}</h1>
                 <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
                 <p className="mt-4 max-w-[480px] text-sm sm:text-base text-gray-600 leading-relaxed">
-                    {text.subtitle}
+                    {dash ? text.dashSubtitle : text.subtitle}
                 </p>
 
-                <ul className="mt-8 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <ul className={`mt-8 w-full ${dash ? "flex flex-wrap justify-center gap-5" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
                     {loading
-                        ? [0, 1, 2].map((i) => (
-                            <li key={i} className="h-[184px] rounded-[3px] border border-gray-200 bg-white animate-pulse" />
+                        ? Array.from({ length: dash ? 5 : 3 }).map((_, i) => (
+                            <li key={i} className={`h-[184px] border border-gray-200 bg-white animate-pulse ${dash ? "w-[200px] rounded-none" : "rounded-[3px]"}`} />
                         ))
                         : accounts.map((account) => {
                             const isCurrent = account.current || account.account_id === currentAccountId;
                             const isBusy = account.account_id === busyAccountId;
                             return (
-                                <li key={account.account_id}>
+                                <li key={account.account_id} className={dash ? "w-full sm:w-[200px] lg:w-[196px]" : undefined}>
                                     <button
                                         type="button"
                                         disabled={busy}
                                         onClick={() => onSelect(account)}
-                                        className={`relative w-full h-full flex flex-col items-center gap-3 rounded-[3px] border-2 bg-white px-4 pt-6 pb-5 transition-all cursor-pointer
+                                        className={`group relative w-full h-full flex flex-col items-center gap-3 border-2 bg-white px-4 pt-6 pb-5 transition-all cursor-pointer ${dash ? "rounded-none" : "rounded-[3px]"}
                                             focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2
                                             disabled:cursor-wait
-                                            ${isCurrent || isBusy
-                                                ? "border-brand-yellow shadow-[0_6px_20px_rgba(245,178,27,0.25)]"
-                                                : "border-gray-200 hover:border-brand-yellow hover:shadow-[0_6px_20px_rgba(245,178,27,0.2)] hover:-translate-y-0.5"}
+                                            ${dash
+                                                ? (isCurrent || isBusy ? "border-brand-yellow" : "border-gray-200 hover:border-black")
+                                                : isCurrent || isBusy
+                                                    ? "border-brand-yellow shadow-[0_6px_20px_rgba(245,178,27,0.25)]"
+                                                    : "border-gray-200 hover:border-brand-yellow hover:shadow-[0_6px_20px_rgba(245,178,27,0.2)] hover:-translate-y-0.5"}
                                             ${busy && !isBusy ? "opacity-50" : ""}`}
                                     >
                                         {isCurrent && (
@@ -109,7 +123,14 @@ export default function WebsiteChooser({
                                                 {text.opening}
                                             </span>
                                         ) : (
-                                            account.name && <p className="text-xs text-gray-500 -mt-1">{account.name}</p>
+                                            account.name && (dash
+                                                ? <p className="text-sm text-gray-700 -mt-1 break-words" dir="auto"><span className="text-gray-400">{text.account}: </span><span className="font-semibold">{account.name}</span></p>
+                                                : <p className="text-xs text-gray-500 -mt-1">{account.name}</p>)
+                                        )}
+                                        {dash && !isBusy && (
+                                            <span className="mt-auto w-full bg-brand-yellow py-2 text-xs font-bold uppercase tracking-wide text-black transition-colors group-hover:bg-black group-hover:text-white">
+                                                {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
+                                            </span>
                                         )}
                                     </button>
                                 </li>

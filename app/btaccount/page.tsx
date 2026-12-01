@@ -312,6 +312,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
           ) : (
             <WebsiteChooser
               showLogo={false}
+              variant="dashboard"
               accounts={accounts}
               lang={locale}
               loading={mode === "token" && tokenAccounts.length === 0}
