@@ -117,7 +117,7 @@ export default function WebsiteChooser({
                                             )}
                                         </div>
                                         <p className={dash ? "mt-5 text-base font-semibold text-gray-900" : "text-base font-bold text-gray-900"}>{account.label || account.website_code}</p>
-                                        {isBusy ? (
+                                        {isBusy && !dash ? (
                                             <span className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700">
                                                 <span className="h-3.5 w-3.5 rounded-full border-2 border-brand-yellow border-t-transparent animate-spin" />
                                                 {text.opening}
@@ -132,10 +132,18 @@ export default function WebsiteChooser({
                                                 )
                                                 : <p className="text-xs text-gray-500 -mt-1">{account.name}</p>)
                                         )}
-                                        {dash && !isBusy && (
-                                            <span className="mt-auto w-full border border-black py-2.5 text-xs font-semibold uppercase tracking-wide text-black transition-colors group-hover:bg-brand-yellow group-hover:border-brand-yellow">
-                                                {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
-                                            </span>
+                                        {/* Dashboard: the button area itself turns into "Opening…", so the card keeps its layout */}
+                                        {dash && (
+                                            isBusy ? (
+                                                <span className="mt-auto inline-flex w-full items-center justify-center gap-2 border border-brand-yellow bg-brand-yellow py-2.5 text-xs font-semibold uppercase tracking-wide text-black">
+                                                    <span className="h-3.5 w-3.5 rounded-full border-2 border-black border-t-transparent animate-spin" />
+                                                    {text.opening}
+                                                </span>
+                                            ) : (
+                                                <span className="mt-auto w-full border border-black py-2.5 text-xs font-semibold uppercase tracking-wide text-black transition-colors group-hover:bg-brand-yellow group-hover:border-brand-yellow">
+                                                    {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
+                                                </span>
+                                            )
                                         )}
                                     </button>
                                 </li>
