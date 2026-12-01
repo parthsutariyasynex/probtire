@@ -16,7 +16,7 @@ import {
     type BtTable,
 } from "@/lib/site-login/btaccount-client";
 import {
-    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, StatusBadge, Table, TextField, WebsiteBadge, td, th,
+    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTh, td, th,
 } from "./BtUi";
 
 // The four /btaccount tables + the statement form. Each reads the data of ALL the customer's
@@ -121,32 +121,32 @@ export function OrdersView(props: BtViewProps) {
                 <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
             </FilterBar>
             <Card>
-                <Table minWidth={showCompany ? 1100 : 900} head={<>
-                    <th className={th}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("orders.orderId")}</th>
-                    <th className={th}>{t("orders.sapOrder")}</th>
-                    <th className={th}>{t("orders.date")}</th>
-                    <th className={th}>{t("orders.orderedBy")}</th>
-                    {showCompany && <th className={th}>{t("orders.company")}</th>}
-                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
-                    <th className={`${th} ltr:text-right rtl:text-left`}>{t("orders.orderTotal")}</th>
-                    <th className={th}>{t("orders.status")}</th>
-                    <th className={th}>{t("orders.action")}</th>
+                <Table variant="ref" minWidth={showCompany ? 1100 : 900} head={<>
+                    <th className={refTh}>{t("btaccount.website")}</th>
+                    <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.orderId")}</th>
+                    <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.sapOrder")}</th>
+                    <th className={refTh}>{t("orders.date")}</th>
+                    <th className={refTh}>{t("orders.orderedBy")}</th>
+                    {showCompany && <th className={refTh}>{t("orders.company")}</th>}
+                    {showCompany && <th className={refTh}>{t("orders.companyCode")}</th>}
+                    <th className={refTh}>{t("orders.orderTotal")}</th>
+                    <th className={refTh}>{t("orders.status")}</th>
+                    <th className={refTh}>{t("orders.action")}</th>
                 </>}>
                     {loading ? <SkeletonRows cols={cols} /> : (data?.items ?? []).map((o) => (
                         <tr key={`${o.account_id}-${o.order_id}`}>
-                            <td className={td}><WebsiteBadge name={o.website} /></td>
-                            <td className={`${td} font-bold text-black whitespace-nowrap`}>{o.order_number}</td>
-                            <td className={`${td} text-gray-600 whitespace-nowrap`}>{o.sap_order_number || "—"}</td>
-                            <td className={`${td} whitespace-nowrap`}>{o.date}</td>
-                            <td className={td}>{o.ordered_by || "—"}</td>
-                            {showCompany && <td className={td}>{o.company || "—"}</td>}
-                            {showCompany && <td className={`${td} whitespace-nowrap`}>{o.company_code || "—"}</td>}
-                            <td className={`${td} font-bold text-black whitespace-nowrap tabular-nums ltr:text-right rtl:text-left`}>{o.order_total}</td>
-                            <td className={td}><StatusBadge value={o.status} /></td>
-                            <td className={td}>
-                                <button type="button" className={viewOrderBtn} onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
-                                    <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
+                            <td className={refTd}><WebsiteBadge name={o.website} /></td>
+                            <td className={`${refTd} text-body-lg font-medium whitespace-nowrap`}>{o.order_number}</td>
+                            <td className={`${refTd} whitespace-nowrap`}>{o.sap_order_number || ""}</td>
+                            <td className={`${refTd} whitespace-nowrap text-center`}>{o.date}</td>
+                            <td className={`${refTd} text-center`}>{o.ordered_by || ""}</td>
+                            {showCompany && <td className={`${refTd} text-center`}>{o.company || ""}</td>}
+                            {showCompany && <td className={`${refTd} whitespace-nowrap text-center`}>{o.company_code || ""}</td>}
+                            <td className={`${refTd} text-body-lg font-semibold whitespace-nowrap tabular-nums text-center`}>{o.order_total}</td>
+                            <td className={`${refTd} text-center`}><OutlineStatus value={o.status} /></td>
+                            <td className={`${refTd} text-center`}>
+                                <button type="button" className="text-body-sm font-medium tracking-wide whitespace-nowrap text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer" onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
+                                    {t("orders.viewOrder")}
                                 </button>
                             </td>
                         </tr>

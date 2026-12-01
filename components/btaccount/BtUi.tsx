@@ -9,19 +9,27 @@ import { useTranslation } from "@/hooks/useTranslation";
 export const th = "px-4 py-3 ltr:text-left rtl:text-right whitespace-nowrap text-label font-bold uppercase tracking-wider";
 export const td = "px-4 py-3 align-middle text-body text-gray-800";
 
+// "Structured" table look of the site's own My Orders table (components/OrdersTable): yellow header,
+// black bold uppercase labels, bordered cells, outlined status, text actions.
+export const refTh = "px-2 xl:px-4 py-2 border border-[#ddd] whitespace-nowrap text-center first:ltr:text-left first:rtl:text-right";
+export const refTd = "px-2 xl:px-4 py-1.5 border border-[#ddd] align-middle text-black text-body";
+
 /** White card with a soft shadow around a table / form. */
 export function Card({ children }: { children: React.ReactNode }) {
     return <div className="bg-white rounded-md border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">{children}</div>;
 }
 
-export function Table({ head, children, minWidth = 760 }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number }) {
+export function Table({ head, children, minWidth = 760, variant = "default" }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number; variant?: "default" | "ref" }) {
+    const ref = variant === "ref";
     return (
         <div className="overflow-x-auto">
-            <table className="w-full border-collapse" style={{ minWidth }}>
-                <thead className="bg-gray-900 text-white">
-                    <tr>{head}</tr>
+            <table className={`w-full border-collapse ${ref ? "border border-[#ddd] text-left" : ""}`} style={{ minWidth }}>
+                <thead className={ref ? "" : "bg-gray-900 text-white"}>
+                    <tr className={ref ? "bg-brand-yellow text-black text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 [&>tr:nth-child(even)]:bg-gray-50/70 [&>tr]:transition-colors [&>tr:hover]:bg-brand-yellow-light/50">
+                <tbody className={ref
+                    ? "[&>tr]:border-b [&>tr]:border-gray-200 [&>tr]:transition-colors [&>tr:hover]:bg-gray-50/50"
+                    : "divide-y divide-gray-100 [&>tr:nth-child(even)]:bg-gray-50/70 [&>tr]:transition-colors [&>tr:hover]:bg-brand-yellow-light/50"}>
                     {children}
                 </tbody>
             </table>
@@ -77,6 +85,12 @@ export function StatusBadge({ value }: { value?: string | null }) {
                 : /pend|process|new|open|partial|check|wait/.test(v) ? "bg-amber-50 text-amber-800 ring-amber-200"
                     : "bg-gray-100 text-gray-700 ring-gray-200";
     return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-label font-bold ring-1 ring-inset ${tone}`}>{value}</span>;
+}
+
+/** Outlined status label of the site's own orders table (same text as the API sends). */
+export function OutlineStatus({ value }: { value?: string | null }) {
+    if (!value || value === "N/A") return <span className="text-gray-400">{value || "—"}</span>;
+    return <span className="inline-flex px-2 py-1 border border-borderStrong rounded-sm bg-white text-caption font-medium uppercase tracking-wider whitespace-nowrap text-black">{value}</span>;
 }
 
 /** "Page 1 of 3 (53 records)" + previous / next. */
