@@ -2127,11 +2127,24 @@ function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
       <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
       <div className={`mt-8 w-full ${noLogo ? "flex flex-wrap justify-center gap-5" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
         {Array.from({ length: noLogo ? 5 : 3 }).map((_, i) => (
-          <div key={i} className={`h-[184px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3 ${noLogo ? "w-full sm:w-[200px] lg:w-[196px] rounded-none" : "rounded-[3px]"}`}>
-            <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
-            <Pulse className="h-4 w-24 rounded" />
-            <Pulse className="h-3 w-32 rounded" />
-          </div>
+          noLogo ? (
+            // mirrors the /btaccount dashboard card: logo, name, divider, account, button
+            <div key={i} className="w-full sm:w-[200px] lg:w-[196px] border border-gray-200 bg-white px-5 pt-7 pb-5 flex flex-col items-center">
+              <Pulse className="h-[64px] w-full rounded-sm" />
+              <Pulse className="mt-5 h-4 w-20 rounded" />
+              <div className="mt-4 mb-5 w-full border-t border-gray-100 pt-3 flex flex-col items-center gap-1.5">
+                <Pulse className="h-2.5 w-14 rounded" />
+                <Pulse className="h-3.5 w-28 rounded" />
+              </div>
+              <Pulse className="h-[38px] w-full rounded-none" />
+            </div>
+          ) : (
+            <div key={i} className="h-[184px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3 rounded-[3px]">
+              <Pulse className="h-[72px] w-[150px] rounded-[3px]" />
+              <Pulse className="h-4 w-24 rounded" />
+              <Pulse className="h-3 w-32 rounded" />
+            </div>
+          )
         ))}
       </div>
     </div>

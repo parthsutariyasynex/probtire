@@ -70,6 +70,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   const [choices, setChoices] = useState<BtChoices | null>(null);
   const [options, setOptions] = useState<BtFilterOptions | null>(null);
   const [tokenAccounts, setTokenAccounts] = useState<SiteLoginAccount[]>([]);
+  // token mode: the website list has been answered (so the page can show real content, not placeholders)
+  const [tokenLoaded, setTokenLoaded] = useState(false);
 
   // 1) Which page to open: ?p=… (from the sidebar / "Back To BTire Account"), else the one that was open.
   useEffect(() => {
@@ -129,8 +131,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     if (mode !== "token") return;
     let cancelled = false;
     btCall<SiteLoginAccount[]>("accounts", { lang: locale })
-      .then((d) => { if (!cancelled) setTokenAccounts(Array.isArray(d) ? d : []); })
-      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
+      .then((d) => { if (!cancelled) { setTokenAccounts(Array.isArray(d) ? d : []); setTokenLoaded(true); } })
+      .catch((e: BtError) => { if (!cancelled) { if (e.isAuth) onAuthError(e); else setTokenLoaded(true); } });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, locale]);
@@ -267,7 +269,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   const welcomeName = (session?.user?.name || accounts.find((a) => a.name)?.name || pending?.email?.split("@")[0] || "").trim();
 
   if (redirecting) return <RedirectSkeleton href={redirecting} />;
-  if (!mode) return <BtAccountSkeleton view={viewKey} />;
+  // Stay on this page's skeleton until its data is there (no half-filled page in between).
+  if (!mode || (mode === "token" && !tokenLoaded)) return <BtAccountSkeleton view={viewKey} />;
 
   // Language: ?lang=ar (English = no parameter), like the live site; the same menu item stays open.
   const switchBtLanguage = (next: Locale) => {
