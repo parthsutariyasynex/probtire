@@ -346,20 +346,17 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     // Aging and Transaction History; Roya / Afaq / Arkan start on "-- Select Type --".
     const entry = options?.statement_types_by_website?.find((w) => String(w.account_id) === website);
     const types = entry?.types ?? options?.statement_types ?? []; // older backend: one global list
-    const placeholder = entry?.placeholder || null;
 
     useEffect(() => {
         if (!options) return;
         setWebsite((p) => p || String(options.websites[0]?.account_id ?? ""));
     }, [options]);
 
-    // Choosing another website switches the type list: preselect Magento's choice, else the
-    // placeholder (empty value → the button stays off), else the first type.
+    // Choosing another website switches the type list; the type always starts on "Select"
+    // (empty value → the button stays off) until the customer picks one.
     useEffect(() => {
         if (!options || !website) return;
-        const w = options.statement_types_by_website?.find((x) => String(x.account_id) === website);
-        const list = w?.types ?? options.statement_types ?? [];
-        setType(list.find((x) => x.selected)?.value ?? (w?.placeholder ? "" : list[0]?.value ?? ""));
+        setType("");
         setError(null);
     }, [options, website]);
 
@@ -417,7 +414,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                     <div className="mb-7">
                         <label className={label}>{t("statement.statementType")}</label>
                         <select value={type} onChange={(e) => { setType(e.target.value); setError(null); }} className={`${field} cursor-pointer`}>
-                            {placeholder && <option value="">{placeholder}</option>}
+                            <option value="">{t("m.select")}</option>
                             {types.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                         </select>
                     </div>

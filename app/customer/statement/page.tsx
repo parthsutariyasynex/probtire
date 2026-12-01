@@ -64,14 +64,14 @@ export default function MyStatementPage() {
                     setError(data?.message || t("statement.downloadFailed"));
                     return;
                 }
-                // Magento's statement types exactly ({ code, label }, Magento's order). As Magento's form,
-                // the first type in Magento's list is selected (e.g. "Account Statement").
+                // Magento's statement types exactly ({ code, label }, Magento's order). Nothing is
+                // preselected: the field shows "Select" until the customer picks a type.
                 const rawTypes: any[] = Array.isArray(data) ? data : [];
                 const types = rawTypes
                     .filter((ty) => ty?.code)
                     .map((ty) => ({ value: String(ty.code), label: String(ty.label ?? ty.code) }));
                 setStatementTypes(types);
-                setStatementType((prev) => (prev && types.some((ty) => ty.value === prev) ? prev : types[0]?.value ?? ""));
+                setStatementType((prev) => (prev && types.some((ty) => ty.value === prev) ? prev : ""));
             } catch (err) {
                 console.error("Failed to fetch statement types:", err);
                 setError(t("statement.downloadFailed"));
