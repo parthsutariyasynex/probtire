@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { Download, ExternalLink, Trash2, CheckCheck } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 import {
     BtError,
     btCall,
@@ -385,54 +386,66 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
         }
     }, [loginKey, lang, website, from, to, type, onAuthError, t]);
 
-    const field = "w-full h-[45px] px-4 rounded-sm border border-gray-300 bg-white text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all";
     const label = "block text-body font-bold text-gray-800 mb-2";
+    const dateField = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors";
+    const dropBtn = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between cursor-pointer";
     const disabled = busy || !website || !type || !from || !to;
+    // Same form as My Account → My Statement (Al-Talayi): card, fields, dropdown and button are identical.
     return (
-        <div className="max-w-[700px]">
-            <Card>
-                <div className="bg-surface-muted px-5 py-3 border-b border-gray-200">
-                    <h2 className="text-body-lg font-bold uppercase tracking-wide text-black">{t("m.get-your-statement")}</h2>
+        <div className="max-w-[700px] bg-white border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-surface-muted px-4 py-3 border-b border-gray-200">
+                <h2 className="text-body-lg font-bold text-black uppercase tracking-wide">{t("m.get-your-statement")}</h2>
+            </div>
+            <div className="p-3 md:p-5">
+                {!fixedWebsite && (
+                    <div className="mb-4">
+                        <label className={label}>{t("btaccount.website")}</label>
+                        <PortalDropdown
+                            value={website}
+                            onChange={(v) => setWebsite(v)}
+                            options={(options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))}
+                            placeholder={t("m.select")}
+                            buttonClassName={dropBtn}
+                        />
+                    </div>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-4">
+                    <div>
+                        <label className={label}>{t("m.start-date")}</label>
+                        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={dateField} />
+                    </div>
+                    <div>
+                        <label className={label}>{t("m.end-date")}</label>
+                        <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={dateField} />
+                    </div>
                 </div>
-                <div className="p-5">
-                    {!fixedWebsite && (
-                        <div className="mb-5">
-                            <label className={label}>{t("btaccount.website")}</label>
-                            <select value={website} onChange={(e) => setWebsite(e.target.value)} className={`${field} cursor-pointer`}>
-                                {(options?.websites ?? []).map((w) => <option key={w.account_id} value={w.account_id}>{w.label}</option>)}
-                            </select>
-                        </div>
-                    )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label className={label}>{t("m.start-date")}</label>
-                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
-                        </div>
-                        <div>
-                            <label className={label}>{t("m.end-date")}</label>
-                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
-                        </div>
-                    </div>
-                    <div className="mb-7">
-                        <label className={label}>{t("statement.statementType")}</label>
-                        <select value={type} onChange={(e) => { setType(e.target.value); setError(null); }} className={`${field} cursor-pointer`}>
-                            <option value="">{t("statement.selectType")}</option>
-                            {types.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                        </select>
-                    </div>
+                <div className="mb-6 md:mb-10">
+                    <label className={label}>{t("statement.statementType")}</label>
+                    <PortalDropdown
+                        value={type}
+                        onChange={(v) => { setType(v); setError(null); }}
+                        options={types.map((x) => ({ value: x.value, label: x.label }))}
+                        placeholder={t("statement.selectType")}
+                        buttonClassName={dropBtn}
+                    />
+                </div>
+                <div className="flex flex-col gap-4">
                     <button
                         type="button"
                         onClick={download}
                         disabled={disabled}
-                        // Same button as My Account → My Statement (Al-Talayi): no icon, greyed out until ready
                         className={`w-full bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-brand-yellow-dark transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "opacity-70 cursor-not-allowed grayscale" : "cursor-pointer"}`}
                     >
                         {busy ? t("common.loading") : t("m.get-statement")}
                     </button>
-                    {busy && <p className="mt-3 text-body-sm text-gray-500">{t("common.loading")}</p>}
-                    {error && <p className="mt-4 rounded-sm border-l-4 border-red-500 bg-red-50 px-4 py-3 text-body-sm font-semibold text-red-700">{error}</p>}
+                    {error && (
+                        <div className="mt-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
+                            <p className="text-body font-bold mb-1">{t("common.error")}</p>
+                            <p className="text-body-sm">{error}</p>
+                        </div>
+                    )}
                 </div>
-            </Card>
+            </div>
         </div>
     );
 }
