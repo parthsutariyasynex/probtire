@@ -264,7 +264,8 @@ export function NotificationsView(props: BtViewProps) {
         }
     };
 
-    const small = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 py-1.5 text-label font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait active:scale-95";
+    const act_ = "whitespace-nowrap text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait";
+    const sep = <span className="text-[#ccc]" aria-hidden="true">|</span>;
     return (
         <>
             {!props.fixedWebsite && (
@@ -274,42 +275,46 @@ export function NotificationsView(props: BtViewProps) {
                 </FilterBar>
             )}
             <Card>
-                <Table minWidth={820} head={<>
-                    <th className={`${th} w-[130px]`}>{t("common.date")}</th>
-                    <th className={`${th} w-[170px]`}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("notifications.title")}</th>
-                    <th className={th}></th>
+                <Table variant="ref" minWidth={820} head={<>
+                    <th className={`${refThLeft} w-[130px]`}>{t("common.date")}</th>
+                    <th className={`${refThLeft} w-[170px]`}>{t("btaccount.website")}</th>
+                    <th className={refThLeft}>{t("notifications.title")}</th>
+                    <th className={refThLeft}></th>
                 </>}>
                     {loading ? <SkeletonRows cols={4} /> : (data?.items ?? []).map((n) => (
-                        <tr key={`${n.account_id}-${n.id}`}>
-                            <td className={`${td} whitespace-nowrap text-gray-600`}>{n.date}</td>
-                            <td className={td}><WebsiteBadge name={n.website} /></td>
-                            <td className={td}>
+                        <tr key={`${n.account_id}-${n.id}`} className={n.is_read ? "bg-white" : "!bg-[#fcf8ec]"}>
+                            <td className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
+                            <td className={refTdLeft}><WebsiteBadge name={n.website} /></td>
+                            <td className={refTdLeft}>
                                 <div className="flex items-start gap-2.5">
                                     <span className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-brand-yellow"}`} aria-hidden="true" />
                                     <div className="min-w-0">
-                                        <p className={n.is_read ? "font-medium text-gray-700" : "font-bold text-black"}>
+                                        <p className={n.is_read ? "font-normal text-[#666]" : "font-semibold text-black"}>
                                             {n.title}
                                             {!n.is_read && <span className="ms-2 rounded-sm bg-brand-yellow px-1.5 py-0.5 align-middle text-caption font-bold uppercase text-black">{t("btaccount.new")}</span>}
                                         </p>
-                                        {n.message && n.message !== n.title && <p className="mt-0.5 text-body-sm text-gray-500">{n.message}</p>}
+                                        {n.message && n.message !== n.title && <p className={`mt-0.5 leading-relaxed ${n.is_read ? "text-[#666]" : "font-medium text-black"}`}>{n.message}</p>}
                                     </div>
                                 </div>
                             </td>
-                            <td className={`${td} ltr:text-right rtl:text-left`}>
-                                <div className="flex flex-nowrap items-center justify-end gap-2">
+                            <td className={`${refTdLeft} text-center text-body-sm`}>
+                                <div className="flex flex-nowrap items-center justify-center gap-2">
                                     {n.order_id > 0 && (
-                                        <button type="button" className={`${small} border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white`} onClick={() => props.onViewOrder(n.account_id, n.order_id, n.order_path)}>
-                                            <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
+                                        <button type="button" className={`${act_} font-semibold`} onClick={() => props.onViewOrder(n.account_id, n.order_id, n.order_path)}>
+                                            {t("orders.viewOrder")}
                                         </button>
                                     )}
+                                    {n.order_id > 0 && sep}
                                     {!n.is_read && (
-                                        <button type="button" disabled={busy !== null} className={`${small} border-brand-yellow bg-brand-yellow text-black hover:bg-brand-yellow-dark`} onClick={() => act("notification-mark-read", n)}>
-                                            <CheckCheck size={13} strokeWidth={2.5} /> {t("btaccount.markAsRead")}
-                                        </button>
+                                        <>
+                                            <button type="button" disabled={busy !== null} className={`${act_} font-semibold`} onClick={() => act("notification-mark-read", n)}>
+                                                {t("btaccount.markAsRead")}
+                                            </button>
+                                            {sep}
+                                        </>
                                     )}
-                                    <button type="button" disabled={busy !== null} className={`${small} border-gray-300 text-gray-700 hover:border-red-500 hover:bg-red-50 hover:text-red-600`} onClick={() => act("notification-remove", n)}>
-                                        <Trash2 size={13} strokeWidth={2.5} /> {t("btaccount.remove")}
+                                    <button type="button" disabled={busy !== null} className={`${act_} font-semibold`} onClick={() => act("notification-remove", n)}>
+                                        {t("btaccount.remove")}
                                     </button>
                                 </div>
                             </td>
