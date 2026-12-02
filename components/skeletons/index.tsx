@@ -2646,9 +2646,9 @@ export function GuidesSkeleton({ count = 4 }: { count?: number }) {
 
       {/* Content */}
       <div className="max-w-[1200px] mx-auto px-6 mt-16 md:mt-20 pb-10 sm:pb-16 md:pb-20">
-        {/* Title — text-2xl sm:text-3xl md:text-4xl, mb-16, centered */}
-        <div className="flex justify-center mb-16">
-          <Pulse className="h-7 sm:h-9 md:h-10 w-56 md:w-72" />
+        {/* Title — same as About / Catalogue (text-[22px] sm:text-[26px] md:text-h1, bold), mb-10, centered */}
+        <div className="flex justify-center mb-10">
+          <Pulse className="h-6 sm:h-7 md:h-9 w-56 md:w-72" />
         </div>
 
         {/* 2-col video card grid */}
