@@ -134,6 +134,7 @@ export function SelectField({ label, value, onChange, options, allLabel }: {
                 options={[{ value: "", label: allLabel }, ...options]}
                 placeholder={allLabel}
                 compact
+                yellow
             />
         </label>
     );
@@ -165,11 +166,11 @@ export function FilterBar({ children, onSearch, onReset, oneRow = false }: { chi
                 : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
             <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}
-                    className={`rounded-sm bg-brand-yellow px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-black hover:bg-brand-yellow-dark transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.search")}
                 </button>
                 <button type="button" onClick={onReset}
-                    className={`rounded-sm border border-gray-300 bg-white px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-gray-700 hover:border-gray-900 transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.reset")}
                 </button>
             </div>
