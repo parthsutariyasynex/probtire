@@ -1551,22 +1551,18 @@ export function OrderAttachmentsSkeleton({ rows = 6, inPage = false }: { rows?: 
       {/* Title */}
       <Pulse className="h-7 md:h-8 w-48 mb-6 md:mb-10" />
 
-      {/* Magento filter bar (matches the real form): search 392px + Search button,
-          then 2 dropdowns (192px) + Reset; full width on mobile */}
-      <div className="mb-5">
-        <div className="flex flex-col sm:flex-row gap-2 mb-2">
-          <Pulse className="w-full sm:w-[392px] h-9 rounded-none" />
-          <Pulse className="w-full sm:w-[104px] h-9 rounded-none" />
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2 items-end">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="w-full sm:w-48 space-y-1.5">
-              <Pulse className="h-3 w-24" />
-              <Pulse className="w-full h-9 rounded-none" />
-            </div>
-          ))}
-          <Pulse className="w-full sm:w-[92px] h-9 rounded-none" />
-        </div>
+      {/* Filter bar (matches the real form): everything on ONE row on wide screens —
+          search box, 2 labelled dropdowns (192px), Search and Reset; stacked on mobile */}
+      <div className="mb-5 flex flex-col sm:flex-row sm:flex-wrap gap-2 items-end">
+        <Pulse className="w-full sm:flex-1 sm:min-w-[220px] sm:max-w-[392px] h-9 rounded-none" />
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="w-full sm:w-48 space-y-1.5">
+            <Pulse className="h-3 w-24" />
+            <Pulse className="w-full h-9 rounded-none" />
+          </div>
+        ))}
+        <Pulse className="w-full sm:w-[104px] h-9 rounded-none" />
+        <Pulse className="w-full sm:w-[92px] h-9 rounded-none" />
       </div>
 
       <OrderAttachmentsTableSkeleton rows={rows} />
