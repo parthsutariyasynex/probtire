@@ -44,9 +44,9 @@ export default function BranchLocationsPage() {
                 {/* Contact Heading Section */}
                 <div
                     ref={heading.ref}
-                    className={`text-center mb-8 md:mb-10 transition-all duration-700 ease-out ${heading.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+                    className={`text-center mb-10 transition-all duration-700 ease-out ${heading.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
                 >
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-black uppercase tracking-tight leading-none">
+                    <h2 className="text-[22px] sm:text-[26px] md:text-h1 font-bold text-center tracking-wide text-black uppercase">
                         {t("locations.title")}
                     </h2>
                 </div>
