@@ -426,7 +426,8 @@ const Filters: React.FC<FiltersProps> = ({
                         })}
                         placeholder={String(optionText(selectedStatusLabel))}
                         compact
-                        className="[&>button]:!h-[38px]"
+                        // yellow box with the value centred (lead's reference); everything else is the standard dropdown
+                        className="[&>button]:!h-[38px] [&>button]:!bg-brand-yellow [&>button]:!border-brand-yellow [&>button]:!text-black [&>button]:hover:!bg-brand-yellow-dark [&>button>span]:flex-1 [&>button>span]:text-center [&>button>svg]:!text-black"
                     />
                 </div>
 
