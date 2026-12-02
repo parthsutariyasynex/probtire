@@ -1194,6 +1194,18 @@ export const KLEVER_CHECKOUT_PO_FILES_QUERY = /* GraphQL */ `
   }
 `;
 
+// Same list as kleverGetPoFiles, with each file's type: "po" (Customer PO Number) or "payment"
+// (Payment Commitment). The type is stored with the cart on the server (upload type), so it is the
+// same after sign-out / sign-in or on another browser.
+export const KLEVER_CHECKOUT_FILES_QUERY = /* GraphQL */ `
+  query KleverGetCheckoutFiles {
+    kleverGetCheckoutFiles {
+      fileName
+      type
+    }
+  }
+`;
+
 export const KLEVER_CHECKOUT_SHIPPING_EXTRAS_QUERY = /* GraphQL */ `
   query KleverCheckoutShippingExtras {
     kleverCheckoutShippingExtras {
