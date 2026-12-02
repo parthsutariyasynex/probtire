@@ -211,7 +211,7 @@ export default function DashboardPage() {
                     {/* COMPARE SECTION — Magento's own compare box: its label, years and "vs." text */}
                     <section className="bg-white w-full xl:w-[475px] border border-brand-yellow rounded-sm mb-6 overflow-hidden">
                         {/* Header Section */}
-                        <div className="bg-gray-50/80 px-4 py-3 border-b border-brand-yellow flex items-center gap-4">
+                        <div className="bg-gray-50/80 px-4 py-3 border-b border-brand-yellow flex items-center gap-4 rounded-t-[2px]">
                             <div className="flex items-center gap-3">
                                 <input
                                     type="checkbox"
@@ -361,7 +361,7 @@ export default function DashboardPage() {
                                 <div className="flex flex-col gap-4">
                                     <h3 className="text-body font-bold text-black uppercase tracking-widest ltr:text-left rtl:text-right">{cards.tyreSize.title}</h3>
                                     <div className="bg-white border border-brand-yellow rounded-sm overflow-hidden group">
-                                        <div className="bg-surface-muted border-b border-brand-yellow p-3">
+                                        <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                                             <PortalDropdown
                                                 yellow
                                                 value={String(tyreSizeIdx)}
@@ -533,7 +533,7 @@ function TickDropdownCard({ list, ticks, onToggle, amount, large = false }: {
     if (!list) return null;
     return (
         <div ref={ref} className="relative bg-white rounded-sm border border-brand-yellow">
-            <div className="bg-surface-muted border-b border-brand-yellow p-3">
+            <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                 {/* same look as every dropdown (PortalDropdown, compact) */}
                 <button
                     type="button"
@@ -577,7 +577,7 @@ function SummaryDropdownCard({ value, onChange, options, placeholder, amount }: 
 }) {
     return (
         <div className="bg-white border border-brand-yellow rounded-sm">
-            <div className="bg-surface-muted border-b border-brand-yellow p-3">
+            <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                 <PortalDropdown
                     yellow
                     value={value}
