@@ -716,9 +716,9 @@ export default function Navbar() {
           natural height (py-3 + text-h3-sm ≈ 48px) so the navbar's total
           height never shifts between (loading | menu loaded | menu empty). */}
       <nav className="bg-brand-yellow w-full hidden lg:block min-h-[48px]">
-        <div className="flex items-center justify-center max-w-[1280px] mx-auto px-2 lg:px-4 min-h-[48px]">
+        <div className="flex items-stretch justify-center max-w-[1280px] mx-auto px-2 lg:px-4 h-[48px]">
           {navLoading ? (
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 min-h-[48px]">
               {[1, 2, 3, 4, 5].map(i => (
                 <div key={i} className="h-3 w-20 bg-black/10 rounded animate-pulse" />
               ))}
@@ -731,7 +731,7 @@ export default function Navbar() {
 
               if (hasChildren) {
                 return (
-                  <div key={item.href || item.code || item.label} className="relative group h-full flex items-center">
+                  <div key={item.href || item.code || item.label} className="relative group flex items-stretch">
                     <Link
                       href={href}
                       className={`py-3 flex items-center gap-1.5 h-full px-2.5 lg:px-7 text-label lg:text-h3-sm font-semibold capitalize transition-all duration-200 whitespace-nowrap ${

@@ -743,8 +743,13 @@ export default function ProductsPage() {
 
   const handleHorizontalSearch = useCallback((width: string, height: string, rim: string) => {
     setBarSize({ width, height, rim });
+    // A size search starts fresh: every filter that was already applied (Item Code, Brand, …, and
+    // the Favourite products view) is removed first, then only the chosen size is applied — the same
+    // as searching from the header. With no size chosen (the bar's Reset) only the size is removed.
+    const startFresh = !!(width || height || rim);
+    if (startFresh) setIsFavorite(false);
     setSelectedFilters(prev => {
-      const nf = { ...prev };
+      const nf: Record<string, string[]> = startFresh ? {} : { ...prev };
       delete nf["color"];
       delete nf["tyre_size"];
       if (width) nf["width"] = [width]; else delete nf["width"];
@@ -753,7 +758,7 @@ export default function ProductsPage() {
       return nf;
     });
     setSelectedFilterLabels(prev => {
-      const nl = { ...prev };
+      const nl: Record<string, { value: string; label: string }[]> = startFresh ? {} : { ...prev };
       delete nl["color"];
       delete nl["tyre_size"];
       if (width) nl["width"] = [{ value: width, label: width }]; else delete nl["width"];

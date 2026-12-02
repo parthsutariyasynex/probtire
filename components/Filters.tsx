@@ -426,6 +426,7 @@ const Filters: React.FC<FiltersProps> = ({
                         })}
                         placeholder={String(optionText(selectedStatusLabel))}
                         compact
+                        yellow
                         className="[&>button]:!h-[38px]"
                     />
                 </div>
@@ -484,7 +485,7 @@ const Filters: React.FC<FiltersProps> = ({
                     {showSearchButton && (
                     <button
                         onClick={onApplySearch}
-                        className="flex-1 md:flex-none h-[38px] px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
                     >
                         {magento ? magento.searchButton : t("m.search")}
                     </button>
@@ -492,7 +493,7 @@ const Filters: React.FC<FiltersProps> = ({
                     {showResetButton && (
                     <button
                         onClick={onReset}
-                        className="flex-1 md:flex-none h-[38px] px-6 bg-gray-100 hover:bg-gray-200 text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-gray-200"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow"
                     >
                         {magento ? magento.resetButton : t("m.reset")}
                     </button>

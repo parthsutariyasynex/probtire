@@ -330,6 +330,7 @@ export default function OrderAttachmentsPage() {
                                                 onChange={(val) => changeFilter(f.key, val)}
                                                 options={toOptions(f.options)}
                                                 compact
+                                                yellow
                                                 className="[&>button]:!h-9"
                                             />
                                         </div>
@@ -337,7 +338,7 @@ export default function OrderAttachmentsPage() {
                                 {layout.search && layout.search.button && (
                                             <button
                                                 type="submit"
-                                                className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
+                                                className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
                                             >
                                                 {layout.search.button}
                                             </button>
@@ -346,7 +347,7 @@ export default function OrderAttachmentsPage() {
                                         <button
                                             type="button"
                                             onClick={handleReset}
-                                            className="h-9 px-6 bg-black hover:bg-gray-800 text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
+                                            className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
                                         >
                                             {layout.resetButton}
                                         </button>

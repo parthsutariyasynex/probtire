@@ -23,19 +23,19 @@ export default async function AboutPage() {
         <div className="min-h-screen bg-white">
             {/* Banner Section */}
             {page.banner && (
-                <CmsBanner banner={page.banner} alt={page.title} className="relative w-full h-[300px] md:h-[400px] lg:h-[500px]" />
+                <CmsBanner banner={page.banner} alt={page.title} className="relative w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]" />
             )}
 
             {/* Content Section */}
             <div className="max-w-[1200px] mx-auto px-6 mt-8 sm:mt-12 md:mt-20 pb-20" dir={isRtl ? "rtl" : "ltr"}>
-                <h1 className="text-[22px] sm:text-[26px] md:text-h1 font-bold text-center mb-16 tracking-wide text-black uppercase">
+                <h1 className="text-[22px] sm:text-[26px] md:text-h1 font-bold text-center mb-10 tracking-wide text-black uppercase">
                     {page.title}
                 </h1>
 
                 <div
-                    className={`text-black font-normal text-body-lg sm:text-body-xl md:text-h3-sm leading-[1.8] max-w-[1000px] mx-auto
-                        [&_p]:mb-10 [&_p:last-child]:mb-0 [&_h2]:font-bold [&_h3]:font-bold [&_h4]:font-bold [&_h3]:mb-3
-                        [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-6 [&_ul]:ps-6 [&_ol]:mb-10 [&_ul]:mb-10 [&_li]:mb-3
+                    className={`text-black font-normal text-body-lg sm:text-body-xl md:text-h3-sm leading-[1.5] max-w-[1000px] mx-auto
+                        [&>br]:hidden [&_p]:mb-7 [&_p:last-child]:mb-0 [&_h2]:font-bold [&_h3]:font-bold [&_h4]:font-bold [&_h3]:mb-3
+                        [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-6 [&_ul]:ps-6 [&_ol]:mb-7 [&_ul]:mb-7 [&_li]:mb-2
                         [&_a]:underline [&_a]:decoration-brand-yellow
                         ${isRtl ? "text-right" : "text-center md:text-left"}`}
                     // Sanitized in src/lib/cmsPages.ts (formatting tags only).

@@ -209,9 +209,9 @@ export default function DashboardPage() {
                     </div>
 
                     {/* COMPARE SECTION — Magento's own compare box: its label, years and "vs." text */}
-                    <section className="bg-white w-full xl:w-[475px] border border-subtle rounded-sm mb-6 overflow-hidden">
+                    <section className="bg-white w-full xl:w-[475px] border border-brand-yellow rounded-sm mb-6 overflow-hidden">
                         {/* Header Section */}
-                        <div className="bg-gray-50/80 px-4 py-3 border-b border-subtle flex items-center gap-4">
+                        <div className="bg-gray-50/80 px-4 py-3 border-b border-brand-yellow flex items-center gap-4 rounded-t-[2px]">
                             <div className="flex items-center gap-3">
                                 <input
                                     type="checkbox"
@@ -240,6 +240,7 @@ export default function DashboardPage() {
                             {/* First Selector — Magento's years */}
                             <div className="flex-1 w-full">
                                 <PortalDropdown
+                                    yellow
                                     value={searchYear}
                                     onChange={(val) => {
                                         const year = Number(val);
@@ -262,6 +263,7 @@ export default function DashboardPage() {
                             {/* Second Selector — Magento's years without the first one */}
                             <div className="flex-1 w-full">
                                 <PortalDropdown
+                                    yellow
                                     value={compareOptions.includes(compareYear) ? compareYear : (compareOptions[0] ?? "")}
                                     onChange={(val) => {
                                         setCompareYear(Number(val));
@@ -358,9 +360,10 @@ export default function DashboardPage() {
                                 {cards.tyreSize && (
                                 <div className="flex flex-col gap-4">
                                     <h3 className="text-body font-bold text-black uppercase tracking-widest ltr:text-left rtl:text-right">{cards.tyreSize.title}</h3>
-                                    <div className="bg-white border border-[#ddd] rounded-sm overflow-hidden group">
-                                        <div className="bg-surface-muted border-b border-[#ddd] p-3">
+                                    <div className="bg-white border border-brand-yellow rounded-sm overflow-hidden group">
+                                        <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                                             <PortalDropdown
+                                                yellow
                                                 value={String(tyreSizeIdx)}
                                                 onChange={(val) => setTyreSizeIdx(Number(val))}
                                                 options={cards.tyreSize.items.map((ts, i) => ({ label: ts.label, value: String(i) }))}
@@ -529,18 +532,18 @@ function TickDropdownCard({ list, ticks, onToggle, amount, large = false }: {
     }, [open]);
     if (!list) return null;
     return (
-        <div ref={ref} className="relative bg-white rounded-sm border border-[#ddd]">
-            <div className="bg-surface-muted border-b border-[#ddd] p-3">
+        <div ref={ref} className="relative bg-white rounded-sm border border-brand-yellow">
+            <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                 {/* same look as every dropdown (PortalDropdown, compact) */}
                 <button
                     type="button"
                     onClick={() => setOpen((o) => !o)}
                     aria-haspopup="listbox"
                     aria-expanded={open}
-                    className={`${DROPDOWN_BUTTON_COMPACT_CLASS} ltr:text-left rtl:text-right ${open ? "!border-brand-yellow" : ""}`}
+                    className={`${DROPDOWN_BUTTON_COMPACT_CLASS} ltr:text-left rtl:text-right !bg-brand-yellow !border-brand-yellow !text-black hover:!bg-brand-yellow-dark`}
                 >
-                    <span className="truncate">{list.title}</span>
-                    <ChevronDown size={13} className={`text-gray-400 transition-transform flex-shrink-0 ${open ? "rotate-180" : ""}`} />
+                    <span className="truncate flex-1 text-center">{list.title}</span>
+                    <ChevronDown size={13} className={`text-black transition-transform flex-shrink-0 ${open ? "rotate-180" : ""}`} />
                 </button>
             </div>
             {open && (
@@ -573,9 +576,10 @@ function SummaryDropdownCard({ value, onChange, options, placeholder, amount }: 
     amount: string;
 }) {
     return (
-        <div className="bg-white border border-[#ddd] rounded-sm">
-            <div className="bg-surface-muted border-b border-[#ddd] p-3">
+        <div className="bg-white border border-brand-yellow rounded-sm">
+            <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
                 <PortalDropdown
+                    yellow
                     value={value}
                     onChange={onChange}
                     options={options}
