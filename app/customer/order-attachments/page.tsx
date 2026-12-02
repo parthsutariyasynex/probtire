@@ -301,15 +301,15 @@ export default function OrderAttachmentsPage() {
                             )}
 
                             {/* Magento's filter bar: search box (+ company code when Magento has it), its dropdowns, Reset */}
-                            <form className="mb-5" onSubmit={handleSearch}>
+                            <form className="mb-5 flex flex-col sm:flex-row sm:flex-wrap gap-2 items-end" onSubmit={handleSearch}>
                                 {layout.search && (
-                                    <div className="flex flex-col sm:flex-row gap-2 mb-2">
+                                    <>
                                         <input
                                             type="text"
                                             value={searchText}
                                             onChange={(e) => setSearchText(e.target.value)}
                                             placeholder={layout.search.placeholder ?? undefined}
-                                            className={`${inputClass} w-full sm:w-[392px]`}
+                                            className={`${inputClass} w-full sm:flex-1 sm:min-w-[220px] sm:max-w-[392px]`}
                                         />
                                         {layout.companyCode && (
                                             <input
@@ -320,18 +320,8 @@ export default function OrderAttachmentsPage() {
                                                 className={`${inputClass} w-full sm:w-48`}
                                             />
                                         )}
-                                        {layout.search.button && (
-                                            <button
-                                                type="submit"
-                                                className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
-                                            >
-                                                {layout.search.button}
-                                            </button>
-                                        )}
-                                    </div>
+                                    </>
                                 )}
-
-                                <div className="flex flex-col sm:flex-row gap-2 items-end">
                                     {layout.filters.map((f) => (
                                         <div key={f.key} className="w-full sm:w-48">
                                             <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">{f.label}</label>
@@ -339,9 +329,19 @@ export default function OrderAttachmentsPage() {
                                                 value={filterState[f.key].value}
                                                 onChange={(val) => changeFilter(f.key, val)}
                                                 options={toOptions(f.options)}
+                                                compact
+                                                className="[&>button]:!h-9"
                                             />
                                         </div>
                                     ))}
+                                {layout.search && layout.search.button && (
+                                            <button
+                                                type="submit"
+                                                className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
+                                            >
+                                                {layout.search.button}
+                                            </button>
+                                        )}
                                     {layout.resetButton && (
                                         <button
                                             type="button"
@@ -351,7 +351,6 @@ export default function OrderAttachmentsPage() {
                                             {layout.resetButton}
                                         </button>
                                     )}
-                                </div>
                             </form>
 
                             {/* Table — Magento's columns and rows, paged */}
