@@ -138,7 +138,7 @@ export default function GuidesView({ page }: { page: GuidesPage }) {
     const [activeVideo, setActiveVideo] = useState<GuideItem | null>(null);
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="bg-white">
             {/* Banner Section */}
             {page.banner && (
                 <CmsBanner banner={page.banner} alt={page.title} className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]" />

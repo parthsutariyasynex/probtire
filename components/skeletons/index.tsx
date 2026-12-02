@@ -2557,7 +2557,7 @@ export function CmsPageSkeleton({ sections = 5 }: { sections?: number }) {
 // + centered uppercase title (mb-10) + 3 paragraph blocks (gap-7).
 export function AboutSkeleton() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white">
       {/* Banner */}
       <div className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]">
         <Pulse className="w-full h-full rounded-none" />
@@ -2643,7 +2643,7 @@ export function LocationsSkeleton({ regions = 3 }: { regions?: number }) {
 // title bar with bottom border).
 export function GuidesSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white">
       {/* Banner */}
       <div className="w-full">
         <Pulse className="w-full h-[280px] md:h-auto md:aspect-[1520.8/269.18] rounded-none" />
@@ -2686,7 +2686,7 @@ export function GuidesSkeleton({ count = 4 }: { count?: number }) {
 // card (sm:max-w-[280px] md:max-w-[300px]) with cover image + title strip.
 export function CatalogueSkeleton({ items = 1 }: { items?: number }) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="bg-white">
       {/* Banner */}
       <div className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]">
         <Pulse className="w-full h-full rounded-none" />
