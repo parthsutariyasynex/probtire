@@ -2549,7 +2549,7 @@ export function CmsPageSkeleton({ sections = 5 }: { sections?: number }) {
 
 // ─── About Skeleton ───────────────────────────────────────────────────────────
 // Matches /about: full-width banner image (1520.8 x 269.18 on desktop)
-// + centered uppercase title + 3 long paragraph blocks (gap-10).
+// + centered uppercase title (mb-10) + 3 paragraph blocks (gap-7).
 export function AboutSkeleton() {
   return (
     <div className="min-h-screen bg-white">
@@ -2559,18 +2559,15 @@ export function AboutSkeleton() {
       </div>
       {/* Content */}
       <div className="max-w-[1200px] mx-auto px-6 mt-8 sm:mt-12 md:mt-20 pb-20">
-        {/* Title — text-[22px] sm:text-[26px] md:text-h1, mb-16 */}
-        <div className="flex justify-center mb-16">
+        {/* Title — text-[22px] sm:text-[26px] md:text-h1, mb-10 */}
+        <div className="flex justify-center mb-10">
           <Pulse className="h-6 sm:h-7 md:h-9 w-64 md:w-96" />
         </div>
-        {/* 3 paragraph blocks (gap-10, max-w-[1000px], leading-[1.8]) */}
-        <div className="flex flex-col gap-10 max-w-[1000px] mx-auto">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="space-y-3">
-              <Pulse className="h-4 w-full" />
-              <Pulse className="h-4 w-[95%]" />
-              <Pulse className="h-4 w-[90%]" />
-              <Pulse className="h-4 w-[70%]" />
+        {/* 3 paragraph blocks (gap-7 = 28px, max-w-[1000px], leading-[1.5]: 16px text lines 8px apart) */}
+        <div className="flex flex-col gap-7 max-w-[1000px] mx-auto">
+          {[["w-full", "w-[45%]"], ["w-full", "w-[30%]"], ["w-full", "w-full", "w-[12%]"]].map((lines, i) => (
+            <div key={i} className="space-y-2">
+              {lines.map((w, j) => <Pulse key={j} className={`h-4 ${w}`} />)}
             </div>
           ))}
         </div>
@@ -2692,13 +2689,13 @@ export function CatalogueSkeleton({ items = 1 }: { items?: number }) {
 
       {/* Content */}
       <div className="max-w-[1200px] mx-auto px-6 mt-8 sm:mt-12 md:mt-20 pb-10 sm:pb-16 md:pb-20 flex flex-col items-center">
-        {/* Title */}
-        <div className="flex justify-center mb-16">
+        {/* Title (mb-10, the cards follow directly) */}
+        <div className="flex justify-center mb-10">
           <Pulse className="h-6 sm:h-7 md:h-9 w-72 md:w-[28rem]" />
         </div>
 
         {/* Catalog card(s) */}
-        <div className="w-full flex flex-wrap justify-center gap-6 mt-4">
+        <div className="w-full flex flex-wrap justify-center gap-6">
           {Array.from({ length: items }).map((_, i) => (
             <div key={i} className="flex flex-col items-center border-[2px] border-gray-200 bg-white w-full sm:max-w-[280px] md:max-w-[300px]">
               {/* Cover image — keeps aspect close to the real PDF cover (portrait-ish) */}
