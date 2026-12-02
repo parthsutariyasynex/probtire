@@ -32,6 +32,8 @@ interface PortalDropdownProps {
     /** Red border (form validation error). */
     invalid?: boolean;
     disabled?: boolean;
+    /** Yellow box with the value centred (Dashboard, Filter By Status, attachments filters). */
+    yellow?: boolean;
 }
 
 export default function PortalDropdown({
@@ -49,6 +51,7 @@ export default function PortalDropdown({
     id,
     invalid = false,
     disabled = false,
+    yellow = false,
 }: PortalDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -115,11 +118,11 @@ export default function PortalDropdown({
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 onClick={handleToggle}
-                className={`${buttonClassName || (compact ? DROPDOWN_BUTTON_COMPACT_CLASS : DROPDOWN_BUTTON_CLASS)} ltr:text-left rtl:text-right disabled:opacity-60 disabled:cursor-not-allowed ${invalid ? "!border-red-500" : ""} ${isOpen ? "!border-brand-yellow z-[9999]" : ""}`}
+                className={`${buttonClassName || (compact ? DROPDOWN_BUTTON_COMPACT_CLASS : DROPDOWN_BUTTON_CLASS)} ltr:text-left rtl:text-right disabled:opacity-60 disabled:cursor-not-allowed ${yellow ? "!bg-brand-yellow !border-brand-yellow !text-black hover:!bg-brand-yellow-dark" : ""} ${invalid ? "!border-red-500" : ""} ${isOpen ? "!border-brand-yellow z-[9999]" : ""}`}
                 style={{ minWidth }}
             >
-                <span className="truncate" {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" } } : {})}>{selected ? selected.label : placeholder}</span>
-                <ChevronDown size={compact ? 13 : 14} className={`text-gray-400 transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} />
+                <span className={`truncate ${yellow ? "flex-1 text-center" : ""}`} {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" } } : {})}>{selected ? selected.label : placeholder}</span>
+                <ChevronDown size={compact ? 13 : 14} className={`${yellow ? "text-black" : "text-gray-400"} transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} />
             </button>
 
             {isOpen && mounted && createPortal(

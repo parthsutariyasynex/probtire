@@ -330,8 +330,8 @@ export default function OrderAttachmentsPage() {
                                                 onChange={(val) => changeFilter(f.key, val)}
                                                 options={toOptions(f.options)}
                                                 compact
-                                                // yellow box, value centred (same as "Filter By Status" on My Orders)
-                                                className="[&>button]:!h-9 [&>button]:!bg-brand-yellow [&>button]:!border-brand-yellow [&>button]:!text-black [&>button]:hover:!bg-brand-yellow-dark [&>button>span]:flex-1 [&>button>span]:text-center [&>button>svg]:!text-black"
+                                                yellow
+                                                className="[&>button]:!h-9"
                                             />
                                         </div>
                                     ))}
