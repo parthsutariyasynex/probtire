@@ -433,7 +433,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                         type="button"
                         onClick={download}
                         disabled={disabled}
-                        className={`w-full bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-brand-yellow-dark transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "opacity-70 cursor-not-allowed grayscale" : "cursor-pointer"}`}
+                        className={`w-full bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-black hover:text-white transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
                     >
                         {busy ? t("common.loading") : t("m.get-statement")}
                     </button>
