@@ -366,6 +366,7 @@ export default function MyForecastPage() {
                                 onChange={(val) => { setPageSize(Number(val)); setCurrentPage(1); }}
                                 options={[{ label: "10", value: "10" }, { label: "20", value: "20" }, { label: "50", value: "50" }]}
                                 minWidth={55}
+                                compact
                             />
                             <span className="text-label md:text-body-sm font-semibold">{t("forecast.perPage")}</span>
                         </div>

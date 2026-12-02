@@ -4,6 +4,14 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
+// THE dropdown look of the whole site (the "Website" dropdown on /btaccount?p=statement): white box,
+// grey border, light shadow, medium grey text, grey chevron, yellow border on focus / open.
+// Every dropdown uses this; `compact` is the same design in a smaller box for toolbars and tables.
+export const DROPDOWN_BUTTON_CLASS =
+    "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between cursor-pointer";
+export const DROPDOWN_BUTTON_COMPACT_CLASS =
+    "w-full h-10 px-3 border border-gray-300 text-body text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between gap-2 cursor-pointer";
+
 interface PortalDropdownProps {
     value: string | number;
     onChange: (value: string) => void;
@@ -17,6 +25,13 @@ interface PortalDropdownProps {
     searchable?: boolean;
     /** Always open downwards (default: flips up when there is little room below). */
     alwaysDown?: boolean;
+    /** Same design, smaller box (toolbars, per-page pickers). */
+    compact?: boolean;
+    /** Id of the button, so a <label htmlFor> works. */
+    id?: string;
+    /** Red border (form validation error). */
+    invalid?: boolean;
+    disabled?: boolean;
 }
 
 export default function PortalDropdown({
@@ -30,6 +45,10 @@ export default function PortalDropdown({
     ltrLabels = false,
     searchable = false,
     alwaysDown = false,
+    compact = false,
+    id,
+    invalid = false,
+    disabled = false,
 }: PortalDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -89,13 +108,18 @@ export default function PortalDropdown({
         <div className={`relative ${className}`}>
             <button
                 ref={triggerRef}
+                id={id}
                 type="button"
+                disabled={disabled}
+                aria-invalid={invalid || undefined}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
                 onClick={handleToggle}
-                className={`flex items-center gap-2 cursor-pointer transition-all focus:outline-none ${buttonClassName || "justify-between bg-white border border-gray-200 rounded-sm px-3 py-2 text-body font-bold text-black hover:border-gray-300 shadow-sm"} ${isOpen ? "border-brand-yellow z-[9999]" : ""}`}
+                className={`${buttonClassName || (compact ? DROPDOWN_BUTTON_COMPACT_CLASS : DROPDOWN_BUTTON_CLASS)} ltr:text-left rtl:text-right disabled:opacity-60 disabled:cursor-not-allowed ${invalid ? "!border-red-500" : ""} ${isOpen ? "!border-brand-yellow z-[9999]" : ""}`}
                 style={{ minWidth }}
             >
                 <span className="truncate" {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" } } : {})}>{selected ? selected.label : placeholder}</span>
-                <ChevronDown size={13} className={`text-gray-400 transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} />
+                <ChevronDown size={compact ? 13 : 14} className={`text-gray-400 transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} />
             </button>
 
             {isOpen && mounted && createPortal(
@@ -131,7 +155,7 @@ export default function PortalDropdown({
                                 key={opt.value}
                                 type="button"
                                 onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                                className={`w-full text-left px-3 py-2.5 text-body font-bold cursor-pointer transition-colors border-b last:border-0 border-gray-50 whitespace-nowrap ${String(opt.value) === String(value) ? "bg-brand-yellow text-black" : "text-gray-700 hover:bg-gray-50 hover:text-brand-yellow"}`}
+                                className={`w-full ltr:text-left rtl:text-right px-3 py-2.5 text-body font-bold cursor-pointer transition-colors border-b last:border-0 border-gray-50 whitespace-nowrap ${String(opt.value) === String(value) ? "bg-brand-yellow text-black" : "text-gray-700 hover:bg-gray-50 hover:text-brand-yellow"}`}
                                 {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" as const } } : {})}
                             >
                                 {opt.label}

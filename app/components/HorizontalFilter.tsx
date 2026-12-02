@@ -156,15 +156,15 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
             <div
                 ref={triggerRef}
                 onClick={handleToggle}
-                className={`flex items-center justify-between px-3 sm:px-4 py-2.5 w-full bg-white border rounded cursor-pointer transition-all h-full ${disabled ? "bg-gray-50 border-gray-200 cursor-not-allowed text-gray-400" :
-                    loading ? "border-brand-yellow bg-brand-yellow-light cursor-wait text-gray-800" :
-                        "border-gray-300 hover:border-brand-yellow text-gray-800"
-                    } ${isOpen ? "ring-2 ring-brand-yellow/20 border-brand-yellow" : ""}`}
+                className={`flex items-center justify-between px-3 sm:px-4 py-2.5 w-full bg-white border cursor-pointer transition-colors h-full shadow-sm ${disabled ? "bg-gray-50 border-gray-200 cursor-not-allowed text-gray-400" :
+                    loading ? "border-brand-yellow bg-brand-yellow-light cursor-wait text-gray-700" :
+                        "border-gray-300 text-gray-700"
+                    } ${isOpen ? "!border-brand-yellow" : ""}`}
             >
-                <span className="text-body-sm sm:text-body-lg font-semibold truncate">
+                <span className="text-body-sm sm:text-body-lg font-medium truncate">
                     {loading ? "Loading..." : displayLabel}
                 </span>
-                <ChevronDown className={`w-4 h-4 flex-shrink-0 ml-1 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-[14px] h-[14px] text-gray-400 flex-shrink-0 ml-1 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
             </div>
 
             {isOpen && mounted && createPortal(

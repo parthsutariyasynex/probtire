@@ -1,4 +1,5 @@
 "use client";
+import PortalDropdown from "@/components/PortalDropdown";
 import { useCountryNames } from "@/hooks/useCountryNames";
 import { magentoFileUrl, magentoFileName, openMagentoFile, UPLOAD_EXTENSIONS, UPLOAD_ACCEPT, UPLOAD_TYPES_TEXT, UPLOAD_MAX_BYTES } from "@/src/lib/magentoFiles";
 import { useMagentoLabel } from "@/hooks/useMagentoLabel";
@@ -1301,58 +1302,16 @@ const CheckoutPageUI: React.FC = () => {
                                                                         </div>
                                                                     ) : (
                                                                         <div ref={timeRef} className="relative">
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() => setIsTimeDropdownOpen((prev) => !prev)}
-                                                                                className={`w-full h-11 px-4 py-2 bg-white border outline-none text-body font-medium transition-all cursor-pointer hover:border-gray-400 focus:border-black flex items-center justify-between rounded-none ${isTimeDropdownOpen ? "border-brand-yellow" : "border-gray-300"}`}
-                                                                            >
-                                                                                <span className={pickupTime ? "text-black" : "text-gray-400"}>
-                                                                                    {pickupTime
-                                                                                        ? availableTimeSlots.find((s) => (s.time || s.label) === pickupTime)?.label || pickupTime
-                                                                                        : t("m.select")}
-                                                                                </span>
-                                                                                <ChevronDown size={14} className={`text-gray-500 transition-transform ${isTimeDropdownOpen ? "rotate-180" : ""}`} />
-                                                                            </button>
-                                                                            {isTimeDropdownOpen && createPortal(
-                                                                                <>
-                                                                                    <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setIsTimeDropdownOpen(false)} />
-                                                                                    <ul
-                                                                                        ref={timeDropdownRef}
-                                                                                        className="bg-white border border-gray-300 rounded-sm shadow-xl max-h-48 overflow-y-auto"
-                                                                                        style={{
-                                                                                            position: "fixed",
-                                                                                            zIndex: 9999,
-                                                                                            top: timeRef.current ? timeRef.current.getBoundingClientRect().bottom + 4 : 0,
-                                                                                            left: timeRef.current ? timeRef.current.getBoundingClientRect().left : 0,
-                                                                                            width: timeRef.current ? timeRef.current.getBoundingClientRect().width : "auto",
-                                                                                        }}
-                                                                                    >
-                                                                                        <li
-                                                                                            onClick={() => {
-                                                                                                setPickupTime("");
-                                                                                                setIsTimeDropdownOpen(false);
-                                                                                            }}
-                                                                                            className={`px-4 py-2 text-body font-medium cursor-pointer transition-colors ${pickupTime === "" ? "bg-brand-yellow text-white" : "hover:bg-gray-100 text-gray-400"}`}
-                                                                                        >
-                                                                                            {availableTimeSlots.some((slot: any) => slot.enabled !== false) ? t("m.select-time") : t("checkout.noTimeSlots")}
-                                                                                        </li>
-                                                                                        {/* Only the times Magento offers (unavailable ones are not selectable) */}
-                                                                                        {availableTimeSlots.filter((slot: any) => slot.enabled !== false).map((slot: any) => (
-                                                                                            <li
-                                                                                                key={slot.time || slot.label}
-                                                                                                onClick={() => {
-                                                                                                    setPickupTime(slot.time || slot.label);
-                                                                                                    setIsTimeDropdownOpen(false);
-                                                                                                }}
-                                                                                                className={`px-4 py-2 text-body font-medium cursor-pointer transition-colors ${pickupTime === (slot.time || slot.label) ? "bg-brand-yellow text-white" : "hover:bg-gray-100"}`}
-                                                                                            >
-                                                                                                {slot.label}
-                                                                                            </li>
-                                                                                        ))}
-                                                                                    </ul>
-                                                                                </>,
-                                                                                document.body
-                                                                            )}
+                                                                            <PortalDropdown
+                                                                                value={pickupTime}
+                                                                                onChange={(v) => setPickupTime(v)}
+                                                                                options={[
+                                                                                    { value: "", label: availableTimeSlots.some((slot: any) => slot.enabled !== false) ? t("m.select-time") : t("checkout.noTimeSlots") },
+                                                                                    // Only the times Magento offers (unavailable ones are not selectable)
+                                                                                    ...availableTimeSlots.filter((slot: any) => slot.enabled !== false).map((slot: any) => ({ value: String(slot.time || slot.label), label: String(slot.label) })),
+                                                                                ]}
+                                                                                placeholder={t("m.select")}
+                                                                            />
                                                                         </div>
                                                                     )}
                                                                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown } from "lucide-react";
 import { getClientLang } from "@/lib/store/client-store";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -8,7 +9,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@/store/store";
 import { fetchCustomerInfo } from "@/store/actions/customerActions";
 import Sidebar from "@/components/Sidebar";
-import PortalDropdown from "@/components/PortalDropdown";
+import PortalDropdown, { DROPDOWN_BUTTON_COMPACT_CLASS } from "@/components/PortalDropdown";
 import { DashboardSkeleton, SidebarSkeleton } from "@/components/skeletons";
 import { useSession } from "next-auth/react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -237,7 +238,7 @@ export default function DashboardPage() {
                         {/* Body Section */}
                         <div className="p-3 md:p-4 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-12">
                             {/* First Selector — Magento's years */}
-                            <div className="flex-1 w-full bg-brand-yellow border border-brand-yellow rounded-sm transition-all">
+                            <div className="flex-1 w-full">
                                 <PortalDropdown
                                     value={searchYear}
                                     onChange={(val) => {
@@ -248,8 +249,6 @@ export default function DashboardPage() {
                                         setIsCompare(true);
                                     }}
                                     options={magentoYears.map(y => ({ label: String(y), value: String(y) }))}
-                                    buttonClassName="w-full h-11 px-5 flex items-center justify-between gap-2 cursor-pointer transition-all bg-transparent outline-none ltr:text-left rtl:text-right font-bold text-body uppercase tracking-wider text-black"
-                                    className="w-full h-full"
                                 />
                             </div>
 
@@ -261,7 +260,7 @@ export default function DashboardPage() {
                             </div>
 
                             {/* Second Selector — Magento's years without the first one */}
-                            <div className="flex-1 w-full bg-brand-yellow border border-brand-yellow rounded-sm transition-all">
+                            <div className="flex-1 w-full">
                                 <PortalDropdown
                                     value={compareOptions.includes(compareYear) ? compareYear : (compareOptions[0] ?? "")}
                                     onChange={(val) => {
@@ -269,8 +268,6 @@ export default function DashboardPage() {
                                         setIsCompare(true);
                                     }}
                                     options={compareOptions.map(y => ({ label: String(y), value: String(y) }))}
-                                    buttonClassName="w-full h-11 px-5 flex items-center justify-between gap-2 cursor-pointer transition-all bg-transparent outline-none ltr:text-left rtl:text-right font-bold text-body uppercase tracking-wider text-black"
-                                    className="w-full h-full"
                                 />
                             </div>
                         </div>
@@ -362,15 +359,14 @@ export default function DashboardPage() {
                                 <div className="flex flex-col gap-4">
                                     <h3 className="text-body font-bold text-black uppercase tracking-widest ltr:text-left rtl:text-right">{cards.tyreSize.title}</h3>
                                     <div className="bg-white border border-[#ddd] rounded-sm overflow-hidden group">
-                                        <div className="bg-brand-yellow border-b border-brand-yellow h-10 px-4 flex items-center relative">
+                                        <div className="bg-surface-muted border-b border-[#ddd] p-3">
                                             <PortalDropdown
                                                 value={String(tyreSizeIdx)}
                                                 onChange={(val) => setTyreSizeIdx(Number(val))}
                                                 options={cards.tyreSize.items.map((ts, i) => ({ label: ts.label, value: String(i) }))}
                                                 ltrLabels
                                                 searchable
-                                                buttonClassName="w-full h-full flex items-center justify-between gap-2 cursor-pointer bg-transparent outline-none ltr:text-left rtl:text-right font-bold text-body-sm uppercase tracking-wider text-black"
-                                                className="w-full h-full"
+                                                compact
                                             />
                                         </div>
                                         <div className="py-5 px-4 text-center">
@@ -533,19 +529,22 @@ function TickDropdownCard({ list, ticks, onToggle, amount, large = false }: {
     }, [open]);
     if (!list) return null;
     return (
-        <div ref={ref} className={`relative bg-white rounded-sm ${large ? "border border-[#ddd]" : "border border-brand-yellow"}`}>
-            <button
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                className="w-full h-10 px-4 flex items-center justify-between gap-2 bg-brand-yellow text-black text-body font-medium outline-none cursor-pointer"
-            >
-                <span className="flex-1 text-center truncate">{list.title}</span>
-                <svg className={`w-4 h-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-            </button>
+        <div ref={ref} className="relative bg-white rounded-sm border border-[#ddd]">
+            <div className="bg-surface-muted border-b border-[#ddd] p-3">
+                {/* same look as every dropdown (PortalDropdown, compact) */}
+                <button
+                    type="button"
+                    onClick={() => setOpen((o) => !o)}
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    className={`${DROPDOWN_BUTTON_COMPACT_CLASS} ltr:text-left rtl:text-right ${open ? "!border-brand-yellow" : ""}`}
+                >
+                    <span className="truncate">{list.title}</span>
+                    <ChevronDown size={13} className={`text-gray-400 transition-transform flex-shrink-0 ${open ? "rotate-180" : ""}`} />
+                </button>
+            </div>
             {open && (
-                <div className="absolute z-30 top-10 inset-x-0 bg-white border border-[#ddd] shadow-lg max-h-72 overflow-y-auto">
+                <div className="absolute z-30 top-[60px] inset-x-3 bg-white border border-gray-200 rounded-md shadow-xl max-h-72 overflow-y-auto">
                     {list.items.map((item) => (
                         <label key={item.key} className="flex items-center gap-2 px-3 py-2 text-body text-black hover:bg-gray-50 cursor-pointer border-b last:border-0 border-gray-50">
                             <input
@@ -574,15 +573,17 @@ function SummaryDropdownCard({ value, onChange, options, placeholder, amount }: 
     amount: string;
 }) {
     return (
-        <div className="bg-white border border-brand-yellow rounded-sm">
-            <PortalDropdown
-                value={value}
-                onChange={onChange}
-                options={options}
-                placeholder={placeholder}
-                className="w-full"
-                buttonClassName="w-full h-10 px-4 justify-between bg-brand-yellow text-black text-body font-medium outline-none [&>span]:flex-1 [&>span]:text-center [&>svg]:!text-black"
-            />
+        <div className="bg-white border border-[#ddd] rounded-sm">
+            <div className="bg-surface-muted border-b border-[#ddd] p-3">
+                <PortalDropdown
+                    value={value}
+                    onChange={onChange}
+                    options={options}
+                    placeholder={placeholder}
+                    className="w-full"
+                    compact
+                />
+            </div>
             <div className="py-3 px-4 text-center">
                 <p className="text-body-lg text-black">{amount}</p>
             </div>

@@ -5,6 +5,7 @@
 // "My Visits" history table below it. Data: kleverSalesVisitFormOptions / kleverSalesVisits,
 // submit: kleverSubmitSalesVisit (via /api/kleverapi/sales-visit*).
 
+import PortalDropdown from "@/components/PortalDropdown";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -361,10 +362,16 @@ export default function SalesVisitPage() {
                                         className={`${controlClass} mb-2`}
                                     />
                                 )}
-                                <select id="ksv-customer" value={customer} onChange={(e) => { setCustomer(e.target.value); clearError("customer"); }} className={controlClass + errBorder("customer")}>
-                                    <option value="">{placeholder}</option>
-                                    {customers.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                                </select>
+                                <PortalDropdown
+                                    id="ksv-customer"
+                                    value={String(customer)}
+                                    onChange={(v) => { setCustomer(v); clearError("customer"); }}
+                                    options={[{ value: "", label: placeholder }, ...customers.map((c) => ({ value: String(c.value), label: String(c.label) }))]}
+                                    placeholder={placeholder}
+                                    invalid={!!errors["customer"]}
+                                    compact
+                                    searchable
+                                />
                                 <FieldError name="customer" />
                             </div>
 
@@ -384,10 +391,15 @@ export default function SalesVisitPage() {
                             {/* Job Title */}
                             <div className={fieldClass} id="ksv-field-job_title">
                                 <label className={labelClass} htmlFor="ksv-job-title">{label("job_title")}<Req /></label>
-                                <select id="ksv-job-title" value={jobTitle} onChange={(e) => { setJobTitle(e.target.value); clearError("job_title"); }} className={controlClass + errBorder("job_title")}>
-                                    <option value="">{placeholder}</option>
-                                    {(options.job_titles || []).map((j) => <option key={j} value={j}>{j}</option>)}
-                                </select>
+                                <PortalDropdown
+                                    id="ksv-job-title"
+                                    value={String(jobTitle)}
+                                    onChange={(v) => { setJobTitle(v); clearError("job_title"); }}
+                                    options={[{ value: "", label: placeholder }, ...(options.job_titles || []).map((j) => ({ value: String(j), label: String(j) }))]}
+                                    placeholder={placeholder}
+                                    invalid={!!errors["job_title"]}
+                                    compact
+                                />
                                 <FieldError name="job_title" />
                             </div>
 
@@ -433,15 +445,15 @@ export default function SalesVisitPage() {
                             {showBrands && (options.brands || []).filter((b) => brands.includes(b.brand)).map((b) => (
                                 <div key={`pct-${b.field}`} className={fieldClass}>
                                     <label className={labelClass} htmlFor={`ksv-${b.field}`}>{b.percent_label}</label>
-                                    <select
+                                    <PortalDropdown
                                         id={`ksv-${b.field}`}
                                         value={brandPercentages[b.brand] || ""}
-                                        onChange={(e) => setBrandPercentages((prev) => ({ ...prev, [b.brand]: e.target.value }))}
-                                        className={`${controlClass} max-w-[320px]`}
-                                    >
-                                        <option value="">{placeholder}</option>
-                                        {(options.percentages || []).map((p) => <option key={p} value={p}>{p}</option>)}
-                                    </select>
+                                        onChange={(v) => setBrandPercentages((prev) => ({ ...prev, [b.brand]: v }))}
+                                        options={[{ value: "", label: placeholder }, ...(options.percentages || []).map((p) => ({ value: String(p), label: String(p) }))]}
+                                        placeholder={placeholder}
+                                        className="max-w-[320px]"
+                                        compact
+                                    />
                                 </div>
                             ))}
 

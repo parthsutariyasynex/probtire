@@ -248,7 +248,6 @@ export default function MyStatementPage() {
                                     onChange={(val) => setStatementType(val)}
                                     options={statementTypes}
                                     placeholder={typesLoaded ? t("statement.selectType") : t("common.loading")}
-                                    buttonClassName="w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between cursor-pointer"
                                 />
                             </div>
 

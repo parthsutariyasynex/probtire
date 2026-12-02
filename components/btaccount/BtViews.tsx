@@ -388,7 +388,6 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
 
     const label = "block text-body font-bold text-gray-800 mb-2";
     const dateField = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors";
-    const dropBtn = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between cursor-pointer";
     const disabled = busy || !website || !type || !from || !to;
     // Same form as My Account → My Statement (Al-Talayi): card, fields, dropdown and button are identical.
     return (
@@ -405,7 +404,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                             onChange={(v) => setWebsite(v)}
                             options={(options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))}
                             placeholder={t("m.select")}
-                            buttonClassName={dropBtn} alwaysDown
+                            alwaysDown
                         />
                     </div>
                 )}
@@ -426,7 +425,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                         onChange={(v) => { setType(v); setError(null); }}
                         options={types.map((x) => ({ value: x.value, label: x.label }))}
                         placeholder={t("statement.selectType")}
-                        buttonClassName={dropBtn} alwaysDown
+                        alwaysDown
                     />
                 </div>
                 <div className="flex flex-col gap-4">

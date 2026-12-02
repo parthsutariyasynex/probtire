@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 
 interface PaginationProps {
     currentPage: number;
@@ -16,93 +17,18 @@ interface PaginationProps {
 
 export function PageSizeSelect({ value, onChange }: { value: number; onChange: (v: number) => void }) {
     const { t } = useTranslation();
-    const [isOpen, setIsOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
-    const triggerRef = useRef<HTMLButtonElement>(null);
-    const dropdownRef = useRef<HTMLDivElement>(null);
-    const [pos, setPos] = useState({ top: 0, left: 0, width: 0, height: 0 });
     const sizes = [10, 20, 50, 100];
-
-    useEffect(() => { setMounted(true); }, []);
-
-    const updatePos = useCallback(() => {
-        if (triggerRef.current) {
-            const rect = triggerRef.current.getBoundingClientRect();
-            setPos({
-                top: rect.top,
-                left: rect.left,
-                width: rect.width,
-                height: rect.height
-            });
-        }
-    }, []);
-
-    useEffect(() => {
-        const handleClose = () => setIsOpen(false);
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setIsOpen(false);
-        };
-
-        if (isOpen) {
-            window.addEventListener("keydown", handleKeyDown);
-            window.addEventListener('scroll', handleClose, { passive: true });
-            window.addEventListener('resize', handleClose);
-            return () => {
-                window.removeEventListener("keydown", handleKeyDown);
-                window.removeEventListener('scroll', handleClose);
-                window.removeEventListener('resize', handleClose);
-            };
-        }
-    }, [isOpen]);
-
-    const handleToggle = () => {
-        setIsOpen(prev => {
-            if (!prev) updatePos();
-            return !prev;
-        });
-    };
-
     return (
         <div className="flex items-center gap-2 md:gap-3">
             <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider">{t("favorites.show")}</span>
-            <button
-                ref={triggerRef}
-                type="button"
-                onClick={handleToggle}
-                className={`h-8 md:h-9 px-3 bg-white border rounded text-body-sm md:text-body font-black text-black flex items-center gap-2 min-w-[70px] justify-between cursor-pointer transition-all shadow-sm active:scale-95 ${isOpen ? "border-brand-yellow ring-2 ring-brand-yellow/10" : "border-gray-200 hover:border-brand-yellow hover:shadow-md"}`}
-            >
-                <span className="flex-1 text-center font-bold">{value}</span>
-                <ChevronDown size={14} className={`text-brand-yellow transition-transform duration-300 flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} />
-            </button>
-            {isOpen && mounted && createPortal(
-                <>
-                    <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setIsOpen(false)} />
-                    <div
-                        ref={dropdownRef}
-                        style={{
-                            position: "fixed",
-                            top: pos.top + pos.height + 6,
-                            left: pos.left + (pos.width / 2),
-                            transform: "translateX(-50%)",
-                            width: Math.max(pos.width + 10, 80),
-                            zIndex: 9999
-                        }}
-                        className="bg-white border-2 border-brand-yellow rounded-lg shadow-[0_15px_50px_-15px_rgba(0,0,0,0.3)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
-                    >
-                        {sizes.map((s) => (
-                            <button
-                                key={s}
-                                type="button"
-                                onClick={() => { onChange(s); setIsOpen(false); }}
-                                className={`w-full text-center px-3 py-3 text-body font-black cursor-pointer transition-all border-b last:border-0 border-gray-50 ${s === value ? "bg-brand-yellow text-black" : "text-gray-900 hover:bg-gray-50 hover:text-brand-yellow"}`}
-                            >
-                                {s}
-                            </button>
-                        ))}
-                    </div>
-                </>,
-                document.body
-            )}
+            <PortalDropdown
+                value={String(value)}
+                onChange={(v) => onChange(Number(v))}
+                options={sizes.map((x) => ({ value: String(x), label: String(x) }))}
+                className="w-[84px]"
+                minWidth={70}
+                compact
+            />
             <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider whitespace-nowrap">{t("common.perPage")}</span>
         </div>
     );

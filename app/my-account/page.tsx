@@ -8,11 +8,11 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@/store/store";
 import { fetchCustomerInfo } from "@/store/actions/customerActions";
 import Sidebar from "@/components/Sidebar";
+import PortalDropdown from "@/components/PortalDropdown";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import BusinessOverviewEditModal from "@/components/BusinessOverviewEditModal";
 import { redirectToLogin } from "@/utils/helpers";
-import PortalDropdown from "@/components/PortalDropdown";
 import { Hourglass } from "lucide-react";
 import CreditLimit from "@/app/components/CreditLimit";
 import useSWR from "swr";
@@ -392,16 +392,14 @@ export default function MyAccountPage() {
                                         <div className={`${cardBase} md:col-span-1 lg:col-span-3`}>
                                             <div className={sectionHeader + " flex justify-between items-center"}>
                                                 <span>{t("m.targets-and-achievements")}</span>
-                                                <select
-                                                    className="border border-gray-300 rounded-sm text-[12px] px-2 py-1 bg-white outline-none"
-                                                    value={selectedYear}
-                                                    onChange={e => setSelectedYear(e.target.value)}
-                                                >
-                                                    {availableYears.length > 0
-                                                        ? availableYears.map(y => <option key={y} value={y}>{y}</option>)
-                                                        : <option value={selectedYear}>{selectedYear}</option>
-                                                    }
-                                                </select>
+                                                <PortalDropdown
+                                                    value={String(selectedYear)}
+                                                    onChange={(v) => setSelectedYear(v)}
+                                                    options={(availableYears.length > 0 ? availableYears : [selectedYear]).map((y) => ({ value: String(y), label: String(y) }))}
+                                                    className="w-[110px] normal-case font-normal"
+                                                    minWidth={90}
+                                                    compact
+                                                />
                                             </div>
                                             <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
                                                 <p>{t("m.sales-targets")}: {targets?.sales_target ?? "N/A"}</p>
@@ -580,13 +578,14 @@ function SalesPersonAccountView({ token, onEditBusinessOverview }: { token: stri
                     <span>{b.title}</span>
                     {b.titleAction && action(b.titleAction, "title", true)}
                     {b.years && b.years.length > 0 && (
-                        <select
-                            className="border border-gray-300 rounded-sm text-[12px] px-2 py-1 bg-white outline-none normal-case font-normal"
-                            value={selected}
-                            onChange={(e) => setYears((prev) => ({ ...prev, [key]: e.target.value }))}
-                        >
-                            {b.years.map((y) => <option key={y.year} value={y.year}>{y.label}</option>)}
-                        </select>
+                        <PortalDropdown
+                            value={String(selected)}
+                            onChange={(v) => setYears((prev) => ({ ...prev, [key]: v }))}
+                            options={b.years.map((y) => ({ value: String(y.year), label: String(y.label) }))}
+                            className="w-[110px] normal-case font-normal"
+                            minWidth={90}
+                            compact
+                        />
                     )}
                 </div>
                 <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">

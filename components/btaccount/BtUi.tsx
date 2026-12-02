@@ -3,6 +3,7 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 
 // Shared look of the /btaccount tables, filters and pager.
 
@@ -127,10 +128,13 @@ export function SelectField({ label, value, onChange, options, allLabel }: {
     return (
         <label className="flex flex-col gap-1.5 min-w-0">
             <span className="text-label font-bold uppercase tracking-wider text-gray-600">{label}</span>
-            <select value={value} onChange={(e) => onChange(e.target.value)} className={`${control} cursor-pointer`}>
-                <option value="">{allLabel}</option>
-                {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            <PortalDropdown
+                value={value}
+                onChange={onChange}
+                options={[{ value: "", label: allLabel }, ...options]}
+                placeholder={allLabel}
+                compact
+            />
         </label>
     );
 }

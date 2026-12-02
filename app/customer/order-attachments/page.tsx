@@ -271,7 +271,6 @@ export default function OrderAttachmentsPage() {
     };
 
     const inputClass = "h-9 border border-gray-200 bg-white px-3 text-body text-black placeholder-gray-400 focus:outline-none focus:border-brand-yellow font-medium";
-    const dropdownButtonClass = "flex items-center justify-between gap-2 cursor-pointer transition-all w-full h-9 bg-white text-black border border-gray-200 px-3 text-body ltr:text-left rtl:text-right focus:outline-none focus:border-brand-yellow";
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
@@ -340,7 +339,6 @@ export default function OrderAttachmentsPage() {
                                                 value={filterState[f.key].value}
                                                 onChange={(val) => changeFilter(f.key, val)}
                                                 options={toOptions(f.options)}
-                                                buttonClassName={dropdownButtonClass}
                                             />
                                         </div>
                                     ))}
