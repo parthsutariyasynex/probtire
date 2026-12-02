@@ -2592,45 +2592,38 @@ export function LocationsSkeleton({ regions = 3 }: { regions?: number }) {
       <Pulse className="w-full h-[200px] sm:h-[280px] md:h-[350px] rounded-none" />
 
       <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
-        {/* Title — text-2xl sm:text-3xl md:text-4xl, centered */}
-        <div className="text-center mb-8 md:mb-10">
-          <Pulse className="h-7 sm:h-8 md:h-10 w-64 mx-auto" />
+        {/* Title — same size as About / Guides / Catalogue, mb-10, centered */}
+        <div className="text-center mb-10">
+          <Pulse className="h-6 sm:h-7 md:h-9 w-64 mx-auto" />
         </div>
 
-        {/* Region grid — 1 col / 2 col / 3 col */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 mb-10 md:mb-16">
+        {/* Region grid — 1 col / 2 col / 3 col (square bordered cards, min-height 260) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
           {Array.from({ length: regions }).map((_, i) => (
-            <div key={i} className="bg-white border border-gray-200 rounded-md shadow-sm overflow-hidden">
-              <div className="p-5 space-y-3">
-                <Pulse className="h-4 w-32" />
-                <Pulse className="h-3 w-full" />
-                <Pulse className="h-3 w-3/4" />
-                <Pulse className="h-3 w-1/2" />
-                <div className="flex items-center gap-2 pt-2">
-                  <Pulse className="h-4 w-4 rounded-full" />
-                  <Pulse className="h-3 w-24" />
-                </div>
+            <div key={i} className="bg-white border border-gray-200 p-6 sm:p-7 flex flex-col justify-between min-h-[260px]">
+              <div className="space-y-3">
+                <Pulse className="h-5 w-32" />
+                <Pulse className="h-3.5 w-full" />
+                <Pulse className="h-3.5 w-3/4" />
+                <Pulse className="h-3.5 w-1/2" />
+              </div>
+              <div className="flex items-center gap-3 mt-6">
+                <Pulse className="h-8 w-8 rounded-full" />
+                <Pulse className="h-3.5 w-32" />
               </div>
             </div>
           ))}
         </section>
 
-        {/* Contact form */}
-        <section className="w-full max-w-[1100px] mx-auto pb-16">
-          {/* 2-col field grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Pulse key={i} className="h-[54px] rounded border border-gray-200" />
-            ))}
+        {/* Contact form — full width, starts/ends at the card edges */}
+        <section className="w-full mt-6 md:mt-10 pb-16 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Pulse className="h-[56px] rounded-none border border-gray-200" />
+            <Pulse className="h-[56px] rounded-none border border-gray-200" />
           </div>
-          {/* Subject input */}
-          <Pulse className="w-full h-[54px] rounded border border-gray-200 mb-5" />
-          {/* Message textarea */}
-          <Pulse className="w-full h-[140px] rounded border border-gray-200 mb-5" />
-          {/* Submit button */}
-          <div className="flex justify-center md:justify-end">
-            <Pulse className="w-full md:w-44 h-12 rounded" />
-          </div>
+          <Pulse className="w-full h-[56px] rounded-none border border-gray-200" />
+          <Pulse className="w-full h-[170px] rounded-none border border-gray-200" />
+          <Pulse className="w-full sm:w-[240px] h-[56px] rounded-none" />
         </section>
       </main>
     </div>

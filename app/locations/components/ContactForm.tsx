@@ -71,7 +71,7 @@ const ContactForm: React.FC = () => {
 
     if (isSubmitted) {
         return (
-            <div className="w-full max-w-[1100px] mx-auto bg-green-50 border border-green-200 p-8 sm:p-12 md:p-16 text-center rounded-xl shadow-inner">
+            <div className="w-full bg-green-50 border border-green-200 p-8 sm:p-12 md:p-16 text-center rounded-xl shadow-inner">
                 <div className="flex justify-center mb-6">
                     <CheckCircle2 className="w-20 h-20 text-green-500 animate-bounce" />
                 </div>
@@ -88,7 +88,7 @@ const ContactForm: React.FC = () => {
     }
 
     return (
-        <section className="w-full max-w-[1100px] mx-auto pb-16">
+        <section className="w-full pb-16">
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="relative group">

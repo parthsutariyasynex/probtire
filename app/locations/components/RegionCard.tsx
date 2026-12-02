@@ -38,14 +38,14 @@ const RegionCard: React.FC<RegionCardProps> = ({ title, address, mapLink, index 
             dir={isRtl ? "rtl" : "ltr"}
         >
             <div className="flex-1">
-                <h2 className="text-base sm:text-lg font-extrabold text-black uppercase tracking-tight mb-4">
+                <h2 className="text-base sm:text-lg font-bold text-black uppercase tracking-wide mb-4">
                     {title}
                 </h2>
                 <a
                     href={mapLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-sm sm:text-body-xl leading-relaxed text-gray-700 space-y-0.5 hover:text-brand-yellow transition-colors group/address"
+                    className="block text-body-lg sm:text-body-xl font-normal leading-[1.5] text-black space-y-0.5 hover:text-brand-yellow transition-colors group/address"
                 >
                     {address.split("\n").map((line, i) => (
                         <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{line}</p>
