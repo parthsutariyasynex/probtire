@@ -25,13 +25,6 @@ product api with page:- https://altalayi-demo.btire.com/rest/V1/kleverapi/favori
 
 
 
-mongo db string without encoded :- mongodb+srv://parthsutariyasynex:Synex@123@cluster0.xwwburc.mongodb.net/?appName=Cluster0
-MONGODB_DB_NAME=my_app
-
-
-mongo db string with encoded :- MONGODB_URI=mongodb+srv://parthsutariyasynex:Synex%40123@cluster0.xwwburc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
-MONGODB_DB_NAME=my_app
-
 
 
 
