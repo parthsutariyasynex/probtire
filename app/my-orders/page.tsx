@@ -445,7 +445,7 @@ function MyOrdersPageContent() {
                         <button
                             onClick={handleExportOrders}
                             disabled={isExporting}
-                            className={`w-full sm:w-auto flex-shrink-0 justify-center flex items-center gap-2 border-2 border-brand-yellow text-black text-body-sm font-bold px-5 py-2 uppercase tracking-wide hover:bg-brand-yellow transition-colors rounded-sm ${isExporting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            className={`w-full sm:w-auto flex-shrink-0 justify-center flex items-center gap-2 border-2 border-brand-yellow bg-brand-yellow text-black text-body-sm font-bold px-5 py-2 uppercase tracking-wide hover:bg-black hover:border-black hover:text-white transition-colors rounded-sm ${isExporting ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             {isExporting ? (
                                 <>
