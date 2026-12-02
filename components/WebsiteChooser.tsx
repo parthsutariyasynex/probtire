@@ -76,7 +76,7 @@ export default function WebsiteChooser({
 
                 <ul className={`mt-8 w-full ${dash ? "flex flex-wrap justify-center gap-5" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
                     {loading
-                        ? Array.from({ length: dash ? 5 : 3 }).map((_, i) => (
+                        ? Array.from({ length: dash ? 6 : 3 }).map((_, i) => (
                             <li key={i} className={`h-[184px] border border-gray-200 bg-white animate-pulse ${dash ? "w-[200px] rounded-none" : "rounded-[3px]"}`} />
                         ))
                         : accounts.map((account) => {
