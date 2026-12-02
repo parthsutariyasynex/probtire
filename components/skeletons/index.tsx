@@ -2548,13 +2548,13 @@ export function CmsPageSkeleton({ sections = 5 }: { sections?: number }) {
 }
 
 // ─── About Skeleton ───────────────────────────────────────────────────────────
-// Matches /about: full-width banner image (h-[300px] md:h-[400px] lg:h-[500px])
+// Matches /about: full-width banner image (1520.8 x 269.18 on desktop)
 // + centered uppercase title + 3 long paragraph blocks (gap-10).
 export function AboutSkeleton() {
   return (
     <div className="min-h-screen bg-white">
       {/* Banner */}
-      <div className="w-full h-[300px] md:h-[400px] lg:h-[500px]">
+      <div className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]">
         <Pulse className="w-full h-full rounded-none" />
       </div>
       {/* Content */}
@@ -2644,7 +2644,7 @@ export function GuidesSkeleton({ count = 4 }: { count?: number }) {
     <div className="min-h-screen bg-white">
       {/* Banner */}
       <div className="w-full">
-        <Pulse className="w-full h-[280px] md:h-[400px] lg:h-[500px] rounded-none" />
+        <Pulse className="w-full h-[280px] md:h-auto md:aspect-[1520.8/269.18] rounded-none" />
       </div>
 
       {/* Content */}
@@ -2686,7 +2686,7 @@ export function CatalogueSkeleton({ items = 1 }: { items?: number }) {
   return (
     <div className="min-h-screen bg-white">
       {/* Banner */}
-      <div className="w-full h-[300px] md:h-[400px] lg:h-[500px]">
+      <div className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]">
         <Pulse className="w-full h-full rounded-none" />
       </div>
 

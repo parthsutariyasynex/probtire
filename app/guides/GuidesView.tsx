@@ -141,7 +141,7 @@ export default function GuidesView({ page }: { page: GuidesPage }) {
         <div className="min-h-screen bg-white">
             {/* Banner Section */}
             {page.banner && (
-                <CmsBanner banner={page.banner} alt={page.title} className="w-full h-[300px] md:h-[400px] lg:h-[500px]" />
+                <CmsBanner banner={page.banner} alt={page.title} className="w-full h-[300px] md:h-auto md:aspect-[1520.8/269.18]" />
             )}
 
             {/* Content Section */}
