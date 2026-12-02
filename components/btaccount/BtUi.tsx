@@ -156,15 +156,17 @@ export function TextField({ label, value, onChange, onEnter }: { label: string; 
 }
 
 /** Filter bar: fields on the left, Search / Reset on the right. */
-export function FilterBar({ children, onSearch, onReset, oneRow = false }: { children: React.ReactNode; onSearch: () => void; onReset: () => void; /** Fields + Search + Reset on one line (wide screens). */ oneRow?: boolean }) {
+export function FilterBar({ children, onSearch, onReset, oneRow = false, shortField = false }: { children: React.ReactNode; onSearch: () => void; onReset: () => void; /** Fields + Search + Reset on one line (wide screens). */ oneRow?: boolean; /** One short field on the left, Search + Reset pushed to the right (wide screens). */ shortField?: boolean }) {
     const { t } = useTranslation();
     return (
         <div className="mb-4 rounded-md border border-gray-200 bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
             <div className={oneRow ? "xl:flex xl:items-end xl:gap-3" : undefined}>
-            <div className={oneRow
+            <div className={shortField
+                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-none xl:w-[280px] xl:grid-cols-1"
+                : oneRow
                 ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]"
                 : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
-            <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} flex flex-wrap items-center gap-2`}>
+            <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} ${shortField ? "xl:ml-auto" : ""} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}
                     className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.search")}

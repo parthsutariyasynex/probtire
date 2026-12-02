@@ -270,7 +270,7 @@ export function NotificationsView(props: BtViewProps) {
     return (
         <>
             {!props.fixedWebsite && (
-                <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
+                <FilterBar oneRow shortField onSearch={f.search} onReset={f.reset}>
                     <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 </FilterBar>
