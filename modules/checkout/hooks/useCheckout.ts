@@ -607,6 +607,33 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
         }
     }, []);
 
+    // ─── Get checkout files (PO + Payment Commitment), each with its type ───
+    // [{ fileName, type: "po" | "payment" }] from Magento (kleverGetCheckoutFiles). The type is stored
+    // with the cart on the server, so it is the same after sign-out / sign-in or on another browser.
+    const getCheckoutFiles = useCallback(async (): Promise<{ fileName: string; type: "po" | "payment" }[]> => {
+        try {
+            const token = await getAuthToken();
+            if (!token) throw new Error("Not authenticated");
+
+            const res = await fetch("/api/kleverapi/checkout/files", {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "x-locale": getClientLocale(),
+                },
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Failed to get checkout files");
+            const list: any[] = Array.isArray(data) ? data : [];
+            return list
+                .map((f: any) => ({ fileName: String(f?.fileName ?? ""), type: (String(f?.type ?? "").toLowerCase() === "payment" ? "payment" : "po") as "po" | "payment" }))
+                .filter((f) => f.fileName);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to get checkout files");
+            throw err;
+        }
+    }, []);
+
     // ─── Delete PO File ───
     const deletePoFile = useCallback(async (filename: string) => {
         try {
@@ -1066,6 +1093,7 @@ export function useCheckout(options: UseCheckoutOptions = {}) {
         savePoNumber,
         uploadPoFile,
         getPoUpload,
+        getCheckoutFiles,
         deletePoFile,
         setShippingMethod,
         setShippingExtras,

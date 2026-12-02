@@ -66,7 +66,7 @@ const MultiShippingReviewPage: React.FC = () => {
         refetchTotals,
         totals,
         uploadPoFile,
-        getPoUpload,
+        getCheckoutFiles,
         deletePoFile
     } = useCheckout();
     const countryName = useCountryNames();
@@ -113,61 +113,20 @@ const MultiShippingReviewPage: React.FC = () => {
 
     const refreshPaymentFiles = useCallback(async (): Promise<string[]> => {
         try {
-            const raw: any = await getPoUpload();
-            // Magento may send the list as JSON text.
-            let data: any = raw;
-            if (typeof raw === "string") { try { data = JSON.parse(raw); } catch { data = [raw]; } }
-            // What Magento sends for the uploaded files (to check which link it gives).
-            console.info("[review] Magento payment commitment files:", data);
-            const list: any[] = Array.isArray(data) ? data
-                : Array.isArray(data?.files) ? data.files
-                : Array.isArray(data?.data) ? data.data
-                : data && typeof data === "object" ? Object.values(data) : [];
-
-            const base = (process.env.NEXT_PUBLIC_MAGENTO_BASE_URL || "").replace(/\/+$/, "");
-            // A link from Magento: a full address, or a path on the Magento site (/media/…).
-            const toUrl = (value: unknown): string | null => {
-                if (typeof value !== "string" || !value) return null;
-                if (/^https?:\/\//i.test(value)) return value;
-                if (/^\/?(pub\/)?media\//i.test(value) && base) return `${base}/${value.replace(/^\/+/, "").replace(/^pub\//, "")}`;
-                return null;
-            };
-            const fileNameOf = (value: string) => decodeURIComponent(value.split("?")[0].split("/").pop() || value);
-            const magentoUrl = (item: any): string | null => {
-                for (const key of ["file_url", "url", "fileUrl", "link", "download_url", "src", "path", "file_path", "file"]) {
-                    const url = toUrl(item?.[key]);
-                    if (url) return url;
-                }
-                for (const value of Object.values(item || {})) {
-                    const url = toUrl(value);
-                    if (url) return url;
-                }
-                return null;
-            };
-            const entries = list.map((item: any) => {
-                if (typeof item === "string") {
-                    const url = toUrl(item);
-                    return { name: url ? fileNameOf(item) : item, type: "", url };
-                }
-                const url = magentoUrl(item);
-                const name = String(item?.fileName || item?.filename || item?.file_name || item?.name || item?.label || (url ? fileNameOf(url) : ""));
-                return { name, type: String(item?.type || item?.file_type || ""), url };
-            });
-            const named = entries.filter(e => e.name);
-            setStoredFiles(named.map(e => ({ name: e.name, url: e.url || magentoFileUrl(e.name) })));
-            // When Magento says which upload a file belongs to, show only the payment ones;
-            // otherwise leave out the files uploaded as a customer PO.
-            const typed = named.some(e => e.type);
-            const poNames = new Set(Object.values(poFilesRef.current).flat());
+            // Every file of this cart with its type from Magento (kleverGetCheckoutFiles): "po" or "payment".
+            const files = await getCheckoutFiles();
+            const named = files.map(f => ({ name: f.fileName, type: f.type }));
+            setStoredFiles(named.map(e => ({ name: e.name, url: magentoFileUrl(e.name) })));
+            // Payment commitment = the files Magento marks as "payment".
             setPaymentFiles(named
-                .filter(e => typed ? e.type.toLowerCase() === "payment" : !poNames.has(e.name))
-                .map(e => ({ name: e.name, url: e.url || magentoFileUrl(e.name) })));
+                .filter(e => e.type === "payment")
+                .map(e => ({ name: e.name, url: magentoFileUrl(e.name) })));
             return named.map(e => e.name);
         } catch (err) {
             console.error("Failed to load payment commitment files:", err);
             return [];
         }
-    }, [getPoUpload]);
+    }, [getCheckoutFiles]);
 
     useEffect(() => { refreshPaymentFiles(); }, [refreshPaymentFiles]);
 

@@ -93,6 +93,7 @@ const CheckoutPageUI: React.FC = () => {
         savePoNumber,
         uploadPoFile,
         getPoUpload,
+        getCheckoutFiles,
         deletePoFile,
         setShippingMethod,
         setShippingExtras,
@@ -125,10 +126,10 @@ const CheckoutPageUI: React.FC = () => {
     const [isPaymentCommitmentOpen, setIsPaymentCommitmentOpen] = useState(false);
     const [isItemsListOpen, setIsItemsListOpen] = useState(true);
     const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
-    // Payment-commitment files are uploaded to Magento (kleverUploadPoFile, type "payment") — the
-    // same store the PO files use. paymentCommitmentNames holds the names Magento stored them
-    // under (Magento adds "-<number>" to each name); they are kept in localStorage only to tell
-    // payment files apart from PO files in Magento's shared list.
+    // PO and Payment-commitment files live in the same Magento cart store (kleverUploadPoFile, type
+    // "po" / "payment"). kleverGetCheckoutFiles returns each file WITH its type, so the two lists
+    // below are filled straight from Magento: uploadedPOs = type "po", paymentCommitmentNames = type
+    // "payment" (the names Magento stored them under, with its "-<number>").
     const [paymentCommitmentNames, setPaymentCommitmentNames] = useState<string[]>([]);
     const [isUploadingPayment, setIsUploadingPayment] = useState(false);
     const [tempSelectedWarehouse, setTempSelectedWarehouse] = useState<{ id: string; name: string } | null>(null);
@@ -298,24 +299,11 @@ const CheckoutPageUI: React.FC = () => {
         }
     }, [paymentMethods, paymentMethod]);
 
-    // All files Magento holds in the checkout file store (PO + payment share it), with
-    // Magento's type when it gives one.
-    const fetchStoredFiles = useCallback(async (): Promise<Array<{ name: string; type: string }>> => {
-        const raw: any = await getPoUpload();
-        let data: any = raw;
-        if (typeof raw === "string") { try { data = JSON.parse(raw); } catch { data = [raw]; } }
-        const list: any[] = Array.isArray(data) ? data
-            : Array.isArray(data?.files) ? data.files
-            : Array.isArray(data?.data) ? data.data : [];
-        return list
-            .map((item: any) => typeof item === "string"
-                ? { name: item, type: "" }
-                : {
-                    name: String(item?.fileName || item?.filename || item?.file_name || item?.name || item?.file || ""),
-                    type: String(item?.type || item?.file_type || "").toLowerCase(),
-                })
-            .filter((f) => f.name);
-    }, [getPoUpload]);
+    // All files Magento holds for this cart, each with its type ("po" | "payment").
+    const fetchStoredFiles = useCallback(async (): Promise<Array<{ name: string; type: "po" | "payment" }>> => {
+        const files = await getCheckoutFiles();
+        return files.map((f) => ({ name: f.fileName, type: f.type }));
+    }, [getCheckoutFiles]);
     const fetchStoredFileNames = useCallback(async () => (await fetchStoredFiles()).map((f) => f.name), [fetchStoredFiles]);
 
     // Magento stores an upload as "<name>-<number>.<ext>".
@@ -357,55 +345,6 @@ const CheckoutPageUI: React.FC = () => {
         return created;
     };
 
-    const savePoNames = (names: string[]) => {
-        if (names.length > 0) localStorage.setItem("po_file_names", JSON.stringify(names));
-        else localStorage.removeItem("po_file_names");
-    };
-    const readNames = (key: string): string[] => {
-        try {
-            const arr = JSON.parse(localStorage.getItem(key) || "[]");
-            return Array.isArray(arr) ? arr.filter((n) => typeof n === "string") : [];
-        } catch { return []; }
-    };
-
-    const savePaymentNames = (names: string[]) => {
-        if (names.length > 0) localStorage.setItem("payment_commitment_file_names", JSON.stringify(names));
-        else localStorage.removeItem("payment_commitment_file_names");
-    };
-
-    // Show the payment files Magento holds for this cart: the ones Magento marks as payment
-    // files (also files uploaded on the Magento site), plus ones this browser uploaded as payment
-    // files when Magento's list carries no type. Names Magento no longer has are dropped.
-    useEffect(() => {
-        if (typeof window === "undefined") return;
-        let saved: string[] = [];
-        try {
-            const arr = JSON.parse(localStorage.getItem("payment_commitment_file_names") || "[]");
-            if (Array.isArray(arr)) saved = arr.filter((n) => typeof n === "string");
-        } catch { /* ignore malformed value */ }
-        fetchStoredFiles()
-            .then((stored) => {
-                // What Magento sends for the stored files (to check how it marks payment files).
-                console.info("[checkout] Magento uploaded files:", stored);
-                const poNames = readNames("po_file_names");
-                const typedPayment = stored.filter((f) => f.type === "payment" && !poNames.includes(f.name)).map((f) => f.name);
-                // Saved names → the name Magento stored (also older saves made under the original
-                // file name, e.g. "Screenshot 5.png" stored as "Screenshot_5-1795771148.png").
-                const fromBrowser = saved
-                    .map((n) => stored.find((f) => f.name === n)?.name
-                        ?? stored.find((f) => comparableName(f.name) === comparableName(n) && !poNames.includes(f.name))?.name)
-                    .filter((n): n is string => !!n && !poNames.includes(n));
-                const names = [...typedPayment, ...fromBrowser.filter((n) => !typedPayment.includes(n))];
-                setPaymentCommitmentNames(names);
-                // Magento's list has no type, so this record is the ONLY thing that tells a payment file
-                // from a PO file. Never shrink it because Magento's list lacks a name right now (an empty
-                // / partial answer just after signing in would otherwise move every payment file under
-                // "Customer PO Number" for good). Names leave it only when the customer removes the file.
-                savePaymentNames([...saved.filter((n) => !names.includes(n)), ...names].slice(-200));
-            })
-            .catch(() => setPaymentCommitmentNames(saved));
-    }, [fetchStoredFiles]);
-
     // Upload each file to Magento as a payment-commitment file; Magento's stored name is shown.
     const addPaymentCommitmentFiles = async (files: File[]) => {
         const valid = files.filter(validateFile);
@@ -422,12 +361,7 @@ const CheckoutPageUI: React.FC = () => {
         } catch (error: any) {
             toast.error((typeof error === "string" ? error : error?.message) || t("checkout.failedUploadFiles"));
         } finally {
-            if (added.length) {
-                const next = [...paymentCommitmentNames, ...added.filter((n) => !paymentCommitmentNames.includes(n))];
-                savePaymentNames(next);          // saved first: the PO list uses it to leave payment files out
-                setPaymentCommitmentNames(next);
-                refreshPoFiles();
-            }
+            if (added.length) await refreshCheckoutFiles(); // both lists come from Magento, with their types
             setIsUploadingPayment(false);
             if (paymentCommitmentRef.current) paymentCommitmentRef.current.value = "";
         }
@@ -444,12 +378,7 @@ const CheckoutPageUI: React.FC = () => {
         setIsUploadingPayment(true);
         try {
             await deletePoFile(name);
-            setPaymentCommitmentNames((prev) => {
-                const next = prev.filter((n) => n !== name);
-                // the saved record keeps its other names (see the note where it is loaded)
-                savePaymentNames(readNames("payment_commitment_file_names").filter((n) => n !== name));
-                return next;
-            });
+            setPaymentCommitmentNames((prev) => prev.filter((n) => n !== name));
             toast.success(t("checkout.fileRemoved"));
         } catch (error: any) {
             toast.error((typeof error === "string" ? error : error?.message) || t("checkout.failedRemoveFile"));
@@ -497,58 +426,25 @@ const CheckoutPageUI: React.FC = () => {
         }
     }, [status, getOrderComment]);
 
-    // Re-sync the PO file list from the server (authoritative filenames). Reused on mount AND
-    // after every upload/remove so the displayed names always match what the backend stored —
-    // otherwise remove-by-name can target a name the server never had and silently no-op.
-    const refreshPoFiles = useCallback(async () => {
+    // Re-sync BOTH file lists from Magento (kleverGetCheckoutFiles: every file with its type). Used on
+    // mount AND after every upload/remove so the names always match what the backend stored — otherwise
+    // remove-by-name can target a name the server never had and silently no-op.
+    const refreshCheckoutFiles = useCallback(async () => {
         try {
-            const data = await getPoUpload();
-
-            // Handle common response formats
-            let filesArray: any[] = [];
-            if (Array.isArray(data)) {
-                filesArray = data;
-            } else if (data && Array.isArray(data.files)) {
-                filesArray = data.files;
-            } else if (data && Array.isArray(data.data)) {
-                filesArray = data.data;
-            } else if (data && (data.fileName || data.filename || data.file)) {
-                filesArray = [data];
-            }
-
-            // Keep the PO list strictly PO-only. The backend kleverGetPoFiles returns ALL of the
-            // customer's uploaded files (PO + Payment share one store). Payment-commitment files
-            // are tracked separately under their own localStorage key — exclude any of those names
-            // here so a Payment file can never bleed into the PO Number section. Also drop any
-            // item explicitly typed "payment" if the backend provides a type.
-            const paymentNames = new Set(readNames("payment_commitment_file_names"));
-            const poNames = new Set(readNames("po_file_names"));
-
-            const normalized = filesArray
-                .map((item: any) => {
-                    if (typeof item === 'string') return { fileName: item, type: "" };
-                    return {
-                        fileName: item.fileName || item.filename || item.file_name || item.name || item.file || "",
-                        type: String(item.type || item.file_type || ""),
-                    };
-                })
-                // A file uploaded here as PO is always PO; a payment file never is.
-                .filter((f) => f.fileName)
-                .filter((f) => poNames.has(f.fileName) || (f.type.toLowerCase() !== "payment" && !paymentNames.has(f.fileName)))
-                .map(({ fileName }) => ({ fileName }));
-
-            setUploadedPOs(normalized);
+            const files = await getCheckoutFiles();
+            setUploadedPOs(files.filter((f) => f.type === "po").map((f) => ({ fileName: f.fileName })));
+            setPaymentCommitmentNames(files.filter((f) => f.type === "payment").map((f) => f.fileName));
         } catch (err) {
-            console.error("Failed to fetch PO upload:", err);
+            console.error("Failed to fetch checkout files:", err);
         }
-    }, [getPoUpload]);
+    }, [getCheckoutFiles]);
 
-    // Fetch existing PO Upload
+    // Fetch existing PO + Payment Commitment files
     useEffect(() => {
         if (status === "authenticated") {
-            refreshPoFiles();
+            refreshCheckoutFiles();
         }
-    }, [status, refreshPoFiles]);
+    }, [status, refreshCheckoutFiles]);
 
     // Memoized filtered addresses
     const filteredAddresses = useMemo(() => {
@@ -811,11 +707,10 @@ const CheckoutPageUI: React.FC = () => {
                     continue;
                 }
 
-                // Upload as a PO file; keep the exact name Magento stored it under, recorded as PO
-                // so it is never shown under Payment (and Remove targets Magento's own name).
-                const storedNames = await uploadToMagento(file, "po");
-                savePoNames([...readNames("po_file_names").filter((n) => !storedNames.includes(n)), ...storedNames]);
-                setUploadedPOs(prev => [...prev, ...storedNames.filter((n) => !prev.some(p => p.fileName === n)).map((fileName) => ({ fileName }))]);
+                // Upload as a PO file (type "po"), then re-read both lists from Magento so the file
+                // shows under Customer PO Number with the exact name Magento stored it under.
+                await uploadToMagento(file, "po");
+                await refreshCheckoutFiles();
                 toast.success(t("checkout.uploadedSuccess").replace("{0}", file.name));
             }
         } catch (error: any) {
@@ -852,7 +747,6 @@ const CheckoutPageUI: React.FC = () => {
         setIsUploading(true);
         try {
             await deletePoFile(fileName);
-            savePoNames(readNames("po_file_names").filter((n) => n !== fileName));
             toast.success(t("checkout.fileRemovedSuccess"));
         } catch (error: any) {
             toast.error((typeof error === "string" ? error : error?.message) || t("checkout.failedRemoveFile"));
