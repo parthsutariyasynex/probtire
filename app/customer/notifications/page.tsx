@@ -318,7 +318,7 @@ export default function NotificationsPage() {
                                     onChange={(val) => { setPageSize(Number(val)); setCurrentPage(1); }}
                                     options={[{ label: "15", value: "15" }, { label: "30", value: "30" }, { label: "50", value: "50" }]}
                                     minWidth={60}
-                                    buttonClassName="bg-white border border-gray-300 rounded px-2.5 py-1 text-body font-bold text-black hover:border-gray-400 focus:outline-none flex items-center justify-between gap-1 shadow-sm"
+                                    compact
                                 />
                                 <span>{t('common.perPage')}</span>
                             </div>

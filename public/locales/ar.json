@@ -9723,6 +9723,7 @@
   "dashboard.placeholderBusinessModel": "مثال: B2B",
   "dashboard.placeholderProducts": "مثال: الإطارات والجنوط",
   "statement.statementType": "نوع الكشف",
+  "statement.selectType": "اختر النوع",
   "statement.wrongAccount": "أعاد النظام كشف حساب لحساب آخر، لذلك لم يتم تنزيله. يرجى التواصل مع الدعم.",
   "subaccounts.manageTitle": "إدارة الحسابات الفرعية للشركة",
   "subaccounts.salesPersonTitle": "عملاء مندوب المبيعات",

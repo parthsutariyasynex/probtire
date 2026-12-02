@@ -62,7 +62,7 @@ export default function BackToWebsite() {
             type="button"
             onClick={goBack}
             disabled={busy}
-            className="mb-5 inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            className="inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
         >
             <ChevronLeft size={14} strokeWidth={2.5} className="rtl:rotate-180" />
             {t("btaccount.backTo")} {origin.label}

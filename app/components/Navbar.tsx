@@ -200,7 +200,7 @@ import {
 import CartDrawer from "./CartDrawer";
 import NotificationDrawer from "./NotificationDrawer";
 import SearchPopup from "./SearchPopup";
-import SwitchAccountDrawer from "@/components/SwitchAccountDrawer";
+import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 
 import { useCart } from "@/modules/cart/hooks/useCart";
 import { useNotifications } from "@/modules/notifications/hooks/useNotifications";
@@ -345,7 +345,9 @@ export default function Navbar() {
   );
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isSwitchAccountOpen, setIsSwitchAccountOpen] = useState(false);
+  // "Switch accounts" opens the BTire Account page (/btaccount), where the website is chosen
+  // (full navigation: /btaccount has no store code in its address).
+  const goSwitchAccounts = () => { window.location.href = btAccountUrl(locale); };
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -632,7 +634,7 @@ export default function Navbar() {
                       </Link>
                     )}
                     <button
-                      onClick={() => { setIsProfileOpen(false); setIsSwitchAccountOpen(true); }}
+                      onClick={() => { setIsProfileOpen(false); goSwitchAccounts(); }}
                       className="w-full ltr:text-left rtl:text-right px-4 py-2.5 text-body-sm font-bold text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer border-t border-gray-100"
                     >
                       {t("nav.switchAccounts")}
@@ -868,7 +870,7 @@ export default function Navbar() {
                     <UserCircle size={16} /> {t("nav.myAccount")}
                   </Link>
                   <button
-                    onClick={() => { setIsMenuOpen(false); setIsSwitchAccountOpen(true); }}
+                    onClick={() => { setIsMenuOpen(false); goSwitchAccounts(); }}
                     className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
                   >
                     <Repeat size={16} /> {t("nav.switchAccounts")}
@@ -896,7 +898,6 @@ export default function Navbar() {
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
       <NotificationDrawer isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} />
       <SearchPopup isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-      <SwitchAccountDrawer isOpen={isSwitchAccountOpen} onClose={() => setIsSwitchAccountOpen(false)} />
 
     </div>
     {isScrolled && <div className="h-[56px] sm:h-[64px] lg:h-[120px] pointer-events-none w-full" />}

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { btCall, type BtError, type BtFilterOptions } from "@/lib/site-login/btaccount-client";
@@ -120,22 +121,22 @@ export default function WebsiteSwitchGate({ kind, children }: { kind: WebsitePag
             {/* Website dropdown */}
             <div className="mb-5 flex flex-wrap items-center gap-3">
                 <label htmlFor="website-switch" className="text-body font-bold text-gray-800">{t("btaccount.website")}</label>
-                <select
+                <PortalDropdown
                     id="website-switch"
-                    value={selectedId ?? ""}
+                    value={selectedId != null ? String(selectedId) : ""}
                     disabled={busy}
-                    onChange={(e) => setSelected(Number(e.target.value))}
-                    className="h-10 min-w-[200px] px-3 rounded-sm border border-gray-300 bg-white text-body font-semibold text-gray-800 focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 cursor-pointer disabled:cursor-wait"
-                >
-                    {accounts.map((a) => <option key={a.account_id} value={a.account_id}>{a.label || a.website_code}</option>)}
-                </select>
+                    onChange={(v) => setSelected(Number(v))}
+                    options={accounts.map((a) => ({ value: String(a.account_id), label: String(a.label || a.website_code || "") }))}
+                    className="min-w-[200px]"
+                    minWidth={200}
+                    compact
+                />
                 {busy && <span className="text-body-sm text-gray-500">{t("btaccount.openingOrder")}</span>}
             </div>
 
             {other ? (
                 <div key={`${kind}-${other.account_id}`}>
-                    <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide">{t(TITLE_KEY[kind])}</h1>
-                    <span className="mt-2 mb-6 block h-1 w-12 rounded-full bg-brand-yellow" aria-hidden="true" />
+                    <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide mb-5">{t(TITLE_KEY[kind])}</h1>
                     {kind === "orders" && <OrdersView {...viewProps} />}
                     {kind === "attachments" && <AttachmentsView {...viewProps} />}
                     {kind === "notifications" && <NotificationsView {...viewProps} />}

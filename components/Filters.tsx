@@ -208,6 +208,7 @@
 "use client";
 
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import type { MagentoOrderFilters } from "@/src/lib/magentoOrderView";
 
@@ -394,48 +395,18 @@ const Filters: React.FC<FiltersProps> = ({
                         <label className="text-xs font-bold text-black uppercase tracking-wide">
                             {magento ? magento.company?.label : "Filter By Company"}
                         </label>
-                        <div className="relative" ref={companyRef}>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setIsCompanyOpen(!isCompanyOpen);
-                                    setIsStatusOpen(false);
-                                    setIsOrderOpen(false);
-                                }}
-                                className="h-[38px] w-full px-3 bg-white border border-gray-300 text-black text-xs font-bold flex items-center justify-between cursor-pointer focus:outline-none focus:border-brand-yellow rounded-md transition-colors"
-                            >
-                                <span>{selectedCompanyLabel}</span>
-                                <svg className={`w-3 h-3 text-gray-500 transition-transform duration-200 ${isCompanyOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-
-                            {isCompanyOpen && (
-                                <ul className="absolute top-[calc(100%+4px)] left-0 w-full bg-white z-[100] shadow-xl rounded-md border border-gray-200 py-1 max-h-[300px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
-                                    {companyOptions.map((opt: any, idx: number) => {
-                                        const optionLabel = typeof opt === 'string' ? opt : (opt.label || opt.name || String(idx));
-                                        const optionValue = typeof opt === 'string' ? opt : (opt.value || opt.id || optionLabel);
-                                        return (
-                                            <li key={`${optionValue}-${idx}`}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        onCompanyChange?.(optionValue);
-                                                        setIsCompanyOpen(false);
-                                                    }}
-                                                    className={`w-full text-left px-4 py-2 text-xs transition-colors truncate ${company === optionValue
-                                                        ? "bg-brand-yellow text-black font-bold"
-                                                        : "text-gray-700 hover:bg-brand-yellow-light hover:text-black"
-                                                    }`}
-                                                >
-                                                    {optionLabel}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
-                        </div>
+                        <PortalDropdown
+                            value={String(company ?? "")}
+                            onChange={(v) => { onCompanyChange?.(v); setIsStatusOpen(false); setIsOrderOpen(false); }}
+                            options={companyOptions.map((opt: any, idx: number) => {
+                                const optionLabel = typeof opt === 'string' ? opt : (opt.label || opt.name || String(idx));
+                                const optionValue = typeof opt === 'string' ? opt : (opt.value || opt.id || optionLabel);
+                                return { value: String(optionValue), label: String(optionLabel) };
+                            })}
+                            placeholder={String(selectedCompanyLabel)}
+                            compact
+                            className="[&>button]:!h-[38px]"
+                        />
                     </div>
                 )}
 
@@ -445,49 +416,18 @@ const Filters: React.FC<FiltersProps> = ({
                     <label className="text-xs font-bold text-black uppercase tracking-wide">
                         {magento ? magento.status?.label : `${t("common.filter")} ${t("common.status")}`}
                     </label>
-                    <div className="relative" ref={statusRef}>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setIsStatusOpen(!isStatusOpen);
-                                setIsOrderOpen(false);
-                                setIsCompanyOpen(false);
-                            }}
-                            className="h-[38px] w-full px-3 bg-white border border-gray-300 text-black text-xs font-bold flex items-center justify-between cursor-pointer focus:outline-none focus:border-brand-yellow rounded-md transition-colors"
-                        >
-                            <span>{optionText(selectedStatusLabel)}</span>
-                            <svg className={`w-3 h-3 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-
-                        {isStatusOpen && (
-                            <ul className="absolute top-[calc(100%+4px)] left-0 w-full bg-white z-[100] shadow-xl rounded-md border border-gray-200 py-1 max-h-[300px] overflow-y-auto animate-in fade-in zoom-in-95 duration-100">
-                                {statusOptions.map((opt: any, idx: number) => {
-                                    const optionLabel = typeof opt === 'string' ? opt : (opt.label || opt.name || opt.status || String(idx));
-                                    const optionValue = typeof opt === 'string' ? opt : (opt.value || opt.id || optionLabel);
-
-                                    return (
-                                        <li key={`${optionLabel}-${idx}`}>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    onStatusChange(optionValue);
-                                                    setIsStatusOpen(false);
-                                                }}
-                                                className={`w-full text-left px-4 py-2 text-xs transition-colors truncate ${status === optionValue
-                                                        ? "bg-brand-yellow text-black font-bold"
-                                                        : "text-gray-700 hover:bg-brand-yellow-light hover:text-black"
-                                                    }`}
-                                            >
-                                                {optionText(optionLabel)}
-                                            </button>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
+                    <PortalDropdown
+                        value={String(status ?? "")}
+                        onChange={(v) => { onStatusChange(v); setIsOrderOpen(false); setIsCompanyOpen(false); }}
+                        options={statusOptions.map((opt: any, idx: number) => {
+                            const optionLabel = typeof opt === 'string' ? opt : (opt.label || opt.name || opt.status || String(idx));
+                            const optionValue = typeof opt === 'string' ? opt : (opt.value || opt.id || optionLabel);
+                            return { value: String(optionValue), label: String(optionText(optionLabel)) };
+                        })}
+                        placeholder={String(optionText(selectedStatusLabel))}
+                        compact
+                        className="[&>button]:!h-[38px]"
+                    />
                 </div>
 
                 )}

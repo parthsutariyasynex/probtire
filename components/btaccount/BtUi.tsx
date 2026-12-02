@@ -3,25 +3,37 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 
 // Shared look of the /btaccount tables, filters and pager.
 
 export const th = "px-4 py-3 ltr:text-left rtl:text-right whitespace-nowrap text-label font-bold uppercase tracking-wider";
 export const td = "px-4 py-3 align-middle text-body text-gray-800";
 
+// "Structured" table look of the site's own My Orders table (components/OrdersTable): yellow header,
+// black bold uppercase labels, bordered cells, outlined status, text actions.
+export const refTh = "px-2 xl:px-4 py-2 border border-[#ddd] whitespace-nowrap text-center first:ltr:text-left first:rtl:text-right";
+/** Left-aligned variant (the attachments table). */
+export const refThLeft = "px-3 py-2 border border-[#ddd] whitespace-nowrap ltr:text-left rtl:text-right text-body-sm";
+export const refTdLeft = "px-3 py-2 border border-[#ddd] align-middle text-black text-body";
+export const refTd = "px-2 xl:px-4 py-1.5 border border-[#ddd] align-middle text-black text-body";
+
 /** White card with a soft shadow around a table / form. */
 export function Card({ children }: { children: React.ReactNode }) {
     return <div className="bg-white rounded-md border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">{children}</div>;
 }
 
-export function Table({ head, children, minWidth = 760 }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number }) {
+export function Table({ head, children, minWidth = 760, variant = "default", striped = false }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number; variant?: "default" | "ref"; /** Alternate row shading (ref variant). */ striped?: boolean }) {
+    const ref = variant === "ref";
     return (
         <div className="overflow-x-auto">
-            <table className="w-full border-collapse" style={{ minWidth }}>
-                <thead className="bg-gray-900 text-white">
-                    <tr>{head}</tr>
+            <table className={`w-full border-collapse ${ref ? "border border-[#ddd] text-left" : ""}`} style={{ minWidth }}>
+                <thead className={ref ? "" : "bg-gray-900 text-white"}>
+                    <tr className={ref ? "bg-brand-yellow text-black text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 [&>tr:nth-child(even)]:bg-gray-50/70 [&>tr]:transition-colors [&>tr:hover]:bg-brand-yellow-light/50">
+                <tbody className={ref
+                    ? `[&>tr]:border-b [&>tr]:border-gray-200 [&>tr]:transition-colors [&>tr:hover]:bg-gray-50/50 ${striped ? "[&>tr:nth-child(even)]:bg-gray-50" : ""}`
+                    : "divide-y divide-gray-100 [&>tr:nth-child(even)]:bg-gray-50/70 [&>tr]:transition-colors [&>tr:hover]:bg-brand-yellow-light/50"}>
                     {children}
                 </tbody>
             </table>
@@ -79,6 +91,12 @@ export function StatusBadge({ value }: { value?: string | null }) {
     return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-label font-bold ring-1 ring-inset ${tone}`}>{value}</span>;
 }
 
+/** Outlined status label of the site's own orders table (same text as the API sends). */
+export function OutlineStatus({ value }: { value?: string | null }) {
+    if (!value || value === "N/A") return <span className="text-gray-400">{value || "—"}</span>;
+    return <span className="inline-flex px-2 py-1 border border-borderStrong rounded-sm bg-white text-caption font-medium uppercase tracking-wider whitespace-nowrap text-black">{value}</span>;
+}
+
 /** "Page 1 of 3 (53 records)" + previous / next. */
 export function Pager({ current, total, records, onChange }: { current: number; total: number; records: number; onChange: (page: number) => void }) {
     const { t } = useTranslation();
@@ -110,10 +128,13 @@ export function SelectField({ label, value, onChange, options, allLabel }: {
     return (
         <label className="flex flex-col gap-1.5 min-w-0">
             <span className="text-label font-bold uppercase tracking-wider text-gray-600">{label}</span>
-            <select value={value} onChange={(e) => onChange(e.target.value)} className={`${control} cursor-pointer`}>
-                <option value="">{allLabel}</option>
-                {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+            <PortalDropdown
+                value={value}
+                onChange={onChange}
+                options={[{ value: "", label: allLabel }, ...options]}
+                placeholder={allLabel}
+                compact
+            />
         </label>
     );
 }
@@ -134,20 +155,24 @@ export function TextField({ label, value, onChange, onEnter }: { label: string; 
 }
 
 /** Filter bar: fields on the left, Search / Reset on the right. */
-export function FilterBar({ children, onSearch, onReset }: { children: React.ReactNode; onSearch: () => void; onReset: () => void }) {
+export function FilterBar({ children, onSearch, onReset, oneRow = false }: { children: React.ReactNode; onSearch: () => void; onReset: () => void; /** Fields + Search + Reset on one line (wide screens). */ oneRow?: boolean }) {
     const { t } = useTranslation();
     return (
         <div className="mb-4 rounded-md border border-gray-200 bg-white p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className={oneRow ? "xl:flex xl:items-end xl:gap-3" : undefined}>
+            <div className={oneRow
+                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]"
+                : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
+            <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}
-                    className="rounded-sm bg-brand-yellow px-6 py-2 text-body-sm font-bold uppercase tracking-widest text-black hover:bg-brand-yellow-dark transition-colors cursor-pointer active:scale-95">
+                    className={`rounded-sm bg-brand-yellow px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-black hover:bg-brand-yellow-dark transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.search")}
                 </button>
                 <button type="button" onClick={onReset}
-                    className="rounded-sm border border-gray-300 bg-white px-6 py-2 text-body-sm font-bold uppercase tracking-widest text-gray-700 hover:border-gray-900 transition-colors cursor-pointer active:scale-95">
+                    className={`rounded-sm border border-gray-300 bg-white px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-gray-700 hover:border-gray-900 transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.reset")}
                 </button>
+            </div>
             </div>
         </div>
     );

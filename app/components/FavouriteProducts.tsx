@@ -469,10 +469,9 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
             {/* Mobile/Tablet Card List */}
             <div className="xl:hidden flex items-center justify-between mb-4 bg-gray-50 p-2.5 rounded-sm border border-gray-200">
                 <span className="text-body-sm font-semibold text-gray-700">{t("common.sortBy") || "Sort By"}</span>
-                <select
+                <PortalDropdown
                     value={sortField ? `${sortField}-${sortDirection}` : ""}
-                    onChange={(e) => {
-                        const val = e.target.value;
+                    onChange={(val) => {
                         if (!val) {
                             setSortField(null);
                         } else {
@@ -481,23 +480,26 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                             setSortDirection(dir as any);
                         }
                     }}
-                    className="bg-white border border-gray-200 rounded-sm px-2 py-1 text-body-sm font-semibold outline-none text-gray-900 focus:border-brand-yellow cursor-pointer"
-                >
-                    <option value="">{t("common.default") || "Default"}</option>
-                    <option value="brand-asc">{t("m.brand") || "Brand"} (A-Z)</option>
-                    <option value="brand-desc">{t("m.brand") || "Brand"} (Z-A)</option>
-                    <option value="tyre_size-asc">{t("m.size") || "Size"} (A-Z)</option>
-                    <option value="tyre_size-desc">{t("m.size") || "Size"} (Z-A)</option>
-                    <option value="pattern-asc">{t("m.pattern") || "Pattern"} (A-Z)</option>
-                    <option value="pattern-desc">{t("m.pattern") || "Pattern"} (Z-A)</option>
-                    <option value="year-asc">{t("m.year") || "Year"} (A-Z)</option>
-                    <option value="year-desc">{t("m.year") || "Year"} (Z-A)</option>
-                    <option value="origin-asc">{t("m.origin") || "Origin"} (A-Z)</option>
-                    <option value="origin-desc">{t("m.origin") || "Origin"} (Z-A)</option>
-                    <option value="stock-desc">{t("m.stock") || "Stock"} ({t("stock.available") || "Available"} First)</option>
-                    <option value="price-asc">{t("m.price") || "Price"} ({t("common.lowToHigh") || "Low to High"})</option>
-                    <option value="price-desc">{t("m.price") || "Price"} ({t("common.highToLow") || "High to Low"})</option>
-                </select>
+                    options={[
+                        { value: "", label: t("common.default") || "Default" },
+                        { value: "brand-asc", label: `${t("m.brand") || "Brand"} (A-Z)` },
+                        { value: "brand-desc", label: `${t("m.brand") || "Brand"} (Z-A)` },
+                        { value: "tyre_size-asc", label: `${t("m.size") || "Size"} (A-Z)` },
+                        { value: "tyre_size-desc", label: `${t("m.size") || "Size"} (Z-A)` },
+                        { value: "pattern-asc", label: `${t("m.pattern") || "Pattern"} (A-Z)` },
+                        { value: "pattern-desc", label: `${t("m.pattern") || "Pattern"} (Z-A)` },
+                        { value: "year-asc", label: `${t("m.year") || "Year"} (A-Z)` },
+                        { value: "year-desc", label: `${t("m.year") || "Year"} (Z-A)` },
+                        { value: "origin-asc", label: `${t("m.origin") || "Origin"} (A-Z)` },
+                        { value: "origin-desc", label: `${t("m.origin") || "Origin"} (Z-A)` },
+                        { value: "stock-desc", label: `${t("m.stock") || "Stock"} (${t("stock.available") || "Available"} First)` },
+                        { value: "price-asc", label: `${t("m.price") || "Price"} (${t("common.lowToHigh") || "Low to High"})` },
+                        { value: "price-desc", label: `${t("m.price") || "Price"} (${t("common.highToLow") || "High to Low"})` },
+                    ]}
+                    className="w-[230px]"
+                    minWidth={180}
+                    compact
+                />
             </div>
 
             <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">

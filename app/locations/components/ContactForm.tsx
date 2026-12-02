@@ -1,11 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { fetchCustomerInfo } from "@/store/actions/customerActions";
+import type { RootState } from "@/store/store";
 import { Send, User, Phone, Mail, MessageSquare, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const ContactForm: React.FC = () => {
     const { t } = useTranslation();
+    const dispatch = useAppDispatch();
+    const { status } = useSession();
+    const customer = useAppSelector((state: RootState) => state.customer.data) as any;
     const [formData, setFormData] = useState({
         name: "",
         phone: "",
@@ -15,6 +22,18 @@ const ContactForm: React.FC = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+    // Signed-in customer: Name / Email start filled from My Account (Contact Name, Email).
+    useEffect(() => {
+        if (status === "authenticated" && !customer) dispatch(fetchCustomerInfo());
+    }, [status, customer, dispatch]);
+
+    const profileName = customer ? `${customer.firstname ?? ""} ${customer.lastname ?? ""}`.trim() : "";
+    const profileEmail: string = customer?.email ?? "";
+    useEffect(() => {
+        // Only fills empty fields, so anything the visitor already typed is kept.
+        setFormData((prev) => ({ ...prev, name: prev.name || profileName, email: prev.email || profileEmail }));
+    }, [profileName, profileEmail]);
 
     const validate = () => {
         const newErrors: Record<string, string> = {};
@@ -45,7 +64,7 @@ const ContactForm: React.FC = () => {
         setTimeout(() => {
             setIsLoading(false);
             setIsSubmitted(true);
-            setFormData({ name: "", phone: "", email: "", comment: "" });
+            setFormData({ name: profileName, phone: "", email: profileEmail, comment: "" });
             setTimeout(() => setIsSubmitted(false), 8000);
         }, 1500);
     };

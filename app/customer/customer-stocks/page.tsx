@@ -6,6 +6,7 @@
 // (?year=&month=&customer=) so a reload shows the same grid.
 // Data: kleverCustomerStockFilters / kleverCustomerStock, save: kleverSaveCustomerStock.
 
+import PortalDropdown from "@/components/PortalDropdown";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -232,22 +233,38 @@ export default function CustomerStocksPage() {
                         <form onSubmit={handleSearch} noValidate className="flex flex-wrap gap-3 items-end mb-6">
                             <div className="flex flex-col min-w-[140px]">
                                 <label className={labelClass} htmlFor="kcs-year">{tr("Year", "السنة")}<Req /></label>
-                                <select id="kcs-year" value={year} onChange={(e) => { setYear(e.target.value); setFilterErrors((p) => ({ ...p, year: false })); }} className={controlClass + errBorder(filterErrors.year)}>
-                                    {(filters.years || []).map((y) => <option key={y} value={y}>{y}</option>)}
-                                </select>
+                                <PortalDropdown
+                                    id="kcs-year"
+                                    value={String(year)}
+                                    onChange={(v) => { setYear(v); setFilterErrors((p) => ({ ...p, year: false })); }}
+                                    options={(filters.years || []).map((y) => ({ value: String(y), label: String(y) }))}
+                                    invalid={!!filterErrors.year}
+                                    compact
+                                />
                             </div>
                             <div className="flex flex-col min-w-[140px]">
                                 <label className={labelClass} htmlFor="kcs-month">{tr("Month", "الشهر")}<Req /></label>
-                                <select id="kcs-month" value={month} onChange={(e) => { setMonth(e.target.value); setFilterErrors((p) => ({ ...p, month: false })); }} className={controlClass + errBorder(filterErrors.month)}>
-                                    {(filters.months || []).map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                </select>
+                                <PortalDropdown
+                                    id="kcs-month"
+                                    value={String(month)}
+                                    onChange={(v) => { setMonth(v); setFilterErrors((p) => ({ ...p, month: false })); }}
+                                    options={(filters.months || []).map((m) => ({ value: String(m.value), label: String(m.label) }))}
+                                    invalid={!!filterErrors.month}
+                                    compact
+                                />
                             </div>
                             <div className="flex flex-col flex-1 min-w-[240px]">
                                 <label className={labelClass} htmlFor="kcs-customer">{tr("Customer", "زبون")}<Req /></label>
-                                <select id="kcs-customer" value={customer} onChange={(e) => { setCustomer(e.target.value); setFilterErrors((p) => ({ ...p, customer: false })); }} className={controlClass + errBorder(filterErrors.customer)}>
-                                    <option value="">{placeholder}</option>
-                                    {(filters.customers || []).map((c) => <option key={c.customer_id} value={c.customer_id}>{c.label}</option>)}
-                                </select>
+                                <PortalDropdown
+                                    id="kcs-customer"
+                                    value={String(customer)}
+                                    onChange={(v) => { setCustomer(v); setFilterErrors((p) => ({ ...p, customer: false })); }}
+                                    options={[{ value: "", label: placeholder }, ...(filters.customers || []).map((c) => ({ value: String(c.customer_id), label: String(c.label) }))]}
+                                    placeholder={placeholder}
+                                    invalid={!!filterErrors.customer}
+                                    compact
+                                    searchable
+                                />
                             </div>
                             <div className="flex flex-col">
                                 <button type="submit" disabled={searching} className={btnClass}>

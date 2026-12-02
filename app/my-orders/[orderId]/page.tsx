@@ -602,6 +602,21 @@ export default function OrderDetailsPage() {
 
                 {/* Right Content */}
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 text-xs">
+                    {/* Back buttons: above the "Items Ordered" card, on the right (empty = nothing shown) */}
+                    <div className="flex flex-wrap justify-end gap-3 mb-4 empty:hidden">
+                        {/* Opened from another website's table (Website dropdown): "Back to <website>" */}
+                        <BackToWebsite />
+                        {/* Back to the /btaccount menu item this order was opened from */}
+                        {btBack && (
+                            <Link
+                                href={`/btaccount?p=${btBack}${locale === "ar" ? "&lang=ar" : ""}`}
+                                className="inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors"
+                            >
+                                <ChevronLeft size={14} strokeWidth={2.5} className="rtl:rotate-180" />
+                                {t("btaccount.backToAccount")}
+                            </Link>
+                        )}
+                    </div>
                     {/* Items Ordered Table */}
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex gap-6">
@@ -790,18 +805,6 @@ export default function OrderDetailsPage() {
                         </>)}
                     </div>
 
-                    {/* Opened from another website's table (Website dropdown): "Back to <website>" */}
-                    <BackToWebsite />
-                    {/* Back to the /btaccount menu item this order was opened from */}
-                    {btBack && (
-                        <Link
-                            href={`/btaccount?p=${btBack}${locale === "ar" ? "&lang=ar" : ""}`}
-                            className="mb-5 inline-flex items-center gap-2 rounded-sm border border-gray-900 bg-white px-4 py-2 text-label font-bold uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors"
-                        >
-                            <ChevronLeft size={14} strokeWidth={2.5} className="rtl:rotate-180" />
-                            {t("btaccount.backToAccount")}
-                        </Link>
-                    )}
                     {/* Header Section */}
                     <div className="flex flex-col mb-10">
                         <div className="flex flex-col mb-6">

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { Download, ExternalLink, Trash2, CheckCheck } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import PortalDropdown from "@/components/PortalDropdown";
 import {
     BtError,
     btCall,
@@ -16,7 +17,7 @@ import {
     type BtTable,
 } from "@/lib/site-login/btaccount-client";
 import {
-    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, StatusBadge, Table, TextField, WebsiteBadge, td, th,
+    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTdLeft, refTh, refThLeft, td, th,
 } from "./BtUi";
 
 // The four /btaccount tables + the statement form. Each reads the data of ALL the customer's
@@ -106,7 +107,7 @@ export function OrdersView(props: BtViewProps) {
     const cols = showCompany ? 10 : 8;
     return (
         <>
-            <FilterBar onSearch={f.search} onReset={f.reset}>
+            <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                 {!props.fixedWebsite && (
                     <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
@@ -121,32 +122,32 @@ export function OrdersView(props: BtViewProps) {
                 <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
             </FilterBar>
             <Card>
-                <Table minWidth={showCompany ? 1100 : 900} head={<>
-                    <th className={th}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("orders.orderId")}</th>
-                    <th className={th}>{t("orders.sapOrder")}</th>
-                    <th className={th}>{t("orders.date")}</th>
-                    <th className={th}>{t("orders.orderedBy")}</th>
-                    {showCompany && <th className={th}>{t("orders.company")}</th>}
-                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
-                    <th className={`${th} ltr:text-right rtl:text-left`}>{t("orders.orderTotal")}</th>
-                    <th className={th}>{t("orders.status")}</th>
-                    <th className={th}>{t("orders.action")}</th>
+                <Table variant="ref" minWidth={showCompany ? 1100 : 900} head={<>
+                    <th className={refTh}>{t("btaccount.website")}</th>
+                    <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.orderId")}</th>
+                    <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.sapOrder")}</th>
+                    <th className={refTh}>{t("orders.date")}</th>
+                    <th className={refTh}>{t("orders.orderedBy")}</th>
+                    {showCompany && <th className={refTh}>{t("orders.company")}</th>}
+                    {showCompany && <th className={refTh}>{t("orders.companyCode")}</th>}
+                    <th className={refTh}>{t("orders.orderTotal")}</th>
+                    <th className={refTh}>{t("orders.status")}</th>
+                    <th className={refTh}>{t("orders.action")}</th>
                 </>}>
                     {loading ? <SkeletonRows cols={cols} /> : (data?.items ?? []).map((o) => (
                         <tr key={`${o.account_id}-${o.order_id}`}>
-                            <td className={td}><WebsiteBadge name={o.website} /></td>
-                            <td className={`${td} font-bold text-black whitespace-nowrap`}>{o.order_number}</td>
-                            <td className={`${td} text-gray-600 whitespace-nowrap`}>{o.sap_order_number || "—"}</td>
-                            <td className={`${td} whitespace-nowrap`}>{o.date}</td>
-                            <td className={td}>{o.ordered_by || "—"}</td>
-                            {showCompany && <td className={td}>{o.company || "—"}</td>}
-                            {showCompany && <td className={`${td} whitespace-nowrap`}>{o.company_code || "—"}</td>}
-                            <td className={`${td} font-bold text-black whitespace-nowrap tabular-nums ltr:text-right rtl:text-left`}>{o.order_total}</td>
-                            <td className={td}><StatusBadge value={o.status} /></td>
-                            <td className={td}>
-                                <button type="button" className={viewOrderBtn} onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
-                                    <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
+                            <td className={refTd}><WebsiteBadge name={o.website} /></td>
+                            <td className={`${refTd} text-body-lg font-medium whitespace-nowrap`}>{o.order_number}</td>
+                            <td className={`${refTd} whitespace-nowrap`}>{o.sap_order_number || ""}</td>
+                            <td className={`${refTd} whitespace-nowrap text-center`}>{o.date}</td>
+                            <td className={`${refTd} text-center`}>{o.ordered_by || ""}</td>
+                            {showCompany && <td className={`${refTd} text-center`}>{o.company || ""}</td>}
+                            {showCompany && <td className={`${refTd} whitespace-nowrap text-center`}>{o.company_code || ""}</td>}
+                            <td className={`${refTd} text-body-lg font-semibold whitespace-nowrap tabular-nums text-center`}>{o.order_total}</td>
+                            <td className={`${refTd} text-center`}><OutlineStatus value={o.status} /></td>
+                            <td className={`${refTd} text-center`}>
+                                <button type="button" className="text-body-sm font-medium tracking-wide whitespace-nowrap text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer" onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
+                                    {t("orders.viewOrder")}
                                 </button>
                             </td>
                         </tr>
@@ -168,7 +169,7 @@ export function AttachmentsView(props: BtViewProps) {
     const all = t("btaccount.all");
     return (
         <>
-            <FilterBar onSearch={f.search} onReset={f.reset}>
+            <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                 {!props.fixedWebsite && (
                     <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
@@ -185,51 +186,51 @@ export function AttachmentsView(props: BtViewProps) {
                     options={props.options?.invoice_due ?? []} />
             </FilterBar>
             <Card>
-                <Table minWidth={showCompany ? 1150 : 950} head={<>
-                    <th className={th}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("orderAttachments.orderHash")}</th>
-                    {showCompany && <th className={th}>{t("orders.company")}</th>}
-                    {showCompany && <th className={th}>{t("orders.companyCode")}</th>}
-                    <th className={th}>{t("orderAttachments.fileName")}</th>
-                    <th className={th}>{t("orderAttachments.documentType")}</th>
-                    <th className={th}>{t("orderAttachments.createdOn")}</th>
-                    <th className={th}>{t("orderAttachments.invoiceDue")}</th>
-                    <th className={th}>{t("orderAttachments.payment")}</th>
+                <Table variant="ref" striped minWidth={showCompany ? 1150 : 950} head={<>
+                    <th className={refThLeft}>{t("btaccount.website")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.orderHash")}</th>
+                    {showCompany && <th className={refThLeft}>{t("orders.company")}</th>}
+                    {showCompany && <th className={refThLeft}>{t("orders.companyCode")}</th>}
+                    <th className={refThLeft}>{t("orderAttachments.fileName")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.documentType")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.createdOn")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.invoiceDue")}</th>
+                    <th className={refThLeft}>{t("orderAttachments.payment")}</th>
                 </>}>
                     {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
                         <tr key={`${a.account_id}-${a.id}`}>
-                            <td className={td}><WebsiteBadge name={a.website} /></td>
-                            <td className={`${td} whitespace-nowrap`}>
+                            <td className={refTdLeft}><WebsiteBadge name={a.website} /></td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>
                                 {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
                                 {a.order_id > 0 ? (
                                     <button
                                         type="button"
                                         onClick={() => props.onViewOrder(a.account_id, a.order_id, a.order_path)}
                                         title={t("orders.viewOrder")}
-                                        className="font-bold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors cursor-pointer"
+                                        className="font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer"
                                     >
                                         {a.order_number}
                                     </button>
                                 ) : (
-                                    <span className="font-bold text-black">{a.order_number}</span>
+                                    <span className="font-medium text-black">{a.order_number}</span>
                                 )}
                             </td>
-                            {showCompany && <td className={td}>{a.company || "—"}</td>}
-                            {showCompany && <td className={`${td} whitespace-nowrap`}>{a.company_code || "—"}</td>}
-                            <td className={`${td} max-w-[260px]`}>
+                            {showCompany && <td className={refTdLeft}>{a.company || ""}</td>}
+                            {showCompany && <td className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
+                            <td className={`${refTdLeft} max-w-[260px]`}>
                                 {a.file_url ? (
                                     <a href={a.file_url} target="_blank" rel="noopener noreferrer" title={a.file_name}
-                                        className="block truncate font-semibold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark transition-colors">
+                                        className="inline-block break-all font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors">
                                         {a.file_name}
                                     </a>
                                 ) : (
-                                    <span className="block truncate" title={a.file_name}>{a.file_name}</span>
+                                    <span className="inline-block break-all">{a.file_name}</span>
                                 )}
                             </td>
-                            <td className={td}>{a.document_type || "—"}</td>
-                            <td className={`${td} whitespace-nowrap`}>{a.created_on}</td>
-                            <td className={`${td} whitespace-nowrap`}>{a.invoice_due || "—"}</td>
-                            <td className={td}><StatusBadge value={a.payment_status} /></td>
+                            <td className={refTdLeft}>{a.document_type || ""}</td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
+                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
+                            <td className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
                         </tr>
                     ))}
                 </Table>
@@ -264,52 +265,54 @@ export function NotificationsView(props: BtViewProps) {
         }
     };
 
-    const small = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 py-1.5 text-label font-bold uppercase tracking-wide transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait active:scale-95";
+    const act_ = "whitespace-nowrap text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait";
+    const sep = <span className="text-[#ccc]" aria-hidden="true">|</span>;
     return (
         <>
             {!props.fixedWebsite && (
-                <FilterBar onSearch={f.search} onReset={f.reset}>
+                <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                     <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 </FilterBar>
             )}
             <Card>
-                <Table minWidth={820} head={<>
-                    <th className={`${th} w-[130px]`}>{t("common.date")}</th>
-                    <th className={`${th} w-[170px]`}>{t("btaccount.website")}</th>
-                    <th className={th}>{t("notifications.title")}</th>
-                    <th className={th}></th>
+                <Table variant="ref" minWidth={820} head={<>
+                    <th className={`${refThLeft} w-[130px]`}>{t("common.date")}</th>
+                    <th className={`${refThLeft} w-[170px]`}>{t("btaccount.website")}</th>
+                    <th className={refThLeft}>{t("m.title")}</th>
+                    <th className={refThLeft}>{t("m.message")}</th>
+                    <th className={`${refThLeft} text-center`}>{t("common.action")}</th>
                 </>}>
-                    {loading ? <SkeletonRows cols={4} /> : (data?.items ?? []).map((n) => (
-                        <tr key={`${n.account_id}-${n.id}`}>
-                            <td className={`${td} whitespace-nowrap text-gray-600`}>{n.date}</td>
-                            <td className={td}><WebsiteBadge name={n.website} /></td>
-                            <td className={td}>
+                    {loading ? <SkeletonRows cols={5} /> : (data?.items ?? []).map((n) => (
+                        <tr key={`${n.account_id}-${n.id}`} className={n.is_read ? "bg-white" : "!bg-[#fcf8ec]"}>
+                            <td className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
+                            <td className={refTdLeft}><WebsiteBadge name={n.website} /></td>
+                            <td className={refTdLeft}>
                                 <div className="flex items-start gap-2.5">
-                                    <span className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${n.is_read ? "bg-transparent" : "bg-brand-yellow"}`} aria-hidden="true" />
-                                    <div className="min-w-0">
-                                        <p className={n.is_read ? "font-medium text-gray-700" : "font-bold text-black"}>
-                                            {n.title}
-                                            {!n.is_read && <span className="ms-2 rounded-sm bg-brand-yellow px-1.5 py-0.5 align-middle text-caption font-bold uppercase text-black">{t("btaccount.new")}</span>}
-                                        </p>
-                                        {n.message && n.message !== n.title && <p className="mt-0.5 text-body-sm text-gray-500">{n.message}</p>}
-                                    </div>
+                                    <p className={n.is_read ? "font-normal text-[#666]" : "font-semibold text-black"}>
+                                        {/* The title opens the order (on its website), like "View Order" did */}
+                                        {n.order_id > 0 ? (
+                                            <button type="button" title={t("orders.viewOrder")} className="text-left rtl:text-right hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer"
+                                                onClick={() => props.onViewOrder(n.account_id, n.order_id, n.order_path)}>
+                                                {n.title}
+                                            </button>
+                                        ) : n.title}
+                                    </p>
                                 </div>
                             </td>
-                            <td className={`${td} ltr:text-right rtl:text-left`}>
-                                <div className="flex flex-nowrap items-center justify-end gap-2">
-                                    {n.order_id > 0 && (
-                                        <button type="button" className={`${small} border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white`} onClick={() => props.onViewOrder(n.account_id, n.order_id, n.order_path)}>
-                                            <ExternalLink size={13} strokeWidth={2.5} /> {t("orders.viewOrder")}
-                                        </button>
-                                    )}
+                            <td className={`${refTdLeft} leading-relaxed ${n.is_read ? "!text-[#666]" : "font-medium text-black"}`}>{n.message || ""}</td>
+                            <td className={`${refTdLeft} text-center text-body-sm`}>
+                                <div className="flex flex-nowrap items-center justify-center gap-2">
                                     {!n.is_read && (
-                                        <button type="button" disabled={busy !== null} className={`${small} border-brand-yellow bg-brand-yellow text-black hover:bg-brand-yellow-dark`} onClick={() => act("notification-mark-read", n)}>
-                                            <CheckCheck size={13} strokeWidth={2.5} /> {t("btaccount.markAsRead")}
-                                        </button>
+                                        <>
+                                            <button type="button" disabled={busy !== null} className={`${act_} font-semibold`} onClick={() => act("notification-mark-read", n)}>
+                                                {t("btaccount.markAsRead")}
+                                            </button>
+                                            {sep}
+                                        </>
                                     )}
-                                    <button type="button" disabled={busy !== null} className={`${small} border-gray-300 text-gray-700 hover:border-red-500 hover:bg-red-50 hover:text-red-600`} onClick={() => act("notification-remove", n)}>
-                                        <Trash2 size={13} strokeWidth={2.5} /> {t("btaccount.remove")}
+                                    <button type="button" disabled={busy !== null} className={`${act_} font-semibold`} onClick={() => act("notification-remove", n)}>
+                                        {t("btaccount.remove")}
                                     </button>
                                 </div>
                             </td>
@@ -346,20 +349,17 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     // Aging and Transaction History; Roya / Afaq / Arkan start on "-- Select Type --".
     const entry = options?.statement_types_by_website?.find((w) => String(w.account_id) === website);
     const types = entry?.types ?? options?.statement_types ?? []; // older backend: one global list
-    const placeholder = entry?.placeholder || null;
 
     useEffect(() => {
         if (!options) return;
         setWebsite((p) => p || String(options.websites[0]?.account_id ?? ""));
     }, [options]);
 
-    // Choosing another website switches the type list: preselect Magento's choice, else the
-    // placeholder (empty value → the button stays off), else the first type.
+    // Choosing another website switches the type list; the type always starts on "Select"
+    // (empty value → the button stays off) until the customer picks one.
     useEffect(() => {
         if (!options || !website) return;
-        const w = options.statement_types_by_website?.find((x) => String(x.account_id) === website);
-        const list = w?.types ?? options.statement_types ?? [];
-        setType(list.find((x) => x.selected)?.value ?? (w?.placeholder ? "" : list[0]?.value ?? ""));
+        setType("");
         setError(null);
     }, [options, website]);
 
@@ -386,54 +386,65 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
         }
     }, [loginKey, lang, website, from, to, type, onAuthError, t]);
 
-    const field = "w-full h-[45px] px-4 rounded-sm border border-gray-300 bg-white text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all";
     const label = "block text-body font-bold text-gray-800 mb-2";
+    const dateField = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors";
     const disabled = busy || !website || !type || !from || !to;
+    // Same form as My Account → My Statement (Al-Talayi): card, fields, dropdown and button are identical.
     return (
-        <div className="max-w-[720px]">
-            <Card>
-                <div className="bg-gray-900 px-5 py-3">
-                    <h2 className="text-body-lg font-bold uppercase tracking-wide text-white">{t("m.get-your-statement")}</h2>
+        <div className="max-w-[700px] bg-white border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-surface-muted px-4 py-3 border-b border-gray-200">
+                <h2 className="text-body-lg font-bold text-black uppercase tracking-wide">{t("m.get-your-statement")}</h2>
+            </div>
+            <div className="p-3 md:p-5">
+                {!fixedWebsite && (
+                    <div className="mb-4">
+                        <label className={label}>{t("btaccount.website")}</label>
+                        <PortalDropdown
+                            value={website}
+                            onChange={(v) => setWebsite(v)}
+                            options={(options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))}
+                            placeholder={t("m.select")}
+                            alwaysDown
+                        />
+                    </div>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-4">
+                    <div>
+                        <label className={label}>{t("m.start-date")}</label>
+                        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={dateField} />
+                    </div>
+                    <div>
+                        <label className={label}>{t("m.end-date")}</label>
+                        <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={dateField} />
+                    </div>
                 </div>
-                <div className="p-5 md:p-6">
-                    {!fixedWebsite && (
-                        <div className="mb-5">
-                            <label className={label}>{t("btaccount.website")}</label>
-                            <select value={website} onChange={(e) => setWebsite(e.target.value)} className={`${field} cursor-pointer`}>
-                                {(options?.websites ?? []).map((w) => <option key={w.account_id} value={w.account_id}>{w.label}</option>)}
-                            </select>
-                        </div>
-                    )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label className={label}>{t("m.start-date")}</label>
-                            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
-                        </div>
-                        <div>
-                            <label className={label}>{t("m.end-date")}</label>
-                            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
-                        </div>
-                    </div>
-                    <div className="mb-7">
-                        <label className={label}>{t("statement.statementType")}</label>
-                        <select value={type} onChange={(e) => { setType(e.target.value); setError(null); }} className={`${field} cursor-pointer`}>
-                            {placeholder && <option value="">{placeholder}</option>}
-                            {types.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                        </select>
-                    </div>
+                <div className="mb-6 md:mb-10">
+                    <label className={label}>{t("statement.statementType")}</label>
+                    <PortalDropdown
+                        value={type}
+                        onChange={(v) => { setType(v); setError(null); }}
+                        options={types.map((x) => ({ value: x.value, label: x.label }))}
+                        placeholder={t("statement.selectType")}
+                        alwaysDown
+                    />
+                </div>
+                <div className="flex flex-col gap-4">
                     <button
                         type="button"
                         onClick={download}
                         disabled={disabled}
-                        className="inline-flex items-center justify-center gap-2.5 bg-brand-yellow text-black px-8 py-3 font-bold uppercase tracking-widest rounded-sm hover:bg-brand-yellow-dark transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                        className={`w-full bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-brand-yellow-dark transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "opacity-70 cursor-not-allowed grayscale" : "cursor-pointer"}`}
                     >
-                        <Download size={16} strokeWidth={2.5} />
                         {busy ? t("common.loading") : t("m.get-statement")}
                     </button>
-                    {busy && <p className="mt-3 text-body-sm text-gray-500">{t("common.loading")}</p>}
-                    {error && <p className="mt-4 rounded-sm border-l-4 border-red-500 bg-red-50 px-4 py-3 text-body-sm font-semibold text-red-700">{error}</p>}
+                    {error && (
+                        <div className="mt-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
+                            <p className="text-body font-bold mb-1">{t("common.error")}</p>
+                            <p className="text-body-sm">{error}</p>
+                        </div>
+                    )}
                 </div>
-            </Card>
+            </div>
         </div>
     );
 }

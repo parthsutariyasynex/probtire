@@ -3,7 +3,7 @@
 import "intl-tel-input/build/css/intlTelInput.css";
 import { Suspense, useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
+// import Link from "next/link"; // used only by the "Forgot your password?" row (commented out below)
 import { signIn, signOut, useSession, getSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -19,7 +19,8 @@ import { btAccountUrl } from "@/lib/site-login/btaccount-client";
 import { switchLocale } from "@/components/LanguageSwitcher";
 import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
-import { localeNames, type Locale } from "@/lib/i18n/config";
+import { type Locale } from "@/lib/i18n/config";
+import LanguagePill from "@/components/LanguagePill";
 
 const COUNTRY_CODES = [
   { code: "+966", country: "Saudi Arabia", arCountry: "المملكة العربية السعودية", iso: "sa", flagClass: "iti__flag iti__sa" },
@@ -180,6 +181,9 @@ function LoginPageContent() {
   // 3. signIn("credentials", { login_key, account_id }) → authorize() → kleverSiteLoginSelect
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
 
+  // "Forgot your password?" row (under the Log in button) is commented out — website list + handler below.
+  // To bring it back, uncomment this block, the `Link` import and the JSX row in the form.
+  /*
   // Websites for the "Forgot your password?" links (Site Login API, labels in UI language).
   const [forgotSites, setForgotSites] = useState<{ website_id: number; label: string; store_codes: Record<string, string> }[]>([]);
   useEffect(() => {
@@ -196,6 +200,7 @@ function LoginPageContent() {
     const store = await rememberWebsite(site.website_id, site.store_codes?.[locale], locale);
     window.location.href = `/${store}/customer/account/forgotpassword`;
   };
+  */
 
   const failMessage = () => (mode === "password" ? t("login.loginFailed") : t("login.invalidOtp"));
 
@@ -289,8 +294,6 @@ function LoginPageContent() {
     return <RedirectSkeleton href={redirecting} />;
   }
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
-
   // Language: on "/" (no store code) it is ?lang=ar like the live site, English = no parameter.
   const switchLoginLanguage = (next: Locale) => {
     if (window.location.pathname !== "/") { switchLocale(next); return; }
@@ -322,31 +325,29 @@ function LoginPageContent() {
     `w-full h-11 bg-white px-3 text-sm rounded-[3px] border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 ${hasError ? "border-red-500" : "border-gray-300 focus:border-brand-yellow"}`;
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      {/* Language link (top corner) */}
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <button
-          type="button"
-          onClick={() => switchLoginLanguage(otherLocale)}
-          className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
-          lang={otherLocale}
-        >
-          {localeNames[otherLocale]}
-        </button>
-      </div>
+    <div data-page="login" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
+      {/* White header: BTire logo in the centre, EN | AR pill on the right, a yellow line underneath */}
+      <header className="w-full bg-white border-b-2 border-brand-yellow">
+        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <span aria-hidden="true" />
+          <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-10 sm:h-12 w-auto" />
+          <div className="justify-self-end"><LanguagePill current={locale} onChange={switchLoginLanguage} /></div>
+        </div>
+      </header>
 
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-6 sm:pt-10 pb-10">
-        <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />
+      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
+        {/* One white card: welcome title + description, then the login tabs and form */}
+        <div className="w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
+          <div className="flex flex-col items-center">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
+            <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
+            <p className="mt-4 text-center text-sm sm:text-base text-gray-600 leading-relaxed">
+              {t("login.welcomeSubtitle")}
+            </p>
+          </div>
 
-        <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
-        <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
-        <p className="mt-4 max-w-[520px] text-center text-sm sm:text-base text-gray-600 leading-relaxed">
-          {t("login.welcomeSubtitle")}
-        </p>
-
-        <div className="mt-8 w-full max-w-[420px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-5 sm:p-6">
           {/* Login method tabs */}
-          <div className="flex gap-2" role="tablist">
+          <div className="mt-6 flex gap-2" role="tablist">
             <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
               {t("login.tabEmail")}
             </button>
@@ -469,7 +470,7 @@ function LoginPageContent() {
               {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
             </button>
 
-            {/* Forgot password — per website (websites from the Site Login API) */}
+            {/* Forgot password row — commented out: "Forgot your password?" + the website list (Al-Talayi, Roya, Afaq, Arkan, Imdad).
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
                 {t("login.forgotPasswordFor")}
@@ -485,6 +486,7 @@ function LoginPageContent() {
                 </button>
               ))}
             </div>
+            */}
           </form>
         </div>
       </main>

@@ -1068,8 +1068,8 @@ export default function ProductsPage() {
                   value={sortBy}
                   onChange={setSortBy}
                   options={[{ label: t("products.sortByDefault"), value: "none" }, { label: t("products.sortByLowToHigh"), value: "price-asc" }, { label: t("products.sortByHighToLow"), value: "price-desc" }]}
-                  buttonClassName="h-10 px-4 bg-white border border-gray-200 text-black flex items-center justify-between gap-6 text-xs font-bold hover:bg-gray-50 hover:border-gray-300 transition-all cursor-pointer rounded-sm shadow-sm whitespace-nowrap"
                   minWidth={180}
+                  compact
                 />
               </div>
 

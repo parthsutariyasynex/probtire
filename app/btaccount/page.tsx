@@ -10,8 +10,8 @@ import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { BtAccountSkeleton, RedirectSkeleton } from "@/components/skeletons";
 import WebsiteChooser from "@/components/WebsiteChooser";
-import { localeNames, type Locale } from "@/lib/i18n/config";
-import AccountsDrawer from "@/components/AccountsDrawer";
+import { type Locale } from "@/lib/i18n/config";
+import BtHeader from "@/components/btaccount/BtHeader";
 import BtSidebar from "@/components/btaccount/BtSidebar";
 import BtPanel from "@/components/btaccount/BtPanel";
 import type { SiteLoginAccount } from "@/lib/site-login/types";
@@ -70,8 +70,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   const [choices, setChoices] = useState<BtChoices | null>(null);
   const [options, setOptions] = useState<BtFilterOptions | null>(null);
   const [tokenAccounts, setTokenAccounts] = useState<SiteLoginAccount[]>([]);
-  // "Choose your website" drawer, opened from the top-right button of a data page.
-  const [showChooser, setShowChooser] = useState(false);
+  // token mode: the website list has been answered (so the page can show real content, not placeholders)
+  const [tokenLoaded, setTokenLoaded] = useState(false);
 
   // 1) Which page to open: ?p=… (from the sidebar / "Back To BTire Account"), else the one that was open.
   useEffect(() => {
@@ -131,8 +131,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     if (mode !== "token") return;
     let cancelled = false;
     btCall<SiteLoginAccount[]>("accounts", { lang: locale })
-      .then((d) => { if (!cancelled) setTokenAccounts(Array.isArray(d) ? d : []); })
-      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
+      .then((d) => { if (!cancelled) { setTokenAccounts(Array.isArray(d) ? d : []); setTokenLoaded(true); } })
+      .catch((e: BtError) => { if (!cancelled) { if (e.isAuth) onAuthError(e); else setTokenLoaded(true); } });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, locale]);
@@ -265,10 +265,12 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     else backToLogin();
   };
 
-  if (redirecting) return <RedirectSkeleton href={redirecting} />;
-  if (!mode) return <BtAccountSkeleton view={viewKey} />;
+  // "Welcome back" name: the signed-in user, else the account's name from the website list.
+  const welcomeName = (session?.user?.name || accounts.find((a) => a.name)?.name || pending?.email?.split("@")[0] || "").trim();
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
+  if (redirecting) return <RedirectSkeleton href={redirecting} />;
+  // Stay on this page's skeleton until its data is there (no half-filled page in between).
+  if (!mode || (mode === "token" && !tokenLoaded)) return <BtAccountSkeleton view={viewKey} />;
 
   // Language: ?lang=ar (English = no parameter), like the live site; the same menu item stays open.
   const switchBtLanguage = (next: Locale) => {
@@ -277,18 +279,15 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   };
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
-      {/* Language link (top corner) — ?lang=ar like the live site; the login_key survives the reload */}
-      <div className="w-full flex justify-end px-4 sm:px-6 pt-4">
-        <button
-          type="button"
-          onClick={() => switchBtLanguage(otherLocale)}
-          className="text-sm font-medium text-gray-600 hover:text-black underline-offset-4 hover:underline decoration-brand-yellow decoration-2 cursor-pointer"
-          lang={otherLocale}
-        >
-          {localeNames[otherLocale]}
-        </button>
-      </div>
+    <div data-page="btaccount" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col">
+      <BtHeader
+        name={welcomeName}
+        accounts={accounts}
+        locale={locale}
+        onLocaleChange={switchBtLanguage}
+        onOpenWebsite={(a) => void openWebsite(a)}
+        disabled={openingAccountId !== null}
+      />
 
       <div className="flex flex-col lg:flex-row flex-1 w-full">
         <BtSidebar
@@ -308,10 +307,11 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
               options={options}
               onAuthError={onAuthError}
               onViewOrder={viewOrder}
-              onChooseWebsite={() => setShowChooser(true)}
             />
           ) : (
             <WebsiteChooser
+              showLogo={false}
+              variant="dashboard"
               accounts={accounts}
               lang={locale}
               loading={mode === "token" && tokenAccounts.length === 0}
@@ -322,16 +322,6 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
           )}
         </div>
       </div>
-      {/* Right-side drawer: open ONE website (same list as the Dashboard) */}
-      <AccountsDrawer
-        isOpen={showChooser}
-        title={t("sidebar.chooseWebsite")}
-        onClose={() => setShowChooser(false)}
-        accounts={accounts}
-        lang={locale}
-        busyAccountId={openingAccountId}
-        onSelect={(account) => void openWebsite(account)}
-      />
       <footer className="py-5 text-center text-xs text-gray-500 font-rubik">{t("login.footer")}</footer>
     </div>
   );

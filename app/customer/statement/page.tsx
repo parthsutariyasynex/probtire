@@ -64,14 +64,14 @@ export default function MyStatementPage() {
                     setError(data?.message || t("statement.downloadFailed"));
                     return;
                 }
-                // Magento's statement types exactly ({ code, label }, Magento's order). As Magento's form,
-                // the first type in Magento's list is selected (e.g. "Account Statement").
+                // Magento's statement types exactly ({ code, label }, Magento's order). Nothing is
+                // preselected: the field shows "Select" until the customer picks a type.
                 const rawTypes: any[] = Array.isArray(data) ? data : [];
                 const types = rawTypes
                     .filter((ty) => ty?.code)
                     .map((ty) => ({ value: String(ty.code), label: String(ty.label ?? ty.code) }));
                 setStatementTypes(types);
-                setStatementType((prev) => (prev && types.some((ty) => ty.value === prev) ? prev : types[0]?.value ?? ""));
+                setStatementType((prev) => (prev && types.some((ty) => ty.value === prev) ? prev : ""));
             } catch (err) {
                 console.error("Failed to fetch statement types:", err);
                 setError(t("statement.downloadFailed"));
@@ -247,8 +247,7 @@ export default function MyStatementPage() {
                                     value={statementType}
                                     onChange={(val) => setStatementType(val)}
                                     options={statementTypes}
-                                    placeholder={typesLoaded ? t("m.select") : t("common.loading")}
-                                    buttonClassName="w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors bg-white font-medium shadow-sm flex items-center justify-between cursor-pointer"
+                                    placeholder={typesLoaded ? t("statement.selectType") : t("common.loading")}
                                 />
                             </div>
 
