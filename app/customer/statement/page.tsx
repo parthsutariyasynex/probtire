@@ -12,6 +12,8 @@ import { redirectToLogin } from "@/utils/helpers";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getClientLocale } from "@/lib/api/api-client";
 import { getClientStoreConfig } from "@/lib/store/client-config";
+import { btCall, type BtFilterOptions } from "@/lib/site-login/btaccount-client";
+import type { SiteLoginAccount } from "@/lib/site-login/types";
 
 // Today in the given timezone (Magento's store timezone), `monthsBack` calendar months earlier,
 // as YYYY-MM-DD. A day that doesn't exist in the earlier month rolls over (31 Mar − 1 month →
@@ -56,20 +58,39 @@ export default function MyStatementPage() {
             if (!token) return;
 
             try {
-                const res = await fetch("/api/kleverapi/my-statement/types", {
-                    headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLocale() },
-                });
-                const data = await res.json().catch(() => null);
-                if (!res.ok) {
-                    setError(data?.message || t("statement.downloadFailed"));
-                    return;
+                // The statement types differ per website (Roya / Afaq / Arkan / Autoono: "Transaction History
+                // Standard" + "Statement Standard"; Al-Talayi / Imdad: Account / Aging / Transaction History).
+                // Magento's kleverStatementTypes answers with the same three types on every website, so this
+                // page takes the list of the website the session is on from the same per-website list the
+                // /btaccount statement uses (statement_types_by_website); the generic list is the fallback.
+                let types: { value: string; label: string }[] = [];
+                try {
+                    const lang = getClientLocale() === "ar" ? "ar" : "en";
+                    const [accounts, options] = await Promise.all([
+                        btCall<SiteLoginAccount[]>("accounts", { lang }),
+                        btCall<BtFilterOptions>("filter-options", { lang }),
+                    ]);
+                    const current = Array.isArray(accounts) ? accounts.find((a) => a.current) : null;
+                    const entry = current ? options?.statement_types_by_website?.find((w) => w.account_id === current.account_id) : null;
+                    if (entry?.types?.length) types = entry.types.map((ty) => ({ value: String(ty.value), label: String(ty.label) }));
+                } catch { /* fall back to Magento's own list below */ }
+
+                if (types.length === 0) {
+                    const res = await fetch("/api/kleverapi/my-statement/types", {
+                        headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLocale() },
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok) {
+                        setError(data?.message || t("statement.downloadFailed"));
+                        return;
+                    }
+                    // Magento's statement types exactly ({ code, label }, Magento's order).
+                    const rawTypes: any[] = Array.isArray(data) ? data : [];
+                    types = rawTypes
+                        .filter((ty) => ty?.code)
+                        .map((ty) => ({ value: String(ty.code), label: String(ty.label ?? ty.code) }));
                 }
-                // Magento's statement types exactly ({ code, label }, Magento's order). Nothing is
-                // preselected: the field shows "Select" until the customer picks a type.
-                const rawTypes: any[] = Array.isArray(data) ? data : [];
-                const types = rawTypes
-                    .filter((ty) => ty?.code)
-                    .map((ty) => ({ value: String(ty.code), label: String(ty.label ?? ty.code) }));
+                // Nothing is preselected: the field shows "Select Type" until the customer picks a type.
                 setStatementTypes(types);
                 setStatementType((prev) => (prev && types.some((ty) => ty.value === prev) ? prev : ""));
             } catch (err) {
