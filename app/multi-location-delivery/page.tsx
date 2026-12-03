@@ -298,7 +298,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                         {t("multi.cartQty")}
                                     </th>
                                     <th
-                                        className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-b border-gray-300 bg-white"
+                                        className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-semibold uppercase text-black border-b border-gray-300 bg-white"
                                         colSpan={msAddresses.length + (hasQtyError ? 1 : 0)}
                                     >
                                         {t("multi.assignQty")}
