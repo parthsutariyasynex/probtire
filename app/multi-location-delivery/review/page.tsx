@@ -437,7 +437,7 @@ const MultiShippingReviewPage: React.FC = () => {
                     {/* Billing Address */}
                     <div className="flex flex-col bg-surface-muted border border-gray-100">
                         <div className="bg-[#e2e2e2] py-3 md:py-3.5 px-4 md:px-6 text-center">
-                            <h2 className="text-label font-[900] text-black uppercase tracking-widest">
+                            <h2 className="text-label font-semibold text-black uppercase tracking-widest">
                                 {t("multi.billingAddress")}
                             </h2>
                         </div>
@@ -451,7 +451,7 @@ const MultiShippingReviewPage: React.FC = () => {
                     {/* Payment Method & Commitment */}
                     <div className="flex flex-col bg-surface-muted border border-gray-100">
                         <div className="bg-[#e2e2e2] py-3 md:py-3.5 px-4 md:px-6 text-center">
-                            <h2 className="text-label font-[900] text-black uppercase tracking-widest">
+                            <h2 className="text-label font-semibold text-black uppercase tracking-widest">
                                 {t("multi.paymentMethod")}
                             </h2>
                         </div>
@@ -546,7 +546,7 @@ const MultiShippingReviewPage: React.FC = () => {
                                 {/* Column 1: Shipping To */}
                                 <div className="flex flex-col bg-surface-muted">
                                     <div className="bg-subtle py-2.5 px-4 md:px-6 text-center">
-                                        <h2 className="text-label font-[900] text-black uppercase tracking-widest">{t("multi.shippingTo")}</h2>
+                                        <h2 className="text-label font-semibold text-black uppercase tracking-widest">{t("multi.shippingTo")}</h2>
                                     </div>
                                     <div className="p-4 md:p-5 text-body text-black leading-[1.7] flex-grow">
                                         <AddressLines address={group.address} country={countryName(group.address.country_id)} phonePrefix={t("multi.phonePrefix")} />
@@ -556,7 +556,7 @@ const MultiShippingReviewPage: React.FC = () => {
                                 {/* Column 2: PO Number & Upload */}
                                 <div className="flex flex-col bg-surface-muted">
                                     <div className="bg-subtle py-2.5 px-4 md:px-6 text-center">
-                                        <h2 className="text-label font-[900] text-black uppercase tracking-widest">{t("multi.customerPo")}</h2>
+                                        <h2 className="text-label font-semibold text-black uppercase tracking-widest">{t("multi.customerPo")}</h2>
                                     </div>
                                     <div className="p-5 md:p-8 space-y-4 md:space-y-6 flex-grow">
                                         <div>

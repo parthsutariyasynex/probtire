@@ -1445,7 +1445,7 @@ export default function OrderDetailsPage() {
                         margin-top: 5px;
                         padding-top: 5px;
                         font-size: 13px;
-                        font-weight: 900;
+                        font-weight: 600;
                     }
                 }
             `}</style>
