@@ -15,6 +15,7 @@ import AddToCartPopup from "./AddToCartPopup";
 import { FavouriteProductsSkeleton, FavouriteProductsEmptySkeleton } from "@/components/skeletons";
 import { getClientLocale } from "@/lib/api/api-client";
 import { toStoreCode } from "@/lib/store/website";
+import { useLocale } from "@/lib/i18n/client";
 
 import { api } from "@/lib/api/api-client";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -74,6 +75,9 @@ const BASE_HEADER_KEYS = ['m.brand', 'm.size', 'm.pattern', 'm.year', 'm.origin'
 const ACTION_HEADER_KEY = 'm.action';
 const BASE_COL_WIDTHS = ['8%', '13%', '13%', '6%', '7%', '7%', '9%', '9%', '10%'] as const;
 const ACTION_COL_WIDTH = '110px';
+// Autoono (lubricants): Brand, Name, Image, Stock, Price, Action — no size / pattern / year / origin / offer.
+const AUTOONO_HEADER_KEYS = ['m.brand', 'm.name', 'm.image', 'm.stock', 'm.price'] as const;
+const AUTOONO_COL_WIDTHS = ['12%', '38%', '10%', '14%', '16%'] as const;
 
 // Magento's empty-list warning, remembered for this tab per store view + login, so a list that was
 // empty last time shows the warning-shaped skeleton (not the table one) and its text at once.
@@ -95,6 +99,10 @@ function writeEmptyCache(token: string | null, message: string | null) {
 export default function FavouriteProducts({ title }: { title?: React.ReactNode }) {
     const router = useRouter();
     const { t } = useTranslation();
+    const locale = useLocale();
+    const isAutoono = toStoreCode(locale).toLowerCase().startsWith("autoono");
+    const headerKeys: readonly string[] = isAutoono ? AUTOONO_HEADER_KEYS : BASE_HEADER_KEYS;
+    const colWidths: readonly string[] = isAutoono ? AUTOONO_COL_WIDTHS : BASE_COL_WIDTHS;
     const { data: session } = useSession();
     const authToken = (session as any)?.accessToken || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
     const { refetchCart } = useCart();
@@ -161,10 +169,10 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
     const [isImageModalOpen, setIsImageModalOpen] = useState(false);
     const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
 
-    const [sortField, setSortField] = useState<'brand' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price' | null>(null);
+    const [sortField, setSortField] = useState<'brand' | 'name' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price' | null>(null);
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-    const handleSort = (field: 'brand' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price') => {
+    const handleSort = (field: 'brand' | 'name' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price') => {
         if (sortField === field) {
             setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
         } else {
@@ -183,6 +191,9 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
             if (sortField === 'brand') {
                 valA = a.brand || "";
                 valB = b.brand || "";
+            } else if (sortField === 'name') {
+                valA = a.name || "";
+                valB = b.name || "";
             } else if (sortField === 'tyre_size') {
                 valA = a.tyre_size || "";
                 valB = b.tyre_size || "";
@@ -484,14 +495,19 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                         { value: "", label: t("common.default") || "Default" },
                         { value: "brand-asc", label: `${t("m.brand") || "Brand"} (A-Z)` },
                         { value: "brand-desc", label: `${t("m.brand") || "Brand"} (Z-A)` },
-                        { value: "tyre_size-asc", label: `${t("m.size") || "Size"} (A-Z)` },
-                        { value: "tyre_size-desc", label: `${t("m.size") || "Size"} (Z-A)` },
-                        { value: "pattern-asc", label: `${t("m.pattern") || "Pattern"} (A-Z)` },
-                        { value: "pattern-desc", label: `${t("m.pattern") || "Pattern"} (Z-A)` },
-                        { value: "year-asc", label: `${t("m.year") || "Year"} (A-Z)` },
-                        { value: "year-desc", label: `${t("m.year") || "Year"} (Z-A)` },
-                        { value: "origin-asc", label: `${t("m.origin") || "Origin"} (A-Z)` },
-                        { value: "origin-desc", label: `${t("m.origin") || "Origin"} (Z-A)` },
+                        ...(isAutoono ? [
+                            { value: "name-asc", label: `${t("m.name") || "Name"} (A-Z)` },
+                            { value: "name-desc", label: `${t("m.name") || "Name"} (Z-A)` },
+                        ] : [
+                            { value: "tyre_size-asc", label: `${t("m.size") || "Size"} (A-Z)` },
+                            { value: "tyre_size-desc", label: `${t("m.size") || "Size"} (Z-A)` },
+                            { value: "pattern-asc", label: `${t("m.pattern") || "Pattern"} (A-Z)` },
+                            { value: "pattern-desc", label: `${t("m.pattern") || "Pattern"} (Z-A)` },
+                            { value: "year-asc", label: `${t("m.year") || "Year"} (A-Z)` },
+                            { value: "year-desc", label: `${t("m.year") || "Year"} (Z-A)` },
+                            { value: "origin-asc", label: `${t("m.origin") || "Origin"} (A-Z)` },
+                            { value: "origin-desc", label: `${t("m.origin") || "Origin"} (Z-A)` },
+                        ]),
                         { value: "stock-desc", label: `${t("m.stock") || "Stock"} (${t("stock.available") || "Available"} First)` },
                         { value: "price-asc", label: `${t("m.price") || "Price"} (${t("common.lowToHigh") || "Low to High"})` },
                         { value: "price-desc", label: `${t("m.price") || "Price"} (${t("common.highToLow") || "High to Low"})` },
@@ -545,18 +561,18 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                             <div className="flex gap-3">
                                 <div className="flex-1 min-w-0">
                                     <p className="text-caption font-bold text-gray-400 uppercase tracking-wider">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</p>
-                                    <p className="text-body-sm font-black text-gray-900 leading-tight mt-0.5 truncate">{product.pattern || product.name || "—"}</p>
-                                    <div className="flex items-center gap-1.5 mt-1">
+                                    <p className="text-body-sm font-black text-gray-900 leading-tight mt-0.5 truncate">{isAutoono ? (product.name || "—") : (product.pattern || product.name || "—")}</p>
+                                    {!isAutoono && <div className="flex items-center gap-1.5 mt-1">
                                         <span dir="ltr" className="text-body-sm font-bold text-black">{product.tyre_size || "—"}</span>
                                         <div onClick={() => handleShowProductDetail(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer active:scale-95 flex-shrink-0">i</div>
                                         {product.origin && <span className="text-label text-gray-400">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
                                         {product.year && <span className="text-label text-gray-400 font-mono">{product.year}</span>}
-                                    </div>
+                                    </div>}
                                     <div className="flex items-center gap-1.5 mt-1.5">
                                         <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
                                         <span className="text-caption font-bold text-gray-600 uppercase">{stockLabel}</span>
                                     </div>
-                                    {product.offer && <p className="text-caption font-bold text-red-600 uppercase mt-1">{product.offer}</p>}
+                                    {!isAutoono && product.offer && <p className="text-caption font-bold text-red-600 uppercase mt-1">{product.offer}</p>}
                                 </div>
                                 <div className="w-14 h-14 flex-shrink-0 rounded-lg border border-gray-100 overflow-hidden bg-gray-50 flex items-center justify-center cursor-pointer" onClick={() => { if (isValidImageUrl(product.image_url)) { setSelectedImage(product.image_url); setPreviewProduct(product); setIsImageModalOpen(true); } }}>
                                     {isValidImageUrl(product.image_url) ? (
@@ -609,14 +625,15 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 <div className="flex-1 overflow-x-auto">
                     <table className="w-full border-collapse table-fixed min-w-[900px]">
                         <colgroup>
-                            {BASE_COL_WIDTHS.map((w, i) => <col key={i} style={{ width: w }} />)}
+                            {colWidths.map((w, i) => <col key={i} style={{ width: w }} />)}
                             <col style={{ width: ACTION_COL_WIDTH }} />
                         </colgroup>
                         <thead className="sticky top-0 z-20">
                             <tr className="bg-gray-50/80 text-black text-label font-semibold uppercase tracking-widest border-b border-[#ddd]">
-                                {BASE_HEADER_KEYS.map(key => {
-                                    let sortKey: 'brand' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price' | null = null;
+                                {headerKeys.map(key => {
+                                    let sortKey: 'brand' | 'name' | 'tyre_size' | 'pattern' | 'year' | 'origin' | 'stock' | 'price' | null = null;
                                     if (key === 'm.brand') sortKey = 'brand';
+                                    else if (key === 'm.name') sortKey = 'name';
                                     else if (key === 'm.size') sortKey = 'tyre_size';
                                     else if (key === 'm.pattern') sortKey = 'pattern';
                                     else if (key === 'm.year') sortKey = 'year';
@@ -628,7 +645,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                         const isSorted = sortField === sortKey;
                                         return (
                                             <th key={key} className="px-2 md:px-3 py-2 md:py-3 text-label font-semibold text-black tracking-widest text-center whitespace-nowrap cursor-pointer select-none hover:text-brand-yellow transition-colors uppercase" onClick={() => handleSort(sortKey!)}>
-                                                <button type="button" className="inline-flex items-center justify-center gap-1.5 mx-auto transition-colors cursor-pointer select-none">
+                                                <button type="button" className="inline-flex items-center justify-center gap-1.5 mx-auto transition-colors cursor-pointer select-none uppercase">
                                                     {t(key)}
                                                     {isSorted ? (
                                                         sortDirection === 'asc' ? <ChevronUp size={13} className="text-brand-yellow font-black flex-shrink-0" /> : <ChevronDown size={13} className="text-brand-yellow font-black flex-shrink-0" />
@@ -655,12 +672,16 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                 Array.from({ length: 10 }).map((_, i) => (
                                     <tr key={i} className="h-[52px] animate-pulse">
                                         <td className="px-2 md:px-3 text-center"><div className="h-3.5 bg-gray-200 rounded w-12 mx-auto" /></td>
+                                        {isAutoono ? (
+                                            <td className="px-2 md:px-3 text-center"><div className="h-3.5 bg-gray-200 rounded w-40 mx-auto" /></td>
+                                        ) : (<>
                                         <td className="px-2 md:px-3 text-center"><div className="h-3 bg-gray-200 rounded w-16 mx-auto" /></td>
                                         <td className="px-2 md:px-3 text-center"><div className="h-3.5 bg-gray-200 rounded w-20 mx-auto" /></td>
                                         <td className="px-2 md:px-3 text-center"><div className="h-3 bg-gray-200 rounded w-8 mx-auto" /></td>
                                         <td className="px-2 md:px-3 text-center"><div className="h-3 bg-gray-200 rounded w-10 mx-auto" /></td>
+                                        </>)}
                                         <td className="px-2 md:px-3 text-center"><div className="w-12 h-12 bg-gray-200 mx-auto rounded border border-gray-100 shadow-sm" /></td>
-                                        <td className="px-2 md:px-3 text-center"><div className="h-3 bg-gray-200 rounded w-10 mx-auto" /></td>
+                                        {!isAutoono && <td className="px-2 md:px-3 text-center"><div className="h-3 bg-gray-200 rounded w-10 mx-auto" /></td>}
                                         <td className="px-2 md:px-3 text-center">
                                             <div className="flex flex-col items-center justify-center gap-1.5">
                                                 <div className="w-3.5 h-3.5 bg-gray-200 rounded-full" />
@@ -679,7 +700,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                 ))
                             ) : sortedProducts.length === 0 ? (
                                 <tr>
-                                    <td colSpan={10} className="px-5 py-24 text-center">
+                                    <td colSpan={headerKeys.length + 1} className="px-5 py-24 text-center">
                                         <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em]">{t("favorites.empty")}</p>
                                     </td>
                                 </tr>
@@ -699,6 +720,11 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                                 {t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}
                                             </td>
 
+                                            {isAutoono ? (
+                                                <td className="py-1 px-2 md:px-3 text-body-sm font-normal text-black text-center">
+                                                    <span className="leading-snug break-words">{product.name || "—"}</span>
+                                                </td>
+                                            ) : (<>
                                             {/* 2. SIZE */}
                                             <td className="py-1 px-2 md:px-3 text-body-sm font-normal text-black text-center whitespace-nowrap">
                                                 <div className="flex items-center justify-center gap-1.5">
@@ -726,6 +752,8 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                             <td className="py-1 px-2 md:px-3 text-body-sm font-medium text-black/80 text-center">
                                                 {product.origin ? (t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin) : "—"}
                                             </td>
+
+                                            </>)}
 
                                             {/* 6. IMAGE */}
                                             <td className="py-1 px-2 md:px-3 text-center">
@@ -757,13 +785,13 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                             </td>
 
                                             {/* 7. OFFER */}
-                                            <td className="py-1 px-2 md:px-3 text-center">
+                                            {!isAutoono && <td className="py-1 px-2 md:px-3 text-center">
                                                 {product.offer ? (
                                                     <span className="text-red-600 font-semibold text-caption uppercase tracking-tight block max-w-[150px] mx-auto">{product.offer}</span>
                                                 ) : (
                                                     <span className="text-black/20">—</span>
                                                 )}
-                                            </td>
+                                            </td>}
 
                                             {/* 8. STOCK */}
                                             <td className="py-1 px-3 text-center">
