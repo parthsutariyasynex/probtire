@@ -34,8 +34,8 @@ export default async function AboutPage() {
 
                 <div
                     className={`text-black font-normal text-body-lg sm:text-body-xl md:text-h3-sm leading-[1.5] max-w-[1000px] mx-auto
-                        [&>br]:hidden [&_p]:mb-7 [&_p:last-child]:mb-0 [&_h2]:font-bold [&_h3]:font-bold [&_h4]:font-bold [&_h3]:mb-3
-                        [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-6 [&_ul]:ps-6 [&_ol]:mb-7 [&_ul]:mb-7 [&_li]:mb-2
+                        [&>br]:hidden [&_p]:mb-3 [&_p:last-child]:mb-0 [&_li_p]:mb-0 [&_h2]:font-bold [&_h3]:font-bold [&_h4]:font-bold [&_h3]:mt-6 [&_h3]:mb-2 [&>h3:first-child]:mt-0
+                        [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:ps-6 [&_ul]:ps-6 [&_ol]:mb-3 [&_ul]:mb-3 [&_li]:mb-1
                         [&_a]:underline [&_a]:decoration-brand-yellow
                         ${isRtl ? "text-right" : "text-center md:text-left"}`}
                     // Sanitized in src/lib/cmsPages.ts (formatting tags only).
