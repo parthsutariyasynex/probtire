@@ -71,7 +71,23 @@ export default async function RootLayout({
                 <CartProvider>
                   <GiftProvider>
                     <DirectionSync />
-                    <Toaster position="top-right" reverseOrder={false} />
+                    <Toaster
+                      position="top-right"
+                      reverseOrder={false}
+                      toastOptions={{
+                        // Readable notifications: they used to inherit the page's tiny uppercase text.
+                        style: {
+                          fontSize: "15px",
+                          fontWeight: 500,
+                          lineHeight: 1.4,
+                          textTransform: "none",
+                          letterSpacing: "normal",
+                          color: "#000",
+                          padding: "12px 16px",
+                          maxWidth: "420px",
+                        },
+                      }}
+                    />
                     <ProtectedLayout>
                       {children}
                     </ProtectedLayout>
