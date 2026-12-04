@@ -36,7 +36,9 @@ const PAGE_SIZE = 20;
 const BASE_HEADER_KEYS = ['m.brand', 'm.size', 'm.pattern', 'm.year', 'm.origin', 'm.image', 'm.offer', 'm.stock', 'm.price'] as const;
 // Autoono (lubricants) has no size / pattern / year / origin / offer: Brand, Name, Image, Stock, Price.
 const AUTOONO_HEADER_KEYS = ['m.brand', 'm.name', 'm.image', 'm.stock', 'm.price'] as const;
-const AUTOONO_COL_WIDTHS = ['12%', '38%', '10%', '14%', '16%'] as const;
+const AUTOONO_COL_WIDTHS = ['12%', '34%', '10%', '14%', '14%'] as const;
+// qty box + cart + favourite buttons need ~170px
+const AUTOONO_ACTION_COL_WIDTH = '180px' as const;
 const ACTION_HEADER_KEY = 'm.action' as const;
 const BASE_COL_WIDTHS = ['8%', '13%', '13%', '6%', '7%', '7%', '9%', '9%', '10%'] as const;
 const ACTION_COL_WIDTH = '110px' as const;
@@ -746,7 +748,7 @@ export default function ProductsPage() {
     ? [...baseHeaderKeys, ACTION_HEADER_KEY]
     : baseHeaderKeys;
   const colWidths: readonly string[] = showActionColumn
-    ? [...baseColWidths, ACTION_COL_WIDTH]
+    ? [...baseColWidths, isAutoono ? AUTOONO_ACTION_COL_WIDTH : ACTION_COL_WIDTH]
     : baseColWidths;
   const totalColumns = headerKeys.length;
   const displayCount = totalCount;
