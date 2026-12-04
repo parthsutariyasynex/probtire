@@ -774,7 +774,8 @@ export default function Navbar() {
           ) : (
             navView.map((item) => {
               const href = resolveNavHref(item);
-              const isActive = pathname === href || pathname?.startsWith(href + "/");
+              // Autoono: menu items stay yellow and only turn black on hover (no black "current page" state).
+              const isActive = !isAutoonoSite && (pathname === href || pathname?.startsWith(href + "/"));
               const hasChildren = Boolean(item.children && item.children.length > 0);
 
               if (hasChildren) {
