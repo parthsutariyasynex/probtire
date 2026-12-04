@@ -214,6 +214,22 @@ function EditPaymentModal({ payment, headers, onClose, onSaved }: { payment: any
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [payment.id]);
 
+    // Lock the page behind the modal: only the modal scrolls (the scrollbar width is kept so the page doesn't jump).
+    useEffect(() => {
+        const body = document.body;
+        const html = document.documentElement;
+        const prev = { overflow: body.style.overflow, paddingRight: body.style.paddingRight, htmlOverflow: html.style.overflow };
+        const scrollbar = window.innerWidth - html.clientWidth;
+        body.style.overflow = "hidden";
+        html.style.overflow = "hidden";
+        if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+        return () => {
+            body.style.overflow = prev.overflow;
+            body.style.paddingRight = prev.paddingRight;
+            html.style.overflow = prev.htmlOverflow;
+        };
+    }, []);
+
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !saving) onClose(); };
         document.addEventListener("keydown", onKey);
@@ -254,7 +270,7 @@ function EditPaymentModal({ payment, headers, onClose, onSaved }: { payment: any
     };
 
     return (
-        <div className="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto bg-black/50 p-0 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
+        <div className="fixed inset-0 z-[300] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/50 p-0 md:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
             <div className="relative w-full max-w-[1000px] bg-white shadow-2xl font-rubik my-0 md:my-4">
                 <div className="flex items-center justify-between bg-black px-6 py-4 text-white">
                     <h3 className="text-h4 font-semibold">{t("paymentHistory.editTitle")}</h3>
