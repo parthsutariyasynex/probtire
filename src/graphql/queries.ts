@@ -1924,3 +1924,21 @@ export const KLEVER_PAYMENT_HISTORY_RECEIPT_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── "New Products" popup shown after login (kleverNewProducts) ──────────────
+export const KLEVER_NEW_PRODUCTS_QUERY = /* GraphQL */ `
+  query KleverNewProducts($categoryId: Int!, $pageSize: Int, $currentPage: Int) {
+    kleverNewProducts(categoryId: $categoryId, pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      page_size
+      current_page
+      total_pages
+      category_id
+      view_all_url
+      products {
+        product_id sku name product_url image_url brand tyre_size pattern
+        final_price stock_qty stock_label is_in_stock item_code
+      }
+    }
+  }
+`;

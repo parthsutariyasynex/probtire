@@ -9816,5 +9816,10 @@
   "paymentHistory.saveChanges": "حفظ التغييرات",
   "paymentHistory.saving": "جارٍ الحفظ...",
   "paymentHistory.saved": "تم تحديث الدفعة بنجاح.",
-  "paymentHistory.saveFailed": "تعذّر تحديث الدفعة."
+  "paymentHistory.saveFailed": "تعذّر تحديث الدفعة.",
+  "newProducts.title": "منتجات جديدة",
+  "newProducts.viewAll": "عرض المنتجات الجديدة",
+  "newProducts.close": "إغلاق",
+  "newProducts.previous": "المنتج السابق",
+  "newProducts.next": "المنتج التالي"
 }

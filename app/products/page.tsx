@@ -1,4 +1,5 @@
 "use client";
+import NewProductsPopup from "@/components/NewProductsPopup";
 import { getClientLang } from "@/lib/store/client-store";
 
 import { Suspense, useEffect, useState, useMemo, useCallback, useRef } from "react";
@@ -1275,6 +1276,7 @@ export default function ProductsPage() {
             </div>
           </div>}
         </div>
+        <NewProductsPopup categoryId={categoryId} />
         <ProductDialog product={selectedProduct} isOpen={!!selectedProduct} onClose={() => setSelectedProduct(null)} />
         <ProductEnquiryModal isOpen={isInquiryModalOpen} productSku={inquiryProduct?.sku || ""} productName={inquiryProduct?.name || ""} productPrice={inquiryProduct?.final_price || 0} onClose={() => { setIsInquiryModalOpen(false); setInquiryProduct(null); }} />
         <AddToCartPopup isOpen={isAddedPopupOpen} product={addedProduct} onClose={() => { setIsAddedPopupOpen(false); setAddedProduct(null); }} />

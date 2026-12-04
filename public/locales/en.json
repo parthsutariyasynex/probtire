@@ -9809,5 +9809,10 @@
   "paymentHistory.saveChanges": "Save Changes",
   "paymentHistory.saving": "Saving...",
   "paymentHistory.saved": "Payment updated successfully.",
-  "paymentHistory.saveFailed": "Could not update the payment."
+  "paymentHistory.saveFailed": "Could not update the payment.",
+  "newProducts.title": "New Products",
+  "newProducts.viewAll": "View New Products",
+  "newProducts.close": "Close",
+  "newProducts.previous": "Previous product",
+  "newProducts.next": "Next product"
 }
