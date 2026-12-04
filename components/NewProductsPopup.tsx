@@ -11,7 +11,8 @@ import { magentoUrlToAppPath } from "@/lib/store/website";
 
 // "New Products" popup shown once after login (Magento: kleverNewProducts) — on the first product listing
 // the customer opens: the category's new products (one at a time) and a "View New Products" button that opens
-// the category filtered to its new products (Magento's own view_all_url). Shown once per login and website;
+// the category filtered to its new products (Magento's own view_all_url). The product itself is not a link (its
+// product page is not available in this app), only the button is. Shown once per login and website;
 // a different token (new login, "Login as") shows it again. Nothing is shown when there are no new products.
 
 type NewProduct = {
@@ -91,7 +92,6 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
     const p = products[Math.min(index, products.length - 1)];
     const store = getClientStoreCode();
     const locale = getClientLang();
-    const productHref = p.product_url ? magentoUrlToAppPath(p.product_url, store, locale) : null;
     const viewAllHref = data.view_all_url ? magentoUrlToAppPath(data.view_all_url, store, locale) : null;
     const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
     const NextIcon = isRtl ? ChevronLeft : ChevronRight;
@@ -135,11 +135,9 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
                         </>
                     )}
 
-                    {productHref ? <Link href={productHref} onClick={close} className="block">{image}</Link> : image}
+                    {image}
 
-                    <h3 className="mt-6 text-body-lg md:text-h4 font-normal text-black leading-snug break-words">
-                        {productHref ? <Link href={productHref} onClick={close} className="hover:underline underline-offset-4">{p.name}</Link> : p.name}
-                    </h3>
+                    <h3 className="mt-6 text-body-lg md:text-h4 font-normal text-black leading-snug break-words">{p.name}</h3>
                     {p.final_price != null && (
                         <p className="mt-2 text-body-lg font-bold text-black"><Price amount={Number(p.final_price)} /></p>
                     )}
