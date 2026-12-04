@@ -46,10 +46,12 @@ const GiftContext = createContext<GiftContextType | undefined>(undefined);
 
 const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.svg";
 
-// /cart, /en/cart, /roya_en/cart … (not /cart/something)
-function isCartPathname(pathname: string | null): boolean {
+// /cart, /en/cart, /autoono_en/checkout/cart … and the checkout page (/checkout, /autoono_en/checkout).
+// Not /cart/something, not /checkout/success.
+function isGiftPathname(pathname: string | null): boolean {
     if (!pathname) return false;
-    return pathname === "/cart" || pathname.endsWith("/cart") || pathname.endsWith("/cart/");
+    const p = pathname.replace(/\/+$/, "");
+    return p === "/cart" || p.endsWith("/cart") || p === "/checkout" || p.endsWith("/checkout");
 }
 
 function parsePromoRules(promoRules: any[], topLevelCommonQty: number | null) {
@@ -105,7 +107,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
     const [autoOpenPopup, setAutoOpenPopup] = useState(false);
     const [savedSelections, setSavedSelections] = useState<Record<string, number>>(loadSavedSelections);
 
-    const hasSeenRef = useRef(false);               // stops the popup reopening again and again
+    const hasSeenRef = useRef<string | null>(null); // page where the popup was shown (stops it reopening again and again)
     const prevMaxGiftsRef = useRef(maxGifts);
     const prevAvailableCountRef = useRef(0);
 
@@ -189,36 +191,37 @@ export function GiftProvider({ children }: { children: ReactNode }) {
 
     // ── Reset "already seen" ───────────────────────────────────────────
     useEffect(() => {
-        if (!cart?.items_count) hasSeenRef.current = false;           // cart emptied
+        if (!cart?.items_count) hasSeenRef.current = null;            // cart emptied
     }, [cart?.items_count]);
 
     useEffect(() => {
-        if (!isCartPathname(pathname)) hasSeenRef.current = false;    // left the cart page
+        if (!isGiftPathname(pathname)) hasSeenRef.current = null;     // left the cart / checkout pages
     }, [pathname]);
 
     useEffect(() => {
         // qualified for MORE gifts (e.g. 4 → 5 items): allow the popup again
         if (maxGifts > prevMaxGiftsRef.current || availableGifts.length > prevAvailableCountRef.current) {
-            hasSeenRef.current = false;
+            hasSeenRef.current = null;
         }
         prevMaxGiftsRef.current = maxGifts;
         prevAvailableCountRef.current = availableGifts.length;
     }, [maxGifts, availableGifts.length]);
 
-    // ── Auto-open on the cart page ─────────────────────────────────────
+    // ── Auto-open on the cart page and again on the checkout page ──────
+    // (a customer who skipped the gifts in the cart is offered them once more at checkout)
     useEffect(() => {
         if (
-            isCartPathname(pathname) &&
+            isGiftPathname(pathname) &&
             (cart?.items_count || 0) > 0 &&
             availableGifts.length > 0 &&
             autoOpenPopup &&          // Magento says the cart qualifies
             !isAllGiftsSelected &&    // the customer hasn't taken all the free units yet
-            !hasSeenRef.current &&    // not already shown on this visit
+            hasSeenRef.current !== pathname &&  // not already shown on this page
             !isGiftModalOpen
         ) {
             const timer = setTimeout(() => {
                 setIsGiftModalOpen(true);
-                hasSeenRef.current = true;
+                hasSeenRef.current = pathname;
             }, 300);
             return () => clearTimeout(timer);
         }

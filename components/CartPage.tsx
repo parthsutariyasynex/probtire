@@ -6,8 +6,8 @@ import CartSummary from "./CartSummary";
 import CartActions from "./CartActions";
 import Navbar from "@/app/components/Navbar";
 import Link from "next/link";
-import { ArrowRight, Gift, ShoppingBag } from "lucide-react";
-import { useGift } from "@/modules/cart/context/GiftContext";
+import { ArrowRight, ShoppingBag } from "lucide-react";
+import FreeGiftButton from "@/components/FreeGiftButton";
 import { useCart } from "@/modules/cart/hooks/useCart";
 import { useCheckout } from "@/modules/checkout/hooks/useCheckout";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,6 @@ const CartPage: React.FC = () => {
     const router = useRouter();
     const { t } = useTranslation();
     const lp = useLocalePath();
-    const { openGiftModal, availableGifts, hasGifts } = useGift();
     const { cart, isLoading, error, removeFromCart, updateCartItem, clearCart, refetchCart } = useCart();
     const { startMultiShipping } = useCheckout({ skipInitialFetch: true });
     const [pendingQtys, setPendingQtys] = React.useState<Record<number, number>>({});
@@ -146,30 +145,7 @@ const CartPage: React.FC = () => {
                 </div>
 
                 {/* Free gifts (Magento's free-gift module): pick them / change the ones in the cart */}
-                {availableGifts.length > 0 && (() => {
-                    const giftNames = (cart?.items || [])
-                        .filter((item) => Number(item.price || 0) === 0 && availableGifts.some((g) => g.sku === item.sku))
-                        .map((item) => availableGifts.find((g) => g.sku === item.sku)?.name)
-                        .filter(Boolean) as string[];
-                    const added = giftNames.length > 1
-                        ? t("cart.freeGiftAddedMany").replace("{0}", giftNames.join(", "))
-                        : giftNames.length === 1
-                            ? t("cart.freeGiftAddedOne").replace("{0}", giftNames[0])
-                            : t("cart.freeGiftAdded");
-                    return (
-                        <button
-                            type="button"
-                            onClick={openGiftModal}
-                            className={`mb-4 w-max max-w-full flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-bold text-[15px] tracking-wide transition-colors cursor-pointer ${
-                                hasGifts
-                                    ? "bg-white border-2 border-black text-black hover:bg-brand-yellow hover:border-brand-yellow"
-                                    : "bg-brand-yellow text-black hover:bg-black hover:text-white"}`}
-                        >
-                            <Gift size={18} />
-                            <span>{hasGifts ? added : t("cart.selectYourFreeGift")}</span>
-                        </button>
-                    );
-                })()}
+                <FreeGiftButton />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
 

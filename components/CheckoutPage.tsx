@@ -36,6 +36,7 @@ import {
     ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
+import FreeGiftButton from "@/components/FreeGiftButton";
 import SelectedAddressCard from "./SelectedAddressCard";
 import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
@@ -837,6 +838,9 @@ const CheckoutPageUI: React.FC = () => {
                         <div className="h-[3.5px] w-12 bg-brand-yellow mx-auto"></div>
                     </div>
                 </div>
+
+                {/* Free gifts (Magento's free-gift module) — same button as the cart page */}
+                <FreeGiftButton />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 items-start">
 
