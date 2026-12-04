@@ -24,6 +24,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { getDefaultCategoryId } from "@/lib/store/client-config";
 import { useLocale } from "@/lib/i18n/client";
+import { toStoreCode } from "@/lib/store/website";
 import { useElementVisibility } from "@/hooks/useElementVisibility";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 
@@ -33,6 +34,9 @@ const PAGE_SIZE = 20;
 // The Action column is appended dynamically at runtime when at least one product
 // in the current page has `is_action === "Yes"`.
 const BASE_HEADER_KEYS = ['m.brand', 'm.size', 'm.pattern', 'm.year', 'm.origin', 'm.image', 'm.offer', 'm.stock', 'm.price'] as const;
+// Autoono (lubricants) has no size / pattern / year / origin / offer: Brand, Name, Image, Stock, Price.
+const AUTOONO_HEADER_KEYS = ['m.brand', 'm.name', 'm.image', 'm.stock', 'm.price'] as const;
+const AUTOONO_COL_WIDTHS = ['12%', '38%', '10%', '14%', '16%'] as const;
 const ACTION_HEADER_KEY = 'm.action' as const;
 const BASE_COL_WIDTHS = ['8%', '13%', '13%', '6%', '7%', '7%', '9%', '9%', '10%'] as const;
 const ACTION_COL_WIDTH = '110px' as const;
@@ -658,8 +662,9 @@ export default function ProductsPage() {
     );
   };
 
-  const SORTABLE_HEADERS: Record<string, "brand" | "size" | "pattern" | "year" | "origin" | "stock" | "price" | null> = {
+  const SORTABLE_HEADERS: Record<string, "brand" | "name" | "size" | "pattern" | "year" | "origin" | "stock" | "price" | null> = {
     "m.brand": "brand",
+    "m.name": "name",
     "m.size": "size",
     "m.pattern": "pattern",
     "m.year": "year",
@@ -670,7 +675,7 @@ export default function ProductsPage() {
     "m.price": "price",
   };
 
-  const cycleSort = (field: "brand" | "size" | "pattern" | "year" | "origin" | "stock" | "price") => {
+  const cycleSort = (field: "brand" | "name" | "size" | "pattern" | "year" | "origin" | "stock" | "price") => {
     setSortBy(prev => {
       if (prev === `${field}-asc`) return `${field}-desc`;
       if (prev === `${field}-desc`) return "none";
@@ -710,6 +715,8 @@ export default function ProductsPage() {
       case "price-desc": return result.sort((a, b) => (b.final_price ?? 0) - (a.final_price ?? 0));
       case "brand-asc": return result.sort((a, b) => cmpStr(a.brand ?? "", b.brand ?? ""));
       case "brand-desc": return result.sort((a, b) => cmpStr(b.brand ?? "", a.brand ?? ""));
+      case "name-asc": return result.sort((a, b) => cmpStr(a.name ?? "", b.name ?? ""));
+      case "name-desc": return result.sort((a, b) => cmpStr(b.name ?? "", a.name ?? ""));
       case "size-asc": return result.sort((a, b) => cmpStr(a.tyre_size ?? "", b.tyre_size ?? ""));
       case "size-desc": return result.sort((a, b) => cmpStr(b.tyre_size ?? "", a.tyre_size ?? ""));
       case "pattern-asc": return result.sort((a, b) => cmpStr(a.pattern ?? "", b.pattern ?? ""));
@@ -731,12 +738,16 @@ export default function ProductsPage() {
     () => (!shouldHideCartActions || isSalesPerson) && products.some((p: any) => p?.is_action === "Yes"),
     [products, shouldHideCartActions, isSalesPerson]
   );
+  // The Autoono website sells lubricants: its table has the Autoono columns instead of the tyre ones.
+  const isAutoono = toStoreCode(locale).toLowerCase().startsWith("autoono");
+  const baseHeaderKeys: readonly string[] = isAutoono ? AUTOONO_HEADER_KEYS : BASE_HEADER_KEYS;
+  const baseColWidths: readonly string[] = isAutoono ? AUTOONO_COL_WIDTHS : BASE_COL_WIDTHS;
   const headerKeys: readonly string[] = showActionColumn
-    ? [...BASE_HEADER_KEYS, ACTION_HEADER_KEY]
-    : BASE_HEADER_KEYS;
+    ? [...baseHeaderKeys, ACTION_HEADER_KEY]
+    : baseHeaderKeys;
   const colWidths: readonly string[] = showActionColumn
-    ? [...BASE_COL_WIDTHS, ACTION_COL_WIDTH]
-    : BASE_COL_WIDTHS;
+    ? [...baseColWidths, ACTION_COL_WIDTH]
+    : baseColWidths;
   const totalColumns = headerKeys.length;
   const displayCount = totalCount;
   const totalPages = Math.ceil(displayCount / PAGE_SIZE);
@@ -785,18 +796,18 @@ export default function ProductsPage() {
         <div className="flex gap-2.5">
           <div className="flex-1 min-w-0">
             <p className="text-caption font-bold text-gray-400 uppercase tracking-wider">{brandName}</p>
-            <p className="text-body-sm md:text-body font-black text-gray-900 leading-tight mt-0.5 truncate">{product?.pattern || product?.name || "—"}</p>
+            <p className="text-body-sm md:text-body font-black text-gray-900 leading-tight mt-0.5 truncate">{isAutoono ? (product?.name || "—") : (product?.pattern || product?.name || "—")}</p>
             <div className="flex items-center gap-1.5 mt-1">
-              <span dir="ltr" className="text-body-sm font-bold text-black">{product?.tyre_size || "—"}</span>
+              {!isAutoono && <span dir="ltr" className="text-body-sm font-bold text-black">{product?.tyre_size || "—"}</span>}
               <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm active:scale-95 flex-shrink-0">i</div>
-              {product?.origin && <span className="text-label text-gray-400 font-normal">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
-              {product?.year && <span className="text-label text-gray-400 font-mono font-normal">{product.year}</span>}
+              {!isAutoono && product?.origin && <span className="text-label text-gray-400 font-normal">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
+              {!isAutoono && product?.year && <span className="text-label text-gray-400 font-mono font-normal">{product.year}</span>}
             </div>
             <div className="flex items-center gap-1.5 mt-1.5">
               <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
               <span className="text-caption font-bold text-gray-600 uppercase">{stockLabel}</span>
             </div>
-            {product?.offer && <p className="text-caption font-bold text-red-600 uppercase mt-1">{product.offer}</p>}
+            {!isAutoono && product?.offer && <p className="text-caption font-bold text-red-600 uppercase mt-1">{product.offer}</p>}
           </div>
           <div
             className="w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 rounded-lg border border-gray-100 overflow-hidden bg-gray-50 flex items-center justify-center cursor-pointer"
@@ -1129,6 +1140,14 @@ export default function ProductsPage() {
                         return (
                           <tr key={index} className={`h-auto md:h-[52px] border-b border-gray-200 hover:bg-brand-yellow/5 transition-all group ${loadingSkus.has(product.sku) ? "opacity-50 pointer-events-none" : ""}`}>
                             <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</td>
+                            {isAutoono ? (
+                              <td className="px-2 md:px-4 text-center">
+                                <div className="flex items-center justify-center gap-1.5">
+                                  <span className="text-body-sm font-normal text-black leading-tight">{product?.name || "—"}</span>
+                                  <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm flex-shrink-0">i</div>
+                                </div>
+                              </td>
+                            ) : (<>
                             <td className="px-2 md:px-4 text-center whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
                                 <span dir="ltr" className="text-body-sm font-normal text-black">{product?.tyre_size}</span>
@@ -1138,6 +1157,7 @@ export default function ProductsPage() {
                             <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{product?.pattern || "—"}</td>
                             <td className="px-2 md:px-4 text-body-sm font-normal text-black/60 text-center font-mono">{product?.year || "—"}</td>
                             <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{product?.origin ? (t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin) : "—"}</td>
+                            </>)}
                             <td className="px-2 md:px-4 text-center">
                               <div className="w-10 h-10 mx-auto">
                                 {isValidImageUrl(product?.image_url) ? (
@@ -1154,7 +1174,7 @@ export default function ProductsPage() {
                                 )}
                               </div>
                             </td>
-                            <td className="px-2 md:px-4 text-center">{product.offer ? <span className="text-red-600 font-semibold text-caption uppercase tracking-tight block max-w-[150px] mx-auto">{product.offer}</span> : <span className="text-black/20">—</span>}</td>
+                            {!isAutoono && <td className="px-2 md:px-4 text-center">{product.offer ? <span className="text-red-600 font-semibold text-caption uppercase tracking-tight block max-w-[150px] mx-auto">{product.offer}</span> : <span className="text-black/20">—</span>}</td>}
                             <td className="px-2 md:px-4 text-center">{getStockBadge(product)}</td>
                             <td className="px-2 md:px-4 text-center whitespace-nowrap">
                               <div className="flex flex-col items-center justify-center">
