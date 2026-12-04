@@ -1792,3 +1792,32 @@ export const KLEVER_CUSTOMER_STOCK_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Make Payment (My Orders) ────────────────────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_QUERY = /* GraphQL */ `
+  query KleverPaymentHistory(
+    $orderId: Int
+    $paymentStatus: String
+    $paymentMethod: String
+    $pageSize: Int
+    $currentPage: Int
+  ) {
+    kleverPaymentHistory(
+      orderId: $orderId
+      paymentStatus: $paymentStatus
+      paymentMethod: $paymentMethod
+      pageSize: $pageSize
+      currentPage: $currentPage
+    ) {
+      items {
+        id receipt_no payment_date order_id order_increment_id
+        customer_id customer_code customer_name
+        payment_method invoice_amount receivable_payment
+        paid_payment due_payment payment_status sap_invoice_no
+        receiver_name signed_doc_url remarks payment_by
+        comment1 comment2 is_edit created_at updated_at
+      }
+      total_count
+    }
+  }
+`;

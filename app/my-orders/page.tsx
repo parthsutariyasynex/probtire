@@ -12,12 +12,13 @@ import Sidebar from "@/components/Sidebar";
 import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import Filters from "@/components/Filters";
 import OrdersTable, { Order, OrdersTableLayout } from "@/components/OrdersTable";
+import MakePaymentModal from "@/components/MakePaymentModal";
 import Pagination from "@/components/Pagination";
 import { MyOrdersSkeleton, SidebarSkeleton, OrdersTableSkeleton, FiltersBarSkeleton } from "@/components/skeletons";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { toast } from "react-hot-toast";
 
-function mapOrder(item: any): Order {
+function mapOrder(item: any, paidOrderIds: Set<string> = new Set()): Order {
     const id = item.increment_id || "";
     const sapOrderNumber = item.sap_order_number || "";
     // Magento's date in its store timezone (formatted by the route).
@@ -37,7 +38,14 @@ function mapOrder(item: any): Order {
     // Magento's status label for the store view (kleverMyOrders.status_label).
     const status = item.status || "";
 
+    // Paid when Magento's payment history says the order is fully paid (nothing due), or the order is closed.
+    const statusText = String(item.status || "").toLowerCase().trim();
+    const is_paid =
+        paidOrderIds.has(String(item.order_id ?? item.entity_id ?? "")) ||
+        statusText === "complete" || statusText === "closed";
+
     return {
+        is_paid,
         id,
         sapOrderNumber,
         date,
@@ -81,6 +89,9 @@ function MyOrdersPageContent() {
     const [error, setError] = useState<string | null>(null);
     const [isExporting, setIsExporting] = useState(false);
     const [hasFetched, setHasFetched] = useState(false);
+    const [paymentOrder, setPaymentOrder] = useState<Order | null>(null);
+    // The Klever payment module is only on some websites (Autoono); elsewhere its API answers an error.
+    const [paymentEnabled, setPaymentEnabled] = useState(false);
 
     const authToken = (session as any)?.accessToken;
     const isSalesPerson = useMemo(() => Number((session as any)?.utypid) === 3, [session]);
@@ -234,9 +245,32 @@ function MyOrdersPageContent() {
             if (!res.ok) throw new Error(data.message || "Failed to fetch orders");
 
             const items: any[] = data.items || [];
+
+            // Orders Magento's payment history shows as fully paid (latest record has nothing due).
+            const paidOrderIds = new Set<string>();
+            try {
+                const hRes = await fetch(`/api/kleverapi/payment-history?pageSize=1000`, {
+                    headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLang() },
+                    cache: "no-store",
+                });
+                setPaymentEnabled(hRes.ok);
+                if (hRes.ok) {
+                    const h = await hRes.json();
+                    const latestByOrder = new Map<string, any>();
+                    for (const rec of h.items || []) {
+                        const oid = String(rec.order_id ?? "");
+                        const prev = latestByOrder.get(oid);
+                        if (oid && (!prev || Number(rec.id) > Number(prev.id))) latestByOrder.set(oid, rec);
+                    }
+                    latestByOrder.forEach((rec, oid) => {
+                        if (/full/i.test(String(rec.payment_status || "")) || Number(rec.due_payment) <= 0) paidOrderIds.add(oid);
+                    });
+                }
+            } catch { /* payment history is optional — fall back to Magento's own flags */ }
+
             // The /my-orders route already returns orders globally sorted newest-first and
             // sliced to this page, so render as-is.
-            setOrders(items.map(mapOrder));
+            setOrders(items.map((it) => mapOrder(it, paidOrderIds)));
             setTotalItems(data.total_count || items.length);
         } catch (err: any) {
             setError(err.message || t("orders.exportFailed"));
@@ -528,6 +562,8 @@ function MyOrdersPageContent() {
                                 viewHref={(o) => lp(`/sales/order/view/order_id/${o.entity_id}`)}
                                 onReorder={handleReorder}
                                 hideReorder={shouldHideCartActions}
+                                onMakePayment={paymentEnabled ? (o) => setPaymentOrder(o) : undefined}
+                                paymentLabels={{ make: t("payment.makePayment"), view: t("payment.viewPayment") }}
                                 layout={isSalesPersonType ? tableLayout : { ...tableLayout, empty_texts: undefined }}
                             />
                             {totalItems > 0 && (
@@ -545,6 +581,19 @@ function MyOrdersPageContent() {
                     </WebsiteSwitchGate>
                 </main>
             </div>
+            <MakePaymentModal
+                isOpen={!!paymentOrder}
+                onClose={() => setPaymentOrder(null)}
+                order={paymentOrder}
+                token={authToken}
+                customerName={session?.user?.name || ""}
+                onSave={() => {
+                    // Show the order as paid right away, then reload the real state.
+                    const id = paymentOrder?.entity_id;
+                    if (id) setOrders((prev) => prev.map((o) => (o.entity_id === id ? { ...o, is_paid: true } : o)));
+                    fetchOrders(searchInput, statusInput, currentPage, pageSize, companyInput);
+                }}
+            />
         </div>
     );
 }

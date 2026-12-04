@@ -941,3 +941,37 @@ export const KLEVER_SAVE_CUSTOMER_STOCK_MUTATION = /* GraphQL */ `
     }
   }
 `;
+
+// ── Make Payment (My Orders drawer submit) ──────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_SAVE_MUTATION = /* GraphQL */ `
+  mutation KleverPaymentHistorySave(
+    $orderId: Int!
+    $paidPayment: Float!
+    $paymentDate: String
+    $paymentMethod: String
+    $sapInvoiceNo: String
+    $remarks: String
+    $comment1: String
+    $comment2: String
+    $signedDocBase64: String
+    $signedDocName: String
+  ) {
+    kleverPaymentHistorySave(
+      orderId: $orderId
+      paidPayment: $paidPayment
+      paymentDate: $paymentDate
+      paymentMethod: $paymentMethod
+      sapInvoiceNo: $sapInvoiceNo
+      remarks: $remarks
+      comment1: $comment1
+      comment2: $comment2
+      signedDocBase64: $signedDocBase64
+      signedDocName: $signedDocName
+    ) {
+      success
+      message
+      payment_id
+      receipt_no
+    }
+  }
+`;
