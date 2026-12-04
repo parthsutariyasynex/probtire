@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "crypto";
 import { getLocaleFromRequest } from "@/lib/api/magento-url";
 import { getRequestToken } from "@/lib/api/auth-helper";
 import { KLEVER_MENU_ITEMS_QUERY, MENU_URL_RESOLVER_QUERY, CMS_PAGE_EXISTS_QUERY } from "@/src/graphql/queries";
@@ -41,7 +42,14 @@ interface MenuItem {
 }
 
 const CACHE_TTL_MS = 60 * 1000;
+const MAX_CACHE_ENTRIES = 200;
 const menuCache = new Map<string, { items: MenuItem[]; expires: number }>();
+
+/** Who is asking, as a short cache key part: the menu depends on the customer (e.g. Quick Order is visible to a
+ *  Sales Person acting as a customer only), so one cached menu must never be served to a different token. */
+function audienceOf(token: string | null): string {
+    return token ? createHash("sha1").update(token).digest("hex").slice(0, 16) : "guest";
+}
 
 function isNotFound(err: unknown): boolean {
     return isGraphQLRequestError(err)
@@ -95,7 +103,8 @@ export async function GET(request: NextRequest) {
         ? requestedStore
         : toStoreCode(locale, request);
 
-    const cacheKey = `${store}|${locale}`;
+    const token = await getRequestToken(request);
+    const cacheKey = `${store}|${locale}|${audienceOf(token)}`;
     const now = Date.now();
     const cached = menuCache.get(cacheKey);
     if (cached && cached.expires > now) {
@@ -105,7 +114,6 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-        const token = await getRequestToken(request);
         const data = await graphqlFetch<{ kleverMenuItems: MagentoMenuItem[] | null }>({
             query: KLEVER_MENU_ITEMS_QUERY, store, token,
         });
@@ -117,6 +125,10 @@ export async function GET(request: NextRequest) {
         const resolved = await Promise.all(visible.map((m) => resolveItem(m, store, locale)));
         const items = resolved.filter((m): m is MenuItem => m !== null);
 
+        if (menuCache.size >= MAX_CACHE_ENTRIES) {
+            for (const [k, v] of menuCache) if (v.expires <= now) menuCache.delete(k);
+            if (menuCache.size >= MAX_CACHE_ENTRIES) menuCache.delete(menuCache.keys().next().value as string);
+        }
         menuCache.set(cacheKey, { items, expires: now + CACHE_TTL_MS });
         return NextResponse.json(items, {
             headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "X-Cache": "MISS" },

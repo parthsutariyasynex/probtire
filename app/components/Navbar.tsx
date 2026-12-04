@@ -501,12 +501,18 @@ export default function Navbar() {
 
     // Keyed by store view: each website has its own menu
     const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
-    const CACHE_KEY = `navmenu_v10_${isSalesPerson ? "sp_" : ""}${locale}_${store}`;
+    // "Login as": the app then acts with the account's own token, and Magento builds the menu for THAT token
+    // (a Sales Person acting as a customer gets Quick Order). Same token as every other API call uses.
+    let actingToken: string | null = null;
+    if (isSubAccount && typeof window !== "undefined") {
+      try { actingToken = JSON.parse(localStorage.getItem("subAccountData") || "{}")?.token || null; } catch { /* ignore */ }
+    }
+    const CACHE_KEY = `navmenu_v11_${isSalesPerson ? "sp_" : ""}${actingToken ? `act${actingToken.slice(-8)}_` : ""}${locale}_${store}`;
     const CACHE_TTL = 5 * 60 * 1000; // 5 min max session cache
 
     const toLinks = (raw: any[]): NavLink[] =>
       raw
-        .filter((item: any) => item?.code !== "quick_order" && item?.code !== "quick-order")
+        // Every item Magento marks visible is shown — Quick Order included (only visible for Sales Persons acting as a customer).
         .map((item: any) => ({
           label: item.label,
           href: item.href,
@@ -542,7 +548,7 @@ export default function Navbar() {
       }
 
       try {
-        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        const token = actingToken || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
 
         const res = await fetch("/api/kleverapi/menu", {
           headers: {
@@ -584,7 +590,7 @@ export default function Navbar() {
 
     fetchMenu();
     return () => { cancelled = true; };
-  }, [locale, isSalesPerson, storeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [locale, isSalesPerson, isSubAccount, storeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // Resolve the display label for a menu item in the following precedence:
