@@ -427,22 +427,27 @@ export default function QuickOrderPage() {
     const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
     return (
-        <div className="min-h-screen bg-white pb-32" dir={isRtl ? "rtl" : "ltr"}>
-            <div className="max-w-[1400px] mx-auto px-4 lg:px-14">
+        <div className="min-h-screen bg-surface pb-16 font-rubik" dir={isRtl ? "rtl" : "ltr"}>
+            <div className="max-w-[1400px] mx-auto px-4 md:px-6 lg:px-8 pt-4 md:pt-6 lg:pt-10">
 
                 {/* Top Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 md:mb-10 gap-4 md:gap-6">
-                    <h1 className="text-h2 sm:text-h1-sm md:text-[36px] font-black text-black uppercase tracking-[-0.04em]">{t("quickOrder.title")}</h1>
-                    <div className="flex gap-3 md:gap-4 w-full sm:w-auto">
+                <div className="flex flex-col items-center gap-4 text-center mb-8">
+                    <div className="flex flex-col items-center gap-4">
+                        <h1 className="text-h3 sm:text-h2 md:text-[26px] font-bold text-black uppercase tracking-tight">{t("quickOrder.title")}</h1>
+                        <div className="h-[3.5px] w-12 bg-brand-yellow mx-auto"></div>
+                    </div>
+                </div>
+                <div className="flex justify-end mb-4">
+                    <div className="flex gap-3 w-full sm:w-auto">
                         <button
                             onClick={handleAddToCart}
-                            className="flex-1 sm:flex-none h-[38px] md:h-[40px] px-4 md:px-6 bg-black text-white text-caption md:text-label font-black uppercase tracking-[0.15em] rounded-sm hover:translate-y-[-2px] active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_4px_14px_rgba(0,0,0,0.1)]"
+                            className="flex-1 sm:flex-none h-[40px] px-5 md:px-6 bg-white border border-gray-300 text-black hover:bg-black hover:text-white hover:border-black text-label font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {t("quickOrder.addToCart")}
                         </button>
                         <button
                             onClick={handleCheckout}
-                            className="flex-1 sm:flex-none h-[38px] md:h-[40px] px-4 md:px-6 bg-black text-white text-caption md:text-label font-black uppercase tracking-[0.15em] rounded-sm hover:translate-y-[-2px] active:scale-95 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.1)]"
+                            className="flex-1 sm:flex-none h-[40px] px-5 md:px-6 bg-brand-yellow text-black hover:bg-black hover:text-white text-label font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
                         >
                             {t("quickOrder.checkout")}
                         </button>
@@ -450,16 +455,16 @@ export default function QuickOrderPage() {
                 </div>
 
                 {/* Instant Search Bar */}
-                <div className="relative mb-8 md:mb-14" ref={searchRef}>
+                <div className="relative mb-6 md:mb-8" ref={searchRef}>
                     <div className="relative group">
                         <input
                             type="text"
                             placeholder={t("m.search")}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full h-12 md:h-14 ltr:pl-4 ltr:md:pl-6 ltr:pr-12 ltr:md:pr-14 rtl:pr-4 rtl:md:pr-6 rtl:pl-12 rtl:md:pl-14 bg-white border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] rounded-sm text-body md:text-body-lg font-medium focus:outline-none focus:border-yellow-400 focus:shadow-lg transition-all placeholder:text-gray-300"
+                            className="w-full h-12 ltr:pl-4 ltr:pr-12 rtl:pr-4 rtl:pl-12 bg-white border border-subtle shadow-sm rounded-sm text-body-lg text-black focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all placeholder:text-gray-500"
                         />
-                        <div className="absolute ltr:right-6 rtl:left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-yellow-400 transition-colors">
+                        <div className="absolute ltr:right-4 rtl:left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-brand-yellow transition-colors">
                             <Search size={20} />
                         </div>
                     </div>
@@ -499,34 +504,34 @@ export default function QuickOrderPage() {
                     {/* No Results */}
                     {searchTerm.length >= 2 && !isSearching && searchResults.length === 0 && (
                         <div className="absolute top-[calc(100%+8px)] left-0 right-0 bg-white border border-gray-100 rounded-sm shadow-xl z-[100] py-8 text-center">
-                            <p className="text-label font-black text-gray-300 uppercase tracking-widest">{t("quickOrder.noProducts")}</p>
+                            <p className="text-label font-bold text-gray-500 uppercase tracking-wider">{t("quickOrder.noProducts")}</p>
                         </div>
                     )}
                 </div>
 
                 {/* Order Table */}
-                <div className="bg-white border border-gray-100 rounded-sm shadow-[0_2px_15px_rgba(0,0,0,0.03)] overflow-hidden mb-20 flex flex-col">
+                <div className="bg-white border border-subtle shadow-sm rounded-sm overflow-hidden mb-12 flex flex-col">
                     {/* Desktop Table */}
-                    <div className="hidden md:block overflow-y-auto max-h-[600px] custom-scrollbar border-b border-gray-50">
+                    <div className="hidden md:block overflow-y-auto max-h-[600px] custom-scrollbar border-b border-subtle">
                         <table className="w-full border-collapse">
-                            <thead className="sticky top-0 z-20 bg-white">
-                                <tr className="border-b-2 border-gray-50 bg-white">
-                                    <th className="px-6 lg:px-8 py-4 text-body-sm font-black text-black uppercase tracking-[0.2em] w-[45%] ltr:text-left rtl:text-right">{t("quickOrder.items")}</th>
-                                    <th className="px-4 lg:px-6 py-4 text-body-sm font-black text-black uppercase tracking-[0.2em] text-center">{t("quickOrder.skus")}</th>
-                                    <th className="px-4 lg:px-6 py-4 text-body-sm font-black text-black uppercase tracking-[0.2em] text-center">{t("quickOrder.qty")}</th>
-                                    <th className="px-6 lg:px-8 py-4 text-body-sm font-black text-black uppercase tracking-[0.2em] ltr:text-right rtl:text-left">{t("quickOrder.itemsTotal")}</th>
-                                    <th className="px-4 lg:px-6 py-4 text-body-sm font-black text-black uppercase tracking-[0.2em] text-center">{t("quickOrder.action")}</th>
+                            <thead className="sticky top-0 z-20 bg-gray-50">
+                                <tr className="border-b border-subtle bg-gray-50">
+                                    <th className="px-6 lg:px-8 py-4 text-label font-bold text-black uppercase tracking-wider w-[45%] ltr:text-left rtl:text-right">{t("quickOrder.items")}</th>
+                                    <th className="px-4 lg:px-6 py-4 text-label font-bold text-black uppercase tracking-wider text-center">{t("quickOrder.skus")}</th>
+                                    <th className="px-4 lg:px-6 py-4 text-label font-bold text-black uppercase tracking-wider text-center">{t("quickOrder.qty")}</th>
+                                    <th className="px-6 lg:px-8 py-4 text-label font-bold text-black uppercase tracking-wider ltr:text-right rtl:text-left">{t("quickOrder.itemsTotal")}</th>
+                                    <th className="px-4 lg:px-6 py-4 text-label font-bold text-black uppercase tracking-wider text-center">{t("quickOrder.action")}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-50">
+                            <tbody className="divide-y divide-subtle">
                                 {items.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5} className="px-8 py-32 text-center">
+                                        <td colSpan={5} className="px-8 py-20 text-center">
                                             <div className="flex flex-col items-center">
-                                                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                                                    <Plus size={24} className="text-gray-300" />
+                                                <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                                    <Plus size={22} className="text-gray-500" />
                                                 </div>
-                                                <p className="text-caption font-black text-gray-400 uppercase tracking-widest max-w-[300px]">
+                                                <p className="text-label font-bold text-gray-600 uppercase tracking-wider max-w-[360px]">
                                                     {t("quickOrder.emptyList")}
                                                 </p>
                                             </div>
@@ -534,17 +539,17 @@ export default function QuickOrderPage() {
                                     </tr>
                                 ) : (
                                     items.map((item) => (
-                                        <tr key={item.sku} className="group hover:bg-gray-50/50 transition-colors">
+                                        <tr key={item.sku} className="group hover:bg-gray-50 transition-colors">
                                             <td className="px-6 lg:px-8 py-4">
                                                 <div className="flex items-center">
                                                     <div className="w-10 h-10 bg-white rounded border border-gray-50 flex items-center justify-center ltr:mr-4 rtl:ml-4 flex-shrink-0 group-hover:shadow-md transition-shadow">
                                                         {item.image ? <img src={item.image} alt={item.sku} className="w-8 h-8 object-contain" /> : <div className="w-8 h-8 bg-gray-100 rounded-sm" />}
                                                     </div>
-                                                    <span className="text-caption font-bold text-gray-700 leading-snug line-clamp-2">{item.name}</span>
+                                                    <span className="text-body font-semibold text-black leading-snug line-clamp-2">{item.name}</span>
                                                 </div>
                                             </td>
                                             <td className="px-4 lg:px-6 py-4 text-center">
-                                                <span className="text-caption font-black text-black uppercase tracking-tight">{item.sku}</span>
+                                                <span className="text-body font-semibold text-black uppercase">{item.sku}</span>
                                             </td>
                                             <td className="px-4 lg:px-6 py-4">
                                                 <div className="flex items-center justify-center">
@@ -553,19 +558,19 @@ export default function QuickOrderPage() {
                                                         min="1"
                                                         value={item.qty}
                                                         onChange={(e) => updateQty(item.sku, parseInt(e.target.value) || 1)}
-                                                        className="w-14 h-10 border border-gray-100 text-center text-caption font-black text-black focus:outline-none focus:border-yellow-400 focus:bg-white bg-gray-50/50 transition-all rounded-sm"
+                                                        className="w-16 h-10 border border-gray-300 text-center text-body font-semibold text-black focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 bg-white transition-all rounded-sm"
                                                     />
                                                 </div>
                                             </td>
                                             <td className="px-6 lg:px-8 py-4 ltr:text-right rtl:text-left">
-                                                <span className="text-caption font-black text-black">
+                                                <span className="text-body font-bold text-black">
                                                     <Price amount={item.price * item.qty} />
                                                 </span>
                                             </td>
                                             <td className="px-4 lg:px-6 py-4 text-center">
                                                 <button
                                                     onClick={() => removeOrderItem(item.sku)}
-                                                    className="w-10 h-10 mx-auto rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white hover:shadow-md hover:-translate-y-1 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-100"
+                                                    className="w-10 h-10 mx-auto rounded-sm border border-gray-300 flex items-center justify-center text-gray-600 hover:text-red-600 hover:border-red-400 hover:bg-red-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-100"
                                                     title={t("m.remove-item")}
                                                 >
                                                     <Trash2 size={18} />
@@ -583,33 +588,33 @@ export default function QuickOrderPage() {
                         {items.length === 0 ? (
                             <div className="px-4 py-20 text-center">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                                        <Plus size={24} className="text-gray-300" />
+                                    <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                        <Plus size={22} className="text-gray-500" />
                                     </div>
-                                    <p className="text-caption font-black text-gray-400 uppercase tracking-widest max-w-[300px]">
+                                    <p className="text-label font-bold text-gray-600 uppercase tracking-wider max-w-[300px]">
                                         {t("quickOrder.emptyList")}
                                     </p>
                                 </div>
                             </div>
                         ) : (
                             items.map((item) => (
-                                <div key={item.sku} className="border-b border-gray-50 p-4">
+                                <div key={item.sku} className="border-b border-subtle p-4">
                                     <div className="flex items-start gap-3">
                                         <div className="w-12 h-12 bg-white rounded border border-gray-50 flex items-center justify-center flex-shrink-0">
                                             {item.image ? <img src={item.image} alt={item.sku} className="w-10 h-10 object-contain" /> : <div className="w-10 h-10 bg-gray-100 rounded-sm" />}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-label font-black text-black uppercase tracking-tight">{item.sku}</p>
-                                            <p className="text-caption font-bold text-gray-500 leading-snug line-clamp-1 mt-0.5">{item.name}</p>
+                                            <p className="text-body-sm font-bold text-black uppercase">{item.sku}</p>
+                                            <p className="text-body-sm font-medium text-gray-700 leading-snug line-clamp-2 mt-0.5">{item.name}</p>
                                             <div className="flex items-center justify-between mt-3">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-micro font-black text-gray-400 uppercase">{t("quickOrder.qty")}:</span>
+                                                    <span className="text-label font-bold text-gray-600 uppercase">{t("quickOrder.qty")}:</span>
                                                     <input
                                                         type="number"
                                                         min="1"
                                                         value={item.qty}
                                                         onChange={(e) => updateQty(item.sku, parseInt(e.target.value) || 1)}
-                                                        className="w-14 h-8 border border-gray-100 text-center text-label font-black text-black focus:outline-none focus:border-yellow-400 bg-gray-50/50 rounded-sm"
+                                                        className="w-16 h-9 border border-gray-300 text-center text-body-sm font-semibold text-black focus:outline-none focus:border-brand-yellow bg-white rounded-sm"
                                                     />
                                                 </div>
                                                 <span className="text-body-sm font-black text-black">
@@ -619,7 +624,7 @@ export default function QuickOrderPage() {
                                         </div>
                                         <button
                                             onClick={() => removeOrderItem(item.sku)}
-                                            className="w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white hover:shadow-md hover:-translate-y-1 transition-all duration-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-100"
+                                            className="w-10 h-10 rounded-sm border border-gray-300 flex items-center justify-center text-gray-600 hover:text-red-600 hover:border-red-400 hover:bg-red-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-100"
                                             title={t("m.remove-item")}
                                         >
                                             <Trash2 size={18} />
@@ -631,23 +636,23 @@ export default function QuickOrderPage() {
                     </div>
 
                     {/* Fixed Summary Bar */}
-                    <div className="px-4 md:px-8 py-4 md:py-6 bg-white border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
+                    <div className="px-4 md:px-6 py-4 bg-white border-t border-subtle flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
                         <div className="flex items-center gap-3 md:gap-4 w-full md:w-auto justify-between md:justify-start">
-                            <span className="text-label md:text-body-sm font-black text-gray-400 uppercase tracking-[0.2em]">{t("quickOrder.grandTotal")}</span>
-                            <span className="text-h3 md:text-h2 font-black text-black">
+                            <span className="text-body-sm font-bold text-gray-600 uppercase tracking-wider">{t("quickOrder.grandTotal")}</span>
+                            <span className="text-h3 md:text-h2 font-bold text-black">
                                 <Price amount={totalAmount} />
                             </span>
                         </div>
                         <div className="flex items-center gap-3 md:gap-4 w-full md:w-auto">
                             <button
                                 onClick={handleAddToCart}
-                                className="flex-1 md:flex-none h-[44px] md:h-[48px] px-6 md:px-10 bg-white border-2 border-black text-black text-label md:text-body-sm font-black uppercase tracking-[0.15em] rounded-sm hover:bg-black hover:text-white transition-all disabled:opacity-20 shadow-sm whitespace-nowrap"
+                                className="flex-1 md:flex-none h-[44px] px-6 md:px-8 bg-white border border-gray-300 text-black hover:bg-black hover:text-white hover:border-black text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
                             >
                                 {t("quickOrder.addToCart")}
                             </button>
                             <button
                                 onClick={handleCheckout}
-                                className="flex-1 md:flex-none h-[44px] md:h-[48px] px-6 md:px-12 bg-black text-white text-label md:text-body-sm font-black uppercase tracking-[0.2em] rounded-sm hover:-translate-y-1 active:scale-95 transition-all shadow-xl whitespace-nowrap"
+                                className="flex-1 md:flex-none h-[44px] px-6 md:px-8 bg-brand-yellow text-black hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer whitespace-nowrap"
                             >
                                 {t("quickOrder.checkout")}
                             </button>
@@ -656,27 +661,30 @@ export default function QuickOrderPage() {
                 </div>
 
                 {/* Section: ADD MULTIPLE PRODUCTS */}
-                <h2 className={`text-h3 md:text-h1-sm font-black text-black uppercase tracking-tight mb-6 md:mb-10 ${isRtl ? 'border-r-[6px] border-yellow-400 pr-4 md:pr-6' : 'border-l-[6px] border-yellow-400 pl-4 md:pl-6'}`}>{t("quickOrder.addMultiple")}</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10 mb-12 md:mb-20">
+                <div className="flex flex-col items-center gap-4 text-center mb-6">
+                    <h2 className="text-h3 sm:text-h2 md:text-[22px] font-bold text-black uppercase tracking-tight">{t("quickOrder.addMultiple")}</h2>
+                    <div className="h-[3.5px] w-12 bg-brand-yellow mx-auto"></div>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-10">
 
                     {/* Box: Enter multiple SKUs */}
-                    <div className="bg-white border border-gray-100 rounded-sm shadow-[0_4px_25px_rgba(0,0,0,0.03)] p-5 md:p-10 flex flex-col group hover:shadow-xl transition-all duration-300">
+                    <div className="bg-white border border-subtle shadow-sm rounded-sm p-5 md:p-6 flex flex-col group">
                         <div className="flex items-center gap-3 mb-6">
-                            <Plus size={18} className="text-yellow-400" strokeWidth={3} />
-                            <h3 className="text-body-lg font-black text-black uppercase tracking-widest">{t("quickOrder.enterSkus")}</h3>
+                            <Plus size={18} className="text-black" strokeWidth={3} />
+                            <h3 className="text-body-lg font-bold text-black uppercase tracking-wide">{t("quickOrder.enterSkus")}</h3>
                         </div>
                         <textarea
                             placeholder={t("m.enter-sku-or-product-name")}
                             value={skuText}
                             onChange={(e) => setSkuText(e.target.value)}
-                            className="w-full h-48 bg-gray-50/30 border border-gray-100 rounded-sm p-6 text-body font-medium focus:outline-none focus:border-yellow-400 focus:bg-white transition-all mb-6 resize-none placeholder:text-gray-200 ltr:text-left rtl:text-right"
+                            className="w-full h-48 bg-white border border-gray-300 rounded-sm p-4 text-body-lg text-black focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all mb-6 resize-none placeholder:text-gray-500 ltr:text-left rtl:text-right"
                         />
                         <div className="flex flex-col sm:flex-row justify-between items-center gap-6 mt-auto">
-                            <p className="text-caption font-black text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1.5 rounded-full">{t("quickOrder.formatHint")}</p>
+                            <p className="text-label font-semibold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-sm">{t("quickOrder.formatHint")}</p>
                             <button
                                 onClick={handleAddMultipleSkus}
                                 disabled={loading}
-                                className="w-full sm:w-auto h-[40px] px-10 bg-black text-white text-label font-black uppercase tracking-[0.15em] rounded-sm hover:translate-x-1 transition-all disabled:opacity-50 flex items-center justify-center gap-2 group/btn"
+                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-black hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 group/btn"
                             >
                                 {loading ? t("common.loading") : t("quickOrder.addToList")}
                                 {!loading && <ArrowIcon size={14} className="group-hover/btn:translate-x-1 transition-transform" />}
@@ -685,14 +693,14 @@ export default function QuickOrderPage() {
                     </div>
 
                     {/* Box: Add from file */}
-                    <div className="bg-white border border-gray-100 rounded-sm shadow-[0_4px_25px_rgba(0,0,0,0.03)] p-5 md:p-10 flex flex-col group hover:shadow-xl transition-all duration-300">
+                    <div className="bg-white border border-subtle shadow-sm rounded-sm p-5 md:p-6 flex flex-col group">
                         <div className="flex items-center gap-3 mb-6">
-                            <Upload size={18} className="text-yellow-400" strokeWidth={3} />
-                            <h3 className="text-body-lg font-black text-black uppercase tracking-widest">{t("quickOrder.addFromFile")}</h3>
+                            <Upload size={18} className="text-black" strokeWidth={3} />
+                            <h3 className="text-body-lg font-bold text-black uppercase tracking-wide">{t("quickOrder.addFromFile")}</h3>
                         </div>
                         <div className="flex-1 mb-8">
                             <div
-                                className={`border-2 border-dashed rounded-sm h-[132px] flex flex-col items-center justify-center p-6 transition-all cursor-pointer relative ${file ? 'border-green-400 bg-green-50/10' : 'border-gray-100 bg-gray-50/30 hover:border-yellow-400 hover:bg-yellow-50/5'}`}
+                                className={`border-2 border-dashed rounded-sm h-[132px] flex flex-col items-center justify-center p-6 transition-all cursor-pointer relative ${file ? 'border-green-400 bg-green-50/10' : 'border-gray-300 bg-gray-50 hover:border-brand-yellow hover:bg-brand-yellow/5'}`}
                                 onClick={() => document.getElementById("fileInput")?.click()}
                             >
                                 <input
@@ -712,8 +720,8 @@ export default function QuickOrderPage() {
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center animate-in fade-in duration-300">
-                                        <Upload size={32} className="text-gray-200 mb-3 group-hover:text-yellow-400 transition-colors" />
-                                        <p className="text-body-sm font-black text-gray-400 uppercase tracking-widest">{t("quickOrder.dropCsv")}</p>
+                                        <Upload size={32} className="text-gray-400 mb-3 group-hover:text-brand-yellow transition-colors" />
+                                        <p className="text-body-sm font-bold text-gray-600 uppercase tracking-wider">{t("quickOrder.dropCsv")}</p>
                                     </div>
                                 )}
                             </div>
@@ -723,15 +731,15 @@ export default function QuickOrderPage() {
                             <button
                                 onClick={handleDownloadSampleCsv}
                                 disabled={loading}
-                                className="text-label font-black text-green-600 hover:text-green-700 flex items-center gap-2 transition-all group/dl disabled:opacity-50"
+                                className="text-label font-bold text-black hover:text-brand-yellow flex items-center gap-2 transition-colors group/dl disabled:opacity-50 cursor-pointer"
                             >
                                 <FileDown size={18} className="group-hover/dl:translate-y-0.5 transition-transform" />
-                                <span className="underline underline-offset-4 tracking-tight uppercase tracking-wider">{t("quickOrder.downloadSample")}</span>
+                                <span className="underline underline-offset-4 uppercase tracking-wider">{t("quickOrder.downloadSample")}</span>
                             </button>
                             <button
                                 onClick={processFile}
                                 disabled={loading}
-                                className="w-full sm:w-auto h-[40px] px-10 bg-black text-white text-label font-black uppercase tracking-[0.15em] rounded-sm hover:-translate-y-1 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-black hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 <><Upload size={14} /> {t("quickOrder.uploadNow")}</>
                             </button>
@@ -739,14 +747,14 @@ export default function QuickOrderPage() {
                     </div>
                 </div>
 
-                <div className={`flex justify-center ${isRtl ? 'md:justify-start' : 'md:justify-end'} mb-12 md:mb-20`}>
+                <div className={`flex justify-center ${isRtl ? 'md:justify-start' : 'md:justify-end'} mb-10`}>
                     <button
                         onClick={handleClearAll}
                         disabled={loading}
-                        className="flex items-center gap-4 text-label font-black text-black uppercase tracking-[0.2em] hover:text-red-600 transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-50 group"
+                        className="flex items-center gap-3 text-body-sm font-bold text-black uppercase tracking-wider hover:text-red-600 transition-colors disabled:opacity-50 group cursor-pointer"
                     >
-                        <div className="w-12 h-12 border-2 border-black rounded-full flex items-center justify-center group-hover:border-red-600 group-hover:shadow-lg transition-all duration-300">
-                            <X size={20} />
+                        <div className="w-10 h-10 border border-black rounded-sm flex items-center justify-center group-hover:border-red-600 transition-colors">
+                            <X size={18} />
                         </div>
                         {loading ? t("common.loading") : t("quickOrder.clearAll")}
                     </button>
