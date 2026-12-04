@@ -933,12 +933,12 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 <div className="flex flex-col h-full bg-white">
                     <div className="bg-brand-yellow px-14 py-2 min-h-[56px] flex items-center justify-center relative flex-shrink-0">
                         <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center uppercase tracking-tight">
-                            {previewProduct ? <span dir="ltr">{previewProduct.pattern || '-'} - {previewProduct.tyre_size || '-'}</span> : t("m.preview")}
+                            {previewProduct ? (isAutoono ? <span dir="auto">{previewProduct.name || t("m.preview")}</span> : <span dir="ltr">{previewProduct.pattern || '-'} - {previewProduct.tyre_size || '-'}</span>) : t("m.preview")}
                         </h2>
                     </div>
                     <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center justify-center">
                         <div className="p-2 md:p-4 bg-white flex items-center justify-center min-h-[200px] md:min-h-[400px] w-full">
-                            <img src={selectedImage || ''} alt={previewProduct ? `${previewProduct.pattern} - ${previewProduct.tyre_size}` : t("m.preview")} className="max-w-full max-h-[60vh] md:max-h-[75vh] object-contain rounded-lg" />
+                            <img src={selectedImage || ''} alt={previewProduct ? (isAutoono ? String(previewProduct.name || "") : `${previewProduct.pattern} - ${previewProduct.tyre_size}`) : t("m.preview")} className="max-w-full max-h-[60vh] md:max-h-[75vh] object-contain rounded-lg" />
                         </div>
                         <div className="mt-6 md:mt-10 w-full">
                             <button onClick={() => setIsImageModalOpen(false)} className="w-full py-3 md:py-4 bg-black text-white text-body-sm md:text-sm font-black uppercase tracking-widest rounded shadow-xl hover:bg-gray-800 transition-all cursor-pointer active:scale-95">Close Preview</button>

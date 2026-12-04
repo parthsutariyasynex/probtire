@@ -1272,12 +1272,12 @@ export default function ProductsPage() {
           <div className="flex flex-col h-full bg-white">
             <div className="bg-brand-yellow px-4 md:px-8 py-4 md:py-6 flex items-center justify-center flex-shrink-0">
               <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center uppercase tracking-tight">
-                {previewProduct ? <span dir="ltr">{previewProduct?.pattern || '-'} - {previewProduct?.tyre_size || '-'}</span> : t("m.preview")}
+                {previewProduct ? (isAutoono ? <span dir="auto">{previewProduct?.name || t("m.preview")}</span> : <span dir="ltr">{previewProduct?.pattern || '-'} - {previewProduct?.tyre_size || '-'}</span>) : t("m.preview")}
               </h2>
             </div>
             <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col items-center justify-center">
               <div className="bg-white flex items-center justify-center min-h-[200px] md:min-h-[400px] w-full">
-                <img src={selectedImage} alt={previewProduct ? `${previewProduct?.pattern} - ${previewProduct?.tyre_size}` : t("m.preview")} className="max-w-full max-h-[60vh] md:max-h-[75vh] object-contain rounded-lg" />
+                <img src={selectedImage} alt={previewProduct ? (isAutoono ? String(previewProduct?.name || "") : `${previewProduct?.pattern} - ${previewProduct?.tyre_size}`) : t("m.preview")} className="max-w-full max-h-[60vh] md:max-h-[75vh] object-contain rounded-lg" />
               </div>
               <button onClick={() => setIsImageModalOpen(false)} className="mt-6 w-full py-3 md:py-4 bg-black text-white font-black uppercase tracking-widest rounded shadow-xl hover:bg-gray-800 text-sm cursor-pointer active:scale-95">{t("m.close")}</button>
             </div>
