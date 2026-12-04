@@ -257,13 +257,21 @@ function MyOrdersPageContent() {
                 if (hRes.ok) {
                     const h = await hRes.json();
                     const latestByOrder = new Map<string, any>();
+                    const paidByOrder = new Map<string, number>();
                     for (const rec of h.items || []) {
                         const oid = String(rec.order_id ?? "");
+                        if (!oid) continue;
+                        paidByOrder.set(oid, (paidByOrder.get(oid) || 0) + (Number(rec.paid_payment) || 0));
                         const prev = latestByOrder.get(oid);
-                        if (oid && (!prev || Number(rec.id) > Number(prev.id))) latestByOrder.set(oid, rec);
+                        if (!prev || Number(rec.id) > Number(prev.id)) latestByOrder.set(oid, rec);
                     }
+                    const totalOf = new Map<string, number>(items.map((it) => [String(it.order_id ?? it.entity_id ?? ""), Number(it.grand_total)]));
                     latestByOrder.forEach((rec, oid) => {
-                        if (/full/i.test(String(rec.payment_status || "")) || Number(rec.due_payment) <= 0) paidOrderIds.add(oid);
+                        // Paid when the latest record is "Full Paid" / has nothing due, or the payments recorded
+                        // on the order add up to its total (Magento's own "due" on a record can be stale, e.g. 0.999997).
+                        const total = totalOf.get(oid);
+                        const covered = total != null && Number.isFinite(total) && total > 0 && (paidByOrder.get(oid) || 0) >= total - 0.01;
+                        if (/full/i.test(String(rec.payment_status || "")) || Number(rec.due_payment) <= 0 || covered) paidOrderIds.add(oid);
                     });
                 }
             } catch { /* payment history is optional — fall back to Magento's own flags */ }
