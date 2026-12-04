@@ -15,6 +15,8 @@ const Pulse = ({ className = "" }: { className?: string }) => (
 
 // ─── Navbar Skeleton ──────────────────────────────────────────────────────────
 export function NavbarSkeleton() {
+  // Autoono: centred partner logo, EN/AR toggle + user pill + 3 icons on the right, 3 menu items.
+  const isAutoono = isAutoonoStore(useStoreCode());
   return (
     <div className="main-header w-full relative top-0 left-0 right-0 z-[60] flex flex-col">
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
@@ -22,9 +24,17 @@ export function NavbarSkeleton() {
         <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
           <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
+          {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
-            <Pulse className="hidden md:block h-8 w-48 lg:w-64" />
+            {isAutoono ? (
+              <>
+                <Pulse className="hidden md:block h-8 w-24 rounded-full" />
+                <Pulse className="hidden md:block h-10 w-40 rounded-full" />
+              </>
+            ) : (
+              <Pulse className="hidden md:block h-8 w-48 lg:w-64" />
+            )}
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
@@ -36,8 +46,8 @@ export function NavbarSkeleton() {
       <nav className="bg-brand-yellow w-full hidden lg:block min-h-[48px]">
         <div className="flex items-center justify-center max-w-[1280px] mx-auto px-2 lg:px-4 min-h-[48px]">
           <div className="flex items-center gap-6">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-3 w-20 bg-black/10 rounded animate-pulse" />
+            {Array.from({ length: isAutoono ? 3 : 5 }).map((_, i) => (
+              <div key={i} className={`h-3 bg-black/10 rounded animate-pulse ${isAutoono ? "w-24" : "w-20"}`} />
             ))}
           </div>
         </div>
@@ -118,14 +128,14 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <Pulse className="h-4 w-4 rounded" />
             </div>
           </div>
-          {/* Filter groups */}
+          {/* Filter groups — Autoono: collapsed accordion rows (title + chevron) */}
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="border-b border-gray-100 last:border-b-0 px-6 py-4 space-y-3">
+            <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19px]" : "px-6 py-4 space-y-3"}`}>
               <div className="flex items-center justify-between">
                 <Pulse className="h-4 w-24" />
                 <Pulse className="h-4 w-4 rounded-full" />
               </div>
-              {Array.from({ length: 3 }).map((_, j) => (
+              {!isAutoono && Array.from({ length: 3 }).map((_, j) => (
                 <div key={j} className="flex items-center gap-3">
                   <Pulse className="h-4 w-4 rounded-sm" />
                   <Pulse className="h-3 w-32" />
@@ -191,10 +201,12 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
           <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center gap-4 min-h-[60px]">
             <div className="flex items-center gap-4">
               <Pulse className="h-[40px] w-40 rounded-sm border border-gray-200" />
-              <div className="flex flex-1 items-center gap-2 max-w-[800px]">
-                <Pulse className="h-7 w-24 rounded-full" />
-                <Pulse className="h-7 w-28 rounded-full" />
-              </div>
+              {!isAutoono && (
+                <div className="flex flex-1 items-center gap-2 max-w-[800px]">
+                  <Pulse className="h-7 w-24 rounded-full" />
+                  <Pulse className="h-7 w-28 rounded-full" />
+                </div>
+              )}
             </div>
             <Pulse className="h-[36px] w-[180px] rounded-md border border-gray-200" />
           </div>
