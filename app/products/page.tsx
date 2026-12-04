@@ -24,7 +24,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { getDefaultCategoryId } from "@/lib/store/client-config";
 import { useLocale } from "@/lib/i18n/client";
-import { toStoreCode } from "@/lib/store/website";
+import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { useElementVisibility } from "@/hooks/useElementVisibility";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 
@@ -741,7 +741,7 @@ export default function ProductsPage() {
     [products, shouldHideCartActions, isSalesPerson]
   );
   // The Autoono website sells lubricants: its table has the Autoono columns instead of the tyre ones.
-  const isAutoono = toStoreCode(locale).toLowerCase().startsWith("autoono");
+  const isAutoono = isAutoonoStore(toStoreCode(locale));
   const baseHeaderKeys: readonly string[] = isAutoono ? AUTOONO_HEADER_KEYS : BASE_HEADER_KEYS;
   const baseColWidths: readonly string[] = isAutoono ? AUTOONO_COL_WIDTHS : BASE_COL_WIDTHS;
   const headerKeys: readonly string[] = showActionColumn

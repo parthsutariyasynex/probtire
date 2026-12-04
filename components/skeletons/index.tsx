@@ -4,6 +4,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { isAutoonoStore } from "@/lib/store/website";
 import { getClientStoreCode } from "@/lib/store/client-store";
 import { baseFromHref, skeletonKeyFor, type SkeletonKey } from "./route-map";
 
@@ -99,7 +100,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
   const pathname = usePathname();
   const isRtl = useLocale() === "ar";
   // Autoono (lubricants) has its own columns: Brand, Name, Image, Stock, Price, Action.
-  const isAutoono = useStoreCode().toLowerCase().startsWith("autoono");
+  const isAutoono = isAutoonoStore(useStoreCode());
   // Real desktop header column widths (BASE + ACTION).
   const COL_WIDTHS = isAutoono
     ? ["12%", "34%", "10%", "14%", "14%", "180px"]
@@ -983,7 +984,7 @@ export function FavouriteProductsEmptySkeleton({ withTitle = true }: { withTitle
 
 export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
   // Autoono (lubricants): Brand, Name, Image, Stock, Price, Action.
-  const isAutoono = useStoreCode().toLowerCase().startsWith("autoono");
+  const isAutoono = isAutoonoStore(useStoreCode());
   const widths = isAutoono
     ? ["12%", "38%", "10%", "14%", "16%", "110px"]
     : ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];

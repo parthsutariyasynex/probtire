@@ -209,7 +209,7 @@ import { fetchCustomerInfo } from "@/store/actions/customerActions";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { isValidLocale } from "@/lib/i18n/config";
-import { toStoreCode } from "@/lib/store/website";
+import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { getClientStoreConfig } from "@/lib/store/client-config";
 import { setLocaleCookie, useStoreCode } from "@/lib/i18n/client";
 
@@ -272,7 +272,7 @@ export default function Navbar() {
   // On the Autoono website the "All Lubricants" menu item lists the warehouses (store views) the
   // customer may use: unrestricted customers see every warehouse, restricted ones only theirs.
   const [warehouses, setWarehouses] = useState<{ label: string; code: string }[]>([]);
-  const isAutoonoSite = currentStore.toLowerCase().startsWith("autoono");
+  const isAutoonoSite = isAutoonoStore(currentStore);
   const authToken = (session as any)?.accessToken as string | undefined;
   useEffect(() => {
     if (!isAutoonoSite || !authToken) { setWarehouses([]); return; }

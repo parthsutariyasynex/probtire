@@ -344,7 +344,10 @@ export async function middleware(request: NextRequest) {
 
     // Signed in to an account of another website than the URL's (e.g. a shared link):
     // let the customer switch account first (/select-website picks the matching account).
-    if (isAuthenticated && !isPublic && firstAfterStore !== "select-website") {
+    // Autoono warehouses (V101_en, …) are store views of the customer's own Autoono account (Magento
+    // source permission), so opening one is NOT a website switch — the link goes straight there.
+    const isAutoonoWarehouseNav = String(token?.storeCode || "").toLowerCase().startsWith("autoono") && /^v\d+_(en|ar)$/i.test(store);
+    if (isAuthenticated && !isPublic && !isAutoonoWarehouseNav && firstAfterStore !== "select-website") {
         const sessionEntry = await resolveStore(String(token.storeCode || ""), cookieHeader);
         if (sessionEntry && sessionEntry !== "unavailable"
             && sessionEntry.websiteId != null && entry.websiteId != null

@@ -14,7 +14,7 @@ import Price from "./Price";
 import AddToCartPopup from "./AddToCartPopup";
 import { FavouriteProductsSkeleton, FavouriteProductsEmptySkeleton } from "@/components/skeletons";
 import { getClientLocale } from "@/lib/api/api-client";
-import { toStoreCode } from "@/lib/store/website";
+import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { useLocale } from "@/lib/i18n/client";
 
 import { api } from "@/lib/api/api-client";
@@ -100,7 +100,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
     const router = useRouter();
     const { t } = useTranslation();
     const locale = useLocale();
-    const isAutoono = toStoreCode(locale).toLowerCase().startsWith("autoono");
+    const isAutoono = isAutoonoStore(toStoreCode(locale));
     const headerKeys: readonly string[] = isAutoono ? AUTOONO_HEADER_KEYS : BASE_HEADER_KEYS;
     const colWidths: readonly string[] = isAutoono ? AUTOONO_COL_WIDTHS : BASE_COL_WIDTHS;
     const { data: session } = useSession();
