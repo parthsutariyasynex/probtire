@@ -799,7 +799,7 @@ export default function ProductsPage() {
             <p className="text-body-sm md:text-body font-black text-gray-900 leading-tight mt-0.5 truncate">{isAutoono ? (product?.name || "—") : (product?.pattern || product?.name || "—")}</p>
             <div className="flex items-center gap-1.5 mt-1">
               {!isAutoono && <span dir="ltr" className="text-body-sm font-bold text-black">{product?.tyre_size || "—"}</span>}
-              <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm active:scale-95 flex-shrink-0">i</div>
+              {!isAutoono && <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm active:scale-95 flex-shrink-0">i</div>}
               {!isAutoono && product?.origin && <span className="text-label text-gray-400 font-normal">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
               {!isAutoono && product?.year && <span className="text-label text-gray-400 font-mono font-normal">{product.year}</span>}
             </div>
@@ -1144,7 +1144,9 @@ export default function ProductsPage() {
                               <td className="px-2 md:px-4 text-center">
                                 <div className="flex items-center justify-center gap-1.5">
                                   <span className="text-body-sm font-normal text-black leading-tight">{product?.name || "—"}</span>
+                                  {/* Info ("i") button hidden on Autoono:
                                   <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm flex-shrink-0">i</div>
+                                  */}
                                 </div>
                               </td>
                             ) : (<>
