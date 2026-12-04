@@ -60,8 +60,32 @@ export function storeCodeFromSource(source: Request | HeaderSource | string | nu
         return typeof window !== "undefined" ? storeCodeFromPath(window.location.pathname) : null;
     }
     const header = readHeader(source as HeaderSource, STORE_HEADER);
-    if (header && STORE_CODE_RE.test(header)) return header;
-    return storeCodeFromPath(readHeader(source as HeaderSource, "referer"));
+    const code = header && STORE_CODE_RE.test(header) ? header : storeCodeFromPath(readHeader(source as HeaderSource, "referer"));
+    return code ? customerStoreForApi(code, source) : null;
+}
+
+/** Autoono warehouse store views (V101_en, V202_ar, …). */
+export const WAREHOUSE_STORE_RE = /^v\d+_(en|ar)$/i;
+
+// API routes that read the catalog — these keep the warehouse store view (its own stock / prices).
+const CATALOG_API_RE = /^\/api\/(categories|category-products|category-filter-options)(\/|$)|^\/api\/kleverapi\/(menu|footer|branch-locations|magento-translations|cms-page-exists)(\/|$)/;
+
+/**
+ * An Autoono warehouse is a store view the customer browses, not a separate account: Magento only
+ * accepts the customer's token on the account's own store ("The current customer isn't authorized"
+ * on V101_en), and the cart lives there too. So on API routes, calls tied to the customer (cart,
+ * account, orders, checkout …) go out as the base Autoono store of the same language, while catalog
+ * routes keep the warehouse store. (Same split as the Autoono front-end: Store "en"/"ar" for the
+ * cart and customer data, the warehouse code for catalog data.)
+ */
+function customerStoreForApi(code: string, source: Request | HeaderSource): string {
+    if (!WAREHOUSE_STORE_RE.test(code)) return code;
+    const url = (source as Request).url;
+    if (typeof url !== "string") return code;
+    let pathname = "";
+    try { pathname = new URL(url, "http://x").pathname; } catch { return code; }
+    if (!pathname.startsWith("/api/") || CATALOG_API_RE.test(pathname)) return code;
+    return `autoono_${code.slice(code.lastIndexOf("_") + 1).toLowerCase()}`;
 }
 
 /**
@@ -120,10 +144,19 @@ export function magentoUrlToAppPath(
         pathname = parsed.pathname || "/";
         search = parsed.search;
     } catch { /* already a relative path */ }
+    // Magento sends some links without the leading slash ("sales/order/view/order_id/1"): always an absolute app path,
+    // otherwise the browser resolves it under the current page (…/usernotifications/customer/sales/…).
+    if (!pathname.startsWith("/")) pathname = `/${pathname}`;
 
     const lang: Locale = isLocale(locale) ? locale : locales[0];
     const code = store && STORE_CODE_RE.test(store) ? store : lang;
     const segments = pathname.split("/");
     if (segments[1] !== code) segments.splice(1, 0, code);
     return (segments.join("/").replace(/\/{2,}/g, "/") || "#") + search;
+}
+
+/** True for the Autoono website's own store views (autoono_en …) and its warehouses (V101_en …). */
+export function isAutoonoStore(code: string | null | undefined): boolean {
+    const c = String(code || "").toLowerCase();
+    return c.startsWith("autoono") || WAREHOUSE_STORE_RE.test(c);
 }

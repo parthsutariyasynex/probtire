@@ -7,6 +7,7 @@ import CartActions from "./CartActions";
 import Navbar from "@/app/components/Navbar";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "lucide-react";
+import FreeGiftButton from "@/components/FreeGiftButton";
 import { useCart } from "@/modules/cart/hooks/useCart";
 import { useCheckout } from "@/modules/checkout/hooks/useCheckout";
 import { useRouter } from "next/navigation";
@@ -142,6 +143,9 @@ const CartPage: React.FC = () => {
                     </h1>
                     <div className="h-1 w-12 bg-brand-yellow mx-auto"></div>
                 </div>
+
+                {/* Free gifts (Magento's free-gift module): pick them / change the ones in the cart */}
+                <FreeGiftButton />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
 

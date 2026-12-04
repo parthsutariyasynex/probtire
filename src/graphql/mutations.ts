@@ -941,3 +941,73 @@ export const KLEVER_SAVE_CUSTOMER_STOCK_MUTATION = /* GraphQL */ `
     }
   }
 `;
+
+// ── Make Payment (My Orders drawer submit) ──────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_SAVE_MUTATION = /* GraphQL */ `
+  mutation KleverPaymentHistorySave(
+    $orderId: Int!
+    $paidPayment: Float!
+    $paymentDate: String
+    $paymentMethod: String
+    $sapInvoiceNo: String
+    $remarks: String
+    $comment1: String
+    $comment2: String
+    $signedDocBase64: String
+    $signedDocName: String
+  ) {
+    kleverPaymentHistorySave(
+      orderId: $orderId
+      paidPayment: $paidPayment
+      paymentDate: $paymentDate
+      paymentMethod: $paymentMethod
+      sapInvoiceNo: $sapInvoiceNo
+      remarks: $remarks
+      comment1: $comment1
+      comment2: $comment2
+      signedDocBase64: $signedDocBase64
+      signedDocName: $signedDocName
+    ) {
+      success
+      message
+      payment_id
+      receipt_no
+    }
+  }
+`;
+
+// ── Payment History: edit a saved payment (order view page) ─────────────────
+export const KLEVER_PAYMENT_HISTORY_EDIT_MUTATION = /* GraphQL */ `
+  mutation KleverPaymentHistoryEdit(
+    $paymentId: Int!
+    $paymentDate: String
+    $paymentMethod: String
+    $sapInvoiceNo: String
+    $paidPayment: Float
+    $receiverName: String
+    $remarks: String
+    $comment1: String
+    $comment2: String
+    $signedDocBase64: String
+    $signedDocName: String
+  ) {
+    kleverPaymentHistoryEdit(
+      paymentId: $paymentId
+      paymentDate: $paymentDate
+      paymentMethod: $paymentMethod
+      sapInvoiceNo: $sapInvoiceNo
+      paidPayment: $paidPayment
+      receiverName: $receiverName
+      remarks: $remarks
+      comment1: $comment1
+      comment2: $comment2
+      signedDocBase64: $signedDocBase64
+      signedDocName: $signedDocName
+    ) {
+      success
+      message
+      payment_id
+      receipt_no
+    }
+  }
+`;

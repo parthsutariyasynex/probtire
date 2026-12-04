@@ -1792,3 +1792,153 @@ export const KLEVER_CUSTOMER_STOCK_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Make Payment (My Orders) ────────────────────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_QUERY = /* GraphQL */ `
+  query KleverPaymentHistory(
+    $orderId: Int
+    $paymentStatus: String
+    $paymentMethod: String
+    $pageSize: Int
+    $currentPage: Int
+  ) {
+    kleverPaymentHistory(
+      orderId: $orderId
+      paymentStatus: $paymentStatus
+      paymentMethod: $paymentMethod
+      pageSize: $pageSize
+      currentPage: $currentPage
+    ) {
+      items {
+        id receipt_no payment_date order_id order_increment_id
+        customer_id customer_code customer_name
+        payment_method invoice_amount receivable_payment
+        paid_payment due_payment payment_status sap_invoice_no
+        receiver_name signed_doc_url remarks payment_by
+        comment1 comment2 is_edit created_at updated_at
+      }
+      total_count
+    }
+  }
+`;
+
+// ── Free gifts / discount popup (cart page) ─────────────────────────────────
+export const KLEVER_DISCOUNT_POPUP_QUERY = /* GraphQL */ `
+  query KleverDiscountPopup {
+    kleverDiscountPopup {
+      applied_coupons { code discount_amount rule_name }
+      promo_rules {
+        rule_id
+        rule_type
+        max_qty
+        discount_amount
+        items {
+          sku
+          name
+          product_id
+          image_url
+          original_price
+          promo_price
+          available_qty
+        }
+      }
+      common_qty
+      selection_method
+      gifts_counter_enabled
+      auto_open_popup
+      total_discount
+      subtotal
+      grand_total
+      currency_code
+    }
+  }
+`;
+
+// ── Source permission (Autoono warehouses the customer may use) ─────────────
+export const KLEVER_SOURCE_PERMISSIONS_QUERY = /* GraphQL */ `
+  query KleverSourcePermissions {
+    kleverSourcePermissions {
+      has_restrictions
+      total_count
+      permitted_store_ids
+      permitted_stores {
+        store_id
+        store_code
+        store_name
+        store_url
+        website_name
+        group_name
+        is_active
+      }
+    }
+  }
+`;
+
+export const KLEVER_SOURCE_PERMISSION_CHECK_QUERY = /* GraphQL */ `
+  query KleverSourcePermissionCheck($storeId: Int!) {
+    kleverSourcePermissionCheck(storeId: $storeId) {
+      allowed
+      store_id
+      store_code
+      redirect_store_code
+      redirect_url
+      message
+    }
+  }
+`;
+
+export const KLEVER_SOURCE_AVAILABLE_STORES_QUERY = /* GraphQL */ `
+  query KleverSourceAvailableStores {
+    kleverSourceAvailableStores {
+      store_id
+      store_code
+      store_name
+      store_url
+      website_name
+      group_name
+      is_active
+    }
+  }
+`;
+
+// ── Payment History (order view page) ───────────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_BY_ID_QUERY = /* GraphQL */ `
+  query KleverPaymentHistoryById($paymentId: Int!) {
+    kleverPaymentHistoryById(paymentId: $paymentId) {
+      id receipt_no payment_date order_id order_increment_id
+      customer_code customer_name payment_method invoice_amount receivable_payment
+      paid_payment due_payment payment_status sap_invoice_no receiver_name
+      signed_doc_url remarks comment1 comment2 is_edit
+    }
+  }
+`;
+
+// Receipt PDF of one payment (base64).
+export const KLEVER_PAYMENT_HISTORY_RECEIPT_QUERY = /* GraphQL */ `
+  query KleverPaymentHistoryReceipt($paymentId: Int!) {
+    kleverPaymentHistoryReceipt(paymentId: $paymentId) {
+      success
+      filename
+      base64
+      mime_type
+    }
+  }
+`;
+
+// ── "New Products" popup shown after login (kleverNewProducts) ──────────────
+export const KLEVER_NEW_PRODUCTS_QUERY = /* GraphQL */ `
+  query KleverNewProducts($categoryId: Int!, $pageSize: Int, $currentPage: Int) {
+    kleverNewProducts(categoryId: $categoryId, pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      page_size
+      current_page
+      total_pages
+      category_id
+      view_all_url
+      products {
+        product_id sku name product_url image_url brand tyre_size pattern
+        final_price stock_qty stock_label is_in_stock item_code
+      }
+    }
+  }
+`;

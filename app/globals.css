@@ -19,6 +19,8 @@
 @theme {
   /* ── Fonts ──────────────────────────────────────────────────────────────── */
   --font-sans:  var(--font-rubik), system-ui, sans-serif;
+  /* The heaviest weight (font-black) is used as semi-bold site-wide: 900 looks crowded and hard to read. */
+  --font-weight-black: 600;
 
   /* ── Brand Colors ───────────────────────────────────────────────────────── */
   --color-brand-yellow:       #F5B21B;   /* bg/text/border-brand-yellow        */
@@ -231,7 +233,7 @@
   padding: 6px 0 !important;
   border: none !important;
   color: #000 !important;
-  font-weight: 900 !important;
+  font-weight: 600 !important;
   text-transform: uppercase !important;
   font-size: 11px !important;
   background: white;

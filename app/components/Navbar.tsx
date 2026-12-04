@@ -209,7 +209,7 @@ import { fetchCustomerInfo } from "@/store/actions/customerActions";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { isValidLocale } from "@/lib/i18n/config";
-import { toStoreCode } from "@/lib/store/website";
+import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { getClientStoreConfig } from "@/lib/store/client-config";
 import { setLocaleCookie, useStoreCode } from "@/lib/i18n/client";
 
@@ -240,11 +240,13 @@ export default function Navbar() {
 
   // Selected website's logo from Magento (kleverSiteLoginWebsites) — no logo when Magento has none.
   const [websiteLogo, setWebsiteLogo] = useState<{ src: string; alt: string } | null>(null);
+  const [logoLoaded, setLogoLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
     getClientStoreConfig(locale).then((cfg) => {
       if (cancelled) return;
       setWebsiteLogo(cfg?.website_logo ? { src: cfg.website_logo, alt: cfg.website_label || cfg.default_title || "" } : null);
+      setLogoLoaded(true);
     });
     return () => { cancelled = true; };
   }, [locale]);
@@ -267,6 +269,54 @@ export default function Navbar() {
   const [navLoading, setNavLoading] = useState(true);
   const [storeDropOpen, setStoreDropOpen] = useState(false);
   const storeDropRef = useRef<HTMLDivElement>(null);
+
+  // ── Autoono warehouses (Magento source permission) ──
+  // On the Autoono website the "All Lubricants" menu item lists the warehouses (store views) the
+  // customer may use: unrestricted customers see every warehouse, restricted ones only theirs.
+  const [warehouses, setWarehouses] = useState<{ label: string; code: string }[]>([]);
+  const isAutoonoSite = isAutoonoStore(currentStore);
+  const authToken = (session as any)?.accessToken as string | undefined;
+  useEffect(() => {
+    if (!isAutoonoSite || !authToken) { setWarehouses([]); return; }
+    let cancelled = false;
+    const headers = { Authorization: `Bearer ${authToken}`, "x-locale": locale };
+    (async () => {
+      try {
+        const [permRes, storesRes] = await Promise.all([
+          fetch("/api/kleverapi/source-permission", { headers }),
+          fetch("/api/kleverapi/source-permission/stores", { headers }),
+        ]);
+        const perm = permRes.ok ? await permRes.json() : null;
+        const all: any[] = storesRes.ok ? await storesRes.json() : [];
+        const permitted: any[] = Array.isArray(perm?.permitted_stores) ? perm.permitted_stores : [];
+        const restricted = perm?.has_restrictions === true && permitted.length > 0;
+        const source = restricted ? permitted : (all.length > 0 ? all : permitted);
+        const lang = locale === "ar" ? "ar" : "en";
+        const seen = new Set<string>();
+        const list = source
+          .filter((s) => (s?.is_active === true || s?.is_active === 1 || String(s?.is_active) === "1"))
+          .filter((s) => { const c = String(s.store_code || ""); return c === lang || c.endsWith(`_${lang}`); })
+          .filter((s) => { const c = String(s.store_code || ""); if (!c || seen.has(c)) return false; seen.add(c); return true; })
+          .map((s) => ({ code: String(s.store_code), label: String(s.group_name || s.store_name || s.website_name || s.store_code) }));
+        if (!cancelled) setWarehouses(list);
+      } catch {
+        if (!cancelled) setWarehouses([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isAutoonoSite, authToken, locale]);
+
+  // The menu as shown: on Autoono the lubricants item gets the warehouses as its dropdown.
+  const navView: NavLink[] = useMemo(() => {
+    if (!isAutoonoSite || warehouses.length === 0) return navLinks;
+    return navLinks.map((item) => {
+      const isLubricants = /lubricant/i.test(`${item.code || ""} ${item.label || ""} ${item.href || ""}`);
+      if (!isLubricants || (item.children && item.children.length > 0)) return item;
+      const category = stripPrefix(item.href || "/");
+      return { ...item, children: warehouses.map((w) => ({ label: w.label, href: `/${w.code}${category === "/" ? "" : category}` })) };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navLinks, warehouses, isAutoonoSite, currentStore]);
 
   const cleanPath = stripPrefix(pathname);
   const activeNavItem = navLinks.find((item) => {
@@ -451,12 +501,18 @@ export default function Navbar() {
 
     // Keyed by store view: each website has its own menu
     const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
-    const CACHE_KEY = `navmenu_v10_${isSalesPerson ? "sp_" : ""}${locale}_${store}`;
+    // "Login as": the app then acts with the account's own token, and Magento builds the menu for THAT token
+    // (a Sales Person acting as a customer gets Quick Order). Same token as every other API call uses.
+    let actingToken: string | null = null;
+    if (isSubAccount && typeof window !== "undefined") {
+      try { actingToken = JSON.parse(localStorage.getItem("subAccountData") || "{}")?.token || null; } catch { /* ignore */ }
+    }
+    const CACHE_KEY = `navmenu_v11_${isSalesPerson ? "sp_" : ""}${actingToken ? `act${actingToken.slice(-8)}_` : ""}${locale}_${store}`;
     const CACHE_TTL = 5 * 60 * 1000; // 5 min max session cache
 
     const toLinks = (raw: any[]): NavLink[] =>
       raw
-        .filter((item: any) => item?.code !== "quick_order" && item?.code !== "quick-order")
+        // Every item Magento marks visible is shown — Quick Order included (only visible for Sales Persons acting as a customer).
         .map((item: any) => ({
           label: item.label,
           href: item.href,
@@ -492,7 +548,7 @@ export default function Navbar() {
       }
 
       try {
-        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        const token = actingToken || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
 
         const res = await fetch("/api/kleverapi/menu", {
           headers: {
@@ -534,7 +590,7 @@ export default function Navbar() {
 
     fetchMenu();
     return () => { cancelled = true; };
-  }, [locale, isSalesPerson, storeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [locale, isSalesPerson, isSubAccount, storeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // Resolve the display label for a menu item in the following precedence:
@@ -571,6 +627,10 @@ export default function Navbar() {
 
           {/* CENTER: selected website's logo (Magento kleverSiteLoginWebsites) — flex center on mobile, absolute center on md+ */}
           <div className="flex-1 flex items-center justify-center min-w-0 px-2 lg:px-0 lg:absolute lg:inset-0 lg:pointer-events-none">
+            {/* Autoono: a placeholder keeps the centre logo's place until Magento's logo has loaded (matches the skeleton) */}
+            {!logoLoaded && !websiteLogo && isAutoonoSite && (
+              <div className="hidden md:block h-10 w-36 bg-gray-200 rounded animate-pulse" />
+            )}
             {websiteLogo && (
               <Link href={lp("/")} className="flex-shrink-0 lg:pointer-events-auto">
                 <img
@@ -719,14 +779,15 @@ export default function Navbar() {
         <div className="flex items-stretch justify-center max-w-[1280px] mx-auto px-2 lg:px-4 h-[48px]">
           {navLoading ? (
             <div className="flex items-center gap-6 min-h-[48px]">
-              {[1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="h-3 w-20 bg-black/10 rounded animate-pulse" />
+              {(isAutoonoSite ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(i => (
+                <div key={i} className={`h-3 bg-black/10 rounded animate-pulse ${isAutoonoSite ? "w-24" : "w-20"}`} />
               ))}
             </div>
           ) : (
-            navLinks.map((item) => {
+            navView.map((item) => {
               const href = resolveNavHref(item);
-              const isActive = pathname === href || pathname?.startsWith(href + "/");
+              // Autoono: menu items stay yellow and only turn black on hover (no black "current page" state).
+              const isActive = !isAutoonoSite && (pathname === href || pathname?.startsWith(href + "/"));
               const hasChildren = Boolean(item.children && item.children.length > 0);
 
               if (hasChildren) {
@@ -795,7 +856,7 @@ export default function Navbar() {
             {/* Nav links */}
             <div className="px-4 py-2">
               <span className="text-micro font-bold text-gray-400 uppercase tracking-[0.2em] block mb-2">{t("nav.navigation")}</span>
-              {navLinks.map((item) => {
+              {navView.map((item) => {
                 const href = resolveNavHref(item);
                 const isActive = pathname === href || pathname?.startsWith(href + "/");
                 const hasChildren = Boolean(item.children && item.children.length > 0);

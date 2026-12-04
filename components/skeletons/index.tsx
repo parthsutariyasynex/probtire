@@ -4,6 +4,8 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
+import { isAutoonoStore, storeCodeFromPath } from "@/lib/store/website";
+import { StoreContext } from "@/lib/i18n/LocaleProvider";
 import { getClientStoreCode } from "@/lib/store/client-store";
 import { baseFromHref, skeletonKeyFor, type SkeletonKey } from "./route-map";
 
@@ -14,6 +16,8 @@ const Pulse = ({ className = "" }: { className?: string }) => (
 
 // ─── Navbar Skeleton ──────────────────────────────────────────────────────────
 export function NavbarSkeleton() {
+  // Autoono: centred partner logo, EN/AR toggle + user pill + 3 icons on the right, 3 menu items.
+  const isAutoono = isAutoonoStore(useStoreCode());
   return (
     <div className="main-header w-full relative top-0 left-0 right-0 z-[60] flex flex-col">
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
@@ -21,9 +25,17 @@ export function NavbarSkeleton() {
         <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
           <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
+          {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
-            <Pulse className="hidden md:block h-8 w-48 lg:w-64" />
+            {isAutoono ? (
+              <>
+                <Pulse className="hidden md:block h-8 w-24 rounded-full" />
+                <Pulse className="hidden md:block h-10 w-40 rounded-full" />
+              </>
+            ) : (
+              <Pulse className="hidden md:block h-8 w-48 lg:w-64" />
+            )}
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
             <Pulse className="h-7 w-7 sm:h-8 sm:w-8 rounded-full" />
@@ -35,8 +47,8 @@ export function NavbarSkeleton() {
       <nav className="bg-brand-yellow w-full hidden lg:block min-h-[48px]">
         <div className="flex items-center justify-center max-w-[1280px] mx-auto px-2 lg:px-4 min-h-[48px]">
           <div className="flex items-center gap-6">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-3 w-20 bg-black/10 rounded animate-pulse" />
+            {Array.from({ length: isAutoono ? 3 : 5 }).map((_, i) => (
+              <div key={i} className={`h-3 bg-black/10 rounded animate-pulse ${isAutoono ? "w-24" : "w-20"}`} />
             ))}
           </div>
         </div>
@@ -98,8 +110,12 @@ export function ProductCardSkeleton() {
 export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
   const pathname = usePathname();
   const isRtl = useLocale() === "ar";
+  // Autoono (lubricants) has its own columns: Brand, Name, Image, Stock, Price, Action.
+  const isAutoono = isAutoonoStore(useStoreCode());
   // Real desktop header column widths (BASE + ACTION).
-  const COL_WIDTHS = ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
+  const COL_WIDTHS = isAutoono
+    ? ["12%", "34%", "10%", "14%", "14%", "180px"]
+    : ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
 
   return (
     <div className="flex">
@@ -113,14 +129,14 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <Pulse className="h-4 w-4 rounded" />
             </div>
           </div>
-          {/* Filter groups */}
+          {/* Filter groups — Autoono: collapsed accordion rows (title + chevron) */}
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="border-b border-gray-100 last:border-b-0 px-6 py-4 space-y-3">
+            <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19px]" : "px-6 py-4 space-y-3"}`}>
               <div className="flex items-center justify-between">
                 <Pulse className="h-4 w-24" />
                 <Pulse className="h-4 w-4 rounded-full" />
               </div>
-              {Array.from({ length: 3 }).map((_, j) => (
+              {!isAutoono && Array.from({ length: 3 }).map((_, j) => (
                 <div key={j} className="flex items-center gap-3">
                   <Pulse className="h-4 w-4 rounded-sm" />
                   <Pulse className="h-3 w-32" />
@@ -132,13 +148,13 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
       </div>
 
       {/* Right content area */}
-      <div className="flex-1 flex flex-col w-full relative xl:pb-[90px] px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0">
+      <div className={`flex-1 flex flex-col w-full relative ${isAutoono ? "" : "xl:pb-[90px]"} px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0`}>
 
         {/* ── MOBILE CONTROLS (xl:hidden) — 4 buttons: favs, search, sort, filter ── */}
         <div className="xl:hidden flex flex-col gap-2 mb-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className={`grid grid-cols-2 gap-2 ${isAutoono ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
-            <Pulse className="h-[44px] rounded-sm bg-brand-yellow/30 border border-brand-yellow/40" />
+            {!isAutoono && <Pulse className="h-[44px] rounded-sm bg-brand-yellow/30 border border-brand-yellow/40" />}
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
           </div>
@@ -186,10 +202,12 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
           <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center gap-4 min-h-[60px]">
             <div className="flex items-center gap-4">
               <Pulse className="h-[40px] w-40 rounded-sm border border-gray-200" />
-              <div className="flex flex-1 items-center gap-2 max-w-[800px]">
-                <Pulse className="h-7 w-24 rounded-full" />
-                <Pulse className="h-7 w-28 rounded-full" />
-              </div>
+              {!isAutoono && (
+                <div className="flex flex-1 items-center gap-2 max-w-[800px]">
+                  <Pulse className="h-7 w-24 rounded-full" />
+                  <Pulse className="h-7 w-28 rounded-full" />
+                </div>
+              )}
             </div>
             <Pulse className="h-[36px] w-[180px] rounded-md border border-gray-200" />
           </div>
@@ -202,7 +220,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               </colgroup>
               <thead className="sticky top-0 z-20">
                 <tr className="bg-gray-50 border-b-2 border-gray-200">
-                  {Array.from({ length: 10 }).map((_, i) => (
+                  {Array.from({ length: COL_WIDTHS.length }).map((_, i) => (
                     <th key={i} className="px-2 md:px-4 py-2 md:py-3">
                       <Pulse className="h-3 w-12 mx-auto" />
                     </th>
@@ -212,11 +230,17 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <tbody className="divide-y divide-gray-50">
                 {Array.from({ length: count }).map((_, i) => (
                   <tr key={i} className="h-auto md:h-[52px] animate-pulse">
-                    {Array.from({ length: 10 }).map((_, j) => (
-                      <td key={j} className="px-4">
-                        <div className="h-3 bg-gray-100 rounded w-full" />
-                      </td>
-                    ))}
+                    {Array.from({ length: COL_WIDTHS.length }).map((_, j) => {
+                      // Autoono: image (col 3) is a thumbnail, stock (col 4) dot + label, action (col 6) qty + 2 buttons.
+                      if (isAutoono && j === 2) return <td key={j} className="px-4"><div className="w-10 h-10 mx-auto bg-gray-100 rounded border border-gray-100" /></td>;
+                      if (isAutoono && j === 3) return <td key={j} className="px-4"><div className="flex flex-col items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-gray-100" /><div className="h-2.5 w-12 bg-gray-100 rounded" /></div></td>;
+                      if (isAutoono && j === 5) return <td key={j} className="px-4"><div className="flex items-center justify-center gap-1.5"><div className="w-10 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /></div></td>;
+                      return (
+                        <td key={j} className="px-4">
+                          <div className={`h-3 bg-gray-100 rounded ${isAutoono && j === 1 ? "w-3/4 mx-auto" : "w-full"}`} />
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
@@ -234,7 +258,8 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
           </div>
         </div>
 
-        <div className={`hidden xl:flex fixed bottom-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center ${isRtl ? "left-0 right-[300px]" : "left-[300px] right-0"}`}>
+        {/* Search-by-size bar: tyres only, not on Autoono */}
+        {!isAutoono && <div className={`hidden xl:flex fixed bottom-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center ${isRtl ? "left-0 right-[300px]" : "left-[300px] right-0"}`}>
           <div className="w-full">
             <div className="w-full max-w-[1400px] mx-auto px-4 flex items-center justify-center gap-2 sm:gap-4 flex-nowrap">
               <Pulse className="w-32 h-[44px] rounded bg-brand-yellow/30 flex-shrink-0" />
@@ -244,7 +269,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <Pulse className="h-[44px] w-28 rounded bg-brand-yellow/30 border-none flex-shrink-0" />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
@@ -972,6 +997,11 @@ export function FavouriteProductsEmptySkeleton({ withTitle = true }: { withTitle
 }
 
 export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
+  // Autoono (lubricants): Brand, Name, Image, Stock, Price, Action.
+  const isAutoono = isAutoonoStore(useStoreCode());
+  const widths = isAutoono
+    ? ["12%", "38%", "10%", "14%", "16%", "110px"]
+    : ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
   return (
     <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 font-rubik">
       {/* Title */}
@@ -1015,13 +1045,13 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         <div className="flex-1 overflow-x-auto">
           <table className="w-full border-collapse table-fixed min-w-[900px]">
             <colgroup>
-              {["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"].map((w, i) => (
+              {widths.map((w, i) => (
                 <col key={i} style={{ width: w }} />
               ))}
             </colgroup>
             <thead>
               <tr className="bg-gray-50/80 h-[48px] border-b border-[#ddd]">
-                {Array.from({ length: 10 }).map((_, i) => (
+                {Array.from({ length: widths.length }).map((_, i) => (
                   <th key={i} className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
                   </th>
@@ -1035,6 +1065,12 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3.5 w-12 mx-auto" />
                   </td>
+                  {isAutoono ? (
+                    /* 2. NAME */
+                    <td className="px-2 md:px-3 text-center">
+                      <Pulse className="h-3.5 w-3/4 mx-auto" />
+                    </td>
+                  ) : (<>
                   {/* 2. SIZE */}
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-16 mx-auto" />
@@ -1051,14 +1087,15 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
                   </td>
+                  </>)}
                   {/* 6. IMAGE */}
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="w-12 h-12 mx-auto rounded border border-gray-100 shadow-sm" />
                   </td>
                   {/* 7. OFFER */}
-                  <td className="px-2 md:px-3 text-center">
+                  {!isAutoono && <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
-                  </td>
+                  </td>}
                   {/* 8. STOCK */}
                   <td className="px-2 md:px-3 text-center">
                     <div className="flex flex-col items-center justify-center gap-1.5">
@@ -2936,5 +2973,11 @@ export function RedirectSkeleton({ href }: { href?: string | null }) {
   const base = baseFromHref(href || "");
   // /btaccount?p=orders → the orders screen of /btaccount, plain /btaccount → its Dashboard
   const view = base.startsWith("/btaccount") ? new URLSearchParams((href || "").split("?")[1]?.split("#")[0] || "").get("p") : null;
-  return <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
+  const frame = <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
+  // The skeletons pick their layout from the page's store code (Autoono shows lubricant columns, not tyre ones).
+  // While leaving /btaccount the current page has no store, so use the one in the TARGET address.
+  const targetStore = storeCodeFromPath(href || "");
+  return targetStore && isAutoonoStore(targetStore)
+    ? <StoreContext.Provider value={targetStore}>{frame}</StoreContext.Provider>
+    : frame;
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight, Filter, X, FileText } from "lucide-react";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useTranslation } from "@/hooks/useTranslation";
+import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 
 export interface FilterOption {
     value: string;
@@ -153,6 +154,8 @@ function SidebarFilter({
     const [filterGroups, setFilterGroups] = useState<FilterGroupData[]>([]);
     const lp = useLocalePath();
     const { t, isRtl, locale } = useTranslation();
+    // Autoono's filter groups are collapsed rows — the loading placeholder looks the same.
+    const isAutoono = isAutoonoStore(toStoreCode(locale));
     const [loading, setLoading] = useState<boolean>(true);
 
     // "User Guides" button only for websites that have the Magento CMS page "user-guides".
@@ -276,12 +279,12 @@ function SidebarFilter({
                         {loading ? (
                             <div className="w-full flex flex-col">
                                 {Array.from({ length: 5 }).map((_, i) => (
-                                    <div key={i} className="border-b border-gray-100 last:border-b-0 px-6 py-4 space-y-3">
+                                    <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19px]" : "px-6 py-4 space-y-3"}`}>
                                         <div className="flex items-center justify-between">
                                             <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
                                             <div className="h-4 w-4 rounded bg-gray-200 animate-pulse" />
                                         </div>
-                                        {Array.from({ length: 3 }).map((_, j) => (
+                                        {!isAutoono && Array.from({ length: 3 }).map((_, j) => (
                                             <div key={j} className="flex items-center gap-3">
                                                 <div className="h-4 w-4 rounded-sm bg-gray-200 animate-pulse" />
                                                 <div className="h-3 w-32 bg-gray-200 rounded animate-pulse" />

@@ -34,6 +34,8 @@ interface PortalDropdownProps {
     disabled?: boolean;
     /** Yellow box with the value centred (Dashboard, Filter By Status, attachments filters). */
     yellow?: boolean;
+    /** Show every option without a scroll bar (short lists only — default: scrolls after 250px). */
+    noScroll?: boolean;
 }
 
 export default function PortalDropdown({
@@ -52,6 +54,7 @@ export default function PortalDropdown({
     invalid = false,
     disabled = false,
     yellow = false,
+    noScroll = false,
 }: PortalDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -139,7 +142,7 @@ export default function PortalDropdown({
                             width: pos.width,
                             zIndex: 9999,
                         }}
-                        className="bg-white border border-gray-200 rounded-md shadow-xl overflow-hidden max-h-[250px] overflow-y-auto"
+                        className={`bg-white border border-gray-200 rounded-md shadow-xl overflow-hidden ${noScroll ? "" : "max-h-[250px] overflow-y-auto"}`}
                     >
                         {searchable && (
                             <div className="sticky top-0 bg-white p-2 border-b border-gray-100">

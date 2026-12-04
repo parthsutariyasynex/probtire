@@ -15,6 +15,8 @@ export interface Order {
     status: string;
     increment_id: string;
     entity_id: string;
+    /** Fully paid (Make Payment shows "View Payment" instead). */
+    is_paid?: boolean;
 }
 
 /** Column keys of Magento's My Orders table (src/lib/magentoOrderView.ts). */
@@ -42,11 +44,14 @@ interface OrdersTableProps {
     viewHref: (order: Order) => string;
     onReorder: (order: Order) => void;
     hideReorder?: boolean;
+    /** Make Payment / View Payment button beside the order's actions (My Orders). */
+    onMakePayment?: (order: Order) => void;
+    paymentLabels?: { make: string; view: string };
     /** Magento's layout for this customer + store view — the only source of columns and texts. */
     layout: OrdersTableLayout;
 }
 
-const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref, onReorder, hideReorder = false, layout }) => {
+const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref, onReorder, hideReorder = false, onMakePayment, paymentLabels, layout }) => {
     // Everything shown here comes from Magento: columns, header texts, action texts, status texts.
     const columns = layout.columns;
     const viewLabel = layout.actions?.view ?? null;
@@ -56,6 +61,21 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
     const statusText = (status: string) => layout.status_labels?.[status] ?? status;
     // A text cell's value, or Magento's own text for an empty value in that column (e.g. "N/A").
     const textOf = (value: string, key: OrderColumnKey) => value || layout.empty_texts?.[key] || "";
+
+    // Unpaid → "Make Payment" (opens the drawer); paid → "View Payment" (the order's page).
+    const paymentButton = (order: Order) => {
+        if (!onMakePayment || !paymentLabels) return null;
+        if (/cancel/i.test(order.status)) return null;   // nothing to pay on a cancelled order
+        return order.is_paid ? (
+            <button onClick={() => onViewOrder(order.entity_id)} className="px-3 py-1 bg-black text-white hover:bg-brand-yellow hover:text-black transition-colors cursor-pointer">
+                {paymentLabels.view}
+            </button>
+        ) : (
+            <button onClick={() => onMakePayment(order)} className="px-3 py-1 bg-brand-yellow text-black hover:bg-black hover:text-white transition-colors cursor-pointer">
+                {paymentLabels.make}
+            </button>
+        );
+    };
 
     const cell = (order: Order, key: OrderColumnKey) => {
         switch (key) {
@@ -108,6 +128,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                                     </button>
                                 </>
                             )}
+                            {paymentButton(order)}
                         </div>
                     </td>
                 );
@@ -210,7 +231,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                                 </div>
                             )}
 
-                            <div className="flex items-center gap-3 pt-2 border-t border-gray-100 text-body-sm">
+                            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100 text-body-sm">
                                 {viewLabel && (
                                     <button
                                         onClick={() => onViewOrder(order.entity_id)}
@@ -230,6 +251,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                                         </button>
                                     </>
                                 )}
+                                {paymentButton(order)}
                             </div>
                         </div>
                     ))
