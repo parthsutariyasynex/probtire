@@ -98,8 +98,12 @@ export function ProductCardSkeleton() {
 export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
   const pathname = usePathname();
   const isRtl = useLocale() === "ar";
+  // Autoono (lubricants) has its own columns: Brand, Name, Image, Stock, Price, Action.
+  const isAutoono = useStoreCode().toLowerCase().startsWith("autoono");
   // Real desktop header column widths (BASE + ACTION).
-  const COL_WIDTHS = ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
+  const COL_WIDTHS = isAutoono
+    ? ["12%", "34%", "10%", "14%", "14%", "180px"]
+    : ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
 
   return (
     <div className="flex">
@@ -202,7 +206,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               </colgroup>
               <thead className="sticky top-0 z-20">
                 <tr className="bg-gray-50 border-b-2 border-gray-200">
-                  {Array.from({ length: 10 }).map((_, i) => (
+                  {Array.from({ length: COL_WIDTHS.length }).map((_, i) => (
                     <th key={i} className="px-2 md:px-4 py-2 md:py-3">
                       <Pulse className="h-3 w-12 mx-auto" />
                     </th>
@@ -212,11 +216,17 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <tbody className="divide-y divide-gray-50">
                 {Array.from({ length: count }).map((_, i) => (
                   <tr key={i} className="h-auto md:h-[52px] animate-pulse">
-                    {Array.from({ length: 10 }).map((_, j) => (
-                      <td key={j} className="px-4">
-                        <div className="h-3 bg-gray-100 rounded w-full" />
-                      </td>
-                    ))}
+                    {Array.from({ length: COL_WIDTHS.length }).map((_, j) => {
+                      // Autoono: image (col 3) is a thumbnail, stock (col 4) dot + label, action (col 6) qty + 2 buttons.
+                      if (isAutoono && j === 2) return <td key={j} className="px-4"><div className="w-10 h-10 mx-auto bg-gray-100 rounded border border-gray-100" /></td>;
+                      if (isAutoono && j === 3) return <td key={j} className="px-4"><div className="flex flex-col items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-gray-100" /><div className="h-2.5 w-12 bg-gray-100 rounded" /></div></td>;
+                      if (isAutoono && j === 5) return <td key={j} className="px-4"><div className="flex items-center justify-center gap-1.5"><div className="w-10 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /></div></td>;
+                      return (
+                        <td key={j} className="px-4">
+                          <div className={`h-3 bg-gray-100 rounded ${isAutoono && j === 1 ? "w-3/4 mx-auto" : "w-full"}`} />
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>
@@ -972,6 +982,11 @@ export function FavouriteProductsEmptySkeleton({ withTitle = true }: { withTitle
 }
 
 export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
+  // Autoono (lubricants): Brand, Name, Image, Stock, Price, Action.
+  const isAutoono = useStoreCode().toLowerCase().startsWith("autoono");
+  const widths = isAutoono
+    ? ["12%", "38%", "10%", "14%", "16%", "110px"]
+    : ["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"];
   return (
     <div className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 font-rubik">
       {/* Title */}
@@ -1015,13 +1030,13 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         <div className="flex-1 overflow-x-auto">
           <table className="w-full border-collapse table-fixed min-w-[900px]">
             <colgroup>
-              {["8%", "13%", "13%", "6%", "7%", "7%", "9%", "9%", "10%", "110px"].map((w, i) => (
+              {widths.map((w, i) => (
                 <col key={i} style={{ width: w }} />
               ))}
             </colgroup>
             <thead>
               <tr className="bg-gray-50/80 h-[48px] border-b border-[#ddd]">
-                {Array.from({ length: 10 }).map((_, i) => (
+                {Array.from({ length: widths.length }).map((_, i) => (
                   <th key={i} className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
                   </th>
@@ -1035,6 +1050,12 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3.5 w-12 mx-auto" />
                   </td>
+                  {isAutoono ? (
+                    /* 2. NAME */
+                    <td className="px-2 md:px-3 text-center">
+                      <Pulse className="h-3.5 w-3/4 mx-auto" />
+                    </td>
+                  ) : (<>
                   {/* 2. SIZE */}
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-16 mx-auto" />
@@ -1051,14 +1072,15 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
                   </td>
+                  </>)}
                   {/* 6. IMAGE */}
                   <td className="px-2 md:px-3 text-center">
                     <Pulse className="w-12 h-12 mx-auto rounded border border-gray-100 shadow-sm" />
                   </td>
                   {/* 7. OFFER */}
-                  <td className="px-2 md:px-3 text-center">
+                  {!isAutoono && <td className="px-2 md:px-3 text-center">
                     <Pulse className="h-3 w-10 mx-auto" />
-                  </td>
+                  </td>}
                   {/* 8. STOCK */}
                   <td className="px-2 md:px-3 text-center">
                     <div className="flex flex-col items-center justify-center gap-1.5">
