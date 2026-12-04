@@ -1,4 +1,5 @@
 "use client";
+import PaymentHistorySection from "@/components/PaymentHistorySection";
 import { useMagentoAccountLinks } from "@/hooks/useMagentoAccountLinks";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
@@ -1188,6 +1189,9 @@ export default function OrderDetailsPage() {
                             </div>
                         )}
                     </div>
+
+                    {/* Payment History (Autoono) — below the attachments, like Magento's order page */}
+                    <PaymentHistorySection orderId={String(orderId ?? "")} token={authToken} />
                 </main>
             </div>
 

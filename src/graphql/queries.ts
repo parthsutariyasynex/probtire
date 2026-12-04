@@ -1900,3 +1900,27 @@ export const KLEVER_SOURCE_AVAILABLE_STORES_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Payment History (order view page) ───────────────────────────────────────
+export const KLEVER_PAYMENT_HISTORY_BY_ID_QUERY = /* GraphQL */ `
+  query KleverPaymentHistoryById($paymentId: Int!) {
+    kleverPaymentHistoryById(paymentId: $paymentId) {
+      id receipt_no payment_date order_id order_increment_id
+      customer_code customer_name payment_method invoice_amount receivable_payment
+      paid_payment due_payment payment_status sap_invoice_no receiver_name
+      signed_doc_url remarks comment1 comment2 is_edit
+    }
+  }
+`;
+
+// Receipt PDF of one payment (base64).
+export const KLEVER_PAYMENT_HISTORY_RECEIPT_QUERY = /* GraphQL */ `
+  query KleverPaymentHistoryReceipt($paymentId: Int!) {
+    kleverPaymentHistoryReceipt(paymentId: $paymentId) {
+      success
+      filename
+      base64
+      mime_type
+    }
+  }
+`;
