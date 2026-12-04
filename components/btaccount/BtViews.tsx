@@ -109,7 +109,7 @@ export function OrdersView(props: BtViewProps) {
         <>
             <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                 {!props.fixedWebsite && (
-                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                    <SelectField noScroll label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 )}
                 <SelectField label={t("btaccount.filterByStatus")} value={f.draft.status} onChange={f.set("status")} allLabel={all}
@@ -171,7 +171,7 @@ export function AttachmentsView(props: BtViewProps) {
         <>
             <FilterBar oneRow onSearch={f.search} onReset={f.reset}>
                 {!props.fixedWebsite && (
-                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
+                    <SelectField noScroll label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={all}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
@@ -271,7 +271,7 @@ export function NotificationsView(props: BtViewProps) {
         <>
             {!props.fixedWebsite && (
                 <FilterBar oneRow shortField onSearch={f.search} onReset={f.reset}>
-                    <SelectField label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
+                    <SelectField noScroll label={t("btaccount.website")} value={f.draft.website} onChange={f.set("website")} allLabel={t("btaccount.all")}
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 </FilterBar>
             )}

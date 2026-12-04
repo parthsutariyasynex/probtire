@@ -122,8 +122,10 @@ export function Pager({ current, total, records, onChange }: { current: number; 
 // ── Filters ─────────────────────────────────────────────────────────────────
 const control = "w-full h-10 px-3 rounded-sm border border-gray-300 bg-white text-body text-gray-800 focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30 transition-all";
 
-export function SelectField({ label, value, onChange, options, allLabel }: {
+export function SelectField({ label, value, onChange, options, allLabel, noScroll = false }: {
     label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; allLabel: string;
+    /** List all options without a scroll bar (the Website filter has only a handful). */
+    noScroll?: boolean;
 }) {
     return (
         <label className="flex flex-col gap-1.5 min-w-0">
@@ -135,6 +137,7 @@ export function SelectField({ label, value, onChange, options, allLabel }: {
                 placeholder={allLabel}
                 compact
                 yellow
+                noScroll={noScroll}
             />
         </label>
     );
