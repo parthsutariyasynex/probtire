@@ -4,7 +4,8 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
-import { isAutoonoStore } from "@/lib/store/website";
+import { isAutoonoStore, storeCodeFromPath } from "@/lib/store/website";
+import { StoreContext } from "@/lib/i18n/LocaleProvider";
 import { getClientStoreCode } from "@/lib/store/client-store";
 import { baseFromHref, skeletonKeyFor, type SkeletonKey } from "./route-map";
 
@@ -2972,5 +2973,11 @@ export function RedirectSkeleton({ href }: { href?: string | null }) {
   const base = baseFromHref(href || "");
   // /btaccount?p=orders → the orders screen of /btaccount, plain /btaccount → its Dashboard
   const view = base.startsWith("/btaccount") ? new URLSearchParams((href || "").split("?")[1]?.split("#")[0] || "").get("p") : null;
-  return <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
+  const frame = <SkeletonFrame keyOf={base === "/" ? "product-listing" : skeletonKeyFor(base)} view={view} />;
+  // The skeletons pick their layout from the page's store code (Autoono shows lubricant columns, not tyre ones).
+  // While leaving /btaccount the current page has no store, so use the one in the TARGET address.
+  const targetStore = storeCodeFromPath(href || "");
+  return targetStore && isAutoonoStore(targetStore)
+    ? <StoreContext.Provider value={targetStore}>{frame}</StoreContext.Provider>
+    : frame;
 }
