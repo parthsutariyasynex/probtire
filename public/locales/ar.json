@@ -9778,5 +9778,9 @@
   "payment.method.cash": "نقداً",
   "payment.method.bankTransfer": "تحويل بنكي",
   "payment.method.cheque": "شيك",
-  "payment.method.card": "بطاقة"
+  "payment.method.card": "بطاقة",
+  "cart.freeGiftAdded": "تمت إضافة الهدية المجانية",
+  "cart.freeGiftAddedOne": "تمت إضافة الهدية المجانية {0}",
+  "cart.freeGiftAddedMany": "تمت إضافة الهدايا المجانية {0}",
+  "cart.selectYourFreeGift": "اختر هديتك المجانية"
 }

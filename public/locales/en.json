@@ -9771,5 +9771,9 @@
   "payment.method.cash": "Cash",
   "payment.method.bankTransfer": "Bank Transfer",
   "payment.method.cheque": "Cheque",
-  "payment.method.card": "Card"
+  "payment.method.card": "Card",
+  "cart.freeGiftAdded": "Free Gift Added",
+  "cart.freeGiftAddedOne": "Free gift {0} was added",
+  "cart.freeGiftAddedMany": "Free gifts {0} were added",
+  "cart.selectYourFreeGift": "Select your FREE GIFT"
 }

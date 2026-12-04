@@ -1821,3 +1821,35 @@ export const KLEVER_PAYMENT_HISTORY_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Free gifts / discount popup (cart page) ─────────────────────────────────
+export const KLEVER_DISCOUNT_POPUP_QUERY = /* GraphQL */ `
+  query KleverDiscountPopup {
+    kleverDiscountPopup {
+      applied_coupons { code discount_amount rule_name }
+      promo_rules {
+        rule_id
+        rule_type
+        max_qty
+        discount_amount
+        items {
+          sku
+          name
+          product_id
+          image_url
+          original_price
+          promo_price
+          available_qty
+        }
+      }
+      common_qty
+      selection_method
+      gifts_counter_enabled
+      auto_open_popup
+      total_discount
+      subtotal
+      grand_total
+      currency_code
+    }
+  }
+`;
