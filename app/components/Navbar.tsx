@@ -268,6 +268,54 @@ export default function Navbar() {
   const [storeDropOpen, setStoreDropOpen] = useState(false);
   const storeDropRef = useRef<HTMLDivElement>(null);
 
+  // ── Autoono warehouses (Magento source permission) ──
+  // On the Autoono website the "All Lubricants" menu item lists the warehouses (store views) the
+  // customer may use: unrestricted customers see every warehouse, restricted ones only theirs.
+  const [warehouses, setWarehouses] = useState<{ label: string; code: string }[]>([]);
+  const isAutoonoSite = currentStore.toLowerCase().startsWith("autoono");
+  const authToken = (session as any)?.accessToken as string | undefined;
+  useEffect(() => {
+    if (!isAutoonoSite || !authToken) { setWarehouses([]); return; }
+    let cancelled = false;
+    const headers = { Authorization: `Bearer ${authToken}`, "x-locale": locale };
+    (async () => {
+      try {
+        const [permRes, storesRes] = await Promise.all([
+          fetch("/api/kleverapi/source-permission", { headers }),
+          fetch("/api/kleverapi/source-permission/stores", { headers }),
+        ]);
+        const perm = permRes.ok ? await permRes.json() : null;
+        const all: any[] = storesRes.ok ? await storesRes.json() : [];
+        const permitted: any[] = Array.isArray(perm?.permitted_stores) ? perm.permitted_stores : [];
+        const restricted = perm?.has_restrictions === true && permitted.length > 0;
+        const source = restricted ? permitted : (all.length > 0 ? all : permitted);
+        const lang = locale === "ar" ? "ar" : "en";
+        const seen = new Set<string>();
+        const list = source
+          .filter((s) => (s?.is_active === true || s?.is_active === 1 || String(s?.is_active) === "1"))
+          .filter((s) => { const c = String(s.store_code || ""); return c === lang || c.endsWith(`_${lang}`); })
+          .filter((s) => { const c = String(s.store_code || ""); if (!c || seen.has(c)) return false; seen.add(c); return true; })
+          .map((s) => ({ code: String(s.store_code), label: String(s.group_name || s.store_name || s.website_name || s.store_code) }));
+        if (!cancelled) setWarehouses(list);
+      } catch {
+        if (!cancelled) setWarehouses([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isAutoonoSite, authToken, locale]);
+
+  // The menu as shown: on Autoono the lubricants item gets the warehouses as its dropdown.
+  const navView: NavLink[] = useMemo(() => {
+    if (!isAutoonoSite || warehouses.length === 0) return navLinks;
+    return navLinks.map((item) => {
+      const isLubricants = /lubricant/i.test(`${item.code || ""} ${item.label || ""} ${item.href || ""}`);
+      if (!isLubricants || (item.children && item.children.length > 0)) return item;
+      const category = stripPrefix(item.href || "/");
+      return { ...item, children: warehouses.map((w) => ({ label: w.label, href: `/${w.code}${category === "/" ? "" : category}` })) };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navLinks, warehouses, isAutoonoSite, currentStore]);
+
   const cleanPath = stripPrefix(pathname);
   const activeNavItem = navLinks.find((item) => {
     const href = resolveNavHref(item);
@@ -724,7 +772,7 @@ export default function Navbar() {
               ))}
             </div>
           ) : (
-            navLinks.map((item) => {
+            navView.map((item) => {
               const href = resolveNavHref(item);
               const isActive = pathname === href || pathname?.startsWith(href + "/");
               const hasChildren = Boolean(item.children && item.children.length > 0);
@@ -795,7 +843,7 @@ export default function Navbar() {
             {/* Nav links */}
             <div className="px-4 py-2">
               <span className="text-micro font-bold text-gray-400 uppercase tracking-[0.2em] block mb-2">{t("nav.navigation")}</span>
-              {navLinks.map((item) => {
+              {navView.map((item) => {
                 const href = resolveNavHref(item);
                 const isActive = pathname === href || pathname?.startsWith(href + "/");
                 const hasChildren = Boolean(item.children && item.children.length > 0);

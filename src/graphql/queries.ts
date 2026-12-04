@@ -1853,3 +1853,50 @@ export const KLEVER_DISCOUNT_POPUP_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// ── Source permission (Autoono warehouses the customer may use) ─────────────
+export const KLEVER_SOURCE_PERMISSIONS_QUERY = /* GraphQL */ `
+  query KleverSourcePermissions {
+    kleverSourcePermissions {
+      has_restrictions
+      total_count
+      permitted_store_ids
+      permitted_stores {
+        store_id
+        store_code
+        store_name
+        store_url
+        website_name
+        group_name
+        is_active
+      }
+    }
+  }
+`;
+
+export const KLEVER_SOURCE_PERMISSION_CHECK_QUERY = /* GraphQL */ `
+  query KleverSourcePermissionCheck($storeId: Int!) {
+    kleverSourcePermissionCheck(storeId: $storeId) {
+      allowed
+      store_id
+      store_code
+      redirect_store_code
+      redirect_url
+      message
+    }
+  }
+`;
+
+export const KLEVER_SOURCE_AVAILABLE_STORES_QUERY = /* GraphQL */ `
+  query KleverSourceAvailableStores {
+    kleverSourceAvailableStores {
+      store_id
+      store_code
+      store_name
+      store_url
+      website_name
+      group_name
+      is_active
+    }
+  }
+`;
