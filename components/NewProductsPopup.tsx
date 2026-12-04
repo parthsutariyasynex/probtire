@@ -100,7 +100,7 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
         <img
             src={p.image_url || FALLBACK_IMAGE}
             alt={p.name}
-            className="mx-auto max-h-[300px] w-auto max-w-full object-contain"
+            className="mx-auto max-h-[190px] w-auto max-w-full object-contain"
         />
     );
 
@@ -110,26 +110,26 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
             onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
             dir={isRtl ? "rtl" : "ltr"}
         >
-            <div role="dialog" aria-modal="true" aria-label={t("newProducts.title")} className="relative w-full max-w-[625px] bg-white shadow-2xl font-rubik">
-                <div className="relative flex min-h-[56px] items-center justify-center bg-brand-yellow px-14 py-3">
-                    <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center">{t("newProducts.title")}</h2>
+            <div role="dialog" aria-modal="true" aria-label={t("newProducts.title")} className="relative w-full max-w-[460px] bg-white shadow-2xl font-rubik">
+                <div className="relative flex min-h-[48px] items-center justify-center bg-brand-yellow px-12 py-2">
+                    <h2 className="text-body-lg font-semibold text-black text-center">{t("newProducts.title")}</h2>
                     <button
                         type="button"
                         onClick={close}
                         aria-label={t("newProducts.close")}
-                        className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 h-8 w-8 rounded-full bg-white text-black flex items-center justify-center cursor-pointer hover:bg-black hover:text-white transition-colors"
+                        className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 h-7 w-7 rounded-full bg-white text-black flex items-center justify-center cursor-pointer hover:bg-black hover:text-white transition-colors"
                     >
-                        <X size={18} />
+                        <X size={16} />
                     </button>
                 </div>
 
-                <div className="relative px-6 pt-8 pb-6 text-center">
+                <div className="relative px-5 pt-5 pb-4 text-center">
                     {products.length > 1 && (
                         <>
-                            <button type="button" onClick={() => setIndex((i) => (i - 1 + products.length) % products.length)} aria-label={t("newProducts.previous")} className="absolute top-[150px] ltr:left-3 rtl:right-3 h-9 w-9 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer hover:bg-brand-yellow hover:border-brand-yellow transition-colors">
+                            <button type="button" onClick={() => setIndex((i) => (i - 1 + products.length) % products.length)} aria-label={t("newProducts.previous")} className="absolute top-[100px] ltr:left-3 rtl:right-3 h-8 w-8 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer hover:bg-brand-yellow hover:border-brand-yellow transition-colors">
                                 <PrevIcon size={18} />
                             </button>
-                            <button type="button" onClick={() => setIndex((i) => (i + 1) % products.length)} aria-label={t("newProducts.next")} className="absolute top-[150px] ltr:right-3 rtl:left-3 h-9 w-9 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer hover:bg-brand-yellow hover:border-brand-yellow transition-colors">
+                            <button type="button" onClick={() => setIndex((i) => (i + 1) % products.length)} aria-label={t("newProducts.next")} className="absolute top-[100px] ltr:right-3 rtl:left-3 h-8 w-8 rounded-full border border-gray-300 bg-white flex items-center justify-center cursor-pointer hover:bg-brand-yellow hover:border-brand-yellow transition-colors">
                                 <NextIcon size={18} />
                             </button>
                         </>
@@ -137,9 +137,9 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
 
                     {image}
 
-                    <h3 className="mt-6 text-body-lg md:text-h4 font-normal text-black leading-snug break-words">{p.name}</h3>
+                    <h3 className="mt-4 text-body font-normal text-black leading-snug break-words">{p.name}</h3>
                     {p.final_price != null && (
-                        <p className="mt-2 text-body-lg font-bold text-black"><Price amount={Number(p.final_price)} /></p>
+                        <p className="mt-1.5 text-body font-bold text-black"><Price amount={Number(p.final_price)} /></p>
                     )}
 
                     {products.length > 1 && (
@@ -152,11 +152,11 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
                 </div>
 
                 {viewAllHref && (
-                    <div className="border-t border-gray-200 px-6 py-5 text-center">
+                    <div className="border-t border-gray-200 px-5 py-4 text-center">
                         <Link
                             href={viewAllHref}
                             onClick={close}
-                            className="inline-block h-[48px] px-8 leading-[48px] bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
+                            className="inline-block h-[42px] px-6 leading-[42px] text-body-sm bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
                         >
                             {t("newProducts.viewAll")}
                         </Link>
