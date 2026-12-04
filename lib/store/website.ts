@@ -144,6 +144,9 @@ export function magentoUrlToAppPath(
         pathname = parsed.pathname || "/";
         search = parsed.search;
     } catch { /* already a relative path */ }
+    // Magento sends some links without the leading slash ("sales/order/view/order_id/1"): always an absolute app path,
+    // otherwise the browser resolves it under the current page (…/usernotifications/customer/sales/…).
+    if (!pathname.startsWith("/")) pathname = `/${pathname}`;
 
     const lang: Locale = isLocale(locale) ? locale : locales[0];
     const code = store && STORE_CODE_RE.test(store) ? store : lang;
