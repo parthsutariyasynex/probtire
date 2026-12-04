@@ -53,12 +53,22 @@ function TableColGroup({ widths }: { widths: readonly string[] }) {
   );
 }
 
-function ShimmerRows({ columnCount }: { columnCount: number }) {
+function ShimmerRows({ columnCount, autoono = false }: { columnCount: number; autoono?: boolean }) {
   return (
     <>
       {Array.from({ length: SHIMMER_ROWS }).map((_, i) => (
         <tr key={`shimmer-${i}`} className={`animate-pulse ${ROW_HEIGHT}`}>
-          {Array.from({ length: columnCount }).map((_, j) => (
+          {autoono ? (
+            // Autoono: Brand, Name, Image (thumbnail), Stock (dot + label), Price, Action (qty + 2 buttons)
+            <>
+              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-full" /></td>
+              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-3/4 mx-auto" /></td>
+              <td className="px-4"><div className="w-10 h-10 mx-auto bg-gray-100 rounded border border-gray-100" /></td>
+              <td className="px-4"><div className="flex flex-col items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-gray-100" /><div className="h-2.5 w-12 bg-gray-100 rounded" /></div></td>
+              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-full" /></td>
+              <td className="px-4"><div className="flex items-center justify-center gap-1.5"><div className="w-10 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /></div></td>
+            </>
+          ) : Array.from({ length: columnCount }).map((_, j) => (
             <td key={j} className="px-4">
               <div className="h-3 bg-gray-100 rounded w-full"></div>
             </td>
@@ -982,20 +992,20 @@ export default function ProductsPage() {
           </div>
         </Drawer>
 
-          <div className="flex-1 flex flex-col w-full relative xl:pb-[90px] px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0">
+          <div className={`flex-1 flex flex-col w-full relative ${isAutoono ? "" : "xl:pb-[90px]"} px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0`}>
 
             {/* ── MOBILE CONTROLS ── */}
             <div className="xl:hidden flex flex-col gap-2 mb-3">
               {/* Controls: 2 cols on mobile, 4 cols on tablet */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className={`grid grid-cols-2 gap-2 ${isAutoono ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
                 {(!shouldHideCartActions || isSalesPerson) && (
                   <button onClick={() => router.push(lp("/wishlist"))} className="h-[44px] bg-white border border-gray-200 rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                     <Star className="w-4 h-4 fill-black text-black" /> {t("m.favourite-products")}
                   </button>
                 )}
-                <button onClick={() => setIsMobileSearchOpen(true)} className="h-[44px] bg-brand-yellow rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
+                {!isAutoono && <button onClick={() => setIsMobileSearchOpen(true)} className="h-[44px] bg-brand-yellow rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                   <Search className="w-4 h-4" /> {t("m.search")}
-                </button>
+                </button>}
                 <div className="relative">
                   <button onClick={() => setIsMobileSortOpen((prev) => !prev)} className="w-full h-[44px] bg-white border border-gray-200 rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                     <ChevronDown className="w-4 h-4" />
@@ -1122,7 +1132,7 @@ export default function ProductsPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {loading ? (
-                      <ShimmerRows columnCount={totalColumns} />
+                      <ShimmerRows columnCount={totalColumns} autoono={isAutoono} />
                     ) : error ? (
                       <tr>
                         <td colSpan={totalColumns}>{renderLoadError()}</td>
@@ -1256,14 +1266,14 @@ export default function ProductsPage() {
             </div>
           </div>
 
-          {/* Desktop bottom search bar */}
-          <div className="hidden xl:flex fixed bottom-0 left-0 right-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center transition-all duration-300 translate-y-0">
+          {/* Desktop bottom search bar — tyre sizes only, not on Autoono (lubricants) */}
+          {!isAutoono && <div className="hidden xl:flex fixed bottom-0 left-0 right-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center transition-all duration-300 translate-y-0">
             <div className={`w-full transition-all duration-300 ${isRtl ? (isSidebarCollapsed ? "pr-[50px] pl-0" : "pr-[300px] pl-0") : (isSidebarCollapsed ? "pl-[50px] pr-0" : "pl-[300px] pr-0")}`}>
               <div className="w-full max-w-[1400px] mx-auto px-4">
                 <HorizontalFilter onSearch={handleHorizontalSearch} initialValues={barSize} />
               </div>
             </div>
-          </div>
+          </div>}
         </div>
         <ProductDialog product={selectedProduct} isOpen={!!selectedProduct} onClose={() => setSelectedProduct(null)} />
         <ProductEnquiryModal isOpen={isInquiryModalOpen} productSku={inquiryProduct?.sku || ""} productName={inquiryProduct?.name || ""} productPrice={inquiryProduct?.final_price || 0} onClose={() => { setIsInquiryModalOpen(false); setInquiryProduct(null); }} />

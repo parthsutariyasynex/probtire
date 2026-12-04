@@ -147,13 +147,13 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
       </div>
 
       {/* Right content area */}
-      <div className="flex-1 flex flex-col w-full relative xl:pb-[90px] px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0">
+      <div className={`flex-1 flex flex-col w-full relative ${isAutoono ? "" : "xl:pb-[90px]"} px-3 sm:px-4 lg:px-6 xl:px-0 pt-3 sm:pt-4 lg:pt-5 xl:pt-0`}>
 
         {/* ── MOBILE CONTROLS (xl:hidden) — 4 buttons: favs, search, sort, filter ── */}
         <div className="xl:hidden flex flex-col gap-2 mb-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className={`grid grid-cols-2 gap-2 ${isAutoono ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
-            <Pulse className="h-[44px] rounded-sm bg-brand-yellow/30 border border-brand-yellow/40" />
+            {!isAutoono && <Pulse className="h-[44px] rounded-sm bg-brand-yellow/30 border border-brand-yellow/40" />}
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
             <Pulse className="h-[44px] rounded-sm border border-gray-200" />
           </div>
@@ -257,7 +257,8 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
           </div>
         </div>
 
-        <div className={`hidden xl:flex fixed bottom-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center ${isRtl ? "left-0 right-[300px]" : "left-[300px] right-0"}`}>
+        {/* Search-by-size bar: tyres only, not on Autoono */}
+        {!isAutoono && <div className={`hidden xl:flex fixed bottom-0 z-[40] bg-white border-t-[4px] border-brand-yellow shadow-[0_-10px_30px_rgba(0,0,0,0.12)] h-[90px] items-center ${isRtl ? "left-0 right-[300px]" : "left-[300px] right-0"}`}>
           <div className="w-full">
             <div className="w-full max-w-[1400px] mx-auto px-4 flex items-center justify-center gap-2 sm:gap-4 flex-nowrap">
               <Pulse className="w-32 h-[44px] rounded bg-brand-yellow/30 flex-shrink-0" />
@@ -267,7 +268,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
               <Pulse className="h-[44px] w-28 rounded bg-brand-yellow/30 border-none flex-shrink-0" />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

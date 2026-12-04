@@ -240,11 +240,13 @@ export default function Navbar() {
 
   // Selected website's logo from Magento (kleverSiteLoginWebsites) — no logo when Magento has none.
   const [websiteLogo, setWebsiteLogo] = useState<{ src: string; alt: string } | null>(null);
+  const [logoLoaded, setLogoLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
     getClientStoreConfig(locale).then((cfg) => {
       if (cancelled) return;
       setWebsiteLogo(cfg?.website_logo ? { src: cfg.website_logo, alt: cfg.website_label || cfg.default_title || "" } : null);
+      setLogoLoaded(true);
     });
     return () => { cancelled = true; };
   }, [locale]);
@@ -619,6 +621,10 @@ export default function Navbar() {
 
           {/* CENTER: selected website's logo (Magento kleverSiteLoginWebsites) — flex center on mobile, absolute center on md+ */}
           <div className="flex-1 flex items-center justify-center min-w-0 px-2 lg:px-0 lg:absolute lg:inset-0 lg:pointer-events-none">
+            {/* Autoono: a placeholder keeps the centre logo's place until Magento's logo has loaded (matches the skeleton) */}
+            {!logoLoaded && !websiteLogo && isAutoonoSite && (
+              <div className="hidden md:block h-10 w-36 bg-gray-200 rounded animate-pulse" />
+            )}
             {websiteLogo && (
               <Link href={lp("/")} className="flex-shrink-0 lg:pointer-events-auto">
                 <img
@@ -767,8 +773,8 @@ export default function Navbar() {
         <div className="flex items-stretch justify-center max-w-[1280px] mx-auto px-2 lg:px-4 h-[48px]">
           {navLoading ? (
             <div className="flex items-center gap-6 min-h-[48px]">
-              {[1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="h-3 w-20 bg-black/10 rounded animate-pulse" />
+              {(isAutoonoSite ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(i => (
+                <div key={i} className={`h-3 bg-black/10 rounded animate-pulse ${isAutoonoSite ? "w-24" : "w-20"}`} />
               ))}
             </div>
           ) : (
