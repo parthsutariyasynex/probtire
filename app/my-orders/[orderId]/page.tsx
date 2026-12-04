@@ -93,8 +93,10 @@ export default function OrderDetailsPage() {
     }, [authStatus, router]);
 
     // API Call
+    // Depend on the token string, not the `session` object: NextAuth hands out a new session object
+    // whenever the tab regains focus, which would re-run these fetches (and flash the tables).
     const fetchOrderDetails = useCallback(async () => {
-        const token = (session as any)?.accessToken;
+        const token = authToken;
         if (!token || !orderId) return;
 
         setIsLoading(true);
@@ -130,10 +132,10 @@ export default function OrderDetailsPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [session, orderId]);
+    }, [authToken, orderId]);
 
     const fetchAttachments = useCallback(async () => {
-        const token = (session as any)?.accessToken;
+        const token = authToken;
         if (!token || !orderId) return;
 
         setIsAttachmentsLoading(true);
@@ -170,7 +172,9 @@ export default function OrderDetailsPage() {
         } finally {
             setIsAttachmentsLoading(false);
         }
-    }, [session, orderId]);
+    }, [authToken, orderId]);
+
+    const hasOrder = !!order;
 
     useEffect(() => {
         if (authStatus === "authenticated") {
@@ -179,10 +183,10 @@ export default function OrderDetailsPage() {
     }, [authStatus, fetchOrderDetails]);
 
     useEffect(() => {
-        if (order) {
+        if (hasOrder) {
             fetchAttachments();
         }
-    }, [order, fetchAttachments]);
+    }, [hasOrder, fetchAttachments]);
 
     const handlePrintOrder = async () => {
         const token = (session as any)?.accessToken;
