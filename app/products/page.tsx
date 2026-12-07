@@ -57,16 +57,16 @@ function TableColGroup({ widths }: { widths: readonly string[] }) {
 function ShimmerRows({ columnCount, autoono = false }: { columnCount: number; autoono?: boolean }) {
   return (
     <>
-      {Array.from({ length: SHIMMER_ROWS }).map((_, i) => (
+      {Array.from({ length: autoono ? PAGE_SIZE : SHIMMER_ROWS }).map((_, i) => (
         <tr key={`shimmer-${i}`} className={`animate-pulse ${ROW_HEIGHT}`}>
           {autoono ? (
             // Autoono: Brand, Name, Image (thumbnail), Stock (dot + label), Price, Action (qty + 2 buttons)
             <>
-              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-full" /></td>
-              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-3/4 mx-auto" /></td>
+              <td className="px-4"><div className="h-3.5 bg-gray-100 rounded w-10 mx-auto" /></td>
+              <td className="px-4"><div className="h-3.5 bg-gray-100 rounded w-3/4 mx-auto" /></td>
               <td className="px-4"><div className="w-10 h-10 mx-auto bg-gray-100 rounded border border-gray-100" /></td>
               <td className="px-4"><div className="flex flex-col items-center gap-1.5"><div className="w-4 h-4 rounded-full bg-gray-100" /><div className="h-2.5 w-12 bg-gray-100 rounded" /></div></td>
-              <td className="px-4"><div className="h-3 bg-gray-100 rounded w-full" /></td>
+              <td className="px-4"><div className="h-3.5 bg-gray-100 rounded w-14 mx-auto" /></td>
               <td className="px-4"><div className="flex items-center justify-center gap-1.5"><div className="w-10 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /></div></td>
             </>
           ) : Array.from({ length: columnCount }).map((_, j) => (
@@ -755,10 +755,13 @@ export default function ProductsPage() {
   const isAutoono = isAutoonoStore(toStoreCode(locale));
   const baseHeaderKeys: readonly string[] = isAutoono ? AUTOONO_HEADER_KEYS : BASE_HEADER_KEYS;
   const baseColWidths: readonly string[] = isAutoono ? AUTOONO_COL_WIDTHS : BASE_COL_WIDTHS;
-  const headerKeys: readonly string[] = showActionColumn
+  // Autoono: every product has actions, so the Action column is part of the layout from the first frame (while the
+  // products load too) — otherwise the other columns would be squeezed when it appears with the data.
+  const actionColumn = showActionColumn || (isAutoono && loading && (!shouldHideCartActions || isSalesPerson));
+  const headerKeys: readonly string[] = actionColumn
     ? [...baseHeaderKeys, ACTION_HEADER_KEY]
     : baseHeaderKeys;
-  const colWidths: readonly string[] = showActionColumn
+  const colWidths: readonly string[] = actionColumn
     ? [...baseColWidths, isAutoono ? AUTOONO_ACTION_COL_WIDTH : ACTION_COL_WIDTH]
     : baseColWidths;
   const totalColumns = headerKeys.length;

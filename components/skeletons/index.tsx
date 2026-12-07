@@ -107,11 +107,13 @@ export function ProductCardSkeleton() {
 //         stock, price, action), and fixed bottom HorizontalFilter bar.
 //   <xl:  4-button mobile controls (favourites, search, sort, filter) +
 //         mobile card grid + pagination.
-export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
+export function ProductListingSkeleton({ count }: { count?: number }) {
   const pathname = usePathname();
   const isRtl = useLocale() === "ar";
   // Autoono (lubricants) has its own columns: Brand, Name, Image, Stock, Price, Action.
   const isAutoono = isAutoonoStore(useStoreCode());
+  // The real listing shows 20 products per page (PAGE_SIZE) — same number of rows, so nothing below jumps when the data arrives.
+  const rowCount = count ?? (isAutoono ? 20 : 10);
   // Real desktop header column widths (BASE + ACTION).
   const COL_WIDTHS = isAutoono
     ? ["12%", "34%", "10%", "14%", "14%", "180px"]
@@ -131,7 +133,7 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
           </div>
           {/* Filter groups — Autoono: collapsed accordion rows (title + chevron) */}
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19px]" : "px-6 py-4 space-y-3"}`}>
+            <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19.25px]" : "px-6 py-4 space-y-3"}`}>
               <div className="flex items-center justify-between">
                 <Pulse className="h-4 w-24" />
                 <Pulse className="h-4 w-4 rounded-full" />
@@ -222,13 +224,13 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
                 <tr className="bg-gray-50 border-b-2 border-gray-200">
                   {Array.from({ length: COL_WIDTHS.length }).map((_, i) => (
                     <th key={i} className="px-2 md:px-4 py-2 md:py-3">
-                      <Pulse className="h-3 w-12 mx-auto" />
+                      <Pulse className={`${isAutoono ? "h-3.5" : "h-3"} w-12 mx-auto`} />
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {Array.from({ length: count }).map((_, i) => (
+                {Array.from({ length: rowCount }).map((_, i) => (
                   <tr key={i} className="h-auto md:h-[52px] animate-pulse">
                     {Array.from({ length: COL_WIDTHS.length }).map((_, j) => {
                       // Autoono: image (col 3) is a thumbnail, stock (col 4) dot + label, action (col 6) qty + 2 buttons.
@@ -237,7 +239,8 @@ export function ProductListingSkeleton({ count = 10 }: { count?: number }) {
                       if (isAutoono && j === 5) return <td key={j} className="px-4"><div className="flex items-center justify-center gap-1.5"><div className="w-10 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /><div className="w-9 h-8 bg-gray-100 rounded-sm" /></div></td>;
                       return (
                         <td key={j} className="px-4">
-                          <div className={`h-3 bg-gray-100 rounded ${isAutoono && j === 1 ? "w-3/4 mx-auto" : "w-full"}`} />
+                          {/* Autoono: the real text is centred in its column (brand, name, price), so are the bars */}
+                          <div className={`${isAutoono ? "h-3.5" : "h-3"} bg-gray-100 rounded ${isAutoono ? (j === 1 ? "w-3/4 mx-auto" : j === 0 ? "w-10 mx-auto" : "w-14 mx-auto") : "w-full"}`} />
                         </td>
                       );
                     })}
