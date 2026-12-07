@@ -94,7 +94,8 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-black uppercase tracking-wider">
                         {ruleName || t("gift.chooseTitle")}
                         {remaining !== undefined && (
-                            <span className="ms-2 text-sm font-semibold normal-case opacity-70">({remaining} {t("gift.left")})</span>
+                            // `remaining` = free units still open in the cart; what is ticked here counts down live
+                            <span className="ms-2 text-sm font-semibold normal-case opacity-70">({Math.max(0, remaining - totalSelected)} {t("gift.left")})</span>
                         )}
                     </h2>
                     <button
