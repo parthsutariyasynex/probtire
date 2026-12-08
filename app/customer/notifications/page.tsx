@@ -275,8 +275,9 @@ export default function NotificationsPage() {
 
                         {/* PAGINATION PANEL — page buttons only with more than 10 notifications */}
                         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
-                            <div className="text-body text-black font-bold order-3">
-                                {t('favorites.items')} {((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)} {t('favorites.of')} {totalCount} {t('favorites.total')}
+                            {/* Same look as the shared pagination on the other pages: grey text, only the numbers bold */}
+                            <div className="text-label md:text-body text-gray-500 font-medium order-3 md:w-[220px] text-center md:text-right">
+                                {t('favorites.items')} <span className="text-black font-bold">{((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)}</span> {t('favorites.of')} <span className="text-black font-bold">{totalCount}</span> {t('favorites.total')}
                             </div>
 
                             {totalCount > PAGINATION_MIN_RECORDS ? (
@@ -314,16 +315,17 @@ export default function NotificationsPage() {
                             </div>
                             ) : <div className="order-2" />}
 
-                            <div className="flex items-center gap-2 text-body text-black font-bold order-1">
-                                <span>{t('favorites.show')}</span>
+                            <div className="flex items-center gap-2 md:gap-3 order-1 md:w-[220px]">
+                                <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider">{t('favorites.show')}</span>
                                 <PortalDropdown
                                     value={String(pageSize)}
                                     onChange={(val) => { setPageSize(Number(val)); setCurrentPage(1); }}
                                     options={[{ label: "15", value: "15" }, { label: "30", value: "30" }, { label: "50", value: "50" }]}
-                                    minWidth={60}
+                                    className="w-[84px]"
+                                    minWidth={70}
                                     compact
                                 />
-                                <span>{t('common.perPage')}</span>
+                                <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider whitespace-nowrap">{t('common.perPage')}</span>
                             </div>
                         </div>
                     </div>
