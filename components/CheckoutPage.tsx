@@ -63,6 +63,9 @@ const SectionHeader = ({ title, step }: { title: string; step?: number }) => (
     </div>
 );
 
+// Payment methods that take a "Payment Commitment" upload: Credit Account and Bank Transfer Payment.
+const COMMITMENT_METHODS = ["checkmo", "banktransfer"];
+
 const CheckoutPageUI: React.FC = () => {
     const { data: session, status } = useSession();
     const router = useRouter();
@@ -81,6 +84,14 @@ const CheckoutPageUI: React.FC = () => {
 
     // Hooks
     const { cart, isLoading: isCartLoading, updateCartItem, clearCart } = useCart();
+    // A cart line with an error (e.g. quantity above stock) must be fixed in the cart first, as on Magento.
+    const cartHasItemErrors = Boolean(cart?.items?.some((i) => i.errors && i.errors.length > 0));
+    useEffect(() => {
+        if (!isCartLoading && cartHasItemErrors) {
+            router.replace(lp("/checkout/cart"));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isCartLoading, cartHasItemErrors]);
     const {
         addresses,
         shippingMethods,
@@ -1235,7 +1246,7 @@ const CheckoutPageUI: React.FC = () => {
                                     if (methodsToRender.length === 0) {
                                         return <p className="text-body font-bold text-[#e02b27]">{t("multi.noPaymentMethods")}</p>;
                                     }
-                                    const isCommitmentSelected = methodsToRender.some((m) => m.code === "checkmo" && m.code === paymentMethod);
+                                    const isCommitmentSelected = methodsToRender.some((m) => COMMITMENT_METHODS.includes(m.code) && m.code === paymentMethod);
 
                                     // Same layout as the PO card: methods | upload, files in a full-width row below.
                                     return (
@@ -1251,7 +1262,7 @@ const CheckoutPageUI: React.FC = () => {
                                                             className="flex items-center gap-3 cursor-pointer py-1 group"
                                                             onClick={() => {
                                                                 setPaymentMethod(method.code);
-                                                                if (method.code === "checkmo") {
+                                                                if (COMMITMENT_METHODS.includes(method.code)) {
                                                                     setIsPaymentCommitmentOpen(true);
                                                                 } else {
                                                                     setIsPaymentCommitmentOpen(false);
@@ -1266,7 +1277,7 @@ const CheckoutPageUI: React.FC = () => {
                                                                     checked={isSelected}
                                                                     onChange={() => {
                                                                         setPaymentMethod(method.code);
-                                                                        if (method.code === "checkmo") {
+                                                                        if (COMMITMENT_METHODS.includes(method.code)) {
                                                                             setIsPaymentCommitmentOpen(true);
                                                                         } else {
                                                                             setIsPaymentCommitmentOpen(false);

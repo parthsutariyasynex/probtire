@@ -130,6 +130,10 @@ export async function GET(req: Request) {
                 size_display,
                 pattern_display,
                 row_total,
+                // Magento's own item errors, e.g. ITEM_QTY "Not enough items for sale" (quantity above stock).
+                errors: Array.isArray(it.errors)
+                    ? it.errors.map((e: any) => ({ code: String(e?.code ?? ""), message: String(e?.message ?? "") })).filter((e: any) => e.message)
+                    : [],
             };
         });
 

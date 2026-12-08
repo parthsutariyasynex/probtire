@@ -279,7 +279,7 @@ function SidebarFilter({
                         {loading ? (
                             <div className="w-full flex flex-col">
                                 {Array.from({ length: 5 }).map((_, i) => (
-                                    <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19px]" : "px-6 py-4 space-y-3"}`}>
+                                    <div key={i} className={`border-b border-gray-100 last:border-b-0 ${isAutoono ? "px-6 py-[19.25px]" : "px-6 py-4 space-y-3"}`}>
                                         <div className="flex items-center justify-between">
                                             <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
                                             <div className="h-4 w-4 rounded bg-gray-200 animate-pulse" />

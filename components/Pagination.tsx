@@ -6,6 +6,10 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import PortalDropdown from "@/components/PortalDropdown";
 
+// Lists show their page buttons (numbers + arrows) only when they hold MORE than this many records —
+// the smallest page size. The page-size selector and the "Items x - y of N total" text always stay.
+export const PAGINATION_MIN_RECORDS = 10;
+
 interface PaginationProps {
     currentPage: number;
     totalPages: number;
@@ -13,6 +17,8 @@ interface PaginationProps {
     pageSize: number;
     onPageChange: (page: number) => void;
     onPageSizeChange?: (pageSize: number) => void;
+    /** Hide the page numbers and arrows (the page-size selector and the item count stay). */
+    hidePageButtons?: boolean;
 }
 
 export function PageSizeSelect({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -41,6 +47,7 @@ const Pagination: React.FC<PaginationProps> = ({
     pageSize,
     onPageChange,
     onPageSizeChange,
+    hidePageButtons = false,
 }) => {
     const { t, isRtl } = useTranslation();
     const startItem = (currentPage - 1) * pageSize + 1;
@@ -87,6 +94,7 @@ const Pagination: React.FC<PaginationProps> = ({
             )}
 
             {/* 2. Pagination Controls (Center) */}
+            {hidePageButtons ? <div className="order-2" /> : (
             <div className="flex items-center gap-1.5 md:gap-2 flex-wrap justify-center order-2">
                 {currentPage > 1 && (
                     <button
@@ -123,6 +131,7 @@ const Pagination: React.FC<PaginationProps> = ({
                     </button>
                 )}
             </div>
+            )}
             {/* 3. Item count (Right on desktop, Bottom on mobile) */}
             <div className="text-label md:text-body text-gray-500 font-medium order-3 md:w-[220px] text-center md:text-right">
                 {t("favorites.show")} <span className="text-black font-bold">{t("favorites.items")} {startItem} - {endItem}</span> {t("favorites.of")} <span className="text-black font-bold">{totalItems}</span> {t("favorites.total")}

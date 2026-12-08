@@ -94,7 +94,8 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-black uppercase tracking-wider">
                         {ruleName || t("gift.chooseTitle")}
                         {remaining !== undefined && (
-                            <span className="ms-2 text-sm font-semibold normal-case opacity-70">({remaining} {t("gift.left")})</span>
+                            // `remaining` = free units still open in the cart; what is ticked here counts down live
+                            <span className="ms-2 text-sm font-semibold normal-case opacity-70">({Math.max(0, remaining - totalSelected)} {t("gift.left")})</span>
                         )}
                     </h2>
                     <button
@@ -136,6 +137,9 @@ const GiftModal: React.FC<GiftModalProps> = ({
                                             const qty = selections[item.id] || 0;
                                             const isSelected = qty > 0;
                                             const isDisabled = isGroupFull && !isSelected;
+                                            // How many more of this gift can still be added: limited by its stock and by the free
+                                            // units left in the group — it counts down as gifts are ticked.
+                                            const canAddMore = Math.max(0, Math.min(item.qty_available - qty, groupLimit - groupCount));
 
                                             return (
                                                 <tr
@@ -180,7 +184,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                                                                 onChange={(e) => handleQtyInput(item.id, e.target.value, groupName)}
                                                                 className="w-10 h-8 border border-gray-300 rounded-sm text-center text-sm font-bold outline-none focus:border-black disabled:bg-gray-100"
                                                             />
-                                                            <span className="text-[10px] font-bold text-black/40 hidden sm:inline">{item.qty_available}</span>
+                                                            <span className="text-[10px] font-bold text-black/40 hidden sm:inline" title={t("gift.left")}>{canAddMore}</span>
                                                         </div>
                                                     </td>
                                                 </tr>

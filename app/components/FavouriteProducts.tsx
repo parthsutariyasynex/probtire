@@ -20,7 +20,7 @@ import { useLocale } from "@/lib/i18n/client";
 import { api } from "@/lib/api/api-client";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getDefaultCategoryId } from "@/lib/store/client-config";
-import Pagination, { PageSizeSelect } from "@/components/Pagination";
+import Pagination, { PageSizeSelect, PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { useSession } from "next-auth/react";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
@@ -877,8 +877,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 </div>
             </div>
 
-            {/* Bottom Pagination — shown whenever there are favourites (like My Orders / Addresses),
-                so the page-size selector and "x of y" are always available. */}
+            {/* Bottom Pagination — page-size selector and "x of y" always; page buttons only with more than 10 favourites. */}
             {
                 totalCount > 0 && (
                     <div className="mt-0 w-full">
@@ -888,6 +887,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                             totalItems={totalCount}
                             pageSize={pageSize}
                             onPageChange={setCurrentPage}
+                            hidePageButtons={totalCount <= PAGINATION_MIN_RECORDS}
                             onPageSizeChange={(val: number) => { setPageSize(val); setCurrentPage(1); }}
                         />
                     </div>

@@ -36,22 +36,30 @@ const Footer: React.FC = () => {
 
     const store = typeof document !== "undefined" ? toStoreCode(locale) : locale;
     const [footer, setFooter] = useState<FooterData | null>(() => footerCache.get(store) ?? null);
+    // false until Magento's contact details have arrived (or failed): the contact block's place is reserved meanwhile,
+    // so the page below does not jump down when it appears.
+    const [resolved, setResolved] = useState<boolean>(() => footerCache.has(store));
 
     useEffect(() => {
         if (footerCache.has(store)) {
             setFooter(footerCache.get(store) ?? null);
+            setResolved(true);
             return;
         }
         let cancelled = false;
         setFooter(null);
+        setResolved(false);
         fetch(`/api/kleverapi/footer?lang=${locale}`, { headers: { "x-locale": locale }, cache: "no-store" })
             .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
             .then((d) => {
                 const data: FooterData | null = d?.footer ?? null;
                 footerCache.set(store, data);
-                if (!cancelled) setFooter(data);
+                if (!cancelled) { setFooter(data); setResolved(true); }
             })
-            .catch((err) => console.warn("[Footer] contact details unavailable:", err?.message || err));
+            .catch((err) => {
+                console.warn("[Footer] contact details unavailable:", err?.message || err);
+                if (!cancelled) setResolved(true);
+            });
         return () => { cancelled = true; };
     }, [store, locale]);
 
@@ -64,6 +72,18 @@ const Footer: React.FC = () => {
     return (
         <footer id="footer" className={`bg-black text-white py-6 sm:py-8 font-rubik transition-all duration-300 ${isProductsPage ? "xl:pb-[110px]" : ""}`}>
             <div className="max-w-[1920px] mx-auto px-6">
+                {/* Loading placeholder: same height as a contact block (icon + title + one line) */}
+                {!resolved && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 text-center pb-5 mb-5 border-b border-gray-800/40" aria-hidden="true">
+                        {[0, 1].map((i) => (
+                            <div key={i} className="flex flex-col items-center">
+                                <div className="mb-2 h-8 w-8 md:h-10 md:w-10 rounded-full bg-white/10 animate-pulse" />
+                                <div className="mb-1 flex h-[22px] sm:h-7 items-center"><div className="h-4 w-24 rounded bg-white/10 animate-pulse" /></div>
+                                <div className="flex h-[18px] sm:h-6 items-center"><div className="h-3.5 w-36 rounded bg-white/10 animate-pulse" /></div>
+                            </div>
+                        ))}
+                    </div>
+                )}
                 {contactSections.length > 0 && (
                     <div
                         className={`grid grid-cols-1 gap-6 md:gap-12 text-center pb-5 border-b border-gray-800/40 ${

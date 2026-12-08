@@ -65,6 +65,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
                     <div className="flex-1 min-w-0 pt-1">
                         <span className="text-caption font-bold text-brand-yellow-dark uppercase tracking-widest mb-1 block">{t("quickOrder.title")}</span>
                         <h3 className="text-sm font-bold text-gray-900 leading-tight uppercase tracking-tight overflow-hidden text-ellipsis whitespace-nowrap" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
+                        {item.errors && item.errors.length > 0 && (<p className="mt-1 text-[11px] font-semibold text-red-600 leading-snug">{[...new Set(item.errors.map((e) => e.message))].join(" ")}</p>)}
                         <div className="flex flex-wrap gap-2 mt-3">
                             {item.size_display && (
                                 <div dir="ltr" style={{ unicodeBidi: "isolate" }} className="text-caption font-bold text-gray-500 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg">
@@ -122,6 +123,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
                     </div>
                     <div className="min-w-0">
                         <h3 className="text-xs xl:text-sm font-bold text-black uppercase tracking-wide overflow-hidden text-ellipsis whitespace-nowrap" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
+                        {item.errors && item.errors.length > 0 && (<p className="mt-1 text-[11px] font-semibold text-red-600 leading-snug">{[...new Set(item.errors.map((e) => e.message))].join(" ")}</p>)}
                         {(item.size_display || item.pattern_display) && (
                             <div className="flex flex-wrap gap-1.5 mt-1 single-line-attributes">
                                 {item.size_display && (

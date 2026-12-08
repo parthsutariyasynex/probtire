@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useNotifications } from "@/modules/notifications/hooks/useNotifications";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import { redirectToLogin } from "@/utils/helpers";
 import PortalDropdown from "@/components/PortalDropdown";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -272,13 +273,15 @@ export default function NotificationsPage() {
                             )}
                         </div>
 
-                        {/* PAGINATION PANEL */}
+                        {/* PAGINATION PANEL — page buttons only with more than 10 notifications */}
                         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
-                            <div className="text-body text-black font-bold order-2 md:order-1">
-                                {t('favorites.items')} {((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)} {t('favorites.of')} {totalCount} {t('favorites.total')}
+                            {/* Same look as the shared pagination on the other pages: grey text, only the numbers bold */}
+                            <div className="text-label md:text-body text-gray-500 font-medium order-3 md:w-[220px] text-center md:text-right">
+                                {t('favorites.show')} <span className="text-black font-bold">{t('favorites.items')} {((currentPage - 1) * pageSize) + 1} - {Math.min(currentPage * pageSize, totalCount)}</span> {t('favorites.of')} <span className="text-black font-bold">{totalCount}</span> {t('favorites.total')}
                             </div>
 
-                            <div className="flex items-center gap-1 order-1 md:order-2">
+                            {totalCount > PAGINATION_MIN_RECORDS ? (
+                            <div className="flex items-center gap-1 order-2">
                                 {currentPage > 1 && (
                                     <button
                                         onClick={() => setCurrentPage(currentPage - 1)}
@@ -310,17 +313,19 @@ export default function NotificationsPage() {
                                     </button>
                                 )}
                             </div>
+                            ) : <div className="order-2" />}
 
-                            <div className="flex items-center gap-2 text-body text-black font-bold order-3">
-                                <span>{t('favorites.show')}</span>
+                            <div className="flex items-center gap-2 md:gap-3 order-1 md:w-[220px]">
+                                <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider">{t('favorites.show')}</span>
                                 <PortalDropdown
                                     value={String(pageSize)}
                                     onChange={(val) => { setPageSize(Number(val)); setCurrentPage(1); }}
                                     options={[{ label: "15", value: "15" }, { label: "30", value: "30" }, { label: "50", value: "50" }]}
-                                    minWidth={60}
+                                    className="w-[84px]"
+                                    minWidth={70}
                                     compact
                                 />
-                                <span>{t('common.perPage')}</span>
+                                <span className="text-caption md:text-label text-gray-500 font-bold uppercase tracking-wider whitespace-nowrap">{t('common.perPage')}</span>
                             </div>
                         </div>
                     </div>

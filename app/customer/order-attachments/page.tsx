@@ -12,7 +12,7 @@ import PortalDropdown from "@/components/PortalDropdown";
 import toast from "react-hot-toast";
 import { redirectToLogin } from "@/utils/helpers";
 import { OrderAttachmentsSkeleton, OrderAttachmentsTableSkeleton } from "@/components/skeletons";
-import Pagination from "@/components/Pagination";
+import Pagination, { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import type { MagentoAttachmentsLayout, AttachmentColumnKey } from "@/src/lib/magentoOrderView";
 
 // Fetcher with token
@@ -444,6 +444,7 @@ export default function OrderAttachmentsPage() {
                                                 totalItems={totalItems}
                                                 pageSize={pageSize}
                                                 onPageChange={(page: number) => setCurrentPage(page)}
+                                                hidePageButtons={totalItems <= PAGINATION_MIN_RECORDS}
                                                 onPageSizeChange={(size: number) => { setPageSize(size); setCurrentPage(1); }}
                                             />
                                         </div>
