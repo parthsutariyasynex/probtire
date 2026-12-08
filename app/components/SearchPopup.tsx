@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useRouter } from "next/navigation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { getClientStoreCode } from "@/lib/store/client-store";
+import { isAutoonoStore } from "@/lib/store/website";
 
 interface SearchPopupProps {
     isOpen: boolean;
@@ -63,6 +64,10 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
     const [loadedFor, setLoadedFor] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [loadError, setLoadError] = useState(false);
+    // Autoono sells lubricants, not tyres: the popup searches products by name / code instead of tyre sizes.
+    const isAutoono = isAutoonoStore(getClientStoreCode());
+    const [products, setProducts] = useState<{ sku: string; name: string }[]>([]);
+    const [productsLoading, setProductsLoading] = useState(false);
 
     const handleClose = () => {
         setQuery("");
@@ -76,7 +81,7 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
 
     // Load Magento's tyre-size list once per website + language (the URL's store code decides it)
     React.useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen || isAutoono) return;
         const key = `${locale}|${getClientStoreCode()}`;
         if (loadedFor === key && magento) return;
         let cancelled = false;
@@ -92,7 +97,33 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
             .catch(() => { if (!cancelled) setLoadError(true); })
             .finally(() => { if (!cancelled) setIsLoading(false); });
         return () => { cancelled = true; };
-    }, [isOpen, locale, loadedFor, magento]);
+    }, [isOpen, isAutoono, locale, loadedFor, magento]);
+
+    // Autoono: live product suggestions for what was typed (debounced).
+    React.useEffect(() => {
+        if (!isOpen || !isAutoono) return;
+        const q = query.trim();
+        if (q.length < MIN_CHARS) { setProducts([]); setProductsLoading(false); return; }
+        let cancelled = false;
+        setProductsLoading(true);
+        const timer = setTimeout(() => {
+            const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+            fetch(`/api/kleverapi/quick-order/search?query=${encodeURIComponent(q)}&pageSize=10`, {
+                headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), "x-locale": locale },
+                cache: "no-store",
+            })
+                .then((r) => (r.ok ? r.json() : { items: [] }))
+                .then((d) => { if (!cancelled) setProducts(Array.isArray(d.items) ? d.items.map((i: any) => ({ sku: String(i.sku ?? ""), name: String(i.name ?? "") })) : []); })
+                .catch(() => { if (!cancelled) setProducts([]); })
+                .finally(() => { if (!cancelled) setProductsLoading(false); });
+        }, 300);
+        return () => { cancelled = true; clearTimeout(timer); };
+    }, [isOpen, isAutoono, query, locale]);
+
+    const goToProducts = (term: string) => {
+        router.push(lp(`/products?search=${encodeURIComponent(term)}`));
+        handleClose();
+    };
 
     // Same rule as Magento's popup: a size matches when its lookup text contains what was typed.
     const typed = query.toLowerCase();
@@ -107,6 +138,7 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
         if (e) e.preventDefault();
         const searchVal = term || query;
         if (!searchVal.trim()) return;
+        if (isAutoono) { goToProducts(searchVal.trim()); return; }
 
         // Typed size → Magento's own size first (exact label/lookup match, or the only suggestion),
         // so sizes like "17.5X06.0 R17.5" keep Magento's width/height/rim. Digit parsing is the fallback.
@@ -179,8 +211,29 @@ const SearchPopup: React.FC<SearchPopupProps> = ({ isOpen, onClose }) => {
                         </button>
                     </form>
 
+                    {isAutoono && query.trim().length >= MIN_CHARS && (productsLoading || products.length > 0) && (
+                        <div className="bg-white border border-gray-200 border-t-0 rounded-b-xl max-h-[300px] overflow-y-auto shadow-lg">
+                            {productsLoading && products.length === 0 && (
+                                <div className="p-3 space-y-2">
+                                    {[0, 1, 2].map((i) => (
+                                        <div key={i} className="px-3 py-2"><div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse" /></div>
+                                    ))}
+                                </div>
+                            )}
+                            {products.map((p) => (
+                                <div
+                                    key={p.sku || p.name}
+                                    onClick={() => goToProducts(p.name)}
+                                    className="px-6 md:px-10 py-3.5 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-colors"
+                                >
+                                    <span dir="ltr" className="text-body-xl font-bold text-black">{p.name}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
                     {/* Suggestions — Magento's tyre sizes matching what was typed, with Magento's texts */}
-                    {(query.length > 0 || loadError) && (isLoading || loadError || tooShort || noResults || suggestions.length > 0) && (
+                    {!isAutoono && (query.length > 0 || loadError) && (isLoading || loadError || tooShort || noResults || suggestions.length > 0) && (
                         <div className="bg-white border border-gray-200 border-t-0 rounded-b-xl max-h-[300px] overflow-y-auto shadow-lg">
                             {isLoading && (
                                 <div className="p-3 space-y-2">
