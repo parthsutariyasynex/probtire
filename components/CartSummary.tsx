@@ -39,7 +39,9 @@ const CartSummary: React.FC<CartSummaryProps> = ({
     const { t } = useTranslation();
     const [couponCode, setCouponCode] = useState("");
     const [isCouponBusy, setIsCouponBusy] = useState(false);
-    const { applyCoupon, removeCoupon } = useCart();
+    const { cart, applyCoupon, removeCoupon } = useCart();
+    // Magento does not let the customer check out while a line has an error (e.g. quantity above stock).
+    const checkoutBlocked = Boolean(cart?.items?.some((i) => i.errors && i.errors.length > 0));
 
     // Apply / cancel the coupon on this website's Magento cart; Magento's message on failure.
     const handleCoupon = async () => {
@@ -168,11 +170,16 @@ const CartSummary: React.FC<CartSummaryProps> = ({
                 {/* Proceed to Checkout */}
                 <div className="mt-4">
                     <button
-                        onClick={() => router.push(lp("/checkout"))}
-                        className="w-full py-3.5 bg-brand-yellow text-black text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2"
+                        onClick={() => { if (!checkoutBlocked) router.push(lp("/checkout")); }}
+                        disabled={checkoutBlocked}
+                        aria-disabled={checkoutBlocked}
+                        className="w-full py-3.5 bg-brand-yellow text-black text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-yellow disabled:hover:text-black disabled:active:scale-100"
                     >
                         {t("cart.proceedCheckout")} »
                     </button>
+                    {checkoutBlocked && (
+                        <p className="mt-2 text-[12px] font-semibold text-red-600 leading-snug">{t("cart.fixItemErrors")}</p>
+                    )}
                 </div>
             </div>
         </div>

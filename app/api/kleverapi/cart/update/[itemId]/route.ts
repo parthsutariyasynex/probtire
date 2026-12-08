@@ -38,7 +38,14 @@ export async function PUT(
         if (Array.isArray(json?.errors) && json.errors.length > 0) {
             return NextResponse.json({ message: json.errors[0]?.message || "Failed to update cart" }, { status: 400 });
         }
-        return NextResponse.json({ success: true, cart: json?.data?.updateCartItems?.cart ?? null });
+        const cart = json?.data?.updateCartItems?.cart ?? null;
+        // Magento does not fail the request when the quantity is above stock: it marks the item with
+        // errors (ITEM_QTY "Not enough items for sale"). Pass those messages on so the UI can show them.
+        const item_errors: string[] = (Array.isArray(cart?.items) ? cart.items : [])
+            .flatMap((i: any) => (Array.isArray(i?.errors) ? i.errors : []))
+            .map((e: any) => String(e?.message ?? ""))
+            .filter(Boolean);
+        return NextResponse.json({ success: true, cart, item_errors });
     } catch (error) {
         console.error("Cart Update Error:", error);
         return NextResponse.json({ message: "Internal server error" }, { status: 500 });

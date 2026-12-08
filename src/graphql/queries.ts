@@ -686,6 +686,10 @@ export const CUSTOMER_CART_QUERY = /* GraphQL */ `
           }
         }
         quantity
+        errors {
+          code
+          message
+        }
         prices {
           price {
             value

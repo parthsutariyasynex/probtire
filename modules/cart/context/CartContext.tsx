@@ -10,6 +10,7 @@ import {
   ReactNode,
 } from "react";
 import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
 import { getAuthToken, getClientLocale } from "@/lib/api/api-client";
 
 export interface CartItem {
@@ -23,6 +24,8 @@ export interface CartItem {
   size_display?: string;
   pattern_display?: string;
   row_total: number;
+  /** Magento's errors for this line (e.g. "Not enough items for sale"). Empty when the line is fine. */
+  errors?: { code: string; message: string }[];
 }
 
 export interface Cart {
@@ -46,7 +49,8 @@ interface CartContextType {
   isLoading: boolean;
   error: string | null;
   addToCart: (sku: string, qty: number) => Promise<void>;
-  updateCartItem: (itemId: number, qty: number) => Promise<void>;
+  /** Resolves with Magento's item errors for the update (e.g. "Not enough items for sale"), empty when it went through. */
+  updateCartItem: (itemId: number, qty: number) => Promise<string[]>;
   removeFromCart: (itemId: number) => Promise<void>;
   clearCart: () => Promise<void>;
   refetchCart: () => Promise<void>;
@@ -135,6 +139,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         size_display: item.size_display,
         pattern_display: item.pattern_display,
         row_total: Number(item.row_total || 0),
+        errors: Array.isArray(item.errors) ? item.errors : [],
       }));
 
       const subtotal = Number(data.subtotal ?? data.cart?.subtotal ?? 0);
@@ -213,7 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updateCartItem = async (itemId: number, qty: number) => {
+  const updateCartItem = async (itemId: number, qty: number): Promise<string[]> => {
     try {
       setError(null);
       const token = await getAuthToken();
@@ -222,7 +227,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // If qty is less than 1, remove the item instead
       if (qty < 1) {
         await removeFromCart(itemId);
-        return;
+        return [];
       }
 
       const res = await fetch(`/api/kleverapi/cart/update/${itemId}`, {
@@ -236,14 +241,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
 
       if (!res.ok) {
-        if (isAuthError(res.status)) { handleAuthError(); return; }
+        if (isAuthError(res.status)) { handleAuthError(); return []; }
         const data = await res.json();
         throw new Error(data.message || "Failed to update cart");
       }
 
+      // Magento accepts a quantity above stock and flags the item instead ("Not enough items for sale"): tell the customer.
+      const updated = await res.json().catch(() => null);
+      const itemErrors: string[] = Array.isArray(updated?.item_errors) ? updated.item_errors : [];
+      if (itemErrors.length > 0) toast.error([...new Set(itemErrors)].join(" "));
+
       // Refetch without showing full-page loader
       await fetchCart(false);
       window.dispatchEvent(new Event("cart-updated"));
+      return itemErrors;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update cart");
       throw err;

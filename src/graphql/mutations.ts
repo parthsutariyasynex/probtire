@@ -276,6 +276,10 @@ export const UPDATE_CART_ITEMS_MUTATION = /* GraphQL */ `
         items {
           id
           quantity
+          errors {
+            code
+            message
+          }
         }
       }
     }

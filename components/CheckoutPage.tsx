@@ -81,6 +81,15 @@ const CheckoutPageUI: React.FC = () => {
 
     // Hooks
     const { cart, isLoading: isCartLoading, updateCartItem, clearCart } = useCart();
+    // A cart line with an error (e.g. quantity above stock) must be fixed in the cart first, as on Magento.
+    const cartHasItemErrors = Boolean(cart?.items?.some((i) => i.errors && i.errors.length > 0));
+    useEffect(() => {
+        if (!isCartLoading && cartHasItemErrors) {
+            toast.error(t("cart.fixItemErrors"));
+            router.replace(lp("/checkout/cart"));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isCartLoading, cartHasItemErrors]);
     const {
         addresses,
         shippingMethods,

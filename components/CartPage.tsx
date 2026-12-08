@@ -28,6 +28,8 @@ const CartPage: React.FC = () => {
     const { cart, isLoading, error, removeFromCart, updateCartItem, clearCart, refetchCart } = useCart();
     const { startMultiShipping } = useCheckout({ skipInitialFetch: true });
     const [pendingQtys, setPendingQtys] = React.useState<Record<number, number>>({});
+    // Bumped after Magento refused a quantity, so the lines go back to showing the quantities really in the cart.
+    const [listVersion, setListVersion] = React.useState(0);
     const [isStartingMultiShipping, setIsStartingMultiShipping] = React.useState(false);
     const { showLoading, hideLoading } = useLoadingOverlay();
 
@@ -61,12 +63,15 @@ const CartPage: React.FC = () => {
                 toast.success(t("cart.updated"));
                 return;
             }
+            const stockErrors: string[] = [];
             for (const id of updateIds) {
-                await updateCartItem(Number(id), pendingQtys[Number(id)]);
+                stockErrors.push(...(await updateCartItem(Number(id), pendingQtys[Number(id)])));
             }
             setPendingQtys({});
             await refetchCart();
-            toast.success(t("cart.updated"));
+            // Magento refused a quantity (not enough stock): its message was already shown, so no "updated" on top of it.
+            if (stockErrors.length === 0) toast.success(t("cart.updated"));
+            else setListVersion((v) => v + 1);
         } catch (err) {
             toast.error(t("cart.updateFailed"));
         } finally {
@@ -169,7 +174,7 @@ const CartPage: React.FC = () => {
                             <div className="flex-1 custom-scrollbar space-y-3 pb-4">
                                 {cart.items.map((item) => (
                                     <CartItem
-                                        key={item.item_id}
+                                        key={`${item.item_id}-${listVersion}`}
                                         item={item}
                                         currencyCode={cart.currency_code}
                                         onUpdateQty={handleUpdateQty}
