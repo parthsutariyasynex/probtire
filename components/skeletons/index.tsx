@@ -1129,18 +1129,14 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         </div>
       </div>
 
-      {/* Pagination — mirrors <Pagination/> (shown when totalCount > pageSize): page-size
-          selector (left) · round page buttons (center) · "showing X-Y of Z" (right). */}
+      {/* Pagination — mirrors <Pagination/>: page-size selector (left) · "Show Items X - Y of Z" (right).
+          The round page buttons (center) only appear with more than 10 records, so they are not drawn here. */}
       <div className="mt-0 w-full">
         <div className="w-full flex flex-col md:flex-row items-center justify-between py-3 md:py-4 px-1 gap-6 mt-4 border-t border-gray-100">
           <div className="md:w-[180px] flex justify-center md:justify-start order-1">
             <Pulse className="h-9 w-[120px] rounded" />
           </div>
-          <div className="flex items-center gap-1.5 md:gap-2 order-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-9 md:h-10 md:w-10 rounded-full" />
-            ))}
-          </div>
+          <div className="order-2" />
           <div className="md:w-[220px] flex justify-center md:justify-end order-3">
             <Pulse className="h-3.5 w-40 rounded" />
           </div>
@@ -1206,22 +1202,17 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
           ))}
         </div>
 
-        {/* Pagination panel — matches the real footer */}
+        {/* Pagination panel — matches the real footer: "SHOW [15] PER PAGE" (left) · item count (right).
+            The page buttons only exist with more than 10 notifications, so they are not drawn here. */}
         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
-          <Pulse className="h-4 w-44 rounded-sm order-2 md:order-1" />
-          <div className="flex items-center gap-1 order-1 md:order-2">
-            <Pulse className="w-8 h-8 rounded-sm" />
-            <div className="flex gap-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Pulse key={i} className="w-8 h-8 rounded-full" />
-              ))}
-            </div>
-            <Pulse className="w-8 h-8 rounded-sm" />
+          <div className="flex items-center gap-2 md:gap-3 order-1 md:w-[220px]">
+            <Pulse className="h-3 w-9 rounded-sm" />
+            <Pulse className="h-10 w-[84px] rounded-sm" />
+            <Pulse className="h-3 w-16 rounded-sm" />
           </div>
-          <div className="flex items-center gap-2 order-3">
-            <Pulse className="h-4 w-10 rounded-sm" />
-            <Pulse className="h-7 w-12 rounded-sm" />
-            <Pulse className="h-4 w-14 rounded-sm" />
+          <div className="order-2" />
+          <div className="order-3 md:w-[220px] flex justify-center md:justify-end">
+            <Pulse className="h-4 w-44 rounded-sm" />
           </div>
         </div>
       </div>
@@ -1565,18 +1556,14 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
         ))}
       </div>
 
-      {/* Pagination — mirrors the real <Pagination/>: page-size selector (left) · round
-          page buttons (center) · "showing X-Y of Z" (right), with the same mt-8 + border-t. */}
+      {/* Pagination — mirrors the real <Pagination/>: page-size selector (left) · "Show Items X - Y of Z"
+          (right), with the same mt-8 + border-t. Page buttons only appear with more than 10 records. */}
       <div className="mt-8 flex justify-center">
         <div className="w-full flex flex-col md:flex-row items-center justify-between py-3 md:py-4 px-1 gap-6 mt-4 border-t border-gray-100">
           <div className="md:w-[180px] flex justify-center md:justify-start order-1">
             <Pulse className="h-9 w-[120px] rounded" />
           </div>
-          <div className="flex items-center gap-1.5 md:gap-2 order-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-9 md:h-10 md:w-10 rounded-full" />
-            ))}
-          </div>
+          <div className="order-2" />
           <div className="md:w-[220px] flex justify-center md:justify-end order-3">
             <Pulse className="h-3.5 w-40 rounded" />
           </div>
