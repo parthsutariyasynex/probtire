@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useNotifications } from "@/modules/notifications/hooks/useNotifications";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import { redirectToLogin } from "@/utils/helpers";
 import PortalDropdown from "@/components/PortalDropdown";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -272,7 +273,8 @@ export default function NotificationsPage() {
                             )}
                         </div>
 
-                        {/* PAGINATION PANEL */}
+                        {/* PAGINATION PANEL — only with more than 10 notifications */}
+                        {totalCount > PAGINATION_MIN_RECORDS && (
                         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
                             <div className="text-body text-black font-bold order-2 md:order-1">
                                 {t('favorites.items')} {((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)} {t('favorites.of')} {totalCount} {t('favorites.total')}
@@ -323,6 +325,7 @@ export default function NotificationsPage() {
                                 <span>{t('common.perPage')}</span>
                             </div>
                         </div>
+                        )}
                     </div>
                 )}
                 </WebsiteSwitchGate>

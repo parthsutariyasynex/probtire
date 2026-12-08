@@ -6,6 +6,10 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import PortalDropdown from "@/components/PortalDropdown";
 
+// Lists show their pagination (page buttons, page size, "x of y") only when they hold MORE than this many
+// records — the smallest page size. 10 or fewer records fit on one page and need no pagination.
+export const PAGINATION_MIN_RECORDS = 10;
+
 interface PaginationProps {
     currentPage: number;
     totalPages: number;

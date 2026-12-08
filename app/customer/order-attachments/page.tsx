@@ -12,7 +12,7 @@ import PortalDropdown from "@/components/PortalDropdown";
 import toast from "react-hot-toast";
 import { redirectToLogin } from "@/utils/helpers";
 import { OrderAttachmentsSkeleton, OrderAttachmentsTableSkeleton } from "@/components/skeletons";
-import Pagination from "@/components/Pagination";
+import Pagination, { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import type { MagentoAttachmentsLayout, AttachmentColumnKey } from "@/src/lib/magentoOrderView";
 
 // Fetcher with token
@@ -436,7 +436,7 @@ export default function OrderAttachmentsPage() {
                                         )}
                                     </div>
 
-                                    {totalItems > 0 && (
+                                    {totalItems > PAGINATION_MIN_RECORDS && (
                                         <div className="mt-6">
                                             <Pagination
                                                 currentPage={currentPage}

@@ -13,7 +13,7 @@ import WebsiteSwitchGate from "@/components/websites/WebsiteSwitchGate";
 import Filters from "@/components/Filters";
 import OrdersTable, { Order, OrdersTableLayout } from "@/components/OrdersTable";
 import MakePaymentModal from "@/components/MakePaymentModal";
-import Pagination from "@/components/Pagination";
+import Pagination, { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import { MyOrdersSkeleton, SidebarSkeleton, OrdersTableSkeleton, FiltersBarSkeleton } from "@/components/skeletons";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { toast } from "react-hot-toast";
@@ -574,7 +574,7 @@ function MyOrdersPageContent() {
                                 paymentLabels={{ make: t("payment.makePayment"), view: t("payment.viewPayment") }}
                                 layout={isSalesPersonType ? tableLayout : { ...tableLayout, empty_texts: undefined }}
                             />
-                            {totalItems > 0 && (
+                            {totalItems > PAGINATION_MIN_RECORDS && (
                                 <Pagination
                                     currentPage={currentPage}
                                     totalPages={totalPages}
