@@ -322,6 +322,7 @@ export const KLEVER_TARGETS_ACHIEVEMENTS_QUERY = /* GraphQL */ `
       years {
         achievement
         incentive
+        customer_incentive
         sales_target
         year
       }

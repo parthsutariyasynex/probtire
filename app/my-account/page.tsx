@@ -427,6 +427,7 @@ export default function MyAccountPage() {
                                                 <p>{t("m.sales-targets")}: {targets?.sales_target ?? "N/A"}</p>
                                                 <p>{t("m.achievements")}: {targets?.achievement ?? "N/A"}</p>
                                                 <p>{t("m.incentive")}: {currency} {formatCurrency(String(targets?.incentive ?? "0"))}</p>
+                                                <p>{t("m.customer-incentive")}: {currency} {formatCurrency(String(targets?.customer_incentive ?? "0"))}</p>
                                             </div>
                                         </div>
                                     )}

@@ -5760,6 +5760,7 @@
   "m.hidden-virtual-paypal-debit-card-transaction": "Hidden Virtual PayPal Debit Card Transaction",
   "m.hold-for-dispute-investigation": "Hold for Dispute Investigation",
   "m.incentive": "Incentive",
+  "m.customer-incentive": "Customer Incentive",
   "m.mass-pay-payment": "Mass Pay Payment",
   "m.merchant-referral-bonus": "Merchant Referral Bonus",
   "m.mobile-payment-made-via-a-mobile-phone": "Mobile Payment (made via a mobile phone)",
