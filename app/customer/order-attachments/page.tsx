@@ -436,7 +436,7 @@ export default function OrderAttachmentsPage() {
                                         )}
                                     </div>
 
-                                    {totalItems > PAGINATION_MIN_RECORDS && (
+                                    {totalItems > 0 && (
                                         <div className="mt-6">
                                             <Pagination
                                                 currentPage={currentPage}
@@ -444,6 +444,7 @@ export default function OrderAttachmentsPage() {
                                                 totalItems={totalItems}
                                                 pageSize={pageSize}
                                                 onPageChange={(page: number) => setCurrentPage(page)}
+                                                hidePageButtons={totalItems <= PAGINATION_MIN_RECORDS}
                                                 onPageSizeChange={(size: number) => { setPageSize(size); setCurrentPage(1); }}
                                             />
                                         </div>

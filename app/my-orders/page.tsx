@@ -574,13 +574,14 @@ function MyOrdersPageContent() {
                                 paymentLabels={{ make: t("payment.makePayment"), view: t("payment.viewPayment") }}
                                 layout={isSalesPersonType ? tableLayout : { ...tableLayout, empty_texts: undefined }}
                             />
-                            {totalItems > PAGINATION_MIN_RECORDS && (
+                            {totalItems > 0 && (
                                 <Pagination
                                     currentPage={currentPage}
                                     totalPages={totalPages}
                                     totalItems={totalItems}
                                     pageSize={pageSize}
                                     onPageChange={handlePageChange}
+                                    hidePageButtons={totalItems <= PAGINATION_MIN_RECORDS}
                                     onPageSizeChange={handlePageSizeChange}
                                 />
                             )}

@@ -877,9 +877,9 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 </div>
             </div>
 
-            {/* Bottom Pagination — only with more than 10 favourites (nothing to page through otherwise). */}
+            {/* Bottom Pagination — page-size selector and "x of y" always; page buttons only with more than 10 favourites. */}
             {
-                totalCount > PAGINATION_MIN_RECORDS && (
+                totalCount > 0 && (
                     <div className="mt-0 w-full">
                         <Pagination
                             currentPage={currentPage}
@@ -887,6 +887,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                             totalItems={totalCount}
                             pageSize={pageSize}
                             onPageChange={setCurrentPage}
+                            hidePageButtons={totalCount <= PAGINATION_MIN_RECORDS}
                             onPageSizeChange={(val: number) => { setPageSize(val); setCurrentPage(1); }}
                         />
                     </div>

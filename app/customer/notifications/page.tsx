@@ -273,13 +273,13 @@ export default function NotificationsPage() {
                             )}
                         </div>
 
-                        {/* PAGINATION PANEL — only with more than 10 notifications */}
-                        {totalCount > PAGINATION_MIN_RECORDS && (
+                        {/* PAGINATION PANEL — page buttons only with more than 10 notifications */}
                         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
                             <div className="text-body text-black font-bold order-2 md:order-1">
                                 {t('favorites.items')} {((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)} {t('favorites.of')} {totalCount} {t('favorites.total')}
                             </div>
 
+                            {totalCount > PAGINATION_MIN_RECORDS ? (
                             <div className="flex items-center gap-1 order-1 md:order-2">
                                 {currentPage > 1 && (
                                     <button
@@ -312,6 +312,7 @@ export default function NotificationsPage() {
                                     </button>
                                 )}
                             </div>
+                            ) : <div className="order-1 md:order-2" />}
 
                             <div className="flex items-center gap-2 text-body text-black font-bold order-3">
                                 <span>{t('favorites.show')}</span>
@@ -325,7 +326,6 @@ export default function NotificationsPage() {
                                 <span>{t('common.perPage')}</span>
                             </div>
                         </div>
-                        )}
                     </div>
                 )}
                 </WebsiteSwitchGate>
