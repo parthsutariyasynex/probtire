@@ -9814,6 +9814,5 @@
   "newProducts.viewAll": "View New Products",
   "newProducts.close": "Close",
   "newProducts.previous": "Previous product",
-  "newProducts.next": "Next product",
-  "cart.fixItemErrors": "Some items are not available in the quantity requested. Please correct the quantities to continue to checkout."
+  "newProducts.next": "Next product"
 }

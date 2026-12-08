@@ -9821,6 +9821,5 @@
   "newProducts.viewAll": "عرض المنتجات الجديدة",
   "newProducts.close": "إغلاق",
   "newProducts.previous": "المنتج السابق",
-  "newProducts.next": "المنتج التالي",
-  "cart.fixItemErrors": "بعض المنتجات غير متوفرة بالكمية المطلوبة. يرجى تعديل الكميات للمتابعة إلى إتمام الطلب."
+  "newProducts.next": "المنتج التالي"
 }

@@ -85,7 +85,6 @@ const CheckoutPageUI: React.FC = () => {
     const cartHasItemErrors = Boolean(cart?.items?.some((i) => i.errors && i.errors.length > 0));
     useEffect(() => {
         if (!isCartLoading && cartHasItemErrors) {
-            toast.error(t("cart.fixItemErrors"));
             router.replace(lp("/checkout/cart"));
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

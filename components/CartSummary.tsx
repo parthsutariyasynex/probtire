@@ -177,9 +177,6 @@ const CartSummary: React.FC<CartSummaryProps> = ({
                     >
                         {t("cart.proceedCheckout")} »
                     </button>
-                    {checkoutBlocked && (
-                        <p className="mt-2 text-[12px] font-semibold text-red-600 leading-snug">{t("cart.fixItemErrors")}</p>
-                    )}
                 </div>
             </div>
         </div>
