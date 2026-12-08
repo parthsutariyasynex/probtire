@@ -334,6 +334,8 @@ export function CartItemSkeleton() {
 //   • Multi-Address Shipping bar (yellow border, label + yellow button)
 //   • CartSummary card (sticky lg:top-28, bg-surface header, h-[46px] coupon row)
 export function CartPageSkeleton({ items = 3 }: { items?: number }) {
+  // No multi-address shipping on Autoono — no placeholder for that bar either.
+  const hasMultiShipping = !isAutoonoStore(useStoreCode());
   // Reused qty-stepper placeholder — matches real CartItem's 3-segment look
   const QtyStepper = ({ small = false }: { small?: boolean }) => (
     <div className={`flex items-center bg-white border border-gray-200 shadow-sm overflow-hidden ${small ? "h-8 rounded-lg" : "h-7 rounded-sm"}`}>
@@ -454,12 +456,14 @@ export function CartPageSkeleton({ items = 3 }: { items?: number }) {
                 </div>
 
                 {/* Multi-Address Shipping bar */}
+                {hasMultiShipping && (
                 <div className="border border-brand-yellow bg-white rounded-sm flex flex-col md:flex-row items-stretch justify-between overflow-hidden shadow-xl shadow-brand-yellow/5">
                   <div className="px-6 py-4 flex items-center bg-gray-50/50 flex-1">
                     <Pulse className="h-3 w-44" />
                   </div>
                   <Pulse className="h-[52px] md:w-56 rounded-none" />
                 </div>
+                )}
               </div>
             </div>
           </div>

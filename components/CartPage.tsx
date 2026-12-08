@@ -14,6 +14,8 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { useStoreCode } from "@/lib/i18n/client";
+import { isAutoonoStore } from "@/lib/store/website";
 import { CartPageSkeleton } from "@/components/skeletons";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 
@@ -21,6 +23,8 @@ const CartPage: React.FC = () => {
     const router = useRouter();
     const { t } = useTranslation();
     const lp = useLocalePath();
+    // The Autoono website has no multi-address shipping: the "Ship to multiple addresses" bar is not shown there.
+    const hasMultiShipping = !isAutoonoStore(useStoreCode());
     const { cart, isLoading, error, removeFromCart, updateCartItem, clearCart, refetchCart } = useCart();
     const { startMultiShipping } = useCheckout({ skipInitialFetch: true });
     const [pendingQtys, setPendingQtys] = React.useState<Record<number, number>>({});
@@ -183,7 +187,8 @@ const CartPage: React.FC = () => {
                                         onUpdateCart={handleUpdateCart}
                                     />
 
-                                    {/* Multiple Address Section Bar */}
+                                    {/* Multiple Address Section Bar (not on Autoono) */}
+                                    {hasMultiShipping && (
                                     <div className="border border-brand-yellow bg-white rounded-sm flex flex-col md:flex-row items-stretch justify-between overflow-hidden shadow-xl shadow-brand-yellow/5">
                                         <div className="px-6 py-4 flex items-center bg-gray-50/50 flex-1">
                                             <h4 className="text-caption font-bold text-gray-900 uppercase tracking-wider">{t("cart.multiAddressShipping")}</h4>
@@ -200,6 +205,7 @@ const CartPage: React.FC = () => {
                                             )}
                                         </button>
                                     </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
