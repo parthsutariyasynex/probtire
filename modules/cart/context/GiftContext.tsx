@@ -38,6 +38,7 @@ interface GiftContextType {
     availableGifts: GiftItem[];
     hasGifts: boolean;
     remainingGifts: number;   // free units still open to select (same number the popup header counts down)
+    giftLines: { sku: string; name: string; qty: number }[];   // free gifts already in the cart
     isAllGiftsSelected: boolean;
     fetchDiscountPopup: () => Promise<void>;
     promoRuleName: string;
@@ -106,6 +107,12 @@ export function GiftProvider({ children }: { children: ReactNode }) {
     const [maxGifts, setMaxGifts] = useState(3);
     const [promoRuleName, setPromoRuleName] = useState("");
     const [autoOpenPopup, setAutoOpenPopup] = useState(false);
+    // Magento stops offering a gift once all its free units are taken (no rules at all), so the
+    // gifts seen so far (sku → name) are remembered to still recognise the free lines in the cart.
+    const [knownGifts, setKnownGifts] = useState<Record<string, string>>(() => {
+        if (typeof window === "undefined") return {};
+        try { return JSON.parse(localStorage.getItem("free_gift_known") || "{}"); } catch { return {}; }
+    });
     const [savedSelections, setSavedSelections] = useState<Record<string, number>>(loadSavedSelections);
 
     const hasSeenRef = useRef<string | null>(null); // page where the popup was shown (stops it reopening again and again)
@@ -118,6 +125,17 @@ export function GiftProvider({ children }: { children: ReactNode }) {
             localStorage.setItem("free_gift_selections", JSON.stringify(savedSelections));
         } catch { /* storage unavailable */ }
     }, [savedSelections]);
+
+    useEffect(() => {
+        if (availableGifts.length === 0) return;
+        setKnownGifts((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            availableGifts.forEach((g) => { if (next[g.sku] !== g.name) { next[g.sku] = g.name; changed = true; } });
+            if (changed) { try { localStorage.setItem("free_gift_known", JSON.stringify(next)); } catch { /* storage unavailable */ } }
+            return changed ? next : prev;
+        });
+    }, [availableGifts]);
 
     // ── Fetch the popup data ───────────────────────────────────────────
     const fetchDiscountPopupAndReturn = useCallback(async (): Promise<GiftItem[] | null> => {
@@ -158,18 +176,26 @@ export function GiftProvider({ children }: { children: ReactNode }) {
     }, [fetchDiscountPopupAndReturn]);
 
     // ── Derived state ──────────────────────────────────────────────────
-    // A cart line counts as a gift only when it is free (price 0) AND its SKU is a gift SKU.
+    // A cart line counts as a gift when it is free (price 0) and its SKU is a gift SKU (offered now or before) —
+    // or when Magento offers no gifts any more (all free units taken): a free line is then the gift taken.
     const isFreeGiftItem = (item: { sku: string; price?: number }) =>
-        Number(item.price || 0) === 0 && availableGifts.some((g) => g.sku === item.sku);
+        Number(item.price || 0) === 0 &&
+        (availableGifts.some((g) => g.sku === item.sku) || item.sku in knownGifts || availableGifts.length === 0);
 
-    const hasGifts = availableGifts.length > 0 && (cart?.items?.some(isFreeGiftItem) || false);
-
-    const totalSelectedGifts = (cart?.items || [])
+    const giftLines = (cart?.items || [])
         .filter(isFreeGiftItem)
-        .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+        .map((item) => ({
+            sku: item.sku,
+            name: availableGifts.find((g) => g.sku === item.sku)?.name ?? knownGifts[item.sku] ?? item.name ?? item.sku,
+            qty: Number(item.qty || 0),
+        }));
 
-    const isAllGiftsSelected =
-        availableGifts.length > 0 && maxGifts > 0 && totalSelectedGifts >= maxGifts;
+    const hasGifts = giftLines.length > 0;
+
+    // Magento's `max_qty` / `available_qty` are the free units STILL OPEN (2 with no gift in the cart,
+    // 1 after one is added, no rules at all after both) — the gifts already in the cart are not subtracted again.
+    const remaining = availableGifts.length > 0 ? Math.max(0, maxGifts) : 0;
+    const isAllGiftsSelected = availableGifts.length > 0 && maxGifts <= 0;
 
     // ── When to re-fetch ───────────────────────────────────────────────
     // 1) the cart count or the page changes
@@ -288,8 +314,6 @@ export function GiftProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    const remaining = Math.max(0, maxGifts - totalSelectedGifts);
-
     return (
         <GiftContext.Provider
             value={{
@@ -300,6 +324,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
                 hasGifts,
                 isAllGiftsSelected,
                 remainingGifts: remaining,
+                giftLines,
                 fetchDiscountPopup,
                 promoRuleName,
             }}

@@ -11,25 +11,25 @@ import { useTranslation } from "@/hooks/useTranslation";
 export default function FreeGiftButton() {
     const { t } = useTranslation();
     const { cart } = useCart();
-    const { openGiftModal, availableGifts, hasGifts, remainingGifts } = useGift();
+    const { openGiftModal, availableGifts, hasGifts, remainingGifts, giftLines } = useGift();
+    const canPick = availableGifts.length > 0;
 
-    if (availableGifts.length === 0) return null;
+    const giftNames = giftLines.map((g) => g.name);
+    // Nothing to pick and nothing picked → no button. Magento sends no gifts once all free units are taken,
+    // but the banner for the gifts already in the cart stays.
+    if (availableGifts.length === 0 && giftLines.length === 0) return null;
 
-    const giftNames = (cart?.items || [])
-        .filter((item) => Number(item.price || 0) === 0 && availableGifts.some((g) => g.sku === item.sku))
-        .map((item) => availableGifts.find((g) => g.sku === item.sku)?.name)
-        .filter(Boolean) as string[];
     // "Free gift <b>NAME</b> was added to your shopping cart" — the name(s) in bold.
     const template = giftNames.length > 1 ? t("cart.freeGiftAddedMany") : t("cart.freeGiftAddedOne");
     const [before, after = ""] = template.split("{0}");
 
-    if (hasGifts && giftNames.length > 0) {
+    if (hasGifts) {
         return (
             <button
                 type="button"
-                onClick={openGiftModal}
-                title={t("cart.selectYourFreeGift")}
-                className="mb-4 w-full flex items-center gap-3 px-5 py-3.5 rounded-[3px] bg-[#e5efe5] text-[#006400] text-start text-[15px] leading-snug transition-colors cursor-pointer hover:bg-[#d9e8d9]"
+                onClick={canPick ? openGiftModal : undefined}
+                title={canPick ? t("cart.selectYourFreeGift") : undefined}
+                className={`mb-4 w-full flex items-center gap-3 px-5 py-3.5 rounded-[3px] bg-[#e5efe5] text-[#006400] text-start text-[15px] leading-snug transition-colors ${canPick ? "cursor-pointer hover:bg-[#d9e8d9]" : "cursor-default"}`}
             >
                 <CheckCircle2 size={22} className="shrink-0 fill-[#006400] text-[#e5efe5]" strokeWidth={2} />
                 <span>
