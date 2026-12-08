@@ -277,7 +277,7 @@ export default function NotificationsPage() {
                         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
                             {/* Same look as the shared pagination on the other pages: grey text, only the numbers bold */}
                             <div className="text-label md:text-body text-gray-500 font-medium order-3 md:w-[220px] text-center md:text-right">
-                                {t('favorites.items')} <span className="text-black font-bold">{((currentPage - 1) * pageSize) + 1} {t('m.to')} {Math.min(currentPage * pageSize, totalCount)}</span> {t('favorites.of')} <span className="text-black font-bold">{totalCount}</span> {t('favorites.total')}
+                                {t('favorites.items')} <span className="text-black font-bold">{((currentPage - 1) * pageSize) + 1} - {Math.min(currentPage * pageSize, totalCount)}</span> {t('favorites.of')} <span className="text-black font-bold">{totalCount}</span> {t('favorites.total')}
                             </div>
 
                             {totalCount > PAGINATION_MIN_RECORDS ? (
