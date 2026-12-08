@@ -919,6 +919,8 @@ export default function ProductsPage() {
           {compact ? `${displayCount} ${t("m.products")}` : <>{t("m.found")} <span className="text-gray-900">{displayCount}</span> {t("m.products")}</>}
         </span>
         {(() => {
+          // Page buttons only when the records do not fit on one page (a single page "1" is of no use).
+          if (totalPages <= 1) return null;
           // Simple sliding window: always show 5 buttons that slide with currentPage
           const maxVisible = 5;
           const tp = totalPages || 1;
