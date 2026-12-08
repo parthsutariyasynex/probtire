@@ -2,7 +2,7 @@
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@/store/store";
@@ -119,7 +119,10 @@ export default function MyAccountPage() {
     const [overviewError, setOverviewError] = useState<string | null>(null);
     const [targets, setTargets] = useState<any>(null);
     const [availableYears, setAvailableYears] = useState<number[]>([]);
-    const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString());
+    // "" = not chosen yet: the first load asks Magento for every year and picks the latest one.
+    const [selectedYear, setSelectedYear] = useState<string>("");
+    // Set when the latest year was picked from the first response, so that change doesn't refetch.
+    const skipYearFetch = useRef(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     // The customer reducer never sets its own loading/error — so track a failed profile
     // fetch here to render an error fallback (with retry) instead of a blank page.
@@ -127,13 +130,23 @@ export default function MyAccountPage() {
 
     const fetchTargets = async (year: string) => {
         try {
-            const response = await fetch(`/api/kleverapi/targets-achievements?year=${year}`);
+            const response = await fetch(`/api/kleverapi/targets-achievements${year ? `?year=${year}` : ""}`);
             const data = await response.json();
 
-            if (data.available_years) setAvailableYears(data.available_years);
+            const years: number[] = Array.isArray(data.available_years) ? data.available_years.map(Number) : [];
+            if (years.length > 0) setAvailableYears(years);
 
-            // Extract targets for the current year from data.years array or use first matching object
-            const yearData = data.years?.[0] || {};
+            // No year chosen yet: default the dropdown to the latest year Magento has data for.
+            let wanted = year;
+            if (!wanted && years.length > 0) {
+                wanted = String(Math.max(...years));
+                skipYearFetch.current = true;
+                setSelectedYear(wanted);
+            }
+
+            // Show the entry for the selected year (fall back to the first one returned).
+            const list: any[] = Array.isArray(data.years) ? data.years : [];
+            const yearData = list.find((y) => String(y?.year) === wanted) || list[0] || {};
             setTargets(yearData);
         } catch (err) {
             console.error("Targets Fetch Error:", err);
@@ -171,9 +184,18 @@ export default function MyAccountPage() {
             setFetchError(false);
             dispatch(fetchCustomerInfo((err: any) => { if (err) setFetchError(true); }));
             fetchOverview();
-            fetchTargets(selectedYear);
         }
-    }, [status, token, dispatch, router, selectedYear]);
+    }, [status, token, dispatch, router]);
+
+    // Targets reload when the year changes; the first run (no year yet) loads the latest year.
+    useEffect(() => {
+        if (status !== "authenticated" || !token) return;
+        if (skipYearFetch.current) {
+            skipYearFetch.current = false;
+            return;
+        }
+        fetchTargets(selectedYear);
+    }, [status, token, selectedYear]);
 
     // Re-attempt loading the account profile after an error (used by the error fallback).
     const retryLoad = () => {
@@ -395,7 +417,7 @@ export default function MyAccountPage() {
                                                 <PortalDropdown
                                                     value={String(selectedYear)}
                                                     onChange={(v) => setSelectedYear(v)}
-                                                    options={(availableYears.length > 0 ? availableYears : [selectedYear]).map((y) => ({ value: String(y), label: String(y) }))}
+                                                    options={(availableYears.length > 0 ? availableYears : selectedYear ? [selectedYear] : []).map((y) => ({ value: String(y), label: String(y) }))}
                                                     className="w-[110px] normal-case font-normal"
                                                     minWidth={90}
                                                     compact
