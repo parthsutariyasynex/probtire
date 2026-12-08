@@ -11,7 +11,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 export default function FreeGiftButton() {
     const { t } = useTranslation();
     const { cart } = useCart();
-    const { openGiftModal, availableGifts, hasGifts } = useGift();
+    const { openGiftModal, availableGifts, hasGifts, remainingGifts } = useGift();
 
     if (availableGifts.length === 0) return null;
 
@@ -36,6 +36,14 @@ export default function FreeGiftButton() {
                     {before}
                     <strong className="font-extrabold">{giftNames.join(", ")}</strong>
                     {after}
+                    {remainingGifts > 0 && (
+                        <>
+                            {". "}
+                            <span className="font-bold">
+                                {(remainingGifts === 1 ? t("cart.freeGiftMoreOne") : t("cart.freeGiftMoreMany")).replace("{0}", String(remainingGifts))}
+                            </span>
+                        </>
+                    )}
                 </span>
             </button>
         );

@@ -37,6 +37,7 @@ interface GiftContextType {
     openGiftModal: () => Promise<void>;
     availableGifts: GiftItem[];
     hasGifts: boolean;
+    remainingGifts: number;   // free units still open to select (same number the popup header counts down)
     isAllGiftsSelected: boolean;
     fetchDiscountPopup: () => Promise<void>;
     promoRuleName: string;
@@ -298,6 +299,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
                 availableGifts,
                 hasGifts,
                 isAllGiftsSelected,
+                remainingGifts: remaining,
                 fetchDiscountPopup,
                 promoRuleName,
             }}
