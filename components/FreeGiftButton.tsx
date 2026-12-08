@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Gift } from "lucide-react";
+import { Gift, CheckCircle2 } from "lucide-react";
 import { useGift } from "@/modules/cart/context/GiftContext";
 import { useCart } from "@/modules/cart/hooks/useCart";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -19,11 +19,27 @@ export default function FreeGiftButton() {
         .filter((item) => Number(item.price || 0) === 0 && availableGifts.some((g) => g.sku === item.sku))
         .map((item) => availableGifts.find((g) => g.sku === item.sku)?.name)
         .filter(Boolean) as string[];
-    const added = giftNames.length > 1
-        ? t("cart.freeGiftAddedMany").replace("{0}", giftNames.join(", "))
-        : giftNames.length === 1
-            ? t("cart.freeGiftAddedOne").replace("{0}", giftNames[0])
-            : t("cart.freeGiftAdded");
+    // "Free gift <b>NAME</b> was added to your shopping cart" — the name(s) in bold.
+    const template = giftNames.length > 1 ? t("cart.freeGiftAddedMany") : t("cart.freeGiftAddedOne");
+    const [before, after = ""] = template.split("{0}");
+
+    if (hasGifts && giftNames.length > 0) {
+        return (
+            <button
+                type="button"
+                onClick={openGiftModal}
+                title={t("cart.selectYourFreeGift")}
+                className="mb-4 w-full flex items-center gap-3 px-5 py-3.5 rounded-[3px] bg-[#e5efe5] text-[#006400] text-start text-[15px] leading-snug transition-colors cursor-pointer hover:bg-[#d9e8d9]"
+            >
+                <CheckCircle2 size={22} className="shrink-0 fill-[#006400] text-[#e5efe5]" strokeWidth={2} />
+                <span>
+                    {before}
+                    <strong className="font-extrabold">{giftNames.join(", ")}</strong>
+                    {after}
+                </span>
+            </button>
+        );
+    }
 
     return (
         <button
@@ -35,7 +51,7 @@ export default function FreeGiftButton() {
                     : "bg-brand-yellow text-black hover:bg-black hover:text-white"}`}
         >
             <Gift size={18} />
-            <span>{hasGifts ? added : t("cart.selectYourFreeGift")}</span>
+            <span>{hasGifts ? t("cart.freeGiftAdded") : t("cart.selectYourFreeGift")}</span>
         </button>
     );
 }
