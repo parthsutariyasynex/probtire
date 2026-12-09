@@ -51,11 +51,13 @@ const CheckoutSuccessContent = () => {
 
         // Try to load from localStorage first for instant display
         const savedData = localStorage.getItem('last_order_summary');
+        let showingSaved = false;
         if (savedData) {
             try {
                 const parsed = JSON.parse(savedData);
                 if (String(parsed.order_id) === String(orderId)) {
                     setOrderData(parsed);
+                    showingSaved = true;
                     setIsLoading(false);
                 }
             } catch (e) {
@@ -70,8 +72,10 @@ const CheckoutSuccessContent = () => {
                 setOrderData(data);
                 localStorage.removeItem('last_order_summary');
             } catch (error: any) {
-                console.error("Success Data Error:", error);
-                if (!orderData) toast.error(t("orderDetails.failedLoadDetails"));
+                // The just-placed order summary (saved at checkout) is already on screen: a failed
+                // details lookup is not an error for the customer. Only tell them when nothing can be shown.
+                console.warn("Success Data Error:", error?.message || error);
+                if (!showingSaved) toast.error(t("orderDetails.failedLoadDetails"));
             } finally {
                 setIsLoading(false);
             }
