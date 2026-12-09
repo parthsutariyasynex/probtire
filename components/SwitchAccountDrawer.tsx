@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import AccountsDrawer from "@/components/AccountsDrawer";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useLocale } from "@/lib/i18n/client";
+import { btCall } from "@/lib/site-login/btaccount-client";
 import { rememberWebsite } from "@/lib/site-login/client";
 import { pauseAuthGuard, resumeAuthGuard } from "@/lib/auth/session-guard";
 import { storeCodeFromPath } from "@/lib/store/website";
@@ -51,12 +52,10 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
         if (!isOpen || !accessToken || switchingRef.current) return;
         let cancelled = false;
         setLoading(true);
-        fetch("/api/kleverapi/site-login/accounts", {
-            headers: { Authorization: `Bearer ${accessToken}`, "x-locale": lang },
-            cache: "no-store",
-        })
-            .then((r) => r.json())
-            .then((d) => { if (!cancelled && !switchingRef.current) setAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
+        // Same call as the /btaccount page (session store of the customer's own website), so the
+        // list is the same: every website the customer has an account on.
+        btCall<SiteLoginAccount[]>("accounts", { lang })
+            .then((d) => { if (!cancelled && !switchingRef.current) setAccounts(Array.isArray(d) ? d : []); })
             .catch(() => { if (!cancelled && !switchingRef.current) setAccounts([]); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
