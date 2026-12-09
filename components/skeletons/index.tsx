@@ -19,7 +19,7 @@ const Pulse = ({ className = "" }: { className?: string }) => (
 // and a table, a divider, then the same again for Quarter v/s Category.
 export function TargetSkeleton() {
   const gauges = (n: number, cols = "") => (
-    <div className={`grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(3,minmax(0,340px))] ${cols} gap-3 justify-start`}>
+    <div className={`grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(4,minmax(0,300px))] ${cols} gap-3 justify-start`}>
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="bg-white border border-subtle flex flex-col w-full">
           <div className="h-[132px] flex items-end justify-center pb-4"><Pulse className="h-[88px] w-[160px] rounded-t-full" /></div>
@@ -53,7 +53,7 @@ export function TargetSkeleton() {
               </div>
             ))}
           </div>
-          {gauges(3)}
+          {gauges(4)}
           {table(4, 3)}
         </section>
         <hr className="border-[#ddd]" />
@@ -63,7 +63,7 @@ export function TargetSkeleton() {
             <Pulse className="h-[45px] w-full rounded-none" />
             <Pulse className="h-[45px] w-full rounded-none" />
           </div>
-          {gauges(6, "")}
+          {gauges(8, "")}
           {table(5, 6)}
         </section>
       </div>

@@ -176,7 +176,7 @@ export default function TargetPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(3,minmax(0,340px))] gap-3 justify-start">
+                <div className="grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(4,minmax(0,300px))] gap-3 justify-start">
                     {annualRows.map((r, i) => (
                         <TargetGauge key={`${r.name}-${i}`} label={r.name} target={r.target} achieved={r.achieved} />
                     ))}
@@ -244,7 +244,7 @@ export default function TargetPage() {
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(3,minmax(0,340px))] gap-3 justify-start">
+                <div className="grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(4,minmax(0,300px))] gap-3 justify-start">
                     {quarterRows.map((r, i) => (
                         <TargetGauge key={`${r.name}-${r.quarter}-${i}`} label={`${r.name} (Q${r.quarter})`} target={r.target} achieved={r.achieved} />
                     ))}
