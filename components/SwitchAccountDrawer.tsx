@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import AccountsDrawer from "@/components/AccountsDrawer";
@@ -43,11 +43,12 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
     const [accounts, setAccounts] = useState<SiteLoginAccount[]>([]);
     const [loading, setLoading] = useState(false);
     const [switchingId, setSwitchingId] = useState<number | null>(null);
+    const switchingRef = useRef(false);   // once a switch starts the list is frozen (the session already belongs to the new site)
     const accessToken = (session as any)?.accessToken as string | undefined;
 
     // Load the customer's companies each time the popup opens.
     useEffect(() => {
-        if (!isOpen || !accessToken) return;
+        if (!isOpen || !accessToken || switchingRef.current) return;
         let cancelled = false;
         setLoading(true);
         fetch("/api/kleverapi/site-login/accounts", {
@@ -55,8 +56,8 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
             cache: "no-store",
         })
             .then((r) => r.json())
-            .then((d) => { if (!cancelled) setAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
-            .catch(() => { if (!cancelled) setAccounts([]); })
+            .then((d) => { if (!cancelled && !switchingRef.current) setAccounts(Array.isArray(d?.accounts) ? d.accounts : []); })
+            .catch(() => { if (!cancelled && !switchingRef.current) setAccounts([]); })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,6 +69,7 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
         if (switchingId !== null) return;
         if (account.current) { onClose(); return; }
         setSwitchingId(account.account_id);
+        switchingRef.current = true;
         try {
             // The session gets the new website's token while this page is still the old one: Magento
             // refuses background calls in that gap — the session guard must not log out for it.
@@ -77,10 +79,12 @@ export default function SwitchAccountDrawer({ isOpen, onClose }: { isOpen: boole
                 localStorage.setItem("token", next.accessToken);
                 const store = await rememberWebsite(account.website_id, next.storeCode || account.store_code, lang);
                 // Full navigation to the website's own address (/roya_en/…) so middleware + session match it.
+                onClose();   // close the drawer, then go to the same page on the chosen site
                 window.location.href = samePagePath(store);
                 return;
             }
         } catch { /* fall through */ }
+        switchingRef.current = false;
         resumeAuthGuard();
         toast.error(text.failed);
         setSwitchingId(null);
