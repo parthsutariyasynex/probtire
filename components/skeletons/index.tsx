@@ -85,6 +85,8 @@ export function NavbarSkeleton() {
           {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
+            {/* Switch-website button (before the EN/AR switch) — desktop, logged-in */}
+            <Pulse className="hidden lg:block h-9 w-9 rounded-full" />
             {isAutoono ? (
               <>
                 <Pulse className="hidden md:block h-8 w-24 rounded-full" />

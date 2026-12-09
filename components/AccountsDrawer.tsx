@@ -39,7 +39,16 @@ export default function AccountsDrawer({ isOpen, onClose, accounts, lang, onSele
             <div dir={lang === "ar" ? "rtl" : "ltr"} className="p-4 bg-white font-rubik min-h-full">
                 {loading ? (
                     <ul className="flex flex-col gap-3">
-                        {[0, 1, 2].map((i) => <li key={i} className="h-[88px] rounded-[3px] border border-gray-200 bg-gray-50 animate-pulse" />)}
+                        {/* Same box as a real site card: border-2, p-3, 96x56 logo, name + company lines */}
+                        {[0, 1, 2].map((i) => (
+                            <li key={i} className="flex items-center gap-4 rounded-[3px] border-2 border-gray-200 bg-white p-3">
+                                <div className="h-[56px] w-[96px] flex-shrink-0 rounded-[3px] bg-gray-200 animate-pulse" />
+                                <div className="min-w-0 flex-1 space-y-2">
+                                    <div className="h-4 w-2/3 rounded bg-gray-200 animate-pulse" />
+                                    <div className="h-3 w-1/2 rounded bg-gray-100 animate-pulse" />
+                                </div>
+                            </li>
+                        ))}
                     </ul>
                 ) : accounts.length === 0 ? (
                     <p className="py-12 text-center text-gray-700">{text.empty}</p>
