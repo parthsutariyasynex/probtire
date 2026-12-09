@@ -301,12 +301,14 @@ const CheckoutPageUI: React.FC = () => {
         }
     }, [addresses, selectedAddressId, setShippingAddress]);
 
-    // Auto-select first available payment method if current one is invalid
+    // Default payment method: Credit Account when Magento offers it; otherwise the only method, if there is just one.
+    // (Only while nothing valid is selected — a method the customer picked is never replaced.)
     useEffect(() => {
         if (paymentMethods.length > 0) {
             const isValid = paymentMethods.some(m => m.code === paymentMethod);
             if (!isValid) {
-                setPaymentMethod(paymentMethods.length === 1 ? paymentMethods[0].code : "");
+                const credit = paymentMethods.find(m => m.code === "checkmo");
+                setPaymentMethod(credit ? credit.code : paymentMethods.length === 1 ? paymentMethods[0].code : "");
             }
         }
     }, [paymentMethods, paymentMethod]);

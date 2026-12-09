@@ -14,7 +14,7 @@ export type SkeletonKey =
   | "account-order-detail" | "account-forecast" | "account-attachments" | "account-orders" | "account-orders-table"
   | "account-customer-stocks" | "account-sales-visit" | "account-statement" | "account-favourite-products"
   | "account-wishlist" | "account-address-edit" | "account-address-book" | "account-manage-accounts"
-  | "account-account" | "account-dashboard"
+  | "account-account" | "account-dashboard" | "account-target"
   | "about" | "locations" | "guides" | "catalogue" | "cms-text" | "product-listing";
 
 /** Store codes are "<website>_<lang>" or a plain language ("en", "ar"). */
@@ -84,6 +84,8 @@ export function skeletonKeyFor(b: string): SkeletonKey {
   if (isAccountRoute(b)) {
     // ORDER detail BEFORE the list check — /my-orders/[id] and /sales/order/view/*
     if (/^\/my-orders\/[^/]+/.test(b) || b.includes("/sales/order/view") || b.includes("/order/view")) return "account-order-detail";
+    // Target page (Magento: /customertarget/customer/index) BEFORE the dashboard fallback
+    if (b.startsWith("/customertarget/customer/index")) return "account-target";
     // Forecast BEFORE attachments: /orderupload/upload/viewforcast also contains "orderupload".
     if (b.includes("/forecast") || b.includes("/viewforcast")) return "account-forecast";
     // /customer/order-attachments AND the friendly /orderupload/upload/view

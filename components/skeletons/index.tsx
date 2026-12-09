@@ -14,6 +14,62 @@ const Pulse = ({ className = "" }: { className?: string }) => (
   <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
 );
 
+// /customertarget/customer/index (Target): title, "View by" + year dropdowns, a row of gauge cards
+// and a table, a divider, then the same again for Quarter v/s Category.
+export function TargetSkeleton() {
+  const gauges = (n: number, cols = "") => (
+    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${cols} gap-3`}>
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="bg-white border border-subtle flex flex-col">
+          <div className="h-[132px] flex items-end justify-center pb-4"><Pulse className="h-[88px] w-[160px] rounded-t-full" /></div>
+          <Pulse className="h-11 w-full rounded-none" />
+        </div>
+      ))}
+    </div>
+  );
+  const table = (cols: number, rows: number) => (
+    <div className="border border-subtle bg-white">
+      <div className="flex gap-4 px-3 py-3 border-b border-subtle">
+        {Array.from({ length: cols }).map((_, i) => <Pulse key={i} className="h-3.5 flex-1" />)}
+      </div>
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} className="flex gap-4 px-3 py-3 border-t border-[#eee]">
+          {Array.from({ length: cols }).map((_, i) => <Pulse key={i} className="h-3.5 flex-1" />)}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className="flex-1 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-surface min-h-0 font-rubik">
+      <div className="w-full space-y-8">
+        <Pulse className="h-7 w-32" />
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
+            {[0, 1].map((i) => (
+              <div key={i} className="space-y-3">
+                <Pulse className="h-7 w-44" />
+                <Pulse className="h-[45px] w-full rounded-none" />
+              </div>
+            ))}
+          </div>
+          {gauges(3)}
+          {table(4, 3)}
+        </section>
+        <hr className="border-[#ddd]" />
+        <section className="space-y-4">
+          <Pulse className="h-7 w-56" />
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
+            <Pulse className="h-[45px] w-full rounded-none" />
+            <Pulse className="h-[45px] w-full rounded-none" />
+          </div>
+          {gauges(6, "")}
+          {table(5, 6)}
+        </section>
+      </div>
+    </div>
+  );
+}
+
 // ─── Navbar Skeleton ──────────────────────────────────────────────────────────
 export function NavbarSkeleton() {
   // Autoono: centred partner logo, EN/AR toggle + user pill + 3 icons on the right, 3 menu items.
@@ -1129,18 +1185,14 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         </div>
       </div>
 
-      {/* Pagination — mirrors <Pagination/> (shown when totalCount > pageSize): page-size
-          selector (left) · round page buttons (center) · "showing X-Y of Z" (right). */}
+      {/* Pagination — mirrors <Pagination/>: page-size selector (left) · "Show Items X - Y of Z" (right).
+          The round page buttons (center) only appear with more than 10 records, so they are not drawn here. */}
       <div className="mt-0 w-full">
         <div className="w-full flex flex-col md:flex-row items-center justify-between py-3 md:py-4 px-1 gap-6 mt-4 border-t border-gray-100">
           <div className="md:w-[180px] flex justify-center md:justify-start order-1">
             <Pulse className="h-9 w-[120px] rounded" />
           </div>
-          <div className="flex items-center gap-1.5 md:gap-2 order-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-9 md:h-10 md:w-10 rounded-full" />
-            ))}
-          </div>
+          <div className="order-2" />
           <div className="md:w-[220px] flex justify-center md:justify-end order-3">
             <Pulse className="h-3.5 w-40 rounded" />
           </div>
@@ -1206,22 +1258,17 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
           ))}
         </div>
 
-        {/* Pagination panel — matches the real footer */}
+        {/* Pagination panel — matches the real footer: "SHOW [15] PER PAGE" (left) · item count (right).
+            The page buttons only exist with more than 10 notifications, so they are not drawn here. */}
         <div className="bg-white py-2 px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-black border-t border-[#ddd]">
-          <Pulse className="h-4 w-44 rounded-sm order-2 md:order-1" />
-          <div className="flex items-center gap-1 order-1 md:order-2">
-            <Pulse className="w-8 h-8 rounded-sm" />
-            <div className="flex gap-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Pulse key={i} className="w-8 h-8 rounded-full" />
-              ))}
-            </div>
-            <Pulse className="w-8 h-8 rounded-sm" />
+          <div className="flex items-center gap-2 md:gap-3 order-1 md:w-[220px]">
+            <Pulse className="h-3 w-9 rounded-sm" />
+            <Pulse className="h-10 w-[84px] rounded-sm" />
+            <Pulse className="h-3 w-16 rounded-sm" />
           </div>
-          <div className="flex items-center gap-2 order-3">
-            <Pulse className="h-4 w-10 rounded-sm" />
-            <Pulse className="h-7 w-12 rounded-sm" />
-            <Pulse className="h-4 w-14 rounded-sm" />
+          <div className="order-2" />
+          <div className="order-3 md:w-[220px] flex justify-center md:justify-end">
+            <Pulse className="h-4 w-44 rounded-sm" />
           </div>
         </div>
       </div>
@@ -1565,18 +1612,14 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
         ))}
       </div>
 
-      {/* Pagination — mirrors the real <Pagination/>: page-size selector (left) · round
-          page buttons (center) · "showing X-Y of Z" (right), with the same mt-8 + border-t. */}
+      {/* Pagination — mirrors the real <Pagination/>: page-size selector (left) · "Show Items X - Y of Z"
+          (right), with the same mt-8 + border-t. Page buttons only appear with more than 10 records. */}
       <div className="mt-8 flex justify-center">
         <div className="w-full flex flex-col md:flex-row items-center justify-between py-3 md:py-4 px-1 gap-6 mt-4 border-t border-gray-100">
           <div className="md:w-[180px] flex justify-center md:justify-start order-1">
             <Pulse className="h-9 w-[120px] rounded" />
           </div>
-          <div className="flex items-center gap-1.5 md:gap-2 order-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-9 md:h-10 md:w-10 rounded-full" />
-            ))}
-          </div>
+          <div className="order-2" />
           <div className="md:w-[220px] flex justify-center md:justify-end order-3">
             <Pulse className="h-3.5 w-40 rounded" />
           </div>
@@ -2899,6 +2942,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
     case "account-manage-accounts": pageSkeleton = <ManageAccountsSkeleton />; break;
     case "account-account": pageSkeleton = <AccountSkeleton />; break;
     case "account-dashboard": pageSkeleton = <DashboardSkeleton />; break;
+    case "account-target": pageSkeleton = <TargetSkeleton />; break;
   }
 
   return (
