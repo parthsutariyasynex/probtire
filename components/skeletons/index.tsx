@@ -2,6 +2,7 @@
 
 "use client";
 
+import { useLayoutEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
 import { isAutoonoStore, storeCodeFromPath } from "@/lib/store/website";
@@ -3021,6 +3022,10 @@ export function RouteAwareSkeleton() {
 // the skeleton of THAT page — not a fixed one. The store root ("/roya_en/") opens the first
 // category, i.e. the product listing.
 export function RedirectSkeleton({ href }: { href?: string | null }) {
+  // The page we are leaving may be scrolled (clicking a card further down on /btaccount scrolls it).
+  // The skeleton is drawn in that same document, so without this its header would sit cut off above
+  // the screen and then jump when the next page loads. Always show it from the top.
+  useLayoutEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, []);
   const base = baseFromHref(href || "");
   // /btaccount?p=orders → the orders screen of /btaccount, plain /btaccount → its Dashboard
   const view = base.startsWith("/btaccount") ? new URLSearchParams((href || "").split("?")[1]?.split("#")[0] || "").get("p") : null;

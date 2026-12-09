@@ -28,6 +28,7 @@ interface QuarterRow extends AnnualRow {
 }
 interface TargetData {
     is_visible: boolean;
+    search_by?: string;
     annual_vs_category: AnnualRow[];
     quarter_vs_category: QuarterRow[];
 }
@@ -104,6 +105,8 @@ export default function TargetPage() {
     );
     const shownQuarter = quarters.includes(Number(quarter)) ? Number(quarter) : 0;
 
+    // "Sub Category" view: the tables get a separate Sub Category column next to Category.
+    const showSub = data?.search_by === "sub_category";
     const annualRows = annual.filter((r) => r.year === shownAnnualYear);
     const quarterRows = quarterly.filter((r) => r.year === shownQuarterYear && (!shownQuarter || r.quarter === shownQuarter));
 
@@ -184,6 +187,7 @@ export default function TargetPage() {
                         <thead>
                             <tr className="bg-white">
                                 <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.category")}</th>
+                                {showSub && <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.subCategory")}</th>}
                                 <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.year")}</th>
                                 <th className={`${th} ${num}`}>{t("target.targetQty")}</th>
                                 <th className={`${th} ${num}`}>{t("target.achievedQty")}</th>
@@ -192,14 +196,15 @@ export default function TargetPage() {
                         <tbody>
                             {annualRows.map((r, i) => (
                                 <tr key={`${r.name}-${i}`}>
-                                    <td className={`${td} ltr:text-left rtl:text-right`}>{r.name}</td>
+                                    <td className={`${td} ltr:text-left rtl:text-right`}>{r.category}</td>
+                                    {showSub && <td className={`${td} ltr:text-left rtl:text-right`}>{r.sub_category}</td>}
                                     <td className={`${td} ltr:text-left rtl:text-right`}>{r.year}</td>
                                     <td className={`${td} ${num}`}>{r.target}</td>
                                     <td className={`${td} ${num}`}>{r.achieved}</td>
                                 </tr>
                             ))}
                             {annualRows.length === 0 && (
-                                <tr><td colSpan={4} className={`${td} text-center text-gray-500`}>{t("target.noData")}</td></tr>
+                                <tr><td colSpan={showSub ? 5 : 4} className={`${td} text-center text-gray-500`}>{t("target.noData")}</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -250,6 +255,7 @@ export default function TargetPage() {
                         <thead>
                             <tr className="bg-white">
                                 <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.category")}</th>
+                                {showSub && <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.subCategory")}</th>}
                                 <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.quarter")}</th>
                                 <th className={`${th} ltr:text-left rtl:text-right`}>{t("target.year")}</th>
                                 <th className={`${th} ${num}`}>{t("target.targetQty")}</th>
@@ -259,7 +265,8 @@ export default function TargetPage() {
                         <tbody>
                             {quarterRows.map((r, i) => (
                                 <tr key={`${r.name}-${r.quarter}-${i}`}>
-                                    <td className={`${td} ltr:text-left rtl:text-right`}>{r.name}</td>
+                                    <td className={`${td} ltr:text-left rtl:text-right`}>{r.category}</td>
+                                    {showSub && <td className={`${td} ltr:text-left rtl:text-right`}>{r.sub_category}</td>}
                                     <td className={`${td} ltr:text-left rtl:text-right`}>{r.quarter}</td>
                                     <td className={`${td} ltr:text-left rtl:text-right`}>{r.year}</td>
                                     <td className={`${td} ${num}`}>{r.target}</td>
@@ -267,7 +274,7 @@ export default function TargetPage() {
                                 </tr>
                             ))}
                             {quarterRows.length === 0 && (
-                                <tr><td colSpan={5} className={`${td} text-center text-gray-500`}>{shownQuarter > 0 ? t("target.noQuarterData").replace("{0}", String(shownQuarter)) : t("target.noData")}</td></tr>
+                                <tr><td colSpan={showSub ? 6 : 5} className={`${td} text-center text-gray-500`}>{shownQuarter > 0 ? t("target.noQuarterData").replace("{0}", String(shownQuarter)) : t("target.noData")}</td></tr>
                             )}
                         </tbody>
                     </table>
