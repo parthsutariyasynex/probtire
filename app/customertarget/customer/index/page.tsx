@@ -97,8 +97,9 @@ export default function TargetPage() {
     // Selected years fall back to the latest one Magento has data for.
     const shownAnnualYear = annualYears.includes(Number(annualYear)) ? Number(annualYear) : latest(annualYears);
     const shownQuarterYear = quarterYears.includes(Number(quarterYear)) ? Number(quarterYear) : latest(quarterYears);
+    // Q1–Q4 are always offered (as on Magento's page), also for quarters that have no data yet.
     const quarters = useMemo(
-        () => sortedUnique(quarterly.filter((r) => r.year === shownQuarterYear).map((r) => r.quarter), 1),
+        () => sortedUnique([1, 2, 3, 4, ...quarterly.filter((r) => r.year === shownQuarterYear).map((r) => r.quarter)], 1),
         [quarterly, shownQuarterYear],
     );
     const shownQuarter = quarters.includes(Number(quarter)) ? Number(quarter) : 0;
@@ -232,6 +233,12 @@ export default function TargetPage() {
                     />
                 </div>
 
+                {shownQuarter > 0 && quarterRows.length === 0 && (
+                    <p className="text-body-lg md:text-body font-medium text-black ltr:text-left rtl:text-right py-2">
+                        {t("target.noQuarterData").replace("{0}", String(shownQuarter))}
+                    </p>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
                     {quarterRows.map((r, i) => (
                         <TargetGauge key={`${r.name}-${r.quarter}-${i}`} label={`${r.name} (Q${r.quarter})`} target={r.target} achieved={r.achieved} />
@@ -260,7 +267,7 @@ export default function TargetPage() {
                                 </tr>
                             ))}
                             {quarterRows.length === 0 && (
-                                <tr><td colSpan={5} className={`${td} text-center text-gray-500`}>{t("target.noData")}</td></tr>
+                                <tr><td colSpan={5} className={`${td} text-center text-gray-500`}>{shownQuarter > 0 ? t("target.noQuarterData").replace("{0}", String(shownQuarter)) : t("target.noData")}</td></tr>
                             )}
                         </tbody>
                     </table>

@@ -658,6 +658,7 @@
   "target.targetQty": "الكمية المستهدفة",
   "target.achievedQty": "الكمية المحققة",
   "target.noData": "لم يتم العثور على نتائج.",
+  "target.noQuarterData": "لا توجد بيانات للربع {0}.",
   "sidebar.chooseWebsite": "اختر الموقع",
   "sidebar.allCompanies": "جميع الشركات",
   "btaccount.website": "الموقع",

@@ -652,6 +652,7 @@
   "target.targetQty": "Target QTY",
   "target.achievedQty": "Achieved QTY",
   "target.noData": "No record found!.",
+  "target.noQuarterData": "There is no data for Quarter {0}.",
   "sidebar.chooseWebsite": "Choose your website",
   "sidebar.allCompanies": "All companies",
   "btaccount.website": "Website",
