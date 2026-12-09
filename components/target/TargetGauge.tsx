@@ -85,8 +85,8 @@ export default function TargetGauge({ label, target, achieved }: TargetGaugeProp
     const slotX = (R_OUT + R_IN) / 2;
 
     return (
-        <div className="bg-white border border-brand-yellow flex flex-col min-w-0" dir="ltr">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-w-[260px] mx-auto" role="img" aria-label={`${label}: ${achieved} / ${target}`}>
+        <div className="bg-white border border-brand-yellow flex flex-col min-w-0 w-full" dir="ltr">
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-w-[230px] mx-auto" role="img" aria-label={`${label}: ${achieved} / ${target}`}>
                 {fraction > 0 && <path d={segment(Math.PI, angle)} className="fill-brand-yellow" />}
                 {fraction < 1 && <path d={segment(angle, 0)} className="fill-black" />}
                 <polygon points={`${left.x},${left.y} ${tip.x},${tip.y} ${right.x},${right.y}`} className="fill-black" />

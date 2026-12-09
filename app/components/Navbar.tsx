@@ -198,6 +198,7 @@ import {
 } from "lucide-react";
 
 import CartDrawer from "./CartDrawer";
+import SwitchAccountDrawer from "@/components/SwitchAccountDrawer";
 import NotificationDrawer from "./NotificationDrawer";
 import SearchPopup from "./SearchPopup";
 import { btAccountUrl } from "@/lib/site-login/btaccount-client";
@@ -398,6 +399,7 @@ export default function Navbar() {
   // "Switch accounts" opens the BTire Account page (/btaccount), where the website is chosen
   // (full navigation: /btaccount has no store code in its address).
   const goSwitchAccounts = () => { window.location.href = btAccountUrl(locale); };
+  const [isSitesOpen, setIsSitesOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -644,6 +646,19 @@ export default function Navbar() {
 
           {/* RIGHT: Actions */}
           <div className="flex items-center gap-2 sm:gap-3 md:gap-5 flex-shrink-0 z-10">
+
+            {/* Switch website — right-side drawer; opens the same page on the chosen site */}
+            {isAuthenticated && pathname !== "/login" && (
+              <button
+                type="button"
+                onClick={() => setIsSitesOpen(true)}
+                title={t("nav.switchWebsite")}
+                aria-label={t("nav.switchWebsite")}
+                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full border border-[#ddd] bg-white text-black hover:bg-brand-yellow hover:border-brand-yellow transition-colors cursor-pointer"
+              >
+                <Repeat size={16} />
+              </button>
+            )}
 
             {/* Language Switcher — desktop only (mobile has it in drawer) */}
             <div className="hidden lg:block">
@@ -936,6 +951,12 @@ export default function Navbar() {
                   >
                     <Repeat size={16} /> {t("nav.switchAccounts")}
                   </button>
+                  <button
+                    onClick={() => { setIsMenuOpen(false); setIsSitesOpen(true); }}
+                    className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
+                  >
+                    <Repeat size={16} /> {t("nav.switchWebsite")}
+                  </button>
                 </>
               )}
 
@@ -957,6 +978,8 @@ export default function Navbar() {
       )}
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      {/* Always mounted: the session status flips to "loading" while a site switch runs, which would unmount it (lose the spinner) and reopen it */}
+      <SwitchAccountDrawer isOpen={isSitesOpen} onClose={() => setIsSitesOpen(false)} />
       <NotificationDrawer isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} />
       <SearchPopup isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 

@@ -19,9 +19,9 @@ const Pulse = ({ className = "" }: { className?: string }) => (
 // and a table, a divider, then the same again for Quarter v/s Category.
 export function TargetSkeleton() {
   const gauges = (n: number, cols = "") => (
-    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${cols} gap-3`}>
+    <div className={`grid grid-cols-1 sm:grid-cols-[repeat(2,minmax(0,340px))] lg:grid-cols-[repeat(4,minmax(0,270px))] ${cols} gap-3 justify-start`}>
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} className="bg-white border border-subtle flex flex-col">
+        <div key={i} className="bg-white border border-subtle flex flex-col w-full">
           <div className="h-[132px] flex items-end justify-center pb-4"><Pulse className="h-[88px] w-[160px] rounded-t-full" /></div>
           <Pulse className="h-11 w-full rounded-none" />
         </div>
@@ -53,7 +53,7 @@ export function TargetSkeleton() {
               </div>
             ))}
           </div>
-          {gauges(3)}
+          {gauges(4)}
           {table(4, 3)}
         </section>
         <hr className="border-[#ddd]" />
@@ -63,7 +63,7 @@ export function TargetSkeleton() {
             <Pulse className="h-[45px] w-full rounded-none" />
             <Pulse className="h-[45px] w-full rounded-none" />
           </div>
-          {gauges(6, "")}
+          {gauges(8, "")}
           {table(5, 6)}
         </section>
       </div>
@@ -85,6 +85,8 @@ export function NavbarSkeleton() {
           {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
+            {/* Switch-website button (before the EN/AR switch) — desktop, logged-in */}
+            <Pulse className="hidden lg:block h-9 w-9 rounded-full" />
             {isAutoono ? (
               <>
                 <Pulse className="hidden md:block h-8 w-24 rounded-full" />

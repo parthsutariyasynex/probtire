@@ -28,7 +28,8 @@ export async function GET(
 
         const json = await res.json();
         if (Array.isArray(json?.errors) && json.errors.length > 0) {
-            return NextResponse.json({ error: "Failed to get success data", details: json.errors }, { status: 502 });
+            const message = json.errors[0]?.message || "Failed to get success data";
+            return NextResponse.json({ message, error: "Failed to get success data", details: json.errors }, { status: 502 });
         }
         return NextResponse.json(json?.data?.kleverCheckoutSuccess ?? {});
     } catch (error: any) {

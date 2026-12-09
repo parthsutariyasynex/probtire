@@ -116,6 +116,8 @@ export function GiftProvider({ children }: { children: ReactNode }) {
     const [savedSelections, setSavedSelections] = useState<Record<string, number>>(loadSavedSelections);
 
     const hasSeenRef = useRef<string | null>(null); // page where the popup was shown (stops it reopening again and again)
+    const latestMaxRef = useRef(0);          // free units still open, from the latest popup fetch
+    const reopenUsedRef = useRef(false);     // the "pick the remaining gift" popup is shown once only
     const prevMaxGiftsRef = useRef(maxGifts);
     const prevAvailableCountRef = useRef(0);
 
@@ -155,6 +157,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
             const promoRules: any[] = Array.isArray(data.promo_rules) ? data.promo_rules : [];
             if (promoRules.length === 0) {
                 setAvailableGifts([]);
+                latestMaxRef.current = 0;
                 return null;
             }
 
@@ -163,6 +166,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
 
             setAvailableGifts(gifts);
             setMaxGifts(maxQty);
+            latestMaxRef.current = maxQty;
             if (firstRuleName) setPromoRuleName(firstRuleName);
             return gifts;
         } catch (err) {
@@ -218,11 +222,11 @@ export function GiftProvider({ children }: { children: ReactNode }) {
 
     // ── Reset "already seen" ───────────────────────────────────────────
     useEffect(() => {
-        if (!cart?.items_count) hasSeenRef.current = null;            // cart emptied
+        if (!cart?.items_count) { hasSeenRef.current = null; reopenUsedRef.current = false; }   // cart emptied
     }, [cart?.items_count]);
 
     useEffect(() => {
-        if (!isGiftPathname(pathname)) hasSeenRef.current = null;     // left the cart / checkout pages
+        if (!isGiftPathname(pathname)) { hasSeenRef.current = null; reopenUsedRef.current = false; }   // left the cart / checkout pages
     }, [pathname]);
 
     useEffect(() => {
@@ -309,6 +313,16 @@ export function GiftProvider({ children }: { children: ReactNode }) {
             setIsGiftModalOpen(false);
             await refetchCart();
             window.dispatchEvent(new Event("cart-updated"));
+
+            // Picked fewer gifts than allowed (e.g. 1 of 2): open the popup once more for the rest.
+            if (!reopenUsedRef.current) {
+                const gifts = await fetchDiscountPopupAndReturn();
+                if (gifts && gifts.length > 0 && latestMaxRef.current > 0) {
+                    reopenUsedRef.current = true;
+                    hasSeenRef.current = pathname;
+                    setTimeout(() => setIsGiftModalOpen(true), 400);
+                }
+            }
         } catch {
             toast.error(t("gift.failed"), { id: toastId });
         }
