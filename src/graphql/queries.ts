@@ -330,6 +330,61 @@ export const KLEVER_TARGETS_ACHIEVEMENTS_QUERY = /* GraphQL */ `
   }
 `;
 
+export const KLEVER_CUSTOMER_TARGET_LIST_QUERY = /* GraphQL */ `
+  query KleverCustomerTargetList($searchBy: String, $pageSize: Int, $currentPage: Int) {
+    kleverCustomerTargetList(searchBy: $searchBy, pageSize: $pageSize, currentPage: $currentPage) {
+      is_visible
+      user_type
+      customer_type
+      customer_name
+      search_by
+      page_size
+      current_page
+      targets {
+        total_count
+        items {
+          type
+          category
+          sub_category
+          quarter
+          year
+          target
+          achieved
+        }
+      }
+      annual_vs_category {
+        category
+        sub_category
+        name
+        year
+        target
+        achieved
+        achieved_percent
+      }
+      quarter_vs_category {
+        category
+        sub_category
+        name
+        quarter
+        year
+        target
+        achieved
+        achieved_percent
+      }
+    }
+  }
+`;
+
+// Only the visibility flag of the Target page (Master Company + Dealer + at least one target row) —
+// used by the account sidebar to decide whether to show the "Target" link.
+export const KLEVER_CUSTOMER_TARGET_VISIBLE_QUERY = /* GraphQL */ `
+  query KleverCustomerTargetVisible {
+    kleverCustomerTargetList(pageSize: 1) {
+      is_visible
+    }
+  }
+`;
+
 export const KLEVER_CREDIT_ACCOUNT_QUERY = /* GraphQL */ `
   query KleverCreditAccount {
     kleverCreditAccount {

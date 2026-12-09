@@ -186,7 +186,8 @@ const SIDEBAR_ROUTES: Record<string, { match: string[] }> = {
     my_order_attachments: { match: ["/customer/order-attachments", "/orderupload/upload/view"] },
     favourite_products: { match: ["/wishlist"] },
     address_book: { match: ["/customer/address-book", "/customer/address", "/address-book"] },
-    dashboard: { match: ["/customer/dashboard", "/customertarget"] },
+    dashboard: { match: ["/customer/dashboard", "/customertarget/customer/dashboard"] },
+    customer_target: { match: ["/customertarget/customer/index"] },
     my_forecast: { match: ["/customer/forecast", "/orderupload/upload/viewforcast"] },
     notifications: { match: ["/customer/notifications", "/usernotifications"] },
 };
@@ -231,6 +232,7 @@ const SIDEBAR_LABEL_KEYS: Record<string, string> = {
     favourite_products: "sidebar.favoriteProducts",
     address_book: "sidebar.addressBook",
     dashboard: "sidebar.dashboard",
+    customer_target: "sidebar.target",
     my_forecast: "sidebar.myForecast",
     notifications: "sidebar.notifications",
     sign_out: "nav.signOut",

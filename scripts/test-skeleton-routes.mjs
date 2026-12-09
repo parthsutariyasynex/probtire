@@ -20,7 +20,7 @@ const cases = [
   ["/roya_en/mystatement", "account-statement"], ["/en/customer/statement", "account-statement"],
   ["/roya_en/subaccounts/manage", "account-manage-accounts"], ["/en/customer/subaccounts/manage", "account-manage-accounts"],
   ["/en/subaccount/my-account", "account-account"], ["/en/my-account", "account-account"], ["/roya_en/customer/account", "account-account"], ["/en/customer/account/edit", "account-account"],
-  ["/roya_en/customertarget/customer/dashboard", "account-dashboard"], ["/en/customer/dashboard", "account-dashboard"],
+  ["/roya_en/customertarget/customer/dashboard", "account-dashboard"], ["/roya_en/customertarget/customer/index", "account-target"], ["/en/customertarget/customer/index/", "account-target"], ["/en/customer/dashboard", "account-dashboard"],
   ["/en/customer/address", "account-address-book"], ["/en/customer/address-book", "account-address-book"], ["/en/customer/address/edit/id/5", "account-address-edit"], ["/en/customer/address-book/edit/5", "account-address-edit"],
   ["/en/customer/customer-stocks", "account-customer-stocks"], ["/en/customer/sales-visit", "account-sales-visit"],
   // other

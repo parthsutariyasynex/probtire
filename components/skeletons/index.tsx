@@ -14,6 +14,62 @@ const Pulse = ({ className = "" }: { className?: string }) => (
   <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
 );
 
+// /customertarget/customer/index (Target): title, "View by" + year dropdowns, a row of gauge cards
+// and a table, a divider, then the same again for Quarter v/s Category.
+export function TargetSkeleton() {
+  const gauges = (n: number) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="bg-white border border-subtle flex flex-col">
+          <div className="h-[132px] flex items-end justify-center pb-4"><Pulse className="h-[88px] w-[160px] rounded-t-full" /></div>
+          <Pulse className="h-11 w-full rounded-none" />
+        </div>
+      ))}
+    </div>
+  );
+  const table = (cols: number, rows: number) => (
+    <div className="border border-subtle bg-white">
+      <div className="flex gap-4 px-3 py-3 border-b border-subtle">
+        {Array.from({ length: cols }).map((_, i) => <Pulse key={i} className="h-3.5 flex-1" />)}
+      </div>
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} className="flex gap-4 px-3 py-3 border-t border-[#eee]">
+          {Array.from({ length: cols }).map((_, i) => <Pulse key={i} className="h-3.5 flex-1" />)}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className="flex-1 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-surface min-h-0 font-rubik">
+      <div className="w-full space-y-8">
+        <Pulse className="h-7 w-32" />
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
+            {[0, 1].map((i) => (
+              <div key={i} className="space-y-3">
+                <Pulse className="h-7 w-44" />
+                <Pulse className="h-[45px] w-full rounded-none" />
+              </div>
+            ))}
+          </div>
+          {gauges(3)}
+          {table(4, 3)}
+        </section>
+        <hr className="border-[#ddd]" />
+        <section className="space-y-4">
+          <Pulse className="h-7 w-56" />
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
+            <Pulse className="h-[45px] w-full rounded-none" />
+            <Pulse className="h-[45px] w-full rounded-none" />
+          </div>
+          {gauges(6)}
+          {table(5, 6)}
+        </section>
+      </div>
+    </div>
+  );
+}
+
 // ─── Navbar Skeleton ──────────────────────────────────────────────────────────
 export function NavbarSkeleton() {
   // Autoono: centred partner logo, EN/AR toggle + user pill + 3 icons on the right, 3 menu items.
@@ -2886,6 +2942,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
     case "account-manage-accounts": pageSkeleton = <ManageAccountsSkeleton />; break;
     case "account-account": pageSkeleton = <AccountSkeleton />; break;
     case "account-dashboard": pageSkeleton = <DashboardSkeleton />; break;
+    case "account-target": pageSkeleton = <TargetSkeleton />; break;
   }
 
   return (
