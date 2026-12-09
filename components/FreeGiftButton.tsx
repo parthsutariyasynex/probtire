@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Gift, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useGift } from "@/modules/cart/context/GiftContext";
 import { useCart } from "@/modules/cart/hooks/useCart";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -34,7 +34,12 @@ export default function FreeGiftButton() {
                 <CheckCircle2 size={22} className="shrink-0 fill-[#006400] text-[#e5efe5]" strokeWidth={2} />
                 <span>
                     {before}
-                    <strong className="font-extrabold">{giftNames.join(", ")}</strong>
+                    {giftNames.map((n, i) => (
+                        <React.Fragment key={`${n}-${i}`}>
+                            {i > 0 && <span> {t("cart.freeGiftAnd")} </span>}
+                            <strong className="font-extrabold">{n}</strong>
+                        </React.Fragment>
+                    ))}
                     {after}
                     {remainingGifts > 0 && (
                         <>
@@ -49,17 +54,20 @@ export default function FreeGiftButton() {
         );
     }
 
+    // Green full-width bar: "Select your <u>FREE GIFT</u>!"
+    const label = t("cart.selectYourFreeGift");
+    const parts = label.split(/(FREE GIFT)/i);
     return (
         <button
             type="button"
             onClick={openGiftModal}
-            className={`mb-4 w-max max-w-full flex items-center justify-center gap-3 px-6 py-3 rounded-sm font-bold text-[15px] tracking-wide transition-colors cursor-pointer ${
-                hasGifts
-                    ? "bg-white border-2 border-black text-black hover:bg-brand-yellow hover:border-brand-yellow"
-                    : "bg-brand-yellow text-black hover:bg-black hover:text-white"}`}
+            className="mb-4 w-full block px-4 py-2.5 bg-[#008000] text-white text-center text-[15px] leading-snug cursor-pointer hover:bg-[#006e00] transition-colors"
         >
-            <Gift size={18} />
-            <span>{hasGifts ? t("cart.freeGiftAdded") : t("cart.selectYourFreeGift")}</span>
+            {parts.map((part, i) =>
+                i % 2 === 1
+                    ? <span key={i} className="border-b border-dashed border-white">{part}</span>
+                    : <React.Fragment key={i}>{part}</React.Fragment>
+            )}
         </button>
     );
 }
