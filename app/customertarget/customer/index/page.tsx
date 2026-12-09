@@ -239,7 +239,7 @@ export default function TargetPage() {
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {quarterRows.map((r, i) => (
                         <TargetGauge key={`${r.name}-${r.quarter}-${i}`} label={`${r.name} (Q${r.quarter})`} target={r.target} achieved={r.achieved} />
                     ))}
