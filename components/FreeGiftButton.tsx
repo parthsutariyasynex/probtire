@@ -8,7 +8,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 // "Select your FREE GIFT" button (Magento's free-gift module) — cart and checkout pages.
 // Yellow = no gift picked yet; white = gifts already in the cart (click to change them).
-export default function FreeGiftButton() {
+export default function FreeGiftButton({ hideWhenComplete = false }: { hideWhenComplete?: boolean }) {
     const { t } = useTranslation();
     const { cart } = useCart();
     const { openGiftModal, availableGifts, hasGifts, remainingGifts, giftLines } = useGift();
@@ -18,6 +18,9 @@ export default function FreeGiftButton() {
     // Nothing to pick and nothing picked → no button. Magento sends no gifts once all free units are taken,
     // but the banner for the gifts already in the cart stays.
     if (availableGifts.length === 0 && giftLines.length === 0) return null;
+
+    // Checkout: once every free gift is picked there is nothing left to say.
+    if (hideWhenComplete && hasGifts && remainingGifts === 0) return null;
 
     // "Free gift <b>NAME</b> was added to your shopping cart" — the name(s) in bold.
     const template = giftNames.length > 1 ? t("cart.freeGiftAddedMany") : t("cart.freeGiftAddedOne");

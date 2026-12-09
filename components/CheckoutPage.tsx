@@ -853,7 +853,7 @@ const CheckoutPageUI: React.FC = () => {
                 </div>
 
                 {/* Free gifts (Magento's free-gift module) — same button as the cart page */}
-                <FreeGiftButton />
+                <FreeGiftButton hideWhenComplete />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 lg:gap-8 items-start">
 
