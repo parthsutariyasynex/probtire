@@ -978,7 +978,8 @@ export default function Navbar() {
       )}
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      {isAuthenticated && <SwitchAccountDrawer isOpen={isSitesOpen} onClose={() => setIsSitesOpen(false)} />}
+      {/* Always mounted: the session status flips to "loading" while a site switch runs, which would unmount it (lose the spinner) and reopen it */}
+      <SwitchAccountDrawer isOpen={isSitesOpen} onClose={() => setIsSitesOpen(false)} />
       <NotificationDrawer isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} />
       <SearchPopup isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
