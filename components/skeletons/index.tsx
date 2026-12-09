@@ -17,7 +17,7 @@ const Pulse = ({ className = "" }: { className?: string }) => (
 // /customertarget/customer/index (Target): title, "View by" + year dropdowns, a row of gauge cards
 // and a table, a divider, then the same again for Quarter v/s Category.
 export function TargetSkeleton() {
-  const gauges = (n: number, cols = "xl:grid-cols-5") => (
+  const gauges = (n: number, cols = "") => (
     <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${cols} gap-3`}>
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="bg-white border border-subtle flex flex-col">

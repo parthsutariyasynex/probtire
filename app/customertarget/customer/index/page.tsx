@@ -173,7 +173,7 @@ export default function TargetPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {annualRows.map((r, i) => (
                         <TargetGauge key={`${r.name}-${i}`} label={r.name} target={r.target} achieved={r.achieved} />
                     ))}
