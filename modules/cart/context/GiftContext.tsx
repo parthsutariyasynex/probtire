@@ -233,6 +233,7 @@ export function GiftProvider({ children }: { children: ReactNode }) {
         // qualified for MORE gifts (e.g. 4 → 5 items): allow the popup again
         if (maxGifts > prevMaxGiftsRef.current || availableGifts.length > prevAvailableCountRef.current) {
             hasSeenRef.current = null;
+            reopenUsedRef.current = false;   // e.g. a gift was removed from the cart: the "pick the next one" popup is allowed again
         }
         prevMaxGiftsRef.current = maxGifts;
         prevAvailableCountRef.current = availableGifts.length;
