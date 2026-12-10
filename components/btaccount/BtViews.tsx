@@ -329,6 +329,8 @@ export function NotificationsView(props: BtViewProps) {
 // ── My Statement (PDF from SAP of the chosen website) ───────────────────────
 const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+const OWN_MASTER = "own";   // dropdown value of "the account itself" (no master_account_id is sent)
+
 export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsite }: BtViewProps) {
     const { t } = useTranslation();
     // Magento's defaults: start = today − 1 month, end = today.
@@ -340,6 +342,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     }, []);
     const [website, setWebsite] = useState(fixedWebsite ? String(fixedWebsite) : "");
     const [type, setType] = useState("");
+    const [master, setMaster] = useState("");   // "" = nothing chosen; OWN = the account itself
     const [from, setFrom] = useState(defaults.start);
     const [to, setTo] = useState(defaults.end);
     const [busy, setBusy] = useState(false);
@@ -349,6 +352,16 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     // Aging and Transaction History; Roya / Afaq / Arkan start on "-- Select Type --".
     const entry = options?.statement_types_by_website?.find((w) => String(w.account_id) === website);
     const types = entry?.types ?? options?.statement_types ?? []; // older backend: one global list
+
+    // Sales Person: master accounts of the chosen website (empty / missing = no field, as for customers).
+    const masterEntry = options?.statement_masters_by_website?.find((w) => String(w.account_id) === website);
+    const masters = masterEntry?.masters ?? [];
+    const showMaster = masters.length > 0;
+    const ownAllowed = !!masterEntry?.own_allowed;
+    const masterOptions = [
+        ...(ownAllowed ? [{ value: OWN_MASTER, label: masterEntry?.own_label || t("btaccount.ownAccount") }] : []),
+        ...masters.map((m) => ({ value: String(m.value), label: m.label })),
+    ];
 
     useEffect(() => {
         if (!options) return;
@@ -360,7 +373,9 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
     useEffect(() => {
         if (!options || !website) return;
         setType("");
+        setMaster(ownAllowed ? OWN_MASTER : "");
         setError(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [options, website]);
 
     const download = useCallback(async () => {
@@ -368,7 +383,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
         setError(null);
         try {
             const r = await btCall<BtStatement>("statement", {
-                login_key: loginKey, lang, account_id: Number(website), start_date: from, end_date: to, statement_type: type,
+                login_key: loginKey, lang, account_id: Number(website), ...(showMaster && master && master !== OWN_MASTER ? { master_account_id: Number(master) } : {}), start_date: from, end_date: to, statement_type: type,
             });
             const bytes = Uint8Array.from(atob(r.pdf_base64), (c) => c.charCodeAt(0));
             const url = URL.createObjectURL(new Blob([bytes], { type: r.content_type || "application/pdf" }));
@@ -384,11 +399,11 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
         } finally {
             setBusy(false);
         }
-    }, [loginKey, lang, website, from, to, type, onAuthError, t]);
+    }, [loginKey, lang, website, master, showMaster, from, to, type, onAuthError, t]);
 
     const label = "block text-body font-bold text-gray-800 mb-2";
     const dateField = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors";
-    const disabled = busy || !website || !type || !from || !to;
+    const disabled = busy || !website || !type || !from || !to || (showMaster && !master);
     // Same form as My Account → My Statement (Al-Talayi): card, fields, dropdown and button are identical.
     return (
         <div className="max-w-[700px] bg-white border border-gray-200 shadow-sm overflow-hidden">
@@ -403,6 +418,18 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
                             value={website}
                             onChange={(v) => setWebsite(v)}
                             options={(options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))}
+                            placeholder={t("m.select")}
+                            alwaysDown
+                        />
+                    </div>
+                )}
+                {showMaster && (
+                    <div className="mb-4">
+                        <label className={label}>{t("btaccount.masterAccount")}</label>
+                        <PortalDropdown
+                            value={master}
+                            onChange={(v) => { setMaster(v); setError(null); }}
+                            options={masterOptions}
                             placeholder={t("m.select")}
                             alwaysDown
                         />

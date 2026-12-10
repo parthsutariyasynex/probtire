@@ -2,6 +2,7 @@
 import { ChevronDown } from "lucide-react";
 import { getClientLang } from "@/lib/store/client-store";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useLocalePath } from "@/hooks/useLocalePath";
 
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -23,6 +24,7 @@ type CustomAttribute = {
 
 export default function DashboardPage() {
     const router = useRouter();
+    const lp = useLocalePath();
     const { t, isRtl } = useTranslation();
     const pathname = usePathname();
     const dispatch = useDispatch<AppDispatch>();
@@ -128,6 +130,8 @@ export default function DashboardPage() {
             .then((d: MagentoDashboardCompare) => {
                 if (cancelled) return;
                 setMagentoCompare(d);
+                // The backend says this customer has no Dashboard (kleverCustomerTargetDashboard.is_visible)
+                if (d.isVisible === false) { router.replace(lp("/customer/account")); return; }
                 if (!isCompare && !yearChosen && d.searchYear) {
                     // Magento's own default year
                     setMagentoDefaultYear(Number(d.searchYear));

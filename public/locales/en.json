@@ -656,6 +656,8 @@
   "target.noQuarterData": "There is no data for Quarter {0}.",
   "sidebar.chooseWebsite": "Choose your website",
   "sidebar.allCompanies": "All companies",
+  "btaccount.masterAccount": "Master Account",
+  "btaccount.ownAccount": "Own account",
   "btaccount.website": "Website",
   "btaccount.search": "Search",
   "btaccount.reset": "Reset",
