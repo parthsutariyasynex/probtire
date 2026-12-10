@@ -33,6 +33,7 @@ export const BT_FILTER_OPTIONS_QUERY = /* GraphQL */ `
       invoice_due { value label }
       statement_types { value label selected }
       statement_types_by_website { account_id website placeholder types { value label selected } }
+      statement_masters_by_website { account_id website own_allowed own_label masters { value label company_name customer_code } }
     }
   }
 `;
@@ -91,8 +92,8 @@ export const BT_NOTIFICATION_REMOVE_MUTATION = /* GraphQL */ `
 
 /** My Statement — the PDF comes from SAP of the chosen website (can take several seconds). */
 export const BT_STATEMENT_MUTATION = /* GraphQL */ `
-  mutation BtStatement($login_key: String, $account_id: Int!, $start_date: String!, $end_date: String!, $statement_type: String!) {
-    kleverAccountStatement(login_key: $login_key, account_id: $account_id, start_date: $start_date, end_date: $end_date, statement_type: $statement_type) {
+  mutation BtStatement($login_key: String, $account_id: Int!, $start_date: String!, $end_date: String!, $statement_type: String!, $master_account_id: Int) {
+    kleverAccountStatement(login_key: $login_key, account_id: $account_id, master_account_id: $master_account_id, start_date: $start_date, end_date: $end_date, statement_type: $statement_type) {
       account { account_id label }
       file_name
       content_type

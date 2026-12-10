@@ -662,6 +662,8 @@
   "target.noQuarterData": "لا توجد بيانات للربع {0}.",
   "sidebar.chooseWebsite": "اختر الموقع",
   "sidebar.allCompanies": "جميع الشركات",
+  "btaccount.masterAccount": "الحساب الرئيسي",
+  "btaccount.ownAccount": "حسابي",
   "btaccount.website": "الموقع",
   "btaccount.search": "بحث",
   "btaccount.reset": "إعادة تعيين",

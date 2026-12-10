@@ -65,6 +65,14 @@ export type BtFilterOptions = {
         placeholder: string | null;
         types: BtStatementType[];
     }[];
+    /** Sales Person: the master accounts (customers) of each website. Empty masters = no field. */
+    statement_masters_by_website?: {
+        account_id: number;
+        website: string;
+        own_allowed: boolean;
+        own_label: string | null;
+        masters: { value: string; label: string; company_name: string | null; customer_code: string | null }[];
+    }[];
 };
 
 export type BtFilter = {

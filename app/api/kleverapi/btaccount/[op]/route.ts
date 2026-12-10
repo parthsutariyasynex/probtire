@@ -70,6 +70,7 @@ const OPS: Record<string, Op> = {
         field: "kleverAccountStatement",
         build: (b) => ({
             account_id: int(b.account_id),
+            master_account_id: int(b.master_account_id),
             start_date: str(b.start_date, 10),
             end_date: str(b.end_date, 10),
             statement_type: str(b.statement_type, 20),
