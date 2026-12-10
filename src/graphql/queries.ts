@@ -287,6 +287,7 @@ export const KLEVER_ACCOUNT_SIDEBAR_QUERY = /* GraphQL */ `
 export const KLEVER_CUSTOMER_TARGET_DASHBOARD_QUERY = /* GraphQL */ `
   query KleverCustomerTargetDashboard($searchYear: Int, $compareYear: Int) {
     kleverCustomerTargetDashboard(searchYear: $searchYear, compareYear: $compareYear) {
+      is_visible
       customer_name
       current_year
       available_years
