@@ -867,6 +867,8 @@ export interface MagentoDashboardCompare {
     tabs: MagentoDashboardCompareTab[];
     /** Magento's dashboard cards (Total Order Qty / Value, Product Group, Tyre Size) — not in compare mode. */
     cards: MagentoDashboardCards | null;
+    /** kleverCustomerTargetDashboard.is_visible — false: the customer has no Dashboard (the page leaves). */
+    isVisible?: boolean;
 }
 
 /** A tick-box list on Magento's dashboard (Quarter, Months, Product Group): each entry and its number. */
