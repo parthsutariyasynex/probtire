@@ -26,6 +26,7 @@ import { useLocalePath } from "@/hooks/useLocalePath";
 import { getDefaultCategoryId } from "@/lib/store/client-config";
 import { useLocale } from "@/lib/i18n/client";
 import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
+import { PageSizeSelect } from "@/components/Pagination";
 import { useElementVisibility } from "@/hooks/useElementVisibility";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 
@@ -54,10 +55,10 @@ function TableColGroup({ widths }: { widths: readonly string[] }) {
   );
 }
 
-function ShimmerRows({ columnCount, autoono = false }: { columnCount: number; autoono?: boolean }) {
+function ShimmerRows({ columnCount, autoono = false, rows = PAGE_SIZE }: { columnCount: number; autoono?: boolean; rows?: number }) {
   return (
     <>
-      {Array.from({ length: autoono ? PAGE_SIZE : SHIMMER_ROWS }).map((_, i) => (
+      {Array.from({ length: autoono ? rows : SHIMMER_ROWS }).map((_, i) => (
         <tr key={`shimmer-${i}`} className={`animate-pulse ${ROW_HEIGHT}`}>
           {autoono ? (
             // Autoono: Brand, Name, Image (thumbnail), Stock (dot + label), Price, Action (qty + 2 buttons)
@@ -248,6 +249,8 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  // "SHOW [n] PER PAGE" selector (instead of the product count).
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   // Bumped by the "Try again" button to re-run the product request.
@@ -497,7 +500,7 @@ export default function ProductsPage() {
         const fetchLocale = getClientLang();
         const headers: HeadersInit = { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "x-locale": fetchLocale };
         const queryString = formatMagentoQueryParams(JSON.parse(debouncedFiltersKey), currentPage, sortBy);
-        const url = `/api/category-products?${[queryString, `categoryId=${categoryId}`, `pageSize=${PAGE_SIZE}`, `lang=${fetchLocale}`].filter(Boolean).join("&")}`;
+        const url = `/api/category-products?${[queryString, `categoryId=${categoryId}`, `pageSize=${pageSize}`, `lang=${fetchLocale}`].filter(Boolean).join("&")}`;
         const __t0 = performance.now();
         const res = await fetch(url, { headers, signal: abortController.signal });
         if (!res.ok) {
@@ -543,7 +546,7 @@ export default function ProductsPage() {
     };
     loadProducts();
     return () => abortController.abort();
-  }, [router, currentPage, debouncedFiltersKey, sortBy, isInitialized, categoryId, categoryPending, authToken, reloadKey]);
+  }, [router, currentPage, pageSize, debouncedFiltersKey, sortBy, isInitialized, categoryId, categoryPending, authToken, reloadKey]);
 
 
   // Ask Magento for the selected website's category (menu landing). No id → clear error.
@@ -766,7 +769,7 @@ export default function ProductsPage() {
     : baseColWidths;
   const totalColumns = headerKeys.length;
   const displayCount = totalCount;
-  const totalPages = Math.ceil(displayCount / PAGE_SIZE);
+  const totalPages = Math.ceil(displayCount / pageSize);
 
   const handleHorizontalSearch = useCallback((width: string, height: string, rim: string) => {
     setBarSize({ width, height, rim });
@@ -915,9 +918,7 @@ export default function ProductsPage() {
     const show = !loading && displayCount > 0;
     return (
       <div className={`flex items-center justify-between ${compact ? 'py-3 px-1' : 'px-6 h-[52px] border-t border-gray-100 bg-gray-50/30'} ${show ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
-        <span className={`font-bold text-gray-400 uppercase tracking-widest ${compact ? 'text-caption' : 'text-caption'}`}>
-          {compact ? `${displayCount} ${t("m.products")}` : <>{t("m.found")} <span className="text-gray-900">{displayCount}</span> {t("m.products")}</>}
-        </span>
+        <PageSizeSelect value={pageSize} onChange={(n) => { setPageSize(n); setCurrentPage(1); }} />
         {(() => {
           // Page buttons only when the records do not fit on one page (a single page "1" is of no use).
           if (totalPages <= 1) return null;
@@ -1138,7 +1139,7 @@ export default function ProductsPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-50">
                     {loading ? (
-                      <ShimmerRows columnCount={totalColumns} autoono={isAutoono} />
+                      <ShimmerRows columnCount={totalColumns} autoono={isAutoono} rows={pageSize} />
                     ) : error ? (
                       <tr>
                         <td colSpan={totalColumns}>{renderLoadError()}</td>

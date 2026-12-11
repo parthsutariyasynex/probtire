@@ -433,6 +433,7 @@
   "addressBook.perPage": "per page",
   "addressBook.loadingAddresses": "Loading addresses...",
   "account.title": "MY ACCOUNT",
+  "account.youAreLoggedAsCustomer": "You are logged as customer now.",
   "account.youAreLoggedAs": "You are logged as subaccount now.",
   "account.accountInformation": "ACCOUNT INFORMATION",
   "account.contactInformation": "CONTACT INFORMATION",

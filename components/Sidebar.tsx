@@ -240,7 +240,7 @@ const SIDEBAR_LABEL_KEYS: Record<string, string> = {
     customer_logout: "nav.signOut",
 };
 
-const Sidebar = () => {
+const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } = {}) => {
     const pathname = usePathname();
     const { t, locale } = useTranslation();
     const lp = useLocalePath();
@@ -255,7 +255,11 @@ const Sidebar = () => {
             try {
                 setLoading(true);
                 // Call our local API proxy route which interacts with Magento
-                const data = await api.get("/kleverapi/account-sidebar");
+                // `token`: the menu of the account the Sales Person is "logged in as" (not the Sales Person's own)
+                const data = token
+                    ? await (await fetch("/api/kleverapi/account-sidebar", { headers: { Authorization: `Bearer ${token}`, "x-locale": locale }, cache: "no-store" })).json()
+                    : await api.get("/kleverapi/account-sidebar");
+                if (hideCodes?.length && Array.isArray(data?.items)) data.items = data.items.filter((i: any) => !hideCodes.includes(i.code));
                 if (isMounted) {
                     setSidebarData(data);
                     setError(null);
@@ -274,7 +278,7 @@ const Sidebar = () => {
 
         fetchSidebar();
         return () => { isMounted = false; };
-    }, [locale]);
+    }, [locale, token, hideCodes?.join(",")]);
 
     // Graceful loading state
     if (loading) {

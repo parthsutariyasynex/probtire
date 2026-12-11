@@ -439,6 +439,7 @@
   "addressBook.perPage": "لكل صفحة",
   "addressBook.loadingAddresses": "جاري تحميل العناوين...",
   "account.title": "حسابي",
+  "account.youAreLoggedAsCustomer": "أنت مسجل الدخول كعميل الآن.",
   "account.youAreLoggedAs": "أنت مسجل الدخول كحساب فرعي الآن.",
   "account.accountInformation": "معلومات الحساب",
   "account.contactInformation": "معلومات الاتصال",
