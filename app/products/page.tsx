@@ -249,7 +249,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  // Autoono: "SHOW [n] PER PAGE" selector (instead of the product count); other websites keep PAGE_SIZE.
+  // "SHOW [n] PER PAGE" selector (instead of the product count).
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
@@ -918,13 +918,7 @@ export default function ProductsPage() {
     const show = !loading && displayCount > 0;
     return (
       <div className={`flex items-center justify-between ${compact ? 'py-3 px-1' : 'px-6 h-[52px] border-t border-gray-100 bg-gray-50/30'} ${show ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
-        {isAutoono ? (
-          <PageSizeSelect value={pageSize} onChange={(n) => { setPageSize(n); setCurrentPage(1); }} />
-        ) : (
-        <span className={`font-bold text-gray-400 uppercase tracking-widest ${compact ? 'text-caption' : 'text-caption'}`}>
-          {compact ? `${displayCount} ${t("m.products")}` : <>{t("m.found")} <span className="text-gray-900">{displayCount}</span> {t("m.products")}</>}
-        </span>
-        )}
+        <PageSizeSelect value={pageSize} onChange={(n) => { setPageSize(n); setCurrentPage(1); }} />
         {(() => {
           // Page buttons only when the records do not fit on one page (a single page "1" is of no use).
           if (totalPages <= 1) return null;
