@@ -96,7 +96,7 @@ function TargetsBox({ token, box }: { token: string; box: MagentoAccountBox }) {
     );
 }
 
-export default function MagentoAccountView({ token, onEditBusinessOverview, refreshKey = 0 }: { token: string; onEditBusinessOverview: () => void; refreshKey?: number }) {
+export default function MagentoAccountView({ token, onEditBusinessOverview, refreshKey = 0, hideProfileActions = false }: { token: string; onEditBusinessOverview: () => void; refreshKey?: number; hideProfileActions?: boolean }) {
     const { t, isRtl } = useTranslation();
     const lp = useLocalePath();
     const [years, setYears] = useState<Record<string, string>>({});
@@ -130,6 +130,8 @@ export default function MagentoAccountView({ token, onEditBusinessOverview, refr
 
     const box = (b: MagentoAccountBox, key: string) => {
         if (/targets\s+and\s+achievements/i.test(b.title)) return <TargetsBox key={key} token={token} box={b} />;
+        // hideProfileActions: no "Edit" / "Change Password" under Contact Information
+        const visibleActions = hideProfileActions ? b.actions.filter((a) => a.kind !== "edit-account" && a.kind !== "change-password") : b.actions;
         const selected = years[key] ?? b.years?.find((y) => y.selected)?.year ?? b.years?.[0]?.year;
         return (
             <div key={key} className={SP_CARD}>
@@ -149,9 +151,9 @@ export default function MagentoAccountView({ token, onEditBusinessOverview, refr
                 </div>
                 <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
                     <SalesPersonLines lines={b.years ? b.years.find((y) => y.year === selected)?.lines ?? [] : b.lines} />
-                    {b.actions.length > 0 && (
+                    {visibleActions.length > 0 && (
                         <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6">
-                            {b.actions.map((a, i) => action(a, String(i)))}
+                            {visibleActions.map((a, i) => action(a, String(i)))}
                         </div>
                     )}
                 </div>

@@ -124,7 +124,7 @@ export default function SubAccountMyAccountPage() {
                                 <p className="text-body-lg font-medium tracking-tight">{banner}</p>
                             </div>
                         )}
-                        <MagentoAccountView token={token} refreshKey={refreshKey} onEditBusinessOverview={() => setIsEditOpen(true)} />
+                        <MagentoAccountView token={token} refreshKey={refreshKey} hideProfileActions onEditBusinessOverview={() => setIsEditOpen(true)} />
                     </main>
                 </div>
             </div>
