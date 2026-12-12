@@ -9926,5 +9926,9 @@
   "quote.approvalQty": "الكمية المعتمدة",
   "quote.approvalPrice": "السعر المعتمد",
   "quote.rowTotal": "إجمالي الصف",
-  "quote.quoteDetails": "تفاصيل عرض السعر"
+  "quote.quoteDetails": "تفاصيل عرض السعر",
+  "quote.itemsQuoted": "المنتجات المسعّرة",
+  "quote.quoteInfo": "معلومات عرض السعر",
+  "quote.shippingMethod": "طريقة الشحن",
+  "quote.paymentMethod": "طريقة الدفع"
 }

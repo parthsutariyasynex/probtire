@@ -9919,5 +9919,9 @@
   "quote.approvalQty": "Approval Qty",
   "quote.approvalPrice": "Approval Price",
   "quote.rowTotal": "Row Total",
-  "quote.quoteDetails": "Quote Details"
+  "quote.quoteDetails": "Quote Details",
+  "quote.itemsQuoted": "Items Quoted",
+  "quote.quoteInfo": "Quote Information",
+  "quote.shippingMethod": "Shipping Method",
+  "quote.paymentMethod": "Payment Method"
 }
