@@ -379,7 +379,7 @@ export default function Navbar() {
     const TOKEN_CACHE = "altalayi_role_token_v1";
     if (sessionStorage.getItem(TOKEN_CACHE) === token) {
       const type = sessionStorage.getItem(ROLE_CACHE) || "Customer";
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User");
+      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager");
       return;
     }
     fetch("/api/kleverapi/account-sidebar", {
@@ -390,7 +390,7 @@ export default function Navbar() {
         sessionStorage.setItem(ROLE_CACHE, type);
         sessionStorage.setItem(TOKEN_CACHE, token);
       }
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User");
+      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager");
     }).catch(() => {});
   }, [(session as any)?.accessToken]);
 

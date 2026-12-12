@@ -206,7 +206,7 @@ export default function ProductsPage() {
     const TOKEN_CACHE = "altalayi_role_token_v1";
     if (sessionStorage.getItem(TOKEN_CACHE) === authToken) {
       const cached = sessionStorage.getItem(ROLE_CACHE) || "Customer";
-      setIsMultiCompany(cached === "Multiple Company User");
+      setIsMultiCompany(cached === "Multiple Company User" || cached === "Product Manager");
       setIsSubOrMasterCompany(cached === "Company Sub Account" || cached === "Master Company");
       return;
     }
@@ -216,7 +216,7 @@ export default function ProductsPage() {
       const type = data?.user_type || "Customer";
       sessionStorage.setItem(ROLE_CACHE, type);
       sessionStorage.setItem(TOKEN_CACHE, authToken);
-      setIsMultiCompany(type === "Multiple Company User");
+      setIsMultiCompany(type === "Multiple Company User" || type === "Product Manager");
       setIsSubOrMasterCompany(type === "Company Sub Account" || type === "Master Company");
     }).catch(() => { });
   }, [authToken]);

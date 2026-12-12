@@ -66,10 +66,11 @@ export default function MyAccountPage() {
     // Uses the same sessionStorage cache written by Navbar to avoid a redundant API call.
     const [isSalesPerson, setIsSalesPerson] = useState(false);
     const [isMultiCompany, setIsMultiCompany] = useState(false);
+    const [isProductManager, setIsProductManager] = useState(false);
     const [isCompanySubAccount, setIsCompanySubAccount] = useState(false);
     useEffect(() => {
         const accessToken = (session as any)?.accessToken as string | undefined;
-        if (!accessToken) { setIsSalesPerson(false); setIsMultiCompany(false); setIsCompanySubAccount(false); return; }
+        if (!accessToken) { setIsSalesPerson(false); setIsMultiCompany(false); setIsCompanySubAccount(false); setIsProductManager(false); return; }
         if (typeof sessionStorage === "undefined") return;
         const ROLE_CACHE = "altalayi_user_type_v1";
         const TOKEN_CACHE = "altalayi_role_token_v1";
@@ -78,6 +79,7 @@ export default function MyAccountPage() {
             setIsSalesPerson(type === "Sales Person");
             setIsMultiCompany(type === "Multiple Company User");
             setIsCompanySubAccount(type === "Company Sub Account");
+            setIsProductManager(type === "Product Manager");
             return;
         }
         fetch("/api/kleverapi/account-sidebar", {
@@ -91,6 +93,7 @@ export default function MyAccountPage() {
             setIsSalesPerson(type === "Sales Person");
             setIsMultiCompany(type === "Multiple Company User");
             setIsCompanySubAccount(type === "Company Sub Account");
+            setIsProductManager(type === "Product Manager");
         }).catch(() => { });
     }, [(session as any)?.accessToken]);
 
@@ -330,8 +333,8 @@ export default function MyAccountPage() {
                             </div>
                         )}
 
-                        {/* Sales Person: Magento's own My Account page for this login and website. */}
-                        {isSalesPerson && (session as any)?.accessToken ? (
+                        {/* Sales Person / Product Manager: Magento's own My Account page for this login and website. */}
+                        {(isSalesPerson || isProductManager) && (session as any)?.accessToken ? (
                             <MagentoAccountView token={(session as any).accessToken} onEditBusinessOverview={() => setIsEditModalOpen(true)} />
                         ) : (<>
                         <h1 className="text-h3 sm:text-[22px] md:text-[26px] font-bold text-black mb-6 md:mb-10 uppercase tracking-wide">
