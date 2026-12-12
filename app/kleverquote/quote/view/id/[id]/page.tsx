@@ -270,8 +270,8 @@ export default function QuoteViewPage() {
                     </div>
                 )}
 
-                {/* Quote information */}
-                <div className="mb-10">
+                {/* Quote information (not on the Product Manager's view, as on Magento) */}
+                {!isPm && <div className="mb-10">
                     <div className="border-b border-gray-300 pb-3 mb-6">
                         <h2 className="text-h3-sm md:text-subheading font-bold text-black uppercase">{t("quote.quoteInfo")}</h2>
                     </div>
@@ -290,7 +290,7 @@ export default function QuoteViewPage() {
                             </div>
                         ))}
                     </div>
-                </div>
+                </div>}
 
                 {/* Items */}
                 <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
