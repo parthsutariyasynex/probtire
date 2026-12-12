@@ -19,6 +19,7 @@ const OPS: Record<string, { query: string; field: string; noVars?: boolean }> = 
     "list": { query: Q.QUOTATIONS_QUERY, field: "kleverQuotations" },
     "view": { query: Q.QUOTATION_QUERY, field: "kleverQuotation" },
     "add-remark": { query: Q.QUOTE_ADD_REMARK_MUTATION, field: "kleverAddQuoteRemark" },
+    "pdf": { query: Q.QUOTE_PDF_QUERY, field: "kleverQuotePdf" },
     "update-item-status": { query: Q.QUOTE_ITEM_STATUS_MUTATION, field: "kleverUpdateQuoteItemStatus" },
 };
 
@@ -78,6 +79,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
         if (il.length) parts.push(`items:[${il.join(",")}]`);
         if (fl.length) parts.push(`files:[${fl.join(",")}]`);
         query = Q.QUOTE_ITEM_STATUS_MUTATION.replace("__INPUT__", parts.join(","));
+        variables = undefined;
+    }
+    if (op === "pdf") {
+        const id = Number(body.quote_id);
+        const type = body.type === "INVOICE" ? "INVOICE" : body.type === "PROFORMA" ? "PROFORMA" : "";
+        if (!Number.isInteger(id) || id <= 0 || !type) return NextResponse.json({ message: "Invalid request" }, { status: 400 });
+        query = Q.QUOTE_PDF_QUERY.replace("__ARGS__", `quote_id:${id},type:${type}`);
         variables = undefined;
     }
     if (op === "update-items") {

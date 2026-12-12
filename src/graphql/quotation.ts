@@ -51,3 +51,6 @@ export const QUOTE_ADD_REMARK_MUTATION = `mutation {
 export const QUOTE_ITEM_STATUS_MUTATION = `mutation {
   kleverUpdateQuoteItemStatus(input: { __INPUT__ }) {
     ${MSG} quotation { quote_id status status_label } } }`;
+
+// __ARGS__ is replaced by the route with a validated literal (quote id + PROFORMA / INVOICE).
+export const QUOTE_PDF_QUERY = `query { kleverQuotePdf(__ARGS__) { file_name mime_type base64_content } }`;

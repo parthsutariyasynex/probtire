@@ -29,7 +29,7 @@ type Quote = {
     shipping_label?: string; payment_label?: string; po_number?: string | null;
     totals: { sub_total: number; vat_amount: number; grand_total: number; shipping_amount?: number };
     items: Item[]; pm_items?: Item[]; remarks: Remark[];
-    permissions: { can_convert: boolean; can_add_remark: boolean; show_remarks: boolean; is_product_manager?: boolean; can_update_item_status?: boolean };
+    permissions: { can_convert: boolean; can_add_remark: boolean; show_remarks: boolean; is_product_manager?: boolean; can_update_item_status?: boolean; can_proforma?: boolean; can_download_invoice?: boolean };
     po_files?: FileRef[]; payment_files?: FileRef[];
 };
 
@@ -84,6 +84,28 @@ export default function QuoteViewPage() {
     const [apQty, setApQty] = useState<Record<number, string>>({});
     const [apPrice, setApPrice] = useState<Record<number, string>>({});
     const isLocked = (i: Item) => /approved|rejected/i.test(i.status);
+
+    // Proforma Invoice (Al-Talayi) / Quotation Invoice (Roya): the PDF comes as base64 and is saved as a file.
+    const downloadPdf = async (type: "PROFORMA" | "INVOICE") => {
+        if (busy) return;
+        setBusy(true);
+        showLoading(t("quote.preparingPdf"));
+        try {
+            const r = await quoteCall<{ file_name: string; mime_type: string; base64_content: string }>("pdf", { quote_id: id, type });
+            if (!r?.base64_content) throw new Error(t("quote.failed"));
+            const bytes = Uint8Array.from(atob(r.base64_content), (c) => c.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes], { type: r.mime_type || "application/pdf" }));
+            const a = document.createElement("a");
+            a.href = url; a.download = r.file_name || "quote.pdf";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        } catch (e: any) {
+            toast.error(e?.message || t("quote.failed"));
+        } finally {
+            setBusy(false);
+            hideLoading();
+        }
+    };
 
     const decide = async (decision: "APPROVE" | "REJECT") => {
         if (busy || !q) return;
@@ -196,7 +218,7 @@ export default function QuoteViewPage() {
                 </div>
 
                 {/* Remarks */}
-                {!["converted_to_order", "approved"].includes(q.status) && (q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
+                {(!["converted_to_order", "approved"].includes(q.status) || (isPm && q.remarks.length > 0)) && (q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
                             <div className={stripTitle}>{pmMode ? t("quote.pmApproval") : t("quote.remarks")}</div>
@@ -371,7 +393,18 @@ export default function QuoteViewPage() {
                     </div>
                 </div>
 
-                <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
+                    {(q.permissions.can_proforma || q.permissions.can_download_invoice) && (
+                        <button
+                            onClick={() => downloadPdf(q.permissions.can_proforma ? "PROFORMA" : "INVOICE")}
+                            disabled={busy}
+                            className="bg-brand-yellow hover:bg-black text-black hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer disabled:opacity-60"
+                        >
+                            {q.permissions.can_proforma ? t("quote.proformaInvoice") : t("quote.quotationInvoice")}
+                        </button>
+                    )}
+                </div>
             </>
         );
     }
