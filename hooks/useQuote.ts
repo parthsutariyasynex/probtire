@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import useSWR, { mutate } from "swr";
 import { useSession } from "next-auth/react";
 
@@ -42,15 +42,12 @@ export function useQuoteCart() {
 }
 
 // ── Last known quote size (sessionStorage) — only used to pick the right skeleton while loading.
+// The attribute on <html> drives the CSS (.quote-sk-empty / .quote-sk-items); app/layout.tsx sets it before first paint.
 const HINT_KEY = "quote:count";
 export function setQuoteCountHint(n: number) {
-    try { sessionStorage.setItem(HINT_KEY, String(n)); } catch { /* private mode */ }
-}
-/** "empty" when the last loaded quote had no items, else "items" (also the server / first render value). */
-export function useQuoteSkeletonKind(): "items" | "empty" {
-    return useSyncExternalStore(
-        () => () => {},
-        () => { try { return sessionStorage.getItem(HINT_KEY) === "0" ? "empty" : "items"; } catch { return "items"; } },
-        () => "items" as const,
-    );
+    try {
+        sessionStorage.setItem(HINT_KEY, String(n));
+        if (n === 0) document.documentElement.setAttribute("data-quote-empty", "1");
+        else document.documentElement.removeAttribute("data-quote-empty");
+    } catch { /* private mode */ }
 }

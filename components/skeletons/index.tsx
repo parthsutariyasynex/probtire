@@ -2,7 +2,6 @@
 
 "use client";
 
-import { useQuoteSkeletonKind } from "@/hooks/useQuote";
 import { useLayoutEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useStoreCode } from "@/lib/i18n/client";
@@ -385,20 +384,18 @@ export function CartItemSkeleton() {
 // /kleverquote/quote (My Quote): same shape as the page — title, 5-column header bar, item rows,
 // actions bar, and the summary card with remarks + submit.
 export function QuoteSkeleton({ items = 2 }: { items?: number }) {
-  // After an empty quote: the empty-state shape (icon, message, link) instead of the table layout.
-  const kind = useQuoteSkeletonKind();
-  if (kind === "empty") {
-    return (
-      <div className="bg-white min-h-screen">
+  // Both layouts are rendered; CSS (html[data-quote-empty], set before first paint) shows only the right one:
+  // the empty-state shape (icon, message, link) after an empty quote, else the table layout.
+  return (
+    <>
+      <div className="quote-sk-empty bg-white min-h-screen">
         <div className="max-w-7xl mx-auto py-12 md:py-24 px-4 md:px-6 flex flex-col items-center">
           <Pulse className="h-16 w-16 rounded-full mb-6" />
           <Pulse className="h-5 md:h-6 w-64 max-w-full mb-4" />
           <Pulse className="h-4 w-40" />
         </div>
       </div>
-    );
-  }
-  return (
+      <div className="quote-sk-items">
     <div className="min-h-screen bg-[#FDFDFD] pb-4 lg:pb-10">
       <div className="w-full px-3 lg:px-12 pt-4 md:pt-8">
         <div className="mb-4 md:mb-8 text-center">
@@ -460,6 +457,8 @@ export function QuoteSkeleton({ items = 2 }: { items?: number }) {
         </div>
       </div>
     </div>
+      </div>
+    </>
   );
 }
 

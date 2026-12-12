@@ -62,7 +62,12 @@ export default async function RootLayout({
   const store = headerStore && /^[a-z0-9_]+$/i.test(headerStore) ? headerStore : locale;
 
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
+      <head>
+        {/* Before the first paint: tell the CSS whether the last loaded quote was empty, so the quote
+            skeleton (items / empty) is the right one from the very first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("quote:count")==="0")document.documentElement.setAttribute("data-quote-empty","1")}catch(e){}' }} />
+      </head>
       <body className={`${rubik.variable} font-rubik`}>
         <LocaleProvider initialLocale={locale} initialStore={store}>
           <TranslationWrapper>
