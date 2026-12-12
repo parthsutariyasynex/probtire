@@ -100,8 +100,8 @@ export default function QuoteViewPage() {
         }
     };
 
-    const th = "px-3 md:px-6 py-3 md:py-4 tracking-widest";
-    const td = "px-3 md:px-6 py-3 md:py-5";
+    const th = "px-2 xl:px-3 py-3 md:py-4 tracking-wider whitespace-nowrap";
+    const td = "px-2 xl:px-3 py-3 md:py-5";
     const stripTitle = "py-3 md:py-4 text-body-sm font-black uppercase tracking-widest border-b-2 border-brand-yellow -mb-px text-black";
     const btnYellow = "bg-brand-yellow hover:bg-brand-yellow-dark text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark";
     const when = (d?: string) => (d ? new Date(d.replace(" ", "T")).toLocaleString(isRtl ? "ar" : "en-US", { dateStyle: "medium", timeStyle: "medium" }) : "");
@@ -242,7 +242,7 @@ export default function QuoteViewPage() {
                         <div className={stripTitle}>{t("quote.itemsQuoted")}</div>
                     </div>
                     <div className="hidden md:block overflow-x-auto">
-                        <table className="w-full text-left min-w-[860px]">
+                        <table className="w-full text-left min-w-[1000px]">
                             <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                 <tr>
                                     <th className={th}>{t("quote.product")}</th>
@@ -260,13 +260,13 @@ export default function QuoteViewPage() {
                                 {q.items.map((i, idx) => (
                                     <tr key={i.item_id} className={`text-body-lg hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
                                         <td className={`${td} text-black font-bold`}>{i.name}</td>
-                                        <td className={`${td} text-black font-bold text-center`} dir="ltr">{i.sku}</td>
+                                        <td className={`${td} text-black font-bold text-center whitespace-nowrap`} dir="ltr">{i.sku}</td>
                                         <td className={`${td} text-black font-bold text-center whitespace-nowrap`}>{money(i.unit_price)}</td>
                                         <td className={`${td} text-black font-bold text-center`}>{i.qty}</td>
                                         <td className={`${td} text-black font-bold text-center whitespace-nowrap`}>{money(i.quote_price)}</td>
                                         <td className={`${td} text-black font-bold text-center`}>{i.final_qty ?? "—"}</td>
                                         <td className={`${td} text-black font-bold text-center whitespace-nowrap`}>{money(i.final_price)}</td>
-                                        <td className={`${td} text-black font-bold text-center`}>{i.status_label}</td>
+                                        <td className={`${td} text-black font-bold text-center whitespace-nowrap`}>{i.status_label}</td>
                                         <td className={`${td} text-end font-black text-black whitespace-nowrap`}>{money(i.row_total)}</td>
                                     </tr>
                                 ))}
