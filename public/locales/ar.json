@@ -9930,5 +9930,6 @@
   "quote.itemsQuoted": "المنتجات المسعّرة",
   "quote.quoteInfo": "معلومات عرض السعر",
   "quote.shippingMethod": "طريقة الشحن",
-  "quote.paymentMethod": "طريقة الدفع"
+  "quote.paymentMethod": "طريقة الدفع",
+  "quote.orderNo": "رقم الطلب"
 }

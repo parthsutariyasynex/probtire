@@ -138,11 +138,18 @@ export default function QuoteViewPage() {
                             {t("quote.quoteNo")} {q.quote_number}
                         </h1>
                         <QuoteStatusBadge status={q.status} label={q.status_label} large />
-                        {hasOrder && (q.order_id
-                            ? <Link href={lp(`/sales/order/view/order_id/${q.order_id}`)} className="text-body font-bold text-black underline underline-offset-2 hover:text-brand-yellow transition-colors" dir="ltr">#{q.order_number}</Link>
-                            : <span className="text-body font-bold text-black" dir="ltr">#{q.order_number}</span>)}
                     </div>
-                    <div className="text-black text-body mt-1"><span>{t("quote.date")}: </span><span dir="ltr">{q.created_at}</span></div>
+                    <div className="text-black text-body mt-1 flex flex-wrap items-center gap-x-6 gap-y-1">
+                        <span><span>{t("quote.date")}: </span><span dir="ltr">{q.created_at}</span></span>
+                        {hasOrder && (
+                            <span>
+                                <span>{t("quote.orderNo")}: </span>
+                                {q.order_id
+                                    ? <Link href={lp(`/sales/order/view/order_id/${q.order_id}`)} className="font-bold underline underline-offset-2 hover:text-brand-yellow transition-colors" dir="ltr">{q.order_number}</Link>
+                                    : <b dir="ltr">{q.order_number}</b>}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 {/* Remarks */}
