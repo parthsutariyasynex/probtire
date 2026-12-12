@@ -146,7 +146,7 @@ export default function QuoteViewPage() {
                 </div>
 
                 {/* Remarks */}
-                {(q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
+                {q.status !== "converted_to_order" && (q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
                             <div className={stripTitle}>{t("quote.remarks")}</div>
