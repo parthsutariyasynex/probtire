@@ -933,22 +933,72 @@ export function QuoteSuccessSkeleton() {
 }
 
 // ─── Quote Details Skeleton ──────────────────────────────────
-// /kleverquote/quote/view/id/<id>: header strip, remarks card, address card, items table, back button.
+// /kleverquote/quote/view/id/<id>, in the page's order: heading (title + badge + date), Remarks card,
+// "Quote Information" (grey-header box), Items Quoted card (table + summary), Back button.
+// Content only — the page / route wrapper supplies the sidebar and the side padding.
 export function QuoteViewSkeleton() {
   return (
-    <div className="space-y-5">
-      <div className="bg-[#f5f5f5] border border-[#ddd] rounded-sm px-4 py-3 flex gap-6"><Pulse className="h-4 w-40" /><Pulse className="h-4 w-44" /><Pulse className="h-5 w-32 rounded-full" /></div>
-      <div className="bg-white border border-[#ddd] border-l-4 border-l-brand-yellow rounded-sm p-5 space-y-3">
-        <Pulse className="h-4 w-24" /><Pulse className="h-20 w-full rounded-sm" /><Pulse className="h-3 w-60" /><Pulse className="h-10 w-36 rounded-sm" />
+    <div>
+      {/* Heading */}
+      <div className="flex flex-col mb-8">
+        <div className="flex flex-wrap items-center gap-3 md:gap-8">
+          <Pulse className="h-7 md:h-8 w-72 max-w-full" />
+          <Pulse className="h-7 w-44 rounded-full" />
+        </div>
+        <Pulse className="h-3.5 w-56 mt-2" />
       </div>
-      <div className="bg-white border border-[#ddd] rounded-sm p-5 space-y-2"><Pulse className="h-4 w-36" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /></div>
-      <div className="bg-white border border-[#ddd] rounded-sm overflow-hidden">
-        <div className="bg-gray-50/80 px-3 py-4 flex gap-6"><Pulse className="h-3 w-40" /><Pulse className="h-3 w-20" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /></div>
+
+      {/* Remarks card */}
+      <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
+        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
+          <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-20" /></div>
+        </div>
+        <div className="p-4 md:p-6 space-y-4">
+          <Pulse className="h-[84px] w-full rounded-md" />
+          <Pulse className="h-3.5 w-64" />
+          <Pulse className="h-8 w-[140px] rounded-sm" />
+          <Pulse className="h-3 w-80 max-w-full" />
+          <Pulse className="h-[42px] w-[190px] rounded-sm" />
+        </div>
+      </div>
+
+      {/* Quote Information */}
+      <div className="mb-10">
+        <div className="border-b border-gray-300 pb-3 mb-6"><Pulse className="h-5 w-52" /></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+          <div className="bg-white border border-gray-300">
+            <div className="bg-[#f2f2f2] px-5 py-3"><Pulse className="h-3.5 w-36" /></div>
+            <div className="px-5 py-6 space-y-2 min-h-[120px]"><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-12" /></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Items Quoted card */}
+      <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
+        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
+          <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-28" /></div>
+        </div>
+        <div className="hidden md:flex bg-gray-50/50 border-b border-subtle px-3 py-4 gap-6 items-center">
+          <Pulse className="h-3 w-40 flex-1" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-10" />
+          <Pulse className="h-3 w-20" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-16" />
+        </div>
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="border-t border-[#eee] px-3 py-4 flex gap-6"><Pulse className="h-3.5 w-48" /><Pulse className="h-3.5 w-20" /><Pulse className="h-3.5 w-14" /><Pulse className="h-3.5 w-8" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-24" /></div>
+          <div key={i} className={`px-3 py-5 flex flex-wrap md:flex-nowrap gap-6 items-center border-b border-subtle ${i % 2 ? "bg-gray-50" : "bg-white"}`}>
+            <Pulse className="h-3.5 w-48 md:flex-1" /><Pulse className="h-3.5 w-24" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-6" />
+            <Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-8" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-28" /><Pulse className="h-3.5 w-16" />
+          </div>
         ))}
+        <div className="flex justify-end p-4 md:p-8 bg-gray-50/30">
+          <div className="w-full max-w-[340px] space-y-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex justify-end items-center gap-10"><Pulse className="h-2.5 w-24" /><Pulse className="h-3 w-[90px]" /></div>
+            ))}
+            <div className="flex justify-end items-center gap-10 pt-4 border-t border-gray-200"><Pulse className="h-4 w-24" /><Pulse className="h-4 w-[90px]" /></div>
+          </div>
+        </div>
       </div>
-      <Pulse className="h-11 w-52 rounded-sm" />
+
+      <Pulse className="h-10 w-52 rounded-sm" />
     </div>
   );
 }
@@ -3039,7 +3089,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
   let pageSkeleton: React.ReactNode = <DashboardSkeleton />;
   switch (key) {
     case "account-order-detail": pageSkeleton = <OrderDetailSkeleton />; break;
-    case "quote-view": pageSkeleton = <QuoteViewSkeleton />; break;
+    case "quote-view": pageSkeleton = <div className="px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white"><QuoteViewSkeleton /></div>; break;
     case "account-forecast": pageSkeleton = <ForecastSkeleton />; break;
     case "account-attachments": pageSkeleton = <OrderAttachmentsSkeleton />; break;
     case "account-orders": pageSkeleton = <MyOrdersSkeleton />; break;
