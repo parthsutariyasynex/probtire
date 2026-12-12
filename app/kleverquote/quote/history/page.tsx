@@ -140,7 +140,7 @@ export default function QuoteHistoryPage() {
                                     <tbody>
                                         {rows.map((r) => (
                                             <tr key={r.quote_id} className="border-b border-gray-200 hover:bg-gray-50/50 transition-colors">
-                                                <td className="px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body-lg font-medium">
+                                                <td className="px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body-lg font-medium whitespace-nowrap">
                                                     <Link href={viewHref(r)} className="text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors" dir="ltr">{r.quote_number}</Link>
                                                 </td>
                                                 <td className={cell}>
