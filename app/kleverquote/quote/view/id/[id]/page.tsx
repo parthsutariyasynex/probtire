@@ -102,10 +102,10 @@ export default function QuoteViewPage() {
 
     const th = "px-3 md:px-6 py-3 md:py-4 tracking-widest";
     const td = "px-3 md:px-6 py-3 md:py-5";
-    const stripTitle = "py-3 md:py-4 text-xs font-black uppercase tracking-widest border-b-2 border-brand-yellow -mb-px text-black";
+    const stripTitle = "py-3 md:py-4 text-body-sm font-black uppercase tracking-widest border-b-2 border-brand-yellow -mb-px text-black";
     const btnYellow = "bg-brand-yellow hover:bg-brand-yellow-dark text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark";
     const when = (d?: string) => (d ? new Date(d.replace(" ", "T")).toLocaleString(isRtl ? "ar" : "en-US", { dateStyle: "medium", timeStyle: "medium" }) : "");
-    const sumRow = "flex justify-between items-center text-xs";
+    const sumRow = "flex justify-between items-center text-body-sm";
     const sumLabel = "text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10";
     const sumVal = "font-black text-black w-[110px] text-end";
     const infoBox = (title: string, children: React.ReactNode) => (
@@ -243,7 +243,7 @@ export default function QuoteViewPage() {
                     </div>
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left min-w-[860px]">
-                            <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
+                            <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                 <tr>
                                     <th className={th}>{t("quote.product")}</th>
                                     <th className={`${th} text-center`}>{t("quote.sku")}</th>
@@ -258,7 +258,7 @@ export default function QuoteViewPage() {
                             </thead>
                             <tbody className="divide-y divide-subtle">
                                 {q.items.map((i, idx) => (
-                                    <tr key={i.item_id} className={`text-xs hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
+                                    <tr key={i.item_id} className={`text-body hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
                                         <td className={`${td} text-black font-bold`}>{i.name}</td>
                                         <td className={`${td} text-black font-bold text-center`} dir="ltr">{i.sku}</td>
                                         <td className={`${td} text-black font-bold text-center whitespace-nowrap`}>{money(i.unit_price)}</td>
@@ -275,7 +275,7 @@ export default function QuoteViewPage() {
                     </div>
                     <div className="md:hidden divide-y divide-subtle">
                         {q.items.map((i, idx) => (
-                            <div key={i.item_id} className={`p-4 text-xs ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
+                            <div key={i.item_id} className={`p-4 text-body-sm ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
                                 <p className="text-black font-black text-sm mb-2">{i.name}</p>
                                 <p className="text-gray-400 font-bold uppercase tracking-widest text-caption mb-3" dir="ltr">{t("quote.sku")}: {i.sku}</p>
                                 {([
