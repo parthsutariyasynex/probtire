@@ -9932,5 +9932,15 @@
   "quote.shippingMethod": "طريقة الشحن",
   "quote.paymentMethod": "طريقة الدفع",
   "quote.orderNo": "رقم الطلب",
-  "quote.addingRemark": "جارٍ إضافة الملاحظة..."
+  "quote.addingRemark": "جارٍ إضافة الملاحظة...",
+  "quote.pmApproval": "موافقة مدير المنتج",
+  "quote.remarkRequiredWhenRejecting": "مطلوبة عند الرفض.",
+  "quote.approve": "موافقة",
+  "quote.reject": "رفض",
+  "quote.approving": "جارٍ الموافقة...",
+  "quote.rejecting": "جارٍ الرفض...",
+  "quote.updated": "تم تحديث عرض السعر.",
+  "quote.rejectRemarkRequired": "يرجى كتابة ملاحظة قبل الرفض.",
+  "quote.pmNote": "حدد الكمية والسعر المعتمدين لمنتجات مجموعتك ثم اضغط موافقة. أدخل 0 في الكمية المعتمدة لرفض سطر واحد، أو اضغط رفض لرفض جميع السطور المعلقة (الملاحظة مطلوبة). السطور المعتمدة والمرفوضة مقفلة.",
+  "quote.pmListNote": "عروض الأسعار التي تحتوي على منتجات من مجموعتك. اضغط عرض لتحديد الكمية والسعر المعتمدين والموافقة."
 }

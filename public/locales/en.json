@@ -9925,5 +9925,15 @@
   "quote.shippingMethod": "Shipping Method",
   "quote.paymentMethod": "Payment Method",
   "quote.orderNo": "Order #",
-  "quote.addingRemark": "ADDING REMARK..."
+  "quote.addingRemark": "ADDING REMARK...",
+  "quote.pmApproval": "Product Manager Approval",
+  "quote.remarkRequiredWhenRejecting": "Required when rejecting.",
+  "quote.approve": "Approve",
+  "quote.reject": "Reject",
+  "quote.approving": "APPROVING...",
+  "quote.rejecting": "REJECTING...",
+  "quote.updated": "The quote has been updated.",
+  "quote.rejectRemarkRequired": "Please write a remark before rejecting.",
+  "quote.pmNote": "Set the approval quantity and price for your product-group items, then click Approve. Enter 0 in Approval Qty to reject a single line, or click Reject to reject all your pending lines (a remark is required). Approved and rejected lines are locked.",
+  "quote.pmListNote": "Quotations containing items in your product group. Click View to set approval qty / price and approve."
 }

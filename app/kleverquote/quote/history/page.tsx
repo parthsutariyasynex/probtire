@@ -21,7 +21,7 @@ import { redirectToLogin } from "@/utils/helpers";
 type Row = {
     quote_id: number; quote_number: string; customer_name?: string; customer_code?: string; company_name?: string;
     status: string; status_label: string; grand_total: number; order_number?: string; date?: string; created_at?: string;
-    number_of_items?: number; approved_item_count?: number;
+    number_of_items?: number; approved_item_count?: number; pm_item_count?: number; pm_pending_count?: number;
 };
 type ListData = { role: string; total_count: number; page_size: number; current_page: number; total_pages: number; items: Row[]; status_options: { value: string; label: string }[] };
 type Filter = { status: string; search: string; date_from: string; date_to: string };
@@ -108,6 +108,10 @@ export default function QuoteHistoryPage() {
                         </div>
                     </div>
 
+                    {data?.role === "product_manager" && (
+                        <p className="mb-4 text-body text-black">{t("quote.pmListNote")}</p>
+                    )}
+
                     {status === "loading" || (isLoading && !data) ? (
                         <OrdersTableSkeleton rows={8} />
                     ) : error ? (
@@ -139,7 +143,7 @@ export default function QuoteHistoryPage() {
                                     </thead>
                                     <tbody>
                                         {rows.map((r) => (
-                                            <tr key={r.quote_id} className="border-b border-gray-200 hover:bg-gray-50/50 transition-colors">
+                                            <tr key={r.quote_id} className={`border-b border-gray-200 transition-colors ${(r.pm_pending_count ?? 0) > 0 ? "bg-brand-yellow/10 hover:bg-brand-yellow/20" : "hover:bg-gray-50/50"}`}>
                                                 <td className="px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body-lg font-medium whitespace-nowrap">
                                                     <Link href={viewHref(r)} className="text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors" dir="ltr">{r.quote_number}</Link>
                                                 </td>
@@ -148,7 +152,7 @@ export default function QuoteHistoryPage() {
                                                     {r.customer_name && <div className="text-caption text-gray-500">{r.customer_name}</div>}
                                                 </td>
                                                 <td className={cell}>{r.company_name || "—"}</td>
-                                                <td className={cell}>{r.number_of_items ?? 0}</td>
+                                                <td className={cell}>{data?.role === "product_manager" ? (r.pm_item_count ?? 0) : (r.number_of_items ?? 0)}</td>
                                                 <td className={cell}>{r.approved_item_count ?? 0}</td>
                                                 <td className={`${cell} whitespace-nowrap`} dir="ltr">{dateOf(r)}</td>
                                                 <td className={`${cell} whitespace-nowrap`}><Price amount={r.grand_total} /></td>

@@ -19,6 +19,7 @@ const OPS: Record<string, { query: string; field: string; noVars?: boolean }> = 
     "list": { query: Q.QUOTATIONS_QUERY, field: "kleverQuotations" },
     "view": { query: Q.QUOTATION_QUERY, field: "kleverQuotation" },
     "add-remark": { query: Q.QUOTE_ADD_REMARK_MUTATION, field: "kleverAddQuoteRemark" },
+    "update-item-status": { query: Q.QUOTE_ITEM_STATUS_MUTATION, field: "kleverUpdateQuoteItemStatus" },
 };
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ op: string }> }) {
@@ -49,6 +50,34 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
             fl.push(`{name:${JSON.stringify(name)},base64_content:"${b64}"}`);
         }
         query = Q.QUOTE_ADD_REMARK_MUTATION.replace("__ARGS__", `quote_id:${id},text:${JSON.stringify(text)}${fl.length ? `,files:[${fl.join(",")}]` : ""}`);
+        variables = undefined;
+    }
+    if (op === "update-item-status") {
+        // Product Manager approve / reject — written as a literal (input type names are not known to us).
+        const id = Number(body.quote_id);
+        const decision = body.decision === "APPROVE" ? "APPROVE" : body.decision === "REJECT" ? "REJECT" : "";
+        const remarks = typeof body.remarks === "string" ? body.remarks.trim().slice(0, 5000) : "";
+        const rows = Array.isArray(body.items) ? body.items : [];
+        const files = Array.isArray(body.files) ? body.files.slice(0, 5) : [];
+        if (!Number.isInteger(id) || id <= 0 || !decision) return NextResponse.json({ message: "Invalid request" }, { status: 400 });
+        const il: string[] = [];
+        for (const r of rows as any[]) {
+            const iid = Number(r?.item_id), fq = Number(r?.final_qty), fp = r?.final_price === undefined || r?.final_price === null ? null : Number(r.final_price);
+            if (!Number.isInteger(iid) || iid <= 0 || !Number.isFinite(fq) || fq < 0 || (fp !== null && (!Number.isFinite(fp) || fp < 0))) return NextResponse.json({ message: "Invalid items" }, { status: 400 });
+            il.push(`{item_id:${iid},final_qty:${fq}${fp !== null ? `,final_price:${fp}` : ""}}`);
+        }
+        const fl: string[] = [];
+        for (const f of files as any[]) {
+            const name = typeof f?.name === "string" ? f.name.slice(0, 200) : "";
+            const b64 = typeof f?.base64_content === "string" ? f.base64_content : "";
+            if (!name || !/^[A-Za-z0-9+/=]+$/.test(b64)) return NextResponse.json({ message: "Invalid file" }, { status: 400 });
+            fl.push(`{name:${JSON.stringify(name)},base64_content:"${b64}"}`);
+        }
+        const parts = [`quote_id:${id}`, `decision:${decision}`];
+        if (remarks) parts.push(`remarks:${JSON.stringify(remarks)}`);
+        if (il.length) parts.push(`items:[${il.join(",")}]`);
+        if (fl.length) parts.push(`files:[${fl.join(",")}]`);
+        query = Q.QUOTE_ITEM_STATUS_MUTATION.replace("__INPUT__", parts.join(","));
         variables = undefined;
     }
     if (op === "update-items") {

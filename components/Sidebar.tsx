@@ -151,7 +151,7 @@ import { signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
-import { useCanRequestQuote } from "@/hooks/useQuote";
+import { useQuotationAccess } from "@/hooks/useQuote";
 import { stripLocaleFromPath, useStoreCode } from "@/lib/i18n/client";
 import { api } from "@/lib/api/api-client";
 import { SidebarSkeleton } from "@/components/skeletons";
@@ -248,7 +248,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
     const { t, locale } = useTranslation();
     const lp = useLocalePath();
     const storeCode = useStoreCode();
-    const canQuote = useCanRequestQuote();
+    const canQuote = useQuotationAccess();
     const [sidebarData, setSidebarData] = useState<SidebarResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);

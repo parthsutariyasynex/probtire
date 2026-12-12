@@ -35,6 +35,7 @@ export const QUOTATION_QUERY = `query($quote_id: Int!) {
     customer_name shipping_address_lines shipping_label payment_label po_number notes
     totals { sub_total vat_amount grand_total shipping_amount }
     items { item_id sku name qty unit_price quote_price final_qty final_price row_total status status_label }
+    pm_items { item_id sku name qty unit_price quote_price final_qty final_price row_total status status_label }
     remarks { role name text date files { name url } }
     credit { has_limit total used available above_limit shortfall }
     permissions { can_convert can_proforma can_download_invoice can_add_remark show_remarks is_product_manager can_update_item_status is_within_credit_limit }
@@ -45,3 +46,8 @@ export const QUOTATION_QUERY = `query($quote_id: Int!) {
 export const QUOTE_ADD_REMARK_MUTATION = `mutation {
   kleverAddQuoteRemark(__ARGS__) {
     ${MSG} quotation { remarks { role name text date files { name url } } } } }`;
+
+// __INPUT__ is replaced by the route with a validated literal (quote id, decision, remarks, lines, files).
+export const QUOTE_ITEM_STATUS_MUTATION = `mutation {
+  kleverUpdateQuoteItemStatus(input: { __INPUT__ }) {
+    ${MSG} quotation { quote_id status status_label } } }`;

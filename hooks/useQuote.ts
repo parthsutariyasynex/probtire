@@ -33,6 +33,19 @@ export function useCanRequestQuote(): boolean {
     return data === true;
 }
 
+/**
+ * Quotation is available to this account: a customer (kleverCanRequestQuotation) or a Product Manager /
+ * Sales Person on a Quotation website (their quotations list answers; other websites refuse it).
+ */
+export function useQuotationAccess(): boolean {
+    const { status } = useSession();
+    const customer = useCanRequestQuote();
+    const { data } = useSWR(status === "authenticated" && !customer ? "quote:list-access" : null,
+        () => quoteCall<{ role?: string }>("list", { currentPage: 1 }).then((r) => !!r?.role).catch(() => false),
+        { revalidateOnFocus: false, dedupingInterval: 60_000 });
+    return customer || data === true;
+}
+
 export function useQuoteCart() {
     const can = useCanRequestQuote();
     const { data, isLoading } = useSWR(can ? CART_KEY : null, () => quoteCall<any>("cart"), { revalidateOnFocus: false });
