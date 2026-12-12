@@ -9924,5 +9924,6 @@
   "quote.quoteInfo": "Quote Information",
   "quote.shippingMethod": "Shipping Method",
   "quote.paymentMethod": "Payment Method",
-  "quote.orderNo": "Order #"
+  "quote.orderNo": "Order #",
+  "quote.addingRemark": "ADDING REMARK..."
 }

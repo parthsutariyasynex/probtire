@@ -16,6 +16,7 @@ import { QuoteViewSkeleton } from "@/components/skeletons";
 import { QuoteStatusBadge } from "@/components/quote/QuoteUi";
 import { quoteCall, type QuoteMessage } from "@/hooks/useQuote";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { redirectToLogin } from "@/utils/helpers";
 
@@ -63,6 +64,7 @@ export default function QuoteViewPage() {
     const [files, setFiles] = useState<File[]>([]);
     const [busy, setBusy] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
+    const { showLoading, hideLoading } = useLoadingOverlay();
 
     const pick = (list: FileList | null) => {
         if (!list) return;
@@ -81,6 +83,7 @@ export default function QuoteViewPage() {
     const addRemark = async () => {
         if (busy || (!text.trim() && files.length === 0)) return;
         setBusy(true);
+        showLoading(t("quote.addingRemark"));
         try {
             const payload = await Promise.all(files.map(async (f) => ({ name: f.name, base64_content: await toBase64(f) })));
             const r = await quoteCall<{ success: boolean; messages?: QuoteMessage[]; quotation?: { remarks: Remark[] } }>("add-remark", { quote_id: id, text: text.trim(), files: payload });
@@ -97,6 +100,7 @@ export default function QuoteViewPage() {
             toast.error(e?.message || t("quote.failed"));
         } finally {
             setBusy(false);
+            hideLoading();
         }
     };
 
@@ -187,7 +191,7 @@ export default function QuoteViewPage() {
                                         )}
                                         <p className="mt-2 text-label text-gray-500">{t("quote.allowedFiles")}: {EXT.join(", ")}.</p>
                                     </div>
-                                    <button onClick={addRemark} disabled={busy || (!text.trim() && files.length === 0)} className={`${btnYellow} h-[42px] w-[190px] !py-0 !px-0 inline-flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}>{t("quote.addRemarks")}</button>
+                                    <button onClick={addRemark} disabled={busy || (!text.trim() && files.length === 0)} className={`${btnYellow} h-[42px] w-[190px] !py-0 !px-0 inline-flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${busy ? "!opacity-100 !cursor-wait" : ""}`}>{busy ? (<><span className="w-3.5 h-3.5 mr-2 rounded-full border-2 border-black/30 border-t-black animate-spin" aria-hidden="true" />{t("quote.addingRemark")}</>) : t("quote.addRemarks")}</button>
                                 </div>
                             ) : (
                                 <p className="text-body italic text-gray-500">{t("quote.remarksClosed")}</p>

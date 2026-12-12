@@ -9931,5 +9931,6 @@
   "quote.quoteInfo": "معلومات عرض السعر",
   "quote.shippingMethod": "طريقة الشحن",
   "quote.paymentMethod": "طريقة الدفع",
-  "quote.orderNo": "رقم الطلب"
+  "quote.orderNo": "رقم الطلب",
+  "quote.addingRemark": "جارٍ إضافة الملاحظة..."
 }
