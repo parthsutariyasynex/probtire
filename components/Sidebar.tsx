@@ -151,6 +151,7 @@ import { signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { useCanRequestQuote } from "@/hooks/useQuote";
 import { stripLocaleFromPath, useStoreCode } from "@/lib/i18n/client";
 import { api } from "@/lib/api/api-client";
 import { SidebarSkeleton } from "@/components/skeletons";
@@ -180,6 +181,7 @@ interface SidebarResponse {
 // Paths that mark an item active (locale-less). Links themselves are Magento's own URLs from its account menu.
 const SIDEBAR_ROUTES: Record<string, { match: string[] }> = {
     my_account: { match: ["/customer/account"] },
+    my_quotations: { match: ["/kleverquote/quote/history", "/kleverquote/quote/view"] },
     my_statement: { match: ["/customer/statement", "/mystatement"] },
     manage_subaccounts: { match: ["/customer/subaccounts/manage", "/subaccounts/manage", "/subaccount/my-account"] },
     my_orders: { match: ["/my-orders", "/sales/order/history", "/sales/order/view"] },
@@ -225,6 +227,7 @@ const stripLocale = (p: string, store?: string): string => (stripLocaleFromPath(
 // regardless of whether Magento has store-view translations configured.
 const SIDEBAR_LABEL_KEYS: Record<string, string> = {
     my_account: "sidebar.myAccount",
+    my_quotations: "sidebar.myQuotations",
     my_statement: "sidebar.myStatement",
     manage_subaccounts: "sidebar.manageAccounts",
     my_orders: "sidebar.myOrders",
@@ -245,6 +248,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
     const { t, locale } = useTranslation();
     const lp = useLocalePath();
     const storeCode = useStoreCode();
+    const canQuote = useCanRequestQuote();
     const [sidebarData, setSidebarData] = useState<SidebarResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -321,6 +325,18 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
                 sort_order: base + 0.1 * (SALES_PERSON_PAGES.indexOf(p) + 1),
             })),
         ];
+    }
+
+    // Quotation websites (Al-Talayi / Roya), customers only: "My Quotations" right after "My Account".
+    if (canQuote && !menuItems.some((i) => i.code === "my_quotations")) {
+        const myAccount = menuItems.find((item) => item.code === "my_account");
+        menuItems = [...menuItems, {
+            code: "my_quotations",
+            label: t("sidebar.myQuotations"),
+            url: lp("/kleverquote/quote/history"),
+            is_visible: true,
+            sort_order: (myAccount ? Number(myAccount.sort_order) || 0 : -1) + 0.05,
+        }];
     }
 
     const visibleItems = menuItems

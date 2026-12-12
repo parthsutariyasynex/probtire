@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import ConfirmDialog from "@/components/quote/ConfirmDialog";
 import { X, Minus, Plus, FileText, ArrowRight } from "lucide-react";
 import { toast } from "react-hot-toast";
 import useSWR from "swr";
@@ -77,9 +78,14 @@ export default function MyQuotePage() {
     }));
     const remove = (id: number) => run(() => quoteCall<Result>("remove-item", { item_id: id }));
     const clear = () => run(() => quoteCall<Result>("clear"));
+    const [confirming, setConfirming] = useState(false);
     const submit = async () => {
-        const r = await run(() => quoteCall<Result>("submit", { notes: notes.trim() || undefined }), t("quote.submitted"));
-        if (r?.success) { setNotes(""); await mutate(undefined, { revalidate: true }); }
+        const r = await run(() => quoteCall<Result>("submit", { notes: notes.trim() || undefined }));
+        setConfirming(false);
+        if (r?.success) {
+            try { sessionStorage.setItem("quote:last", r.quote_number || ""); } catch { /* private mode */ }
+            router.push(lp("/kleverquote/quote/success"));
+        }
     };
 
     if (status === "loading" || isLoading) return <QuoteSkeleton />;
@@ -237,7 +243,7 @@ export default function MyQuotePage() {
                                 </div>
                                 <div className="mt-4">
                                     <button
-                                        onClick={submit}
+                                        onClick={() => setConfirming(true)}
                                         disabled={busy}
                                         className="w-full py-3.5 bg-brand-yellow text-black text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
@@ -249,6 +255,7 @@ export default function MyQuotePage() {
                     </div>
                 </div>
             </div>
+            <ConfirmDialog open={confirming} busy={busy} title={t("quote.confirmSubmitTitle")} message={t("quote.confirmSubmit")} onOk={submit} onCancel={() => setConfirming(false)} />
         </div>
     );
 }

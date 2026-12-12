@@ -25,7 +25,7 @@ export const QUOTE_SUBMIT_MUTATION = `mutation($notes: String) {
 export const QUOTATIONS_QUERY = `query($filter: KleverQuotationFilterInput, $currentPage: Int) {
   kleverQuotations(filter: $filter, currentPage: $currentPage) {
     role total_count page_size current_page total_pages
-    items { quote_id quote_number customer_name status status_label grand_total order_number date pm_item_count pm_pending_count approved_item_count }
+    items { quote_id quote_number customer_name customer_code company_name status status_label grand_total order_number date created_at number_of_items pm_item_count pm_pending_count approved_item_count }
     status_options { value label }
   } }`;
 

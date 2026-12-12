@@ -64,6 +64,9 @@ export function skeletonKeyFor(b: string): SkeletonKey {
   // ── Cart / Checkout / Quick Order ── (/checkout/cart and /checkout/success BEFORE /checkout)
   if (b.startsWith("/cart") || b.startsWith("/checkout/cart")) return "cart";
   if (b.startsWith("/checkout/success") || b.startsWith("/checkout/onepage/success")) return "checkout-success";
+  if (b.startsWith("/kleverquote/quote/history")) return "account-orders-table";
+  if (b.startsWith("/kleverquote/quote/view")) return "account-order-detail";
+  if (b.startsWith("/kleverquote/quote/success")) return "cms-text";
   if (b.startsWith("/kleverquote/quote")) return "quote";
   if (b.startsWith("/checkout")) return "checkout";
   if (b.startsWith("/quick-order")) return "quick-order";
