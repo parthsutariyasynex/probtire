@@ -894,6 +894,27 @@ export function FiltersBarSkeleton() {
   );
 }
 
+// ─── Quote Details Skeleton ──────────────────────────────────
+// /kleverquote/quote/view/id/<id>: header strip, remarks card, address card, items table, back button.
+export function QuoteViewSkeleton() {
+  return (
+    <div className="space-y-5">
+      <div className="bg-[#f5f5f5] border border-[#ddd] rounded-sm px-4 py-3 flex gap-6"><Pulse className="h-4 w-40" /><Pulse className="h-4 w-44" /><Pulse className="h-5 w-32 rounded-full" /></div>
+      <div className="bg-white border border-[#ddd] border-l-4 border-l-brand-yellow rounded-sm p-5 space-y-3">
+        <Pulse className="h-4 w-24" /><Pulse className="h-20 w-full rounded-sm" /><Pulse className="h-3 w-60" /><Pulse className="h-10 w-36 rounded-sm" />
+      </div>
+      <div className="bg-white border border-[#ddd] rounded-sm p-5 space-y-2"><Pulse className="h-4 w-36" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /></div>
+      <div className="bg-white border border-[#ddd] rounded-sm overflow-hidden">
+        <div className="bg-gray-50/80 px-3 py-4 flex gap-6"><Pulse className="h-3 w-40" /><Pulse className="h-3 w-20" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /></div>
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="border-t border-[#eee] px-3 py-4 flex gap-6"><Pulse className="h-3.5 w-48" /><Pulse className="h-3.5 w-20" /><Pulse className="h-3.5 w-14" /><Pulse className="h-3.5 w-8" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-24" /></div>
+        ))}
+      </div>
+      <Pulse className="h-11 w-52 rounded-sm" />
+    </div>
+  );
+}
+
 // ─── Order Detail Skeleton ────────────────────────────────────────────────────
 // Mirrors app/my-orders/[orderId]/page.tsx in its real order: the "Items Ordered" card (tab header,
 // table, totals), then the order heading + status + date + the three action buttons, then
@@ -2979,6 +3000,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
   let pageSkeleton: React.ReactNode = <DashboardSkeleton />;
   switch (key) {
     case "account-order-detail": pageSkeleton = <OrderDetailSkeleton />; break;
+    case "quote-view": pageSkeleton = <QuoteViewSkeleton />; break;
     case "account-forecast": pageSkeleton = <ForecastSkeleton />; break;
     case "account-attachments": pageSkeleton = <OrderAttachmentsSkeleton />; break;
     case "account-orders": pageSkeleton = <MyOrdersSkeleton />; break;

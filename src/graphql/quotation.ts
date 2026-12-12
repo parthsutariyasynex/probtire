@@ -31,16 +31,17 @@ export const QUOTATIONS_QUERY = `query($filter: KleverQuotationFilterInput, $cur
 
 export const QUOTATION_QUERY = `query($quote_id: Int!) {
   kleverQuotation(quote_id: $quote_id) {
-    quote_id quote_number status status_label website_code order_number order_id
-    totals { sub_total vat_amount grand_total }
-    items { item_id sku name qty quote_price final_qty final_price row_total status status_label }
-    pm_items { item_id sku qty status }
+    quote_id quote_number status status_label created_at website_code order_number order_id
+    customer_name shipping_address_lines shipping_label payment_label po_number notes
+    totals { sub_total vat_amount grand_total shipping_amount }
+    items { item_id sku name qty unit_price quote_price final_qty final_price row_total status status_label }
     remarks { role name text date files { name url } }
-    pm_remarks { role name text date files { name url } }
     credit { has_limit total used available above_limit shortfall }
     permissions { can_convert can_proforma can_download_invoice can_add_remark show_remarks is_product_manager can_update_item_status is_within_credit_limit }
+    po_files { name url } payment_files { name url }
   } }`;
 
-export const QUOTE_ADD_REMARK_MUTATION = `mutation($quote_id: Int!, $text: String!, $files: [KleverFileInput!]) {
-  kleverAddQuoteRemark(quote_id: $quote_id, text: $text, files: $files) {
+// __ARGS__ is replaced by the route with a validated literal (quote id, text, files).
+export const QUOTE_ADD_REMARK_MUTATION = `mutation {
+  kleverAddQuoteRemark(__ARGS__) {
     ${MSG} quotation { remarks { role name text date files { name url } } } } }`;

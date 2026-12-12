@@ -35,6 +35,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
     // into the query as a literal from validated numbers — no variable type is needed.
     let query = def.query;
     let variables: Record<string, unknown> | undefined = def.noVars ? undefined : body;
+    if (op === "add-remark") {
+        // Same reason as above: the files input type name is unknown, so the arguments are written as a literal.
+        const id = Number(body.quote_id);
+        const text = typeof body.text === "string" ? body.text.trim().slice(0, 5000) : "";
+        const files = Array.isArray(body.files) ? body.files.slice(0, 5) : [];
+        if (!Number.isInteger(id) || id <= 0 || (!text && files.length === 0)) return NextResponse.json({ message: "Invalid remark" }, { status: 400 });
+        const fl: string[] = [];
+        for (const f of files as any[]) {
+            const name = typeof f?.name === "string" ? f.name.slice(0, 200) : "";
+            const b64 = typeof f?.base64_content === "string" ? f.base64_content : "";
+            if (!name || !/^[A-Za-z0-9+/=]+$/.test(b64)) return NextResponse.json({ message: "Invalid file" }, { status: 400 });
+            fl.push(`{name:${JSON.stringify(name)},base64_content:"${b64}"}`);
+        }
+        query = Q.QUOTE_ADD_REMARK_MUTATION.replace("__ARGS__", `quote_id:${id},text:${JSON.stringify(text)}${fl.length ? `,files:[${fl.join(",")}]` : ""}`);
+        variables = undefined;
+    }
     if (op === "update-items") {
         const rows = Array.isArray(body.items) ? body.items : [];
         const lit = rows.map((r: any) => {

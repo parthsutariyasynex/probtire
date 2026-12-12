@@ -31,8 +31,8 @@ export default function QuoteSuccessPage() {
                     )}
                     <p className="text-body text-gray-500 mb-8">{t("quote.teamReview")}</p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <Link href={lp("/kleverquote/quote/history")} className="w-full sm:w-auto px-6 py-3 bg-brand-yellow text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all rounded-sm active:scale-95 shadow-md shadow-black/5">{t("quote.viewMyQuotations")}</Link>
-                        <Link href={lp("/products")} className="w-full sm:w-auto px-6 py-3 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-800 transition-all rounded-sm active:scale-95 shadow-sm">{t("quote.continueShopping")}</Link>
+                        <Link href={lp("/kleverquote/quote/history")} className="w-full sm:w-auto px-6 py-3 bg-brand-yellow text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition-all rounded-sm active:scale-95 shadow-md shadow-black/5">{t("quote.viewMyQuotations")}</Link>
+                        <Link href={lp("/products")} className="w-full sm:w-auto px-6 py-3 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow hover:text-black transition-all rounded-sm active:scale-95 shadow-sm">{t("quote.continueShopping")}</Link>
                     </div>
                 </div>
             </div>

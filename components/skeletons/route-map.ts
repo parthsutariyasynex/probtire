@@ -8,7 +8,7 @@
 
 export type SkeletonKey =
   | "login" | "btaccount" | "select-website" | "auth-form"
-  | "cart" | "quote" | "checkout-success" | "checkout" | "quick-order"
+  | "cart" | "quote" | "quote-view" | "checkout-success" | "checkout" | "quick-order"
   | "ml-success" | "ml-billing" | "ml-shipping" | "ml-review" | "ml-delivery"
   | "favourites" | "notifications"
   | "account-order-detail" | "account-forecast" | "account-attachments" | "account-orders" | "account-orders-table"
@@ -65,7 +65,7 @@ export function skeletonKeyFor(b: string): SkeletonKey {
   if (b.startsWith("/cart") || b.startsWith("/checkout/cart")) return "cart";
   if (b.startsWith("/checkout/success") || b.startsWith("/checkout/onepage/success")) return "checkout-success";
   if (b.startsWith("/kleverquote/quote/history")) return "account-orders-table";
-  if (b.startsWith("/kleverquote/quote/view")) return "account-order-detail";
+  if (b.startsWith("/kleverquote/quote/view")) return "quote-view";
   if (b.startsWith("/kleverquote/quote/success")) return "cms-text";
   if (b.startsWith("/kleverquote/quote")) return "quote";
   if (b.startsWith("/checkout")) return "checkout";
