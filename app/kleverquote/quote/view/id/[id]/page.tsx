@@ -153,7 +153,7 @@ export default function QuoteViewPage() {
                 </div>
 
                 {/* Remarks */}
-                {q.status !== "converted_to_order" && (q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
+                {!["converted_to_order", "approved"].includes(q.status) && (q.permissions.can_add_remark || (q.permissions.show_remarks && q.remarks.length > 0) || closed) && (
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
                             <div className={stripTitle}>{t("quote.remarks")}</div>
@@ -230,11 +230,11 @@ export default function QuoteViewPage() {
                         {infoBox(t("quote.shippingAddress"), (
                             <div>{(q.shipping_address_lines ?? []).map((l, i) => <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{l}</p>)}</div>
                         ))}
-                        {hasOrder && infoBox(t("quote.shippingMethod"), <p>{q.shipping_label || "—"}</p>)}
-                        {hasOrder && infoBox(t("quote.paymentMethod"), <p>{q.payment_label || "—"}</p>)}
-                        {hasOrder && infoBox(t("quote.customerPo"), (
+                        {q.shipping_label && infoBox(t("quote.shippingMethod"), <p>{q.shipping_label}</p>)}
+                        {q.payment_label && infoBox(t("quote.paymentMethod"), <p>{q.payment_label}</p>)}
+                        {(q.po_number || (q.po_files?.length ?? 0) > 0 || (q.payment_files?.length ?? 0) > 0) && infoBox(t("quote.customerPo"), (
                             <div className="space-y-1">
-                                <p>{t("quote.poNumber")}: <b dir="ltr">{q.po_number || "—"}</b></p>
+                                {q.po_number && <p>{t("quote.poNumber")}: <b dir="ltr">{q.po_number}</b></p>}
                                 {[...(q.po_files ?? []), ...(q.payment_files ?? [])].map((f) => (
                                     <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-label font-bold text-black underline underline-offset-2 hover:text-brand-yellow transition-colors"><Paperclip size={12} />{f.name}</a>
                                 ))}
