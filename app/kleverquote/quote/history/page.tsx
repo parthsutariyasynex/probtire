@@ -9,10 +9,9 @@ import { useSession } from "next-auth/react";
 import useSWR from "swr";
 import Sidebar from "@/components/Sidebar";
 import PortalDropdown from "@/components/PortalDropdown";
-import Pagination from "@/components/Pagination";
+import Pagination, { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import Price from "@/app/components/Price";
 import { OrdersTableSkeleton } from "@/components/skeletons";
-import { QuoteStatusBadge } from "@/components/quote/QuoteUi";
 import { quoteCall } from "@/hooks/useQuote";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
@@ -50,32 +49,44 @@ export default function QuoteHistoryPage() {
     const search = () => { setApplied(draft); setPage(1); };
     const reset = () => { setDraft(EMPTY); setApplied(EMPTY); setPage(1); };
 
-    const label = "text-body-lg font-bold text-black uppercase tracking-tight";
-    const field = "w-full h-[42px] px-3 bg-surface-muted border border-gray-200 text-body text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors rounded-xs";
-    const th = "px-4 py-4 text-label font-black text-black uppercase tracking-widest";
+    const label = "block text-xs font-bold text-black mb-1.5 uppercase tracking-wide";
+    const field = "w-full h-[38px] px-3 bg-white border border-gray-300 text-xs text-black focus:outline-none focus:border-brand-yellow transition-colors rounded-md placeholder:text-gray-400";
     const statusOptions = [{ value: "", label: t("quote.all") }, ...(data?.status_options ?? []).map((o) => ({ value: o.value, label: o.label }))];
     const rows = data?.items ?? [];
+    const viewHref = (r: Row) => lp(`/kleverquote/quote/view/id/${r.quote_id}`);
+    const dateOf = (r: Row) => (r.created_at || r.date || "").slice(0, 10);
+    const cell = "px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body text-center";
+    const statusChip = (r: Row) => (
+        <span className="inline-flex px-2 py-1 border rounded-sm text-caption font-medium uppercase tracking-wider bg-white whitespace-nowrap border-borderStrong text-black">{r.status_label}</span>
+    );
 
     return (
-        <div className="min-h-screen bg-white font-['Rubik'] pb-20" dir={isRtl ? "rtl" : "ltr"}>
-            <div className="flex flex-1 min-h-0 w-full px-4 md:px-8 py-6 md:py-10">
-                <div className="flex flex-1 flex-col lg:flex-row gap-6 md:gap-10 items-start w-full">
-                    <Sidebar />
-                    <main className="flex-1 w-full min-w-0">
-                        <div className="flex items-center gap-4 mb-8">
-                            <h1 className="text-xl font-bold text-black uppercase tracking-tight">{t("quote.myQuotations")}</h1>
-                            <div className="h-[2px] flex-1 bg-gradient-to-r from-yellow-400 to-transparent" />
-                        </div>
+        <div className="min-h-screen flex flex-col w-full bg-surface font-rubik" dir={isRtl ? "rtl" : "ltr"}>
+            <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <Sidebar />
+                <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+                    <div className="flex items-center gap-4 mb-5">
+                        <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide whitespace-nowrap">{t("quote.myQuotations")}</h1>
+                    </div>
 
-                        {/* Filters */}
-                        <div className="mb-6 flex flex-wrap gap-x-5 gap-y-4 items-end">
-                            <div className="flex flex-col gap-1.5 w-full sm:w-[200px]">
-                                <label className={label}>{t("quote.filterByStatus")}</label>
-                                <PortalDropdown yellow value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} options={statusOptions} />
+                    {/* Filters */}
+                    <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 overflow-visible w-full md:w-fit md:max-w-full">
+                        <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap">
+                            <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
+                                <label className="text-xs font-bold text-black uppercase tracking-wide">{t("quote.filterByStatus")}</label>
+                                <PortalDropdown
+                                    value={draft.status}
+                                    onChange={(v) => setDraft({ ...draft, status: v })}
+                                    options={statusOptions}
+                                    compact
+                                    yellow
+                                    className="[&>button]:!h-[38px]"
+                                />
                             </div>
-                            <div className="flex-1 min-w-[220px]">
-                                <label className={`block mb-1.5 ${label}`}>{t("quote.filterBy")}</label>
+                            <div className="w-full md:w-[300px] flex-shrink-0">
+                                <label className={label}>{t("quote.filterBy")}</label>
                                 <input
+                                    type="text"
                                     value={draft.search}
                                     onChange={(e) => setDraft({ ...draft, search: e.target.value })}
                                     onKeyDown={(e) => { if (e.key === "Enter") search(); }}
@@ -83,72 +94,115 @@ export default function QuoteHistoryPage() {
                                     className={field}
                                 />
                             </div>
-                            <div className="w-full sm:w-[170px]">
-                                <label className={`block mb-1.5 ${label}`}>{t("quote.dateFrom")}</label>
+                            <div className="w-full md:w-[160px] flex-shrink-0">
+                                <label className={label}>{t("quote.dateFrom")}</label>
                                 <input type="date" value={draft.date_from} onChange={(e) => setDraft({ ...draft, date_from: e.target.value })} className={field} />
                             </div>
-                            <div className="w-full sm:w-[170px]">
-                                <label className={`block mb-1.5 ${label}`}>{t("quote.dateTo")}</label>
+                            <div className="w-full md:w-[160px] flex-shrink-0">
+                                <label className={label}>{t("quote.dateTo")}</label>
                                 <input type="date" value={draft.date_to} onChange={(e) => setDraft({ ...draft, date_to: e.target.value })} className={field} />
                             </div>
-                            <div className="flex gap-2.5">
-                                <button onClick={search} className="h-[42px] px-8 bg-black text-white text-body font-bold uppercase tracking-widest hover:bg-gray-800 transition-colors rounded-xs cursor-pointer">{t("quote.search")}</button>
-                                <button onClick={reset} className="h-[42px] px-8 bg-black text-white text-body font-bold uppercase tracking-widest hover:bg-gray-800 transition-colors rounded-xs cursor-pointer">{t("quote.reset")}</button>
+                            <div className="flex gap-2 w-full md:w-auto flex-shrink-0">
+                                <button onClick={search} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 cursor-pointer">{t("quote.search")}</button>
+                                <button onClick={reset} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow cursor-pointer">{t("quote.reset")}</button>
                             </div>
                         </div>
+                    </div>
 
-                        {status === "loading" || (isLoading && !data) ? (
-                            <OrdersTableSkeleton rows={8} />
-                        ) : error ? (
-                            <p className="text-center py-16 text-red-500 text-body-lg font-medium">{t("quote.failed")}</p>
-                        ) : rows.length === 0 ? (
-                            <p className="text-center py-16 text-gray-500 text-body-lg">{t("quote.noQuotes")}</p>
-                        ) : (
-                            <>
-                                <div className="overflow-x-auto border border-subtle bg-white">
-                                    <table className="w-full text-body border-collapse min-w-[1000px]">
-                                        <thead>
-                                            <tr className="bg-gray-50/80 border-b border-subtle h-[56px]">
-                                                <th className={`${th} ltr:text-left rtl:text-right`}>{t("quote.colQuote")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colCustomer")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colCompany")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colQuoteItems")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colApprovedItems")}</th>
-                                                <th className={`${th} text-center whitespace-nowrap`}>{t("quote.colCreated")}</th>
-                                                <th className={`${th} ltr:text-right rtl:text-left whitespace-nowrap`}>{t("quote.colGrandTotal")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colStatus")}</th>
-                                                <th className={`${th} text-center`}>{t("quote.colAction")}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className={isLoading ? "opacity-60" : ""}>
-                                            {rows.map((r) => (
-                                                <tr key={r.quote_id} className="border-t border-gray-100 hover:bg-gray-50/60 transition-colors">
-                                                    <td className="px-4 py-3 font-semibold text-black whitespace-nowrap" dir="ltr">{r.quote_number}</td>
-                                                    <td className="px-4 py-3 text-center text-black">
-                                                        <div className="font-semibold" dir="ltr">{r.customer_code || "—"}</div>
-                                                        {r.customer_name && <div className="text-caption text-gray-500">{r.customer_name}</div>}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-center text-black">{r.company_name || "—"}</td>
-                                                    <td className="px-4 py-3 text-center text-black">{r.number_of_items ?? 0}</td>
-                                                    <td className="px-4 py-3 text-center text-black">{r.approved_item_count ?? 0}</td>
-                                                    <td className="px-4 py-3 text-center text-black whitespace-nowrap" dir="ltr">{(r.created_at || r.date || "").slice(0, 10)}</td>
-                                                    <td className="px-4 py-3 ltr:text-right rtl:text-left font-semibold text-black whitespace-nowrap"><Price amount={r.grand_total} /></td>
-                                                    <td className="px-4 py-3 text-center"><QuoteStatusBadge status={r.status} label={r.status_label} /></td>
-                                                    <td className="px-4 py-3 text-center">
-                                                        <Link href={lp(`/kleverquote/quote/view/id/${r.quote_id}`)} className="font-bold text-black underline-offset-4 hover:underline hover:text-brand-yellow-dark transition-colors">{t("quote.view")}</Link>
-                                                    </td>
-                                                </tr>
+                    {status === "loading" || (isLoading && !data) ? (
+                        <OrdersTableSkeleton rows={8} />
+                    ) : error ? (
+                        <div className="py-12 bg-white border border-gray-100 rounded-lg shadow-sm px-4 md:px-10">
+                            <div className="bg-red-50 border border-red-100 p-4 rounded-md text-red-700 text-body-lg font-medium">{t("quote.failed")}</div>
+                        </div>
+                    ) : rows.length === 0 ? (
+                        <div className="py-12 bg-white border border-gray-100 rounded-lg shadow-sm px-4 md:px-10">
+                            <div className="flex items-center gap-3 bg-[#fef9c3] border border-[#fef08a] p-4 rounded-md text-[#854d0e]">
+                                <span className="text-body-lg font-medium">{t("quote.noQuotes")}</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className={isLoading ? "opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
+                            {/* Desktop table */}
+                            <div className="hidden md:block overflow-x-auto">
+                                <table className="w-full text-body text-left border-collapse min-w-[1000px] border border-[#ddd]">
+                                    <thead>
+                                        <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest">
+                                            {[
+                                                ["quote.colQuote", ""], ["quote.colCustomer", "text-center"], ["quote.colCompany", "text-center"],
+                                                ["quote.colQuoteItems", "text-center"], ["quote.colApprovedItems", "text-center"],
+                                                ["quote.colCreated", "text-center whitespace-nowrap"], ["quote.colGrandTotal", "text-center whitespace-nowrap"],
+                                                ["quote.colStatus", "text-center"], ["quote.colAction", "text-center"],
+                                            ].map(([k, c]) => (
+                                                <th key={k} className={`px-2 xl:px-4 py-2 border border-[#ddd] ${c}`}>{t(k)}</th>
                                             ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                {data && data.total_pages > 1 && (
-                                    <Pagination currentPage={data.current_page} totalPages={data.total_pages} totalItems={data.total_count} pageSize={data.page_size} onPageChange={setPage} />
-                                )}
-                            </>
-                        )}
-                    </main>
-                </div>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {rows.map((r) => (
+                                            <tr key={r.quote_id} className="border-b border-gray-200 hover:bg-gray-50/50 transition-colors">
+                                                <td className="px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body-lg font-medium">
+                                                    <Link href={viewHref(r)} className="text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors" dir="ltr">{r.quote_number}</Link>
+                                                </td>
+                                                <td className={cell}>
+                                                    <div dir="ltr">{r.customer_code || "—"}</div>
+                                                    {r.customer_name && <div className="text-caption text-gray-500">{r.customer_name}</div>}
+                                                </td>
+                                                <td className={cell}>{r.company_name || "—"}</td>
+                                                <td className={cell}>{r.number_of_items ?? 0}</td>
+                                                <td className={cell}>{r.approved_item_count ?? 0}</td>
+                                                <td className={`${cell} whitespace-nowrap`} dir="ltr">{dateOf(r)}</td>
+                                                <td className={`${cell} whitespace-nowrap`}><Price amount={r.grand_total} /></td>
+                                                <td className="px-2 xl:px-4 py-1.5 border-r border-gray-200 text-center">{statusChip(r)}</td>
+                                                <td className="px-2 xl:px-4 py-1.5 text-center">
+                                                    <Link href={viewHref(r)} className="text-body-sm font-medium uppercase tracking-wide text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors">{t("quote.view")}</Link>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Mobile cards */}
+                            <div className="md:hidden space-y-3">
+                                {rows.map((r) => (
+                                    <div key={r.quote_id} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
+                                        <div className="flex items-center justify-between">
+                                            <Link href={viewHref(r)} className="text-body font-medium text-gray-800 hover:text-brand-yellow hover:underline underline-offset-2" dir="ltr">#{r.quote_number}</Link>
+                                            <span className="text-body-sm text-gray-500" dir="ltr">{dateOf(r)}</span>
+                                        </div>
+                                        <div>
+                                            <span className="inline-block text-label uppercase font-semibold tracking-wide bg-brand-yellow/15 text-[#b37a00] px-2.5 py-1 rounded-full">{r.status_label}</span>
+                                        </div>
+                                        {[
+                                            [t("quote.colCustomer"), r.customer_code || r.customer_name || ""],
+                                            [t("quote.colCompany"), r.company_name || ""],
+                                            [t("quote.colQuoteItems"), String(r.number_of_items ?? 0)],
+                                            [t("quote.colApprovedItems"), String(r.approved_item_count ?? 0)],
+                                        ].filter(([, v]) => v).map(([k, v]) => (
+                                            <div key={k} className="flex justify-between text-body-sm"><span className="text-gray-400">{k}</span><span className="text-gray-600">{v}</span></div>
+                                        ))}
+                                        <div className="flex justify-between text-body-sm"><span className="text-gray-400">{t("quote.colGrandTotal")}</span><span className="text-gray-800 font-medium price currency-riyal"><Price amount={r.grand_total} /></span></div>
+                                        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100 text-body-sm">
+                                            <Link href={viewHref(r)} className="text-brand-yellow font-medium hover:underline underline-offset-2 transition-colors">{t("quote.view")}</Link>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {data && data.total_count > 0 && (
+                                <Pagination
+                                    currentPage={data.current_page}
+                                    totalPages={data.total_pages}
+                                    totalItems={data.total_count}
+                                    pageSize={data.page_size}
+                                    onPageChange={setPage}
+                                    hidePageButtons={data.total_count <= PAGINATION_MIN_RECORDS}
+                                />
+                            )}
+                        </div>
+                    )}
+                </main>
             </div>
         </div>
     );
