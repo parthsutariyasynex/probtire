@@ -894,6 +894,31 @@ export function FiltersBarSkeleton() {
   );
 }
 
+// ─── Quote Submitted Skeleton ────────────────────────────────
+// /kleverquote/quote/success: title + underline, a centred card (tick, message, quote number, note, two buttons).
+export function QuoteSuccessSkeleton() {
+  return (
+    <div className="min-h-[70vh] bg-[#FDFDFD] px-4 py-10 md:py-14">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8 text-center">
+          <div className="flex justify-center mb-2"><Pulse className="h-5 md:h-6 w-44" /></div>
+          <div className="h-1 w-12 bg-brand-yellow mx-auto" />
+        </div>
+        <div className="bg-white border border-[#ddd] rounded-sm shadow-sm px-6 py-10 flex flex-col items-center">
+          <Pulse className="h-11 w-11 rounded-full mb-5" />
+          <Pulse className="h-5 w-72 max-w-full mb-4" />
+          <Pulse className="h-4 w-56 mb-2" />
+          <Pulse className="h-3 w-80 max-w-full mb-8" />
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+            <Pulse className="h-[42px] w-full sm:w-48 rounded-sm" />
+            <Pulse className="h-[42px] w-full sm:w-44 rounded-sm" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Quote Details Skeleton ──────────────────────────────────
 // /kleverquote/quote/view/id/<id>: header strip, remarks card, address card, items table, back button.
 export function QuoteViewSkeleton() {
@@ -2951,6 +2976,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
 
     case "cart": return <CartPageSkeleton />;
     case "quote": return <QuoteSkeleton />;
+    case "quote-success": return <QuoteSuccessSkeleton />;
     case "checkout-success": return <CheckoutSuccessSkeleton />;
     case "checkout": return <CheckoutSkeleton />;
     case "quick-order": return <QuickOrderSkeleton />;
