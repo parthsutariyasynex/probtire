@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useSyncExternalStore } from "react";
 import useSWR, { mutate } from "swr";
 import { useSession } from "next-auth/react";
 
@@ -35,5 +36,21 @@ export function useCanRequestQuote(): boolean {
 export function useQuoteCart() {
     const can = useCanRequestQuote();
     const { data, isLoading } = useSWR(can ? CART_KEY : null, () => quoteCall<any>("cart"), { revalidateOnFocus: false });
+    // Remember whether the quote is empty, so a reload shows the matching skeleton (items / empty).
+    useEffect(() => { if (data) setQuoteCountHint(data.items_count ?? 0); }, [data]);
     return { can, cart: data ?? null, isLoading, count: data?.items_count ?? 0 };
+}
+
+// ── Last known quote size (sessionStorage) — only used to pick the right skeleton while loading.
+const HINT_KEY = "quote:count";
+export function setQuoteCountHint(n: number) {
+    try { sessionStorage.setItem(HINT_KEY, String(n)); } catch { /* private mode */ }
+}
+/** "empty" when the last loaded quote had no items, else "items" (also the server / first render value). */
+export function useQuoteSkeletonKind(): "items" | "empty" {
+    return useSyncExternalStore(
+        () => () => {},
+        () => { try { return sessionStorage.getItem(HINT_KEY) === "0" ? "empty" : "items"; } catch { return "items"; } },
+        () => "items" as const,
+    );
 }
