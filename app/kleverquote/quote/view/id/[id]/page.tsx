@@ -142,7 +142,7 @@ export default function QuoteViewPage() {
                             ? <Link href={lp(`/sales/order/view/order_id/${q.order_id}`)} className="text-body font-bold text-black underline underline-offset-2 hover:text-brand-yellow transition-colors" dir="ltr">#{q.order_number}</Link>
                             : <span className="text-body font-bold text-black" dir="ltr">#{q.order_number}</span>)}
                     </div>
-                    <div className="text-black text-body mt-1" dir="ltr">{q.created_at}</div>
+                    <div className="text-black text-body mt-1"><span>{t("quote.date")}: </span><span dir="ltr">{q.created_at}</span></div>
                 </div>
 
                 {/* Remarks */}
@@ -310,7 +310,7 @@ export default function QuoteViewPage() {
                     </div>
                 </div>
 
-                <Link href={lp("/kleverquote/quote/history")} className={`${btnYellow} inline-block`}>{t("quote.backToQuotations")}</Link>
+                <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
             </>
         );
     }
