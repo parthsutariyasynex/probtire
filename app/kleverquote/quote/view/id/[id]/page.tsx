@@ -214,6 +214,28 @@ export default function QuoteViewPage() {
                     </div>
                 )}
 
+                {/* Quote information */}
+                <div className="mb-10">
+                    <div className="border-b border-gray-300 pb-3 mb-6">
+                        <h2 className="text-h3-sm md:text-subheading font-bold text-black uppercase">{t("quote.quoteInfo")}</h2>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+                        {infoBox(t("quote.shippingAddress"), (
+                            <div>{(q.shipping_address_lines ?? []).map((l, i) => <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{l}</p>)}</div>
+                        ))}
+                        {hasOrder && infoBox(t("quote.shippingMethod"), <p>{q.shipping_label || "—"}</p>)}
+                        {hasOrder && infoBox(t("quote.paymentMethod"), <p>{q.payment_label || "—"}</p>)}
+                        {hasOrder && infoBox(t("quote.customerPo"), (
+                            <div className="space-y-1">
+                                <p>{t("quote.poNumber")}: <b dir="ltr">{q.po_number || "—"}</b></p>
+                                {[...(q.po_files ?? []), ...(q.payment_files ?? [])].map((f) => (
+                                    <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-label font-bold text-black underline underline-offset-2 hover:text-brand-yellow transition-colors"><Paperclip size={12} />{f.name}</a>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
                 {/* Items */}
                 <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                     <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
@@ -285,28 +307,6 @@ export default function QuoteViewPage() {
                                 <span className="font-black w-[110px] text-end text-body-xl">{money(q.totals.grand_total)}</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                {/* Quote information */}
-                <div className="mb-10">
-                    <div className="border-b border-gray-300 pb-3 mb-6">
-                        <h2 className="text-h3-sm md:text-subheading font-bold text-black uppercase">{t("quote.quoteInfo")}</h2>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
-                        {infoBox(t("quote.shippingAddress"), (
-                            <div>{(q.shipping_address_lines ?? []).map((l, i) => <p key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{l}</p>)}</div>
-                        ))}
-                        {hasOrder && infoBox(t("quote.shippingMethod"), <p>{q.shipping_label || "—"}</p>)}
-                        {hasOrder && infoBox(t("quote.paymentMethod"), <p>{q.payment_label || "—"}</p>)}
-                        {hasOrder && infoBox(t("quote.customerPo"), (
-                            <div className="space-y-1">
-                                <p>{t("quote.poNumber")}: <b dir="ltr">{q.po_number || "—"}</b></p>
-                                {[...(q.po_files ?? []), ...(q.payment_files ?? [])].map((f) => (
-                                    <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-label font-bold text-black underline underline-offset-2 hover:text-brand-yellow transition-colors"><Paperclip size={12} />{f.name}</a>
-                                ))}
-                            </div>
-                        ))}
                     </div>
                 </div>
 
