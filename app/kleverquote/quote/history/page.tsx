@@ -57,7 +57,7 @@ export default function QuoteHistoryPage() {
     const viewHref = (r: Row) => lp(`/kleverquote/quote/view/id/${r.quote_id}`);
     const dateOf = (r: Row) => (r.created_at || r.date || "").slice(0, 10);
     const cell = "px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body text-center";
-    const statusChip = (r: Row) => <QuoteStatusBadge status={r.status} label={r.status_label} />;
+    const statusChip = (r: Row) => <QuoteStatusBadge status={r.status} label={r.status_label} large />;
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik" dir={isRtl ? "rtl" : "ltr"}>
