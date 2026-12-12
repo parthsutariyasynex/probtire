@@ -12,6 +12,7 @@ import PortalDropdown from "@/components/PortalDropdown";
 import Pagination, { PAGINATION_MIN_RECORDS } from "@/components/Pagination";
 import Price from "@/app/components/Price";
 import { OrdersTableSkeleton } from "@/components/skeletons";
+import { QuoteStatusBadge } from "@/components/quote/QuoteUi";
 import { quoteCall } from "@/hooks/useQuote";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
@@ -56,9 +57,7 @@ export default function QuoteHistoryPage() {
     const viewHref = (r: Row) => lp(`/kleverquote/quote/view/id/${r.quote_id}`);
     const dateOf = (r: Row) => (r.created_at || r.date || "").slice(0, 10);
     const cell = "px-2 xl:px-4 py-1.5 border-r border-gray-200 text-black text-body text-center";
-    const statusChip = (r: Row) => (
-        <span className="inline-flex px-2 py-1 border rounded-sm text-caption font-medium uppercase tracking-wider bg-white whitespace-nowrap border-borderStrong text-black">{r.status_label}</span>
-    );
+    const statusChip = (r: Row) => <QuoteStatusBadge status={r.status} label={r.status_label} />;
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik" dir={isRtl ? "rtl" : "ltr"}>
@@ -172,7 +171,7 @@ export default function QuoteHistoryPage() {
                                             <span className="text-body-sm text-gray-500" dir="ltr">{dateOf(r)}</span>
                                         </div>
                                         <div>
-                                            <span className="inline-block text-label uppercase font-semibold tracking-wide bg-brand-yellow/15 text-[#b37a00] px-2.5 py-1 rounded-full">{r.status_label}</span>
+                                            {statusChip(r)}
                                         </div>
                                         {[
                                             [t("quote.colCustomer"), r.customer_code || r.customer_name || ""],
