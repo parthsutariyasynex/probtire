@@ -11,7 +11,7 @@ import { X, Minus, Plus, FileText, ArrowRight } from "lucide-react";
 import { toast } from "react-hot-toast";
 import useSWR from "swr";
 import Price from "@/app/components/Price";
-import { CartPageSkeleton } from "@/components/skeletons";
+import { QuoteSkeleton } from "@/components/skeletons";
 import { quoteCall, refreshQuote, useCanRequestQuote, type QuoteMessage } from "@/hooks/useQuote";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
@@ -82,7 +82,7 @@ export default function MyQuotePage() {
         if (r?.success) { setNotes(""); await mutate(undefined, { revalidate: true }); }
     };
 
-    if (status === "loading" || isLoading) return <CartPageSkeleton />;
+    if (status === "loading" || isLoading) return <QuoteSkeleton />;
     if (status === "authenticated" && !can) {
         return <div className="min-h-screen bg-white py-16 text-center text-body-lg text-black">{t("quote.unavailable")}</div>;
     }
