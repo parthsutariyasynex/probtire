@@ -215,7 +215,7 @@ export default function MyQuotePage() {
                             </div>
                             <div className="px-5 pt-2 pb-5 flex flex-col">
                                 <div className="flex justify-between items-center py-3">
-                                    <span className="text-[13px] font-[800] text-black">{t("quote.itemsTotal")}</span>
+                                    <span className="text-[13px] font-[800] text-black uppercase">{t("quote.itemsTotal")}</span>
                                     <span className="text-[14px] font-[800] text-black"><Price amount={totals?.sub_total ?? 0} /></span>
                                 </div>
                                 <div className="flex justify-between items-center py-3">
