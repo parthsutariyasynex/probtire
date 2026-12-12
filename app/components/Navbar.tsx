@@ -189,6 +189,7 @@ import {
   ShoppingCart,
   UserCircle,
   Repeat,
+  FileText,
   Bell,
   Menu,
   X,
@@ -209,6 +210,7 @@ import { fetchCustomerInfo } from "@/store/actions/customerActions";
 
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { useQuoteCart } from "@/hooks/useQuote";
 import { isValidLocale } from "@/lib/i18n/config";
 import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { getClientStoreConfig } from "@/lib/store/client-config";
@@ -238,6 +240,7 @@ export default function Navbar() {
   const searchParams = useSearchParams();
   const { t, isRtl, locale } = useTranslation();
   const lp = useLocalePath();
+  const { can: canQuote, count: quoteCount } = useQuoteCart();
 
   // Selected website's logo from Magento (kleverSiteLoginWebsites) — no logo when Magento has none.
   const [websiteLogo, setWebsiteLogo] = useState<{ src: string; alt: string } | null>(null);
@@ -754,6 +757,23 @@ export default function Navbar() {
                   </span>
                 )}
               </button>
+            )}
+
+            {/* My Quote (Al-Talayi / Roya, customers only) */}
+            {isAuthenticated && canQuote && !shouldHideCartActions && pathname !== "/login" && (
+              <Link
+                href={lp("/kleverquote/quote")}
+                className="hidden lg:flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
+                aria-label={t("quote.myQuote")}
+                title={t("quote.myQuote")}
+              >
+                <FileText size={24} fill="black" stroke="white" strokeWidth={1.5} />
+                {quoteCount > 0 && (
+                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-black font-black flex items-center justify-center rounded-full border border-white">
+                    {quoteCount}
+                  </span>
+                )}
+              </Link>
             )}
 
             {/* Cart */}

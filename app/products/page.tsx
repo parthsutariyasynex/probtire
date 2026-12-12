@@ -27,6 +27,7 @@ import { getDefaultCategoryId } from "@/lib/store/client-config";
 import { useLocale } from "@/lib/i18n/client";
 import { toStoreCode, isAutoonoStore } from "@/lib/store/website";
 import { PageSizeSelect } from "@/components/Pagination";
+import AddToQuoteButton from "@/components/quote/AddToQuoteButton";
 import { useElementVisibility } from "@/hooks/useElementVisibility";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 
@@ -860,6 +861,7 @@ export default function ProductsPage() {
             </div>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
+            {product?.can_add_to_quote && <AddToQuoteButton sku={product.sku} qty={productQtys[product.sku] || 1} />}
             {!shouldHideCartActions && String(product?.is_action).toLowerCase() === "yes" && (
               !isOutOfStock ? (
                 <>
@@ -1225,6 +1227,7 @@ export default function ProductsPage() {
                                   ) : (
                                     <div className="flex flex-row items-center justify-center gap-1.5">
                                       {/* Col 1: Qty */}
+                                      {product?.can_add_to_quote && <AddToQuoteButton size="sm" sku={product.sku} qty={productQtys[product.sku] || 1} />}
                                       {!shouldHideCartActions && (
                                         !isOutOfStock ? (
                                           <input
