@@ -376,3 +376,9 @@
 .btn-primary {
   @apply px-6 py-3 bg-brand-yellow text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all cursor-pointer rounded-sm active:scale-95 shadow-md shadow-black/5;
 }
+
+/* My Quote skeleton: the "empty quote" variant is shown instead of the table variant when the last loaded
+   quote had no items (html[data-quote-empty], set before first paint — see app/layout.tsx). */
+.quote-sk-empty { display: none; }
+html[data-quote-empty="1"] .quote-sk-empty { display: block; }
+html[data-quote-empty="1"] .quote-sk-items { display: none; }

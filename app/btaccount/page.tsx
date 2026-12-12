@@ -158,8 +158,27 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
 
   const accounts: SiteLoginAccount[] = mode === "key" ? pending?.accounts ?? [] : tokenAccounts;
 
+  // Role of the logged-in session (only known with a session — right after /login there is only a login_key).
+  // A Product Manager has no statements, orders, attachments or notifications: Dashboard + Sign Out only.
+  const [userType, setUserType] = useState<string>("");
+  useEffect(() => {
+    const accessToken = (session as any)?.accessToken as string | undefined;
+    if (!accessToken) { setUserType(""); return; }
+    const ROLE_CACHE = "altalayi_user_type_v1";
+    const TOKEN_CACHE = "altalayi_role_token_v1";
+    if (sessionStorage.getItem(TOKEN_CACHE) === accessToken) { setUserType(sessionStorage.getItem(ROLE_CACHE) || ""); return; }
+    fetch("/api/kleverapi/account-sidebar", { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then((r) => r.json())
+      .then((d) => {
+        const type = d?.user_type || "";
+        if (type && type !== "Guest") { sessionStorage.setItem(ROLE_CACHE, type); sessionStorage.setItem(TOKEN_CACHE, accessToken); }
+        setUserType(type);
+      })
+      .catch(() => {});
+  }, [(session as any)?.accessToken]);
+
   // Menu in Magento's order (key mode); the same five items with our own labels otherwise.
-  const menu: BtMenuItem[] = useMemo(
+  const allMenu: BtMenuItem[] = useMemo(
     () =>
       choices?.menu?.length
         ? choices.menu
@@ -173,6 +192,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [choices, locale],
   );
+  const menu = userType === "Product Manager" ? allMenu.filter((m) => m.key === "dashboard") : allMenu;
   const current = menu.find((m) => m.key === viewKey) ?? menu[0];
 
   const openView = (key: string) => {

@@ -381,6 +381,88 @@ export function CartItemSkeleton() {
   );
 }
 
+// /kleverquote/quote (My Quote): same shape as the page — title, 5-column header bar, item rows,
+// actions bar, and the summary card with remarks + submit.
+export function QuoteSkeleton({ items = 2 }: { items?: number }) {
+  // Both layouts are rendered; CSS (html[data-quote-empty], set before first paint) shows only the right one:
+  // the empty-state shape (icon, message, link) after an empty quote, else the table layout.
+  return (
+    <>
+      <div className="quote-sk-empty bg-white min-h-screen">
+        <div className="max-w-7xl mx-auto py-12 md:py-24 px-4 md:px-6 flex flex-col items-center">
+          <Pulse className="h-16 w-16 rounded-full mb-6" />
+          <Pulse className="h-5 md:h-6 w-64 max-w-full mb-4" />
+          <Pulse className="h-4 w-40" />
+        </div>
+      </div>
+      <div className="quote-sk-items">
+    <div className="min-h-screen bg-[#FDFDFD] pb-4 lg:pb-10">
+      <div className="w-full px-3 lg:px-12 pt-4 md:pt-8">
+        <div className="mb-4 md:mb-8 text-center">
+          <div className="flex justify-center mb-2"><Pulse className="h-5 md:h-6 w-28" /></div>
+          <div className="h-1 w-12 bg-brand-yellow mx-auto" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
+          <div className="lg:col-span-8 xl:col-span-9 flex flex-col min-w-0">
+            <div className="hidden lg:flex bg-white border border-[#ddd] rounded-sm items-center py-4 px-10 mb-3 shadow-sm">
+              <div className="w-[34%]"><Pulse className="h-2.5 w-16" /></div>
+              <div className="w-[14%] flex justify-center"><Pulse className="h-2.5 w-10" /></div>
+              <div className="w-[20%] flex justify-center"><Pulse className="h-2.5 w-8" /></div>
+              <div className="w-[16%] flex justify-center"><Pulse className="h-2.5 w-16" /></div>
+              <div className="w-[16%] flex justify-end"><Pulse className="h-2.5 w-14" /></div>
+            </div>
+            <div className="space-y-3 pb-4">
+              {Array.from({ length: items }).map((_, i) => (
+                <div key={i} className="bg-white border border-[#ddd] rounded-sm p-2">
+                  <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:px-8">
+                    <div className="lg:w-[34%] flex items-center gap-4 min-w-0">
+                      <Pulse className="w-12 h-12 flex-shrink-0" />
+                      <div className="flex-1 space-y-2"><Pulse className="h-3.5 w-3/4" /><Pulse className="h-4 w-24 rounded-sm" /></div>
+                    </div>
+                    <div className="lg:w-[14%] flex lg:justify-center"><Pulse className="h-3.5 w-16" /></div>
+                    <div className="lg:w-[20%] flex lg:justify-center"><Pulse className="h-7 w-[76px] rounded-sm" /></div>
+                    <div className="lg:w-[16%] flex lg:justify-center"><Pulse className="h-7 w-24 rounded-sm" /></div>
+                    <div className="lg:w-[16%] flex lg:justify-end lg:pr-4"><Pulse className="h-3.5 w-20" /></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-col md:flex-row justify-between items-center bg-white border border-[#ddd] px-5 py-3 rounded-sm gap-5">
+              <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <Pulse className="h-[42px] w-full md:w-40 rounded-sm" />
+                <Pulse className="h-[42px] w-full md:w-32 rounded-sm" />
+                <Pulse className="h-[42px] w-full md:w-36 rounded-sm" />
+              </div>
+              <div className="flex items-center gap-4">
+                <Pulse className="h-2.5 w-16" />
+                <Pulse className="h-8 w-8 rounded-sm" />
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-4 xl:col-span-3 z-10 w-full">
+            <div className="bg-white border border-[#ddd] rounded-sm shadow-sm overflow-hidden">
+              <div className="bg-[#e9e9eb] px-6 py-4 border-b border-[#ddd] flex justify-center"><Pulse className="h-3 w-28" /></div>
+              <div className="px-5 pt-2 pb-5 flex flex-col">
+                <div className="space-y-6 mt-2">
+                  {Array.from({ length: 2 }).map((_, i) => (
+                    <div key={i} className="flex justify-between items-center py-0.5"><Pulse className="h-2.5 w-20" /><Pulse className="h-3.5 w-14" /></div>
+                  ))}
+                </div>
+                <div className="flex justify-between items-center py-3 border-y border-[#ddd] my-2"><Pulse className="h-3.5 w-24" /><Pulse className="h-4 w-20" /></div>
+                <div className="mt-3 flex flex-col gap-2"><Pulse className="h-2.5 w-24" /><Pulse className="h-[98px] w-full rounded-sm" /></div>
+                <Pulse className="mt-4 h-[46px] w-full rounded-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </>
+  );
+}
+
+
 // ─── Cart Page Skeleton ───────────────────────────────────────────────────────
 // Mirrors /cart real layout 1:1 (see components/CartPage.tsx, CartItem.tsx,
 // CartActions.tsx, CartSummary.tsx):
@@ -821,6 +903,102 @@ export function FiltersBarSkeleton() {
           <Pulse className="h-[38px] flex-1 md:flex-none md:w-[84px] rounded-md" />
         </div>
       </div>
+    </div>
+  );
+}
+
+// ─── Quote Submitted Skeleton ────────────────────────────────
+// /kleverquote/quote/success: title + underline, a centred card (tick, message, quote number, note, two buttons).
+export function QuoteSuccessSkeleton() {
+  return (
+    <div className="min-h-[70vh] bg-[#FDFDFD] px-4 py-10 md:py-14">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8 text-center">
+          <div className="flex justify-center mb-2"><Pulse className="h-5 md:h-6 w-44" /></div>
+          <div className="h-1 w-12 bg-brand-yellow mx-auto" />
+        </div>
+        <div className="bg-white border border-[#ddd] rounded-sm shadow-sm px-6 py-10 flex flex-col items-center">
+          <Pulse className="h-11 w-11 rounded-full mb-5" />
+          <Pulse className="h-5 w-72 max-w-full mb-4" />
+          <Pulse className="h-4 w-56 mb-2" />
+          <Pulse className="h-3 w-80 max-w-full mb-8" />
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+            <Pulse className="h-[42px] w-full sm:w-48 rounded-sm" />
+            <Pulse className="h-[42px] w-full sm:w-44 rounded-sm" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Quote Details Skeleton ──────────────────────────────────
+// /kleverquote/quote/view/id/<id>, in the page's order: heading (title + badge + date), Remarks card,
+// "Quote Information" (grey-header box), Items Quoted card (table + summary), Back button.
+// Content only — the page / route wrapper supplies the sidebar and the side padding.
+export function QuoteViewSkeleton() {
+  return (
+    <div>
+      {/* Heading */}
+      <div className="flex flex-col mb-8">
+        <div className="flex flex-wrap items-center gap-3 md:gap-8">
+          <Pulse className="h-7 md:h-8 w-72 max-w-full" />
+          <Pulse className="h-7 w-44 rounded-full" />
+        </div>
+        <Pulse className="h-3.5 w-56 mt-2" />
+      </div>
+
+      {/* Remarks card */}
+      <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
+        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
+          <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-20" /></div>
+        </div>
+        <div className="p-4 md:p-6 space-y-4">
+          <Pulse className="h-[84px] w-full rounded-md" />
+          <Pulse className="h-3.5 w-64" />
+          <Pulse className="h-8 w-[140px] rounded-sm" />
+          <Pulse className="h-3 w-80 max-w-full" />
+          <Pulse className="h-[42px] w-[190px] rounded-sm" />
+        </div>
+      </div>
+
+      {/* Quote Information */}
+      <div className="mb-10">
+        <div className="border-b border-gray-300 pb-3 mb-6"><Pulse className="h-5 w-52" /></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+          <div className="bg-white border border-gray-300">
+            <div className="bg-[#f2f2f2] px-5 py-3"><Pulse className="h-3.5 w-36" /></div>
+            <div className="px-5 py-6 space-y-2 min-h-[120px]"><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-12" /></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Items Quoted card */}
+      <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
+        <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
+          <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-28" /></div>
+        </div>
+        <div className="hidden md:flex bg-gray-50/50 border-b border-subtle px-3 py-4 gap-6 items-center">
+          <Pulse className="h-3 w-40 flex-1" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-10" />
+          <Pulse className="h-3 w-20" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-16" />
+        </div>
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className={`px-3 py-5 flex flex-wrap md:flex-nowrap gap-6 items-center border-b border-subtle ${i % 2 ? "bg-gray-50" : "bg-white"}`}>
+            <Pulse className="h-3.5 w-48 md:flex-1" /><Pulse className="h-3.5 w-24" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-6" />
+            <Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-8" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-28" /><Pulse className="h-3.5 w-16" />
+          </div>
+        ))}
+        <div className="flex justify-end p-4 md:p-8 bg-gray-50/30">
+          <div className="w-full max-w-[340px] space-y-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex justify-end items-center gap-10"><Pulse className="h-2.5 w-24" /><Pulse className="h-3 w-[90px]" /></div>
+            ))}
+            <div className="flex justify-end items-center gap-10 pt-4 border-t border-gray-200"><Pulse className="h-4 w-24" /><Pulse className="h-4 w-[90px]" /></div>
+          </div>
+        </div>
+      </div>
+
+      <Pulse className="h-10 w-52 rounded-sm" />
     </div>
   );
 }
@@ -2860,6 +3038,8 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
     case "auth-form": return <AuthFormSkeleton />;
 
     case "cart": return <CartPageSkeleton />;
+    case "quote": return <QuoteSkeleton />;
+    case "quote-success": return <QuoteSuccessSkeleton />;
     case "checkout-success": return <CheckoutSuccessSkeleton />;
     case "checkout": return <CheckoutSkeleton />;
     case "quick-order": return <QuickOrderSkeleton />;
@@ -2909,6 +3089,7 @@ function renderSkeletonByKey(key: SkeletonKey, view?: string | null): React.Reac
   let pageSkeleton: React.ReactNode = <DashboardSkeleton />;
   switch (key) {
     case "account-order-detail": pageSkeleton = <OrderDetailSkeleton />; break;
+    case "quote-view": pageSkeleton = <div className="px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white"><QuoteViewSkeleton /></div>; break;
     case "account-forecast": pageSkeleton = <ForecastSkeleton />; break;
     case "account-attachments": pageSkeleton = <OrderAttachmentsSkeleton />; break;
     case "account-orders": pageSkeleton = <MyOrdersSkeleton />; break;

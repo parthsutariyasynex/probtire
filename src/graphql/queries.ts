@@ -1512,7 +1512,7 @@ export const LAYERED_NAV_PRODUCTS_QUERY = /* GraphQL */ `
     products(filter: $filter, sort: $sort, search: $search, pageSize: $pageSize, currentPage: $currentPage) {
       total_count
       page_info { current_page page_size total_pages }
-      items { sku item_code }
+      items { sku item_code klever_can_add_to_quote }
       aggregations {
         attribute_code
         label
