@@ -29,6 +29,7 @@ type Quote = {
     shipping_label?: string; payment_label?: string; po_number?: string | null;
     totals: { sub_total: number; vat_amount: number; grand_total: number; shipping_amount?: number };
     items: Item[]; pm_items?: Item[]; remarks: Remark[];
+    credit?: { has_limit: boolean; total: number; used: number; available: number; above_limit?: boolean } | null;
     permissions: { can_convert: boolean; can_add_remark: boolean; show_remarks: boolean; is_product_manager?: boolean; can_update_item_status?: boolean; can_proforma?: boolean; can_download_invoice?: boolean };
     po_files?: FileRef[]; payment_files?: FileRef[];
 };
@@ -395,6 +396,7 @@ export default function QuoteViewPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-black font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
+                    <div className="flex flex-wrap items-center gap-3">
                     {(q.permissions.can_proforma || q.permissions.can_download_invoice) && (
                         <button
                             onClick={() => downloadPdf(q.permissions.can_proforma ? "PROFORMA" : "INVOICE")}
@@ -404,7 +406,25 @@ export default function QuoteViewPage() {
                             {q.permissions.can_proforma ? t("quote.proformaInvoice") : t("quote.quotationInvoice")}
                         </button>
                     )}
+                        {q.permissions.can_convert && (
+                            <button
+                                onClick={() => router.push(lp(`/kleverquote/quote/convert/id/${id}`))}
+                                className="bg-brand-yellow hover:bg-black text-black hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer"
+                            >
+                                {t("quote.convertToOrder")}
+                            </button>
+                        )}
+                    </div>
                 </div>
+                {q.permissions.can_convert && q.credit?.has_limit && (
+                    <p className="mt-4 text-body text-black flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>{t("quote.totalCreditLimit")}: <b><Price amount={q.credit.total} /></b></span>
+                        <span className="text-gray-400">|</span>
+                        <span>{t("quote.usedCreditLimit")}: <b><Price amount={q.credit.used} /></b></span>
+                        <span className="text-gray-400">|</span>
+                        <span>{t("quote.availableCredit")}: <b className="text-green-700"><Price amount={q.credit.available} /></b></span>
+                    </p>
+                )}
             </>
         );
     }

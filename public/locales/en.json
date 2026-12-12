@@ -9938,5 +9938,9 @@
   "quote.pmListNote": "Quotations containing items in your product group. Click View to set approval qty / price and approve.",
   "quote.proformaInvoice": "Proforma Invoice",
   "quote.quotationInvoice": "Quotation Invoice",
-  "quote.preparingPdf": "PREPARING PDF..."
+  "quote.preparingPdf": "PREPARING PDF...",
+  "quote.convertToOrder": "Convert to Order",
+  "quote.totalCreditLimit": "Total Credit Limit",
+  "quote.usedCreditLimit": "Used Credit Limit",
+  "quote.availableCredit": "Available Credit"
 }
