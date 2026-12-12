@@ -31,6 +31,23 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
     let body: Record<string, unknown> = {};
     try { body = await req.json(); } catch { /* no body */ }
 
+    // The items input type's name is not known to us (Magento hides its schema), so the list is written
+    // into the query as a literal from validated numbers — no variable type is needed.
+    let query = def.query;
+    let variables: Record<string, unknown> | undefined = def.noVars ? undefined : body;
+    if (op === "update-items") {
+        const rows = Array.isArray(body.items) ? body.items : [];
+        const lit = rows.map((r: any) => {
+            const id = Number(r?.item_id), qty = Number(r?.qty), price = r?.quote_price;
+            if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(qty) || qty < 0) return null;
+            const p = price === undefined || price === null || price === "" ? null : Number(price);
+            return `{item_id:${id},qty:${qty}${p !== null && Number.isFinite(p) && p >= 0 ? `,quote_price:${p}` : ""}}`;
+        });
+        if (lit.length === 0 || lit.includes(null)) return NextResponse.json({ message: "Invalid items" }, { status: 400 });
+        query = Q.QUOTE_UPDATE_ITEMS_MUTATION.replace("__ITEMS__", lit.join(","));
+        variables = undefined;
+    }
+
     try {
         const res = await fetch(MAGENTO_GRAPHQL, {
             method: "POST",
@@ -39,7 +56,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
                 Store: toStoreCode(getLocaleFromRequest(req), req),
                 Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ query: def.query, variables: def.noVars ? undefined : body }),
+            body: JSON.stringify({ query, variables }),
             cache: "no-store",
         });
         const json = await res.json();

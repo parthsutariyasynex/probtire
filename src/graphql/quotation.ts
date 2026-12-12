@@ -13,8 +13,9 @@ export const QUOTE_CART_QUERY = `query { kleverQuoteCart { ${CART} } }`;
 
 export const QUOTE_ADD_MUTATION = `mutation($sku: String, $product_id: Int, $qty: Float) {
   kleverAddToQuote(sku: $sku, product_id: $product_id, qty: $qty) { ${MSG} cart { ${CART} } } }`;
-export const QUOTE_UPDATE_ITEMS_MUTATION = `mutation($items: [KleverQuoteItemInput!]!) {
-  kleverUpdateQuoteItems(items: $items) { ${MSG} cart { ${CART} } } }`;
+// __ITEMS__ is replaced by the route with a validated literal list.
+export const QUOTE_UPDATE_ITEMS_MUTATION = `mutation {
+  kleverUpdateQuoteItems(items: [__ITEMS__]) { ${MSG} cart { ${CART} } } }`;
 export const QUOTE_REMOVE_ITEM_MUTATION = `mutation($item_id: Int!) {
   kleverRemoveQuoteItem(item_id: $item_id) { ${MSG} cart { ${CART} } } }`;
 export const QUOTE_CLEAR_MUTATION = `mutation { kleverClearQuote { ${MSG} cart { ${CART} } } }`;
