@@ -128,9 +128,10 @@ export default function QuoteViewPage() {
             const payload = await Promise.all(files.map(async (f) => ({ name: f.name, base64_content: await toBase64(f) })));
             const r = await quoteCall<{ success: boolean; messages?: QuoteMessage[] }>("update-item-status", {
                 quote_id: id, decision, remarks: text.trim(), files: payload,
+                // Magento only decides the lines it is given: Reject needs the pending lines too (without them: "0 item(s) rejected").
                 items: decision === "APPROVE"
                     ? pending.map((i) => ({ item_id: i.item_id, final_qty: Number(apQty[i.item_id] ?? i.qty), final_price: Number(apPrice[i.item_id] ?? i.quote_price) }))
-                    : undefined,
+                    : pending.map((i) => ({ item_id: i.item_id, final_qty: Number(i.qty) })),
             });
             const msgs = r?.messages ?? [];
             if (r?.success) {
