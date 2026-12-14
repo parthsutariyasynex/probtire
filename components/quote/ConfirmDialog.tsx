@@ -4,8 +4,8 @@ import { X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 // Small yes/no dialog: yellow header with a close button, message, OK (yellow) and Cancel (black).
-export default function ConfirmDialog({ open, title, message, busy, onOk, onCancel }: {
-    open: boolean; title: string; message: string; busy?: boolean; onOk: () => void; onCancel: () => void;
+export default function ConfirmDialog({ open, title, message, busy, okLabel, onOk, onCancel }: {
+    open: boolean; title: string; message: string; busy?: boolean; okLabel?: string; onOk: () => void; onCancel: () => void;
 }) {
     const { t } = useTranslation();
     useEffect(() => {
@@ -25,7 +25,7 @@ export default function ConfirmDialog({ open, title, message, busy, onOk, onCanc
                 <div className="px-6 py-6 text-center">
                     <p className="text-body text-black mb-6">{message}</p>
                     <div className="flex justify-center gap-3">
-                        <button onClick={onOk} disabled={busy} className="min-w-[100px] px-6 py-2.5 bg-brand-yellow text-black text-label font-black uppercase tracking-wider rounded-sm hover:bg-brand-yellow-dark active:scale-95 transition-all cursor-pointer disabled:opacity-60">{t("common.ok")}</button>
+                        <button onClick={onOk} disabled={busy} className="min-w-[100px] px-6 py-2.5 bg-brand-yellow text-black text-label font-black uppercase tracking-wider rounded-sm hover:bg-brand-yellow-dark active:scale-95 transition-all cursor-pointer disabled:opacity-60">{okLabel || t("common.ok")}</button>
                         <button onClick={onCancel} disabled={busy} className="min-w-[100px] px-6 py-2.5 bg-black text-white text-label font-black uppercase tracking-wider rounded-sm hover:bg-gray-800 active:scale-95 transition-all cursor-pointer disabled:opacity-60">{t("common.cancel")}</button>
                     </div>
                 </div>

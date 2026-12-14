@@ -20,6 +20,8 @@ const OPS: Record<string, { query: string; field: string; noVars?: boolean }> = 
     "view": { query: Q.QUOTATION_QUERY, field: "kleverQuotation" },
     "add-remark": { query: Q.QUOTE_ADD_REMARK_MUTATION, field: "kleverAddQuoteRemark" },
     "pdf": { query: Q.QUOTE_PDF_QUERY, field: "kleverQuotePdf" },
+    "to-order-form": { query: Q.QUOTE_TO_ORDER_FORM_QUERY, field: "kleverQuoteToOrderForm" },
+    "place-order": { query: Q.QUOTE_PLACE_ORDER_MUTATION, field: "kleverPlaceOrderFromQuote" },
     "update-item-status": { query: Q.QUOTE_ITEM_STATUS_MUTATION, field: "kleverUpdateQuoteItemStatus" },
 };
 
@@ -86,6 +88,35 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ op:
         const type = body.type === "INVOICE" ? "INVOICE" : body.type === "PROFORMA" ? "PROFORMA" : "";
         if (!Number.isInteger(id) || id <= 0 || !type) return NextResponse.json({ message: "Invalid request" }, { status: 400 });
         query = Q.QUOTE_PDF_QUERY.replace("__ARGS__", `quote_id:${id},type:${type}`);
+        variables = undefined;
+    }
+    if (op === "place-order") {
+        // Quote to Order: a real order. Written as a literal from validated values (input type names are not known).
+        const id = Number(body.quote_id);
+        const clean = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+        const shipping = clean(body.shipping_method, 60), payment = clean(body.payment_method, 60);
+        if (!Number.isInteger(id) || id <= 0 || !/^[a-z0-9_]+$/i.test(shipping) || !/^[a-z0-9_]+$/i.test(payment)) {
+            return NextResponse.json({ message: "Invalid request" }, { status: 400 });
+        }
+        const parts = [`quote_id:${id}`, `shipping_method:${JSON.stringify(shipping)}`, `payment_method:${JSON.stringify(payment)}`];
+        const addr = Number(body.address_id);
+        if (Number.isInteger(addr) && addr > 0) parts.push(`address_id:${addr}`);
+        for (const k of ["po_number", "pickup_person_name", "pickup_person_id", "pickup_mobile", "pickup_date", "pickup_time", "order_comment", "pickup_store_id"] as const) {
+            const v = clean(body[k], k === "order_comment" ? 5000 : 200);
+            if (v) parts.push(`${k}:${JSON.stringify(v)}`);
+        }
+        for (const key of ["po_files", "payment_files"] as const) {
+            const list = Array.isArray(body[key]) ? (body[key] as any[]).slice(0, 5) : [];
+            const out: string[] = [];
+            for (const f of list) {
+                const name = typeof f?.name === "string" ? f.name.slice(0, 200) : "";
+                const b64 = typeof f?.base64_content === "string" ? f.base64_content : "";
+                if (!name || !/^[A-Za-z0-9+/=]+$/.test(b64)) return NextResponse.json({ message: "Invalid file" }, { status: 400 });
+                out.push(`{name:${JSON.stringify(name)},base64_content:"${b64}"}`);
+            }
+            if (out.length) parts.push(`${key}:[${out.join(",")}]`);
+        }
+        query = Q.QUOTE_PLACE_ORDER_MUTATION.replace("__INPUT__", parts.join(","));
         variables = undefined;
     }
     if (op === "update-items") {

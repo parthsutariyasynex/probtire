@@ -54,3 +54,23 @@ export const QUOTE_ITEM_STATUS_MUTATION = `mutation {
 
 // __ARGS__ is replaced by the route with a validated literal (quote id + PROFORMA / INVOICE).
 export const QUOTE_PDF_QUERY = `query { kleverQuotePdf(__ARGS__) { file_name mime_type base64_content } }`;
+
+// Quote to Order: the form's data (addresses, shipping / payment methods, warehouses) + the quote.
+export const QUOTE_TO_ORDER_FORM_QUERY = `query($quote_id: Int!) {
+  kleverQuoteToOrderForm(quote_id: $quote_id) {
+    selected_address_id can_edit_addresses pickup_stores_json
+    shipping_methods { value label }
+    payment_methods { value label }
+    addresses { id name street city country telephone }
+    quotation {
+      quote_id quote_number status
+      totals { sub_total vat_amount grand_total shipping_amount }
+      items { item_id sku name qty unit_price quote_price final_qty final_price row_total status }
+      credit { has_limit total used available above_limit }
+    }
+  } }`;
+
+// __INPUT__ is replaced by the route with a validated literal (the order's details + files).
+export const QUOTE_PLACE_ORDER_MUTATION = `mutation {
+  kleverPlaceOrderFromQuote(input: { __INPUT__ }) {
+    ${MSG} order_number order_id } }`;
