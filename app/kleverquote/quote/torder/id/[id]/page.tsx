@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import useSWR from "swr";
+import useSWR, { mutate as globalMutate } from "swr";
 import { toast } from "react-hot-toast";
 import { Paperclip, X } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
@@ -149,6 +149,8 @@ export default function QuoteToOrderPage() {
                     || t("quote.convertedFlash").replace("{order}", r.order_number || "");
                 try { sessionStorage.setItem("quote:flash", text); } catch { /* private mode */ }
                 refreshQuote();
+                // The quote is now "Converted to Order": drop the cached quote and lists so they load fresh.
+                globalMutate((key) => Array.isArray(key) && (key[0] === "quote:view" || key[0] === "quote:list" || key[0] === "quote:to-order"), undefined, { revalidate: false });
                 router.push(lp(`/kleverquote/quote/view/id/${id}`));
             } else {
                 toast.error(msgs.find((m) => m.type === "error")?.text || msgs[0]?.text || t("quote.failed"));
