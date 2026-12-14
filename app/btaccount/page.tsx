@@ -326,6 +326,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
               lang={locale}
               options={options}
               onAuthError={onAuthError}
+              onNotAllowed={() => openView("dashboard")}
               onViewOrder={viewOrder}
             />
           ) : (

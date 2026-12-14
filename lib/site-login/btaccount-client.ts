@@ -9,6 +9,10 @@ export class BtError extends Error {
     get isAuth(): boolean {
         return this.status === 401 || this.category === "graphql-authentication";
     }
+    /** "This page is not available for your account." (Credit / Product Manager asked for a page outside their menu) → open the Dashboard. */
+    get isNotAllowed(): boolean {
+        return /not available for your account/i.test(this.message);
+    }
 }
 
 /** POST one /btaccount operation (login_key, or the logged-in session when it is null); throws BtError with Magento's message on failure. */
