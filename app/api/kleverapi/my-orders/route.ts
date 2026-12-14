@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestToken } from "@/lib/api/auth-helper";
 import { getLocaleFromRequest } from "@/lib/api/magento-url";
-import { KLEVER_MY_ORDERS_QUERY, KLEVER_ORDER_FILTER_OPTIONS_QUERY } from "@/src/graphql/queries";
+import { KLEVER_MY_ORDERS_QUERY, KLEVER_CREDIT_ORDERS_QUERY, KLEVER_ORDER_FILTER_OPTIONS_QUERY } from "@/src/graphql/queries";
 import { toStoreCode } from "@/lib/store/website";
 import { getStoreConfig } from "@/lib/store/store-config";
 
@@ -83,6 +83,23 @@ export async function GET(request: NextRequest) {
             const batch: any[] = Array.isArray(json?.data?.kleverMyOrders?.items) ? json.data.kleverMyOrders.items : [];
             allItems.push(...batch);
             if (batch.length < BATCH) break;
+        }
+
+        // Credit Manager: kleverMyOrders (own orders) is empty, so use the credit-check queue of this website.
+        // Customers with no orders get an error / empty list here and keep the empty result.
+        if (allItems.length === 0) {
+            for (let p = 1; p <= 100; p++) {
+                const res = await fetch(MAGENTO_GRAPHQL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Store: store, Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ query: KLEVER_CREDIT_ORDERS_QUERY, variables: { pageSize: BATCH, currentPage: p } }),
+                    cache: "no-store",
+                });
+                const json = await res.json().catch(() => null);
+                const batch: any[] = Array.isArray(json?.data?.kleverCreditOrders?.items) ? json.data.kleverCreditOrders.items : [];
+                allItems.push(...batch);
+                if (batch.length < BATCH) break;
+            }
         }
 
         const [statusMap] = await Promise.all([getStatusLabelToCode(token, store)]);
