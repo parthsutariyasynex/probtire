@@ -343,7 +343,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
         .filter(item => {
             // Product Manager: only My Account, My Quotations and Sign Out (as on Magento).
             if (sidebarData.user_type === "Product Manager") return ["my_account", "my_quotations", "sign_out", "logout", "customer_logout"].includes(item.code);
-            if (item.code === "manage_subaccounts") return isSalesPerson ? item.is_visible : !restrictedRole;
+            if (item.code === "manage_subaccounts") return (isSalesPerson || sidebarData.user_type === "Credit Manager") ? item.is_visible : !restrictedRole;
             return item.is_visible;
         })
         .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));

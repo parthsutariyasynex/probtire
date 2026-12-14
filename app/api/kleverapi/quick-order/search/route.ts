@@ -7,6 +7,40 @@ import { getMagentoTyreSizeSearch } from "@/src/lib/magentoOrderView";
 
 const MAGENTO_GRAPHQL = (process.env.NEXT_PUBLIC_MAGENTO_BASE_URL || "") + "/graphql";
 
+// Tyre sizes from the products "Tyre Size" filter (attribute `color`) when Magento's account page has no size list.
+async function tyreSizesFromFilter(store: string, token: string, locale: string) {
+    try {
+        const res = await fetch(MAGENTO_GRAPHQL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Store: store, Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ query: `{ products(search: "", pageSize: 1) { aggregations { attribute_code options { label } } } }` }),
+            cache: "no-store",
+        });
+        const json = await res.json();
+        const agg = (json?.data?.products?.aggregations ?? []).find((a: any) => a?.attribute_code === "color");
+        const sizes = (agg?.options ?? [])
+            .map((o: any) => String(o?.label ?? "").trim())
+            .filter(Boolean)
+            .map((label: string) => {
+                const m = label.match(/^(\d+)(?:[\/-](\d+))?\s*(?:Z?R|-)?\s*(\d+(?:\.\d+)?)/i);
+                const w = m?.[1] ?? "", h = m?.[2] ?? "None", r = m?.[3] ?? "";
+                const hh = h === "None" ? "" : h;
+                const lookup = [`${w}${hh}R${r}`, `${w}/${hh}R${r}`, `${w}${hh}${r}`, `${w}/${hh}/${r}`, `${w} ${hh} ${r}`, label].filter(Boolean).join(" ");
+                return { label, lookup, width: w, height: h, rim: r };
+            });
+        if (sizes.length === 0) return null;
+        const ar = /^ar/i.test(locale);
+        return {
+            sizes,
+            placeholder: ar ? "ابحث عن مقاس الإطار مثال 1956515 أو 195/65 R15" : "Search Tyre Size e.g 1956515 or 195/65 R15",
+            minCharsText: ar ? "الرجاء إدخال 3 أحرف أو أكثر" : "Please enter 3 or more characters",
+            noResultText: ar ? "لا توجد نتائج" : "No results found",
+        };
+    } catch {
+        return null;
+    }
+}
+
 // GET — quick-order product search route.
 // Tries kleverQuickOrderSearch if user token is provided, falling back to standard Magento products search.
 export async function GET(request: NextRequest) {
@@ -18,7 +52,10 @@ export async function GET(request: NextRequest) {
         if (searchParams.get("view") === "tyre-sizes") {
             const token = await getRequestToken(request);
             if (!token) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-            const data = await getMagentoTyreSizeSearch(toStoreCode(getLocaleFromRequest(request), request), `Bearer ${token}`);
+            const store = toStoreCode(getLocaleFromRequest(request), request);
+            // Some logins (e.g. Credit Manager) have no size list on their Magento account page: use the
+            // website's own "Tyre Size" filter values instead.
+            const data = (await getMagentoTyreSizeSearch(store, `Bearer ${token}`)) ?? (await tyreSizesFromFilter(store, token, getLocaleFromRequest(request)));
             if (!data) return NextResponse.json({ message: "Magento's tyre-size search could not be read." }, { status: 502 });
             return NextResponse.json(data);
         }

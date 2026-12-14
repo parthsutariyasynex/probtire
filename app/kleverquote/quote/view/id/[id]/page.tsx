@@ -19,6 +19,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { redirectToLogin } from "@/utils/helpers";
+import ConfirmDialog from "@/components/quote/ConfirmDialog";
 
 type FileRef = { name: string; url: string };
 type Remark = { role: string; name: string; text: string; date: string; files?: FileRef[] };
@@ -65,6 +66,15 @@ export default function QuoteViewPage() {
     const [files, setFiles] = useState<File[]>([]);
     const [busy, setBusy] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
+    const [confirmConvert, setConfirmConvert] = useState(false);
+    // Message left by the Quote to Order page after placing the order — shown once, at the top.
+    const [flash, setFlash] = useState("");
+    useEffect(() => {
+        try {
+            const m = sessionStorage.getItem("quote:flash");
+            if (m) { setFlash(m); sessionStorage.removeItem("quote:flash"); }
+        } catch { /* private mode */ }
+    }, []);
     const { showLoading, hideLoading } = useLoadingOverlay();
 
     const pick = (list: FileList | null) => {
@@ -118,9 +128,10 @@ export default function QuoteViewPage() {
             const payload = await Promise.all(files.map(async (f) => ({ name: f.name, base64_content: await toBase64(f) })));
             const r = await quoteCall<{ success: boolean; messages?: QuoteMessage[] }>("update-item-status", {
                 quote_id: id, decision, remarks: text.trim(), files: payload,
+                // Magento only decides the lines it is given: Reject needs the pending lines too (without them: "0 item(s) rejected").
                 items: decision === "APPROVE"
                     ? pending.map((i) => ({ item_id: i.item_id, final_qty: Number(apQty[i.item_id] ?? i.qty), final_price: Number(apPrice[i.item_id] ?? i.quote_price) }))
-                    : undefined,
+                    : pending.map((i) => ({ item_id: i.item_id, final_qty: Number(i.qty) })),
             });
             const msgs = r?.messages ?? [];
             if (r?.success) {
@@ -197,6 +208,13 @@ export default function QuoteViewPage() {
         const money = (n: number | null | undefined) => (n === null || n === undefined ? "—" : <Price amount={n} />);
         body = (
             <>
+                {flash && (
+                    <div className="bg-[#e7f6e7] border-l-4 border-[#2d8a2d] text-[#1b5e20] p-4 mb-8 flex items-center gap-3 shadow-sm" role="alert">
+                        <span className="text-[#2d8a2d] font-bold text-lg">✔</span>
+                        <p className="text-body-lg font-medium tracking-tight flex-1">{flash}</p>
+                        <button type="button" onClick={() => setFlash("")} aria-label={t("common.close")} className="text-[#1b5e20] hover:opacity-70 cursor-pointer"><X size={16} /></button>
+                    </div>
+                )}
                 {/* Header */}
                 <div className="flex flex-col mb-8">
                     <div className="flex flex-wrap items-center gap-3 md:gap-8">
@@ -408,7 +426,7 @@ export default function QuoteViewPage() {
                     )}
                         {q.permissions.can_convert && (
                             <button
-                                onClick={() => router.push(lp(`/kleverquote/quote/convert/id/${id}`))}
+                                onClick={() => setConfirmConvert(true)}
                                 className="bg-brand-yellow hover:bg-black text-black hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer"
                             >
                                 {t("quote.convertToOrder")}
@@ -435,6 +453,14 @@ export default function QuoteViewPage() {
                 <Sidebar />
                 <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
                     {body}
+                    <ConfirmDialog
+                        open={confirmConvert}
+                        title={t("quote.confirmConvertTitle")}
+                        message={t("quote.confirmConvert")}
+                        okLabel={t("quote.convertToOrder")}
+                        onOk={() => { setConfirmConvert(false); router.push(lp(`/kleverquote/quote/torder/id/${id}`)); }}
+                        onCancel={() => setConfirmConvert(false)}
+                    />
                 </main>
             </div>
         </div>

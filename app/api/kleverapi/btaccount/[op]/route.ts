@@ -116,10 +116,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!loginKey && !token) {
         return NextResponse.json({ message: "Please log in again.", category: "graphql-authentication" }, { status: 401 });
     }
-    // The menu needs the login_key (it is the login screen's menu); the websites list needs the session.
-    if (!loginKey && opName === "choices") {
-        return NextResponse.json({ message: "login_key required" }, { status: 400 });
-    }
 
     try {
         const data = await siteLoginGraphql(

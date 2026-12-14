@@ -947,6 +947,15 @@ export const KLEVER_MY_ORDERS_QUERY = /* GraphQL */ `
 `;
 
 
+export const KLEVER_CREDIT_ORDERS_QUERY = /* GraphQL */ `
+  query KleverCreditOrders($pageSize: Int, $currentPage: Int) {
+    kleverCreditOrders(pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      items { order_id increment_id status status_label created_at grand_total ordered_by sap_order_number }
+    }
+  }
+`;
+
 export const KLEVER_ORDER_FILTER_OPTIONS_QUERY = /* GraphQL */ `
   query KleverOrderFilterOptions {
     kleverOrderFilterOptions {
@@ -1512,7 +1521,7 @@ export const LAYERED_NAV_PRODUCTS_QUERY = /* GraphQL */ `
     products(filter: $filter, sort: $sort, search: $search, pageSize: $pageSize, currentPage: $currentPage) {
       total_count
       page_info { current_page page_size total_pages }
-      items { sku item_code klever_can_add_to_quote }
+      items { sku item_code klever_can_add_to_quote hide_buy_now }
       aggregations {
         attribute_code
         label

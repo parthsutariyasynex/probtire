@@ -13,6 +13,7 @@ import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import BackToWebsite from "@/components/websites/BackToWebsite";
+import CreditApprovalPanel from "@/components/order/CreditApprovalPanel";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { OrderDetailSkeleton } from "@/components/skeletons";
@@ -63,8 +64,9 @@ export default function OrderDetailsPage() {
     const isSalesPerson = useMemo(() => Number((session as any)?.utypid) === 3, [session]);
     const [isMultiCompany, setIsMultiCompany] = useState(false);
     const [isSubOrMasterCompany, setIsSubOrMasterCompany] = useState(false);
+    const [isCreditManager, setIsCreditManager] = useState(false);
     useEffect(() => {
-        if (!authToken) { setIsMultiCompany(false); setIsSubOrMasterCompany(false); return; }
+        if (!authToken) { setIsMultiCompany(false); setIsSubOrMasterCompany(false); setIsCreditManager(false); return; }
         if (typeof sessionStorage === "undefined") return;
         const ROLE_CACHE = "altalayi_user_type_v1";
         const TOKEN_CACHE = "altalayi_role_token_v1";
@@ -72,6 +74,7 @@ export default function OrderDetailsPage() {
             const cached = sessionStorage.getItem(ROLE_CACHE) || "Customer";
             setIsMultiCompany(cached === "Multiple Company User");
             setIsSubOrMasterCompany(cached === "Company Sub Account" || cached === "Master Company");
+            setIsCreditManager(cached === "Credit Manager");
             return;
         }
         fetch("/api/kleverapi/account-sidebar", {
@@ -82,6 +85,7 @@ export default function OrderDetailsPage() {
             sessionStorage.setItem(TOKEN_CACHE, authToken);
             setIsMultiCompany(type === "Multiple Company User");
             setIsSubOrMasterCompany(type === "Company Sub Account" || type === "Master Company");
+            setIsCreditManager(type === "Credit Manager");
         }).catch(() => { });
     }, [authToken]);
     const shouldHideCartActions = (isSalesPerson || isMultiCompany) && !isSubOrMasterCompany;
@@ -465,7 +469,7 @@ export default function OrderDetailsPage() {
     // Helpers
     const formatStatus = (status: string) => {
         if (!status) return "";
-        return status;
+        return status.replace(/_/g, " ");
     };
 
 
@@ -606,7 +610,7 @@ export default function OrderDetailsPage() {
                 <Sidebar />
 
                 {/* Right Content */}
-                <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 text-xs">
+                <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white min-w-0 text-body-lg">
                     {/* Back buttons: above the "Items Ordered" card, on the right (empty = nothing shown) */}
                     <div className="flex flex-wrap justify-end gap-3 mb-4 empty:hidden">
                         {/* Opened from another website's table (Website dropdown): "Back to <website>" */}
@@ -622,6 +626,9 @@ export default function OrderDetailsPage() {
                             </Link>
                         )}
                     </div>
+
+                    {/* Credit Manager: Credit Approval panel (status, credit, remarks, Approve / Reject) */}
+                    {isCreditManager && order?.entity_id && <CreditApprovalPanel orderId={Number(order.entity_id)} />}
                     {/* Items Ordered Table */}
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex gap-6">
@@ -630,7 +637,7 @@ export default function OrderDetailsPage() {
                                     key={tab}
                                     type="button"
                                     onClick={() => setActiveTab(tab)}
-                                    className={`py-3 md:py-4 text-xs font-black uppercase tracking-widest border-b-2 -mb-px cursor-pointer ${activeTab === tab ? "border-brand-yellow text-black" : "border-transparent text-gray-500 hover:text-black"}`}
+                                    className={`py-3 md:py-4 text-body-sm font-black uppercase tracking-widest border-b-2 -mb-px cursor-pointer ${activeTab === tab ? "border-brand-yellow text-black" : "border-transparent text-gray-500 hover:text-black"}`}
                                 >
                                     {tab === "items" ? t("orderDetails.itemsOrdered") : t("orderDetails.invoices")}
                                 </button>
@@ -640,12 +647,12 @@ export default function OrderDetailsPage() {
                             <div className="divide-y divide-subtle">
                                 {invoices.map((inv: any) => (
                                     <div key={inv.id || inv.number} className="p-3 md:p-6">
-                                        <h3 className="text-xs font-black text-black uppercase tracking-widest mb-4">
+                                        <h3 className="text-body-sm font-black text-black uppercase tracking-widest mb-4">
                                             {t("orderDetails.invoiceHash")} {inv.number}
                                         </h3>
                                         <div className="overflow-x-auto">
                                             <table className="w-full text-left min-w-[500px]">
-                                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
+                                                <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                                     <tr>
                                                         <th className="px-3 md:px-6 py-3 tracking-widest">{t("orderDetails.productName")}</th>
                                                         <th className="px-3 md:px-6 py-3 tracking-widest text-center">{t("orderDetails.sku")}</th>
@@ -656,7 +663,7 @@ export default function OrderDetailsPage() {
                                                 </thead>
                                                 <tbody className="divide-y divide-subtle">
                                                     {(inv.items || []).map((it: any) => (
-                                                        <tr key={it.id} className="text-xs">
+                                                        <tr key={it.id} className="text-body-lg">
                                                             <td className="px-3 md:px-6 py-3 text-black font-bold">{it.product_name}</td>
                                                             <td className="px-3 md:px-6 py-3 text-center font-bold">{it.product_sku}</td>
                                                             <td className="px-3 md:px-6 py-3 text-center font-bold">{formatCurrency(it.product_sale_price?.value)}</td>
@@ -668,7 +675,7 @@ export default function OrderDetailsPage() {
                                             </table>
                                         </div>
                                         <div className="flex justify-end pt-4">
-                                            <div className="w-full max-w-[340px] space-y-3 text-xs">
+                                            <div className="w-full max-w-[340px] space-y-3 text-body-lg">
                                                 <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.subtotal?.value)}</span></div>
                                                 {showShippingRow(inv.total?.total_shipping?.value) && (
                                                     <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_shipping?.value)}</span></div>
@@ -687,7 +694,7 @@ export default function OrderDetailsPage() {
                         {/* Desktop Table */}
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left min-w-[500px]">
-                                <thead className="bg-gray-50/50 text-label font-black text-black uppercase border-b border-subtle">
+                                <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                     <tr>
                                         <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest">{t("orderDetails.productName")}</th>
                                         <th className="px-3 md:px-6 py-3 md:py-4 tracking-widest text-center">{t("orderDetails.sku")}</th>
@@ -699,7 +706,7 @@ export default function OrderDetailsPage() {
                                 </thead>
                                 <tbody className="divide-y divide-subtle">
                                     {order.items?.map((item: any, idx: number) => (
-                                        <tr key={item.item_id || item.id} className={`text-xs hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
+                                        <tr key={item.item_id || item.id} className={`text-body-lg hover:bg-brand-yellow/5 transition-colors ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
                                             <td className="px-3 md:px-6 py-3 md:py-5 text-black font-bold">
                                                 {item.name}
                                             </td>
@@ -725,7 +732,7 @@ export default function OrderDetailsPage() {
                         {/* Mobile Card View */}
                         <div className="md:hidden divide-y divide-subtle">
                             {order.items?.map((item: any, idx: number) => (
-                                <div key={item.item_id || item.id} className={`p-4 text-xs ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
+                                <div key={item.item_id || item.id} className={`p-4 text-body-lg ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
                                     <p className="text-black font-black text-sm mb-2">{item.name}</p>
                                     <p className="text-gray-400 font-bold uppercase tracking-widest text-caption mb-3">{t("orderDetails.sku")}: {item.sku}</p>
 
@@ -751,7 +758,7 @@ export default function OrderDetailsPage() {
                         {/* Order Summary */}
                         <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
                             <div className="w-full max-w-[340px] space-y-3">
-                                <div className="flex justify-between items-center text-xs">
+                                <div className="flex justify-between items-center text-body-lg">
                                     <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span>
 
 
@@ -762,7 +769,7 @@ export default function OrderDetailsPage() {
                                 </div>
 
                                 {showShippingRow(shippingAmount) && (
-                                    <div className="flex justify-between items-center text-xs">
+                                    <div className="flex justify-between items-center text-body-lg">
                                         <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span>
                                         <span className="font-black text-black w-[110px] text-end">
                                             {formatCurrency(shippingAmount)}
@@ -771,7 +778,7 @@ export default function OrderDetailsPage() {
                                 )}
 
                                 {discountAmount !== 0 && (
-                                    <div className="flex justify-between items-center text-xs">
+                                    <div className="flex justify-between items-center text-body-lg">
                                         <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.discount")}</span>
                                         <span className="font-black text-black w-[110px] text-end">
                                             -{formatCurrency(Math.abs(discountAmount))}
@@ -779,7 +786,7 @@ export default function OrderDetailsPage() {
                                     </div>
                                 )}
 
-                                <div className="flex justify-between items-center text-xs">
+                                <div className="flex justify-between items-center text-body-lg">
                                     <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{taxLabel}</span>
 
 
@@ -837,7 +844,7 @@ export default function OrderDetailsPage() {
                                 </button>
                             )}
 
-                            {isCancelable && (
+                            {isCancelable && !isCreditManager && (
                                 <button
                                     onClick={handleCancelOrder}
                                     disabled={isCancelling}
@@ -958,7 +965,7 @@ export default function OrderDetailsPage() {
                                     {t("orderDetails.aboutYourOrder")}
                                 </h2>
                             </div>
-                            <div className="space-y-3 text-xs">
+                            <div className="space-y-3 text-body-lg">
                                 {comments.map((c: any, i: number) => (
                                     <div key={i} className="border border-subtle rounded-md p-4">
                                         {c.timestamp && <p className="text-gray-500 font-bold mb-1">{c.timestamp}</p>}
@@ -1100,7 +1107,7 @@ export default function OrderDetailsPage() {
                         ) : (
                             <div className="bg-white">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-xs border-collapse">
+                                    <table className="w-full text-body-lg border-collapse">
                                         <thead className="bg-white">
                                             <tr className="h-[50px]">
                                                 <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.fileName")}</th>
@@ -1161,20 +1168,20 @@ export default function OrderDetailsPage() {
 
                                                                 if (isPaid) {
                                                                     return (
-                                                                        <span className="text-black font-semibold text-xs">
+                                                                        <span className="text-black font-semibold text-body-lg">
                                                                             {t(`data.${paymentStatus}`) !== `data.${paymentStatus}` ? t(`data.${paymentStatus}`) : paymentStatus}
                                                                         </span>
                                                                     );
                                                                 } else if (isMarkAsPaid) {
                                                                     return (
-                                                                        <span className="text-blue-600 hover:underline font-semibold text-xs cursor-pointer">
+                                                                        <span className="text-blue-600 hover:underline font-semibold text-body-lg cursor-pointer">
                                                                             {t("data.Mark as paid") || "Mark as paid"}
                                                                         </span>
                                                                     );
                                                                 }
 
                                                                 return (
-                                                                    <span className="text-black font-semibold text-xs">
+                                                                    <span className="text-black font-semibold text-body-lg">
                                                                         {t(`data.${paymentStatus}`) !== `data.${paymentStatus}` ? t(`data.${paymentStatus}`) : paymentStatus}
                                                                     </span>
                                                                 );

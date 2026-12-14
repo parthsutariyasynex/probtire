@@ -873,9 +873,10 @@ export default function ProductsPage() {
                       handleQtyChange(product.sku, parseInt(val) || 1);
                     }}
                     onClick={(e) => (e.target as HTMLInputElement).select()}
-                    onKeyDown={(e) => { if (e.key === "Enter") handleAddToCart(product); }}
+                    onKeyDown={(e) => { if (e.key === "Enter" && !product?.hide_buy_now) handleAddToCart(product); }}
                     className="w-9 h-9 flex-shrink-0 border border-gray-300 rounded-none text-label font-semibold text-black bg-white text-center outline-none focus:border-brand-yellow transition-colors"
                   />
+                  {!product?.hide_buy_now && (
                   <button
                     onClick={() => handleAddToCart(product)}
                     disabled={loadingSkus.has(product.sku)}
@@ -883,6 +884,7 @@ export default function ProductsPage() {
                   >
                     {justAdded === product.sku ? <Check size={14} strokeWidth={3} /> : <ShoppingCart size={15} strokeWidth={2.5} />}
                   </button>
+                  )}
                 </>
               ) : (
                 <button
@@ -1240,7 +1242,7 @@ export default function ProductsPage() {
                                             className="w-10 h-8 flex-shrink-0 border border-gray-300 rounded-sm text-label font-semibold text-black bg-white shadow-sm text-center outline-none focus:border-brand-yellow transition-colors"
                                             onFocus={(e) => { const t = e.target; setTimeout(() => t.select(), 0); }}
                                             onClick={(e) => (e.target as HTMLInputElement).select()}
-                                            onKeyDown={(e) => { if (e.key === "Enter") handleAddToCart(product); }}
+                                            onKeyDown={(e) => { if (e.key === "Enter" && !product?.hide_buy_now) handleAddToCart(product); }}
                                           />
                                         ) : (
                                           <div className="w-10 h-8 flex-shrink-0" />
@@ -1249,9 +1251,13 @@ export default function ProductsPage() {
                                       {/* Col 2: Cart or Enquiry */}
                                       {!shouldHideCartActions && (
                                         !isOutOfStock ? (
+                                          product?.hide_buy_now ? (
+                                            <div className="w-9 h-8 flex-shrink-0" />
+                                          ) : (
                                           <button onClick={() => handleAddToCart(product)} disabled={loadingSkus.has(product.sku)} className={`w-9 h-8 flex-shrink-0 rounded-sm flex items-center justify-center shadow-md transition-all cursor-pointer ${justAdded === product.sku ? "bg-green-500 text-white" : "bg-brand-yellow hover:bg-brand-yellow-dark text-black"}`}>
                                             {justAdded === product.sku ? <Check size={15} strokeWidth={3} /> : <ShoppingCart size={15} strokeWidth={2.5} />}
                                           </button>
+                                          )
                                         ) : (
                                           <button onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }} className="w-9 h-8 flex-shrink-0 bg-brand-yellow hover:bg-brand-yellow-dark text-black rounded-sm flex items-center justify-center shadow-md active:scale-95 cursor-pointer"><Info size={15} strokeWidth={2.5} /></button>
                                         )

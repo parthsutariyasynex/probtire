@@ -162,7 +162,7 @@ export async function GET(request: NextRequest) {
         }
 
         const total: number = result.total_count ?? 0;
-        const items: { sku: string; item_code: string | number | null; klever_can_add_to_quote?: boolean }[] = Array.isArray(result.items) ? result.items : [];
+        const items: { sku: string; item_code: string | number | null; klever_can_add_to_quote?: boolean; hide_buy_now?: number | boolean | string | null }[] = Array.isArray(result.items) ? result.items : [];
 
         // Step 4: Row data for the page's products (kleverCategoryProducts), in Magento's order.
         const products: any[] = [];
@@ -190,6 +190,8 @@ export async function GET(request: NextRequest) {
                     is_action: String(p.is_action || "").toLowerCase() === "yes" ? "Yes" : "No",
                     stock_status: p.stock_label || (p.is_in_stock ? "Available" : "Not Available"),
                     can_add_to_quote: it.klever_can_add_to_quote === true,
+                    // "Hide Buy Now" (same on every website): no Add to Cart; qty box, stock and Add to Quote stay.
+                    hide_buy_now: Number(it.hide_buy_now) === 1 || it.hide_buy_now === true,
                 });
             }
             if (missing.length) console.warn(`[category-products] ${store}: no row data from kleverCategoryProducts for ${missing.join(", ")}`);

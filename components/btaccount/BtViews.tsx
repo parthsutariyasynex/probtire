@@ -30,6 +30,8 @@ export type BtViewProps = {
     options: BtFilterOptions | null;
     /** The login_key is expired / used up → back to /login. */
     onAuthError: (e: BtError) => void;
+    /** A page outside this account's menu was refused → open the Dashboard. */
+    onNotAllowed?: () => void;
     /** "View Order": log in to that website, then open the order there. */
     onViewOrder: (accountId: number, orderId: number, orderPath?: string | null) => void;
     /** Pin the table / form to this website (account id): the page's own Website dropdown chose it. */
@@ -39,7 +41,7 @@ export type BtViewProps = {
 // ── data hook ───────────────────────────────────────────────────────────────
 function useBtTable<Row>(
     op: "orders" | "attachments" | "notifications",
-    { loginKey, lang, onAuthError }: Pick<BtViewProps, "loginKey" | "lang" | "onAuthError">,
+    { loginKey, lang, onAuthError, onNotAllowed }: Pick<BtViewProps, "loginKey" | "lang" | "onAuthError" | "onNotAllowed">,
     filter: BtFilter,
     page: number,
     tick: number,
@@ -58,6 +60,7 @@ function useBtTable<Row>(
             .catch((e: BtError) => {
                 if (cancelled) return;
                 if (e.isAuth) onAuthError(e);
+                else if (e.isNotAllowed && onNotAllowed) onNotAllowed();
                 else { setError(e.message); setData(null); }
             })
             .finally(() => { if (!cancelled) setLoading(false); });
@@ -259,6 +262,7 @@ export function NotificationsView(props: BtViewProps) {
         } catch (e) {
             const err = e as BtError;
             if (err.isAuth) props.onAuthError(err);
+            else if (err.isNotAllowed && props.onNotAllowed) props.onNotAllowed();
             else toast.error(err.message || t("btaccount.actionFailed"));
         } finally {
             setBusy(null);
@@ -331,7 +335,7 @@ const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 
 const OWN_MASTER = "own";   // dropdown value of "the account itself" (no master_account_id is sent)
 
-export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsite }: BtViewProps) {
+export function StatementView({ loginKey, lang, options, onAuthError, onNotAllowed, fixedWebsite }: BtViewProps) {
     const { t } = useTranslation();
     // Magento's defaults: start = today − 1 month, end = today.
     const defaults = useMemo(() => {
@@ -395,11 +399,12 @@ export function StatementView({ loginKey, lang, options, onAuthError, fixedWebsi
         } catch (e) {
             const err = e as BtError;
             if (err.isAuth) onAuthError(err);
+            else if (err.isNotAllowed && onNotAllowed) onNotAllowed();
             else setError(err.message || t("statement.downloadFailed")); // SAP / date messages, shown under the form
         } finally {
             setBusy(false);
         }
-    }, [loginKey, lang, website, master, showMaster, from, to, type, onAuthError, t]);
+    }, [loginKey, lang, website, master, showMaster, from, to, type, onAuthError, onNotAllowed, t]);
 
     const label = "block text-body font-bold text-gray-800 mb-2";
     const dateField = "w-full h-[45px] px-4 border border-gray-300 text-body-lg text-gray-700 focus:outline-none focus:border-brand-yellow transition-colors";

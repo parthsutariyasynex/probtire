@@ -371,15 +371,18 @@ export default function Navbar() {
   // "Sales Person" and "Multiple Company User" → hide Cart, Search, Notifications.
   // "Master Company" and "Sub Company" → always visible (even though utypid may also be 3).
   const [shouldHideCartActions, setShouldHideCartActions] = useState(false);
+  // Product Manager / Credit Manager: no cart or notifications, but Search stays.
+  const [isManagerRole, setIsManagerRole] = useState(false);
   useEffect(() => {
     const token = (session as any)?.accessToken as string | undefined;
-    if (!token) { setShouldHideCartActions(false); return; }
+    if (!token) { setShouldHideCartActions(false); setIsManagerRole(false); return; }
     if (typeof sessionStorage === "undefined") return;
     const ROLE_CACHE = "altalayi_user_type_v1";
     const TOKEN_CACHE = "altalayi_role_token_v1";
     if (sessionStorage.getItem(TOKEN_CACHE) === token) {
       const type = sessionStorage.getItem(ROLE_CACHE) || "Customer";
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager");
+      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
+      setIsManagerRole(type === "Product Manager" || type === "Credit Manager");
       return;
     }
     fetch("/api/kleverapi/account-sidebar", {
@@ -390,12 +393,13 @@ export default function Navbar() {
         sessionStorage.setItem(ROLE_CACHE, type);
         sessionStorage.setItem(TOKEN_CACHE, token);
       }
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager");
+      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
+      setIsManagerRole(type === "Product Manager" || type === "Credit Manager");
     }).catch(() => {});
   }, [(session as any)?.accessToken]);
 
   const showSearchIcon = Boolean(
-    isAuthenticated && !shouldHideCartActions && pathname !== "/login"
+    isAuthenticated && (!shouldHideCartActions || isManagerRole) && pathname !== "/login"
   );
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);

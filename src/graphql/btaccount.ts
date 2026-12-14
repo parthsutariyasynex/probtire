@@ -12,7 +12,7 @@ export const BT_ACCOUNTS_QUERY = /* GraphQL */ `
 
 /** Menu + website cards. */
 export const BT_CHOICES_QUERY = /* GraphQL */ `
-  query BtChoices($login_key: String!, $lang: String) {
+  query BtChoices($login_key: String, $lang: String) {
     kleverSiteLoginChoices(login_key: $login_key, lang: $lang) {
       expires_in
       choose_path
