@@ -119,11 +119,11 @@ export default function CreditApprovalPanel({ orderId }: { orderId: number }) {
                             className="w-full px-4 py-3 text-body text-black bg-white border border-gray-300 rounded-md focus:border-brand-yellow focus:outline-none transition-all resize-y placeholder:text-gray-400" />
                     </div>
                     <div>
-                        <p className="text-body text-black"><b>{t("quote.attachments")}</b> <span className="text-gray-500 text-label">{t("quote.attachmentsHint")}</span></p>
+                        <p className="text-body text-black"><b>{t("quote.attachments")}</b> <span className="text-gray-500 text-body-sm">{t("quote.attachmentsHint")}</span></p>
                         <div className="mt-2 flex flex-wrap items-center gap-3">
                             <input ref={fileInput} type="file" multiple hidden accept={EXT.map((e) => "." + e).join(",")} onChange={(e) => pick(e.target.files)} />
                             <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-black text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
-                            {files.length === 0 && <span className="text-label text-gray-500">{t("quote.noFileChosen")}</span>}
+                            {files.length === 0 && <span className="text-body-sm text-gray-500">{t("quote.noFileChosen")}</span>}
                         </div>
                         {files.length > 0 && (
                             <ul className="mt-2 flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ export default function CreditApprovalPanel({ orderId }: { orderId: number }) {
                                 ))}
                             </ul>
                         )}
-                        <p className="mt-2 text-label text-gray-500">{t("quote.allowedFiles")}: {EXT.join(", ")}.</p>
+                        <p className="mt-2 text-body-sm text-gray-500">{t("quote.allowedFiles")}: {EXT.join(", ")}.</p>
                     </div>
                     <div className="flex flex-wrap gap-3">
                         {data.can_decide && <button onClick={() => askDecision("APPROVE")} disabled={busy} className={`${btnBase} bg-green-700 hover:bg-black`}>{t("quote.approve")}</button>}
