@@ -9979,5 +9979,17 @@
   "quote.selectPickupTime": "Please select a pick up time.",
   "quote.convertedFlash": "Your quotation was converted to order #{order}. It is awaiting Credit Manager approval.",
   "quote.confirmConvertTitle": "Convert to Order",
-  "quote.confirmConvert": "Convert this quotation to a sales order? You can review the PO, shipping and payment details on the next step."
+  "quote.confirmConvert": "Convert this quotation to a sales order? You can review the PO, shipping and payment details on the next step.",
+  "creditApproval.title": "Credit Approval",
+  "creditApproval.totalLimit": "Total Credit Limit",
+  "creditApproval.used": "Used",
+  "creditApproval.available": "Available",
+  "creditApproval.grandTotal": "Grand Total",
+  "creditApproval.remaining": "Credit Remaining After This Order",
+  "creditApproval.closed": "Remarks are closed – this order has already been reviewed.",
+  "creditApproval.quotation": "Quotation",
+  "creditApproval.confirmApproveTitle": "Approve Order",
+  "creditApproval.confirmApprove": "Approve order #{order}? The order will continue its normal flow.",
+  "creditApproval.confirmRejectTitle": "Reject Order",
+  "creditApproval.confirmReject": "Reject order #{order}? It will be put on hold."
 }

@@ -13,6 +13,7 @@ import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import BackToWebsite from "@/components/websites/BackToWebsite";
+import CreditApprovalPanel from "@/components/order/CreditApprovalPanel";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/modules/cart/context/CartContext";
 import { OrderDetailSkeleton } from "@/components/skeletons";
@@ -63,8 +64,9 @@ export default function OrderDetailsPage() {
     const isSalesPerson = useMemo(() => Number((session as any)?.utypid) === 3, [session]);
     const [isMultiCompany, setIsMultiCompany] = useState(false);
     const [isSubOrMasterCompany, setIsSubOrMasterCompany] = useState(false);
+    const [isCreditManager, setIsCreditManager] = useState(false);
     useEffect(() => {
-        if (!authToken) { setIsMultiCompany(false); setIsSubOrMasterCompany(false); return; }
+        if (!authToken) { setIsMultiCompany(false); setIsSubOrMasterCompany(false); setIsCreditManager(false); return; }
         if (typeof sessionStorage === "undefined") return;
         const ROLE_CACHE = "altalayi_user_type_v1";
         const TOKEN_CACHE = "altalayi_role_token_v1";
@@ -72,6 +74,7 @@ export default function OrderDetailsPage() {
             const cached = sessionStorage.getItem(ROLE_CACHE) || "Customer";
             setIsMultiCompany(cached === "Multiple Company User");
             setIsSubOrMasterCompany(cached === "Company Sub Account" || cached === "Master Company");
+            setIsCreditManager(cached === "Credit Manager");
             return;
         }
         fetch("/api/kleverapi/account-sidebar", {
@@ -82,6 +85,7 @@ export default function OrderDetailsPage() {
             sessionStorage.setItem(TOKEN_CACHE, authToken);
             setIsMultiCompany(type === "Multiple Company User");
             setIsSubOrMasterCompany(type === "Company Sub Account" || type === "Master Company");
+            setIsCreditManager(type === "Credit Manager");
         }).catch(() => { });
     }, [authToken]);
     const shouldHideCartActions = (isSalesPerson || isMultiCompany) && !isSubOrMasterCompany;
@@ -465,7 +469,7 @@ export default function OrderDetailsPage() {
     // Helpers
     const formatStatus = (status: string) => {
         if (!status) return "";
-        return status;
+        return status.replace(/_/g, " ");
     };
 
 
@@ -622,6 +626,9 @@ export default function OrderDetailsPage() {
                             </Link>
                         )}
                     </div>
+
+                    {/* Credit Manager: Credit Approval panel (status, credit, remarks, Approve / Reject) */}
+                    {isCreditManager && order?.entity_id && <CreditApprovalPanel orderId={Number(order.entity_id)} />}
                     {/* Items Ordered Table */}
                     <div className="bg-white rounded-md border border-subtle overflow-hidden mb-10 shadow-sm">
                         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex gap-6">
@@ -837,7 +844,7 @@ export default function OrderDetailsPage() {
                                 </button>
                             )}
 
-                            {isCancelable && (
+                            {isCancelable && !isCreditManager && (
                                 <button
                                     onClick={handleCancelOrder}
                                     disabled={isCancelling}

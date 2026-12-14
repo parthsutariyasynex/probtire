@@ -9986,5 +9986,17 @@
   "quote.selectPickupTime": "يرجى اختيار وقت الاستلام.",
   "quote.convertedFlash": "تم تحويل عرض السعر إلى الطلب #{order}. وهو بانتظار موافقة مدير الائتمان.",
   "quote.confirmConvertTitle": "تحويل إلى طلب",
-  "quote.confirmConvert": "هل تريد تحويل عرض السعر هذا إلى طلب مبيعات؟ يمكنك مراجعة أمر الشراء والشحن والدفع في الخطوة التالية."
+  "quote.confirmConvert": "هل تريد تحويل عرض السعر هذا إلى طلب مبيعات؟ يمكنك مراجعة أمر الشراء والشحن والدفع في الخطوة التالية.",
+  "creditApproval.title": "موافقة الائتمان",
+  "creditApproval.totalLimit": "إجمالي حد الائتمان",
+  "creditApproval.used": "المستخدم",
+  "creditApproval.available": "المتاح",
+  "creditApproval.grandTotal": "الإجمالي الكلي",
+  "creditApproval.remaining": "الائتمان المتبقي بعد هذا الطلب",
+  "creditApproval.closed": "الملاحظات مغلقة – تمت مراجعة هذا الطلب بالفعل.",
+  "creditApproval.quotation": "عرض السعر",
+  "creditApproval.confirmApproveTitle": "الموافقة على الطلب",
+  "creditApproval.confirmApprove": "الموافقة على الطلب رقم {order}؟ سيستمر الطلب في مساره المعتاد.",
+  "creditApproval.confirmRejectTitle": "رفض الطلب",
+  "creditApproval.confirmReject": "رفض الطلب رقم {order}؟ سيتم تعليقه."
 }
