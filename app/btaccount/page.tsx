@@ -126,7 +126,18 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     return () => { cancelled = true; };
   }, [mode, loginKey, locale, onAuthError]);
 
-  // 3b) token mode: the websites of this customer (kleverSiteLoginAccounts).
+  // 3b) token mode: the menu for the logged-in customer (kleverSiteLoginChoices without a login_key)
+  // and the websites of this customer (kleverSiteLoginAccounts).
+  useEffect(() => {
+    if (mode !== "token") return;
+    let cancelled = false;
+    btCall<BtChoices>("choices", { login_key: null, lang: locale })
+      .then((c) => { if (!cancelled) setChoices(c); })
+      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, locale]);
+
   useEffect(() => {
     if (mode !== "token") return;
     let cancelled = false;
@@ -158,41 +169,17 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
 
   const accounts: SiteLoginAccount[] = mode === "key" ? pending?.accounts ?? [] : tokenAccounts;
 
-  // Role of the logged-in session (only known with a session — right after /login there is only a login_key).
-  // A Product Manager has no statements, orders, attachments or notifications: Dashboard + Sign Out only.
-  const [userType, setUserType] = useState<string>("");
-  useEffect(() => {
-    const accessToken = (session as any)?.accessToken as string | undefined;
-    if (!accessToken) { setUserType(""); return; }
-    const ROLE_CACHE = "altalayi_user_type_v1";
-    const TOKEN_CACHE = "altalayi_role_token_v1";
-    if (sessionStorage.getItem(TOKEN_CACHE) === accessToken) { setUserType(sessionStorage.getItem(ROLE_CACHE) || ""); return; }
-    fetch("/api/kleverapi/account-sidebar", { headers: { Authorization: `Bearer ${accessToken}` } })
-      .then((r) => r.json())
-      .then((d) => {
-        const type = d?.user_type || "";
-        if (type && type !== "Guest") { sessionStorage.setItem(ROLE_CACHE, type); sessionStorage.setItem(TOKEN_CACHE, accessToken); }
-        setUserType(type);
-      })
-      .catch(() => {});
-  }, [(session as any)?.accessToken]);
-
-  // Menu in Magento's order (key mode); the same five items with our own labels otherwise.
-  const allMenu: BtMenuItem[] = useMemo(
+  // The menu comes only from Magento (kleverSiteLoginChoices: with the login_key, or with the session token
+  // when there is none), already filtered for the user type. Until it arrives — or if it can't be read — only
+  // the Dashboard is offered.
+  const menu: BtMenuItem[] = useMemo(
     () =>
       choices?.menu?.length
         ? choices.menu
-        : [
-            { key: "dashboard", label: t("sidebar.dashboard"), path: null, has_table: false },
-            { key: "statement", label: t("sidebar.myStatement"), path: null, has_table: true },
-            { key: "orders", label: t("sidebar.myOrders"), path: null, has_table: true },
-            { key: "attachments", label: t("sidebar.myOrderAttachments"), path: null, has_table: true },
-            { key: "notifications", label: t("sidebar.notifications"), path: null, has_table: true },
-          ],
+        : [{ key: "dashboard", label: t("sidebar.dashboard"), path: null, has_table: false }],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [choices, locale],
   );
-  const menu = userType === "Product Manager" ? allMenu.filter((m) => m.key === "dashboard") : allMenu;
   const current = menu.find((m) => m.key === viewKey) ?? menu[0];
 
   const openView = (key: string) => {
