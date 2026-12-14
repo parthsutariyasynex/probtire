@@ -95,26 +95,26 @@ export default function CreditApprovalPanel({ orderId }: { orderId: number }) {
     const statusLabel = data.credit_status_label || data.status_label;
 
     return (
-        <section className="bg-white rounded-md border border-subtle border-s-4 border-s-brand-yellow shadow-sm p-4 md:p-6 mb-8 text-black">
+        <section className="bg-white rounded-md border border-subtle border-s-4 border-s-brand-yellow shadow-sm p-4 md:p-6 mb-8 text-body text-black">
             <div className="flex flex-wrap items-center gap-3 mb-3">
-                <h2 className="text-body-xl font-bold">{t("creditApproval.title")}</h2>
+                <h2 className="text-h3 md:text-[22px] font-bold">{t("creditApproval.title")}</h2>
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#fdf2c8] text-[#8a6d1a] text-label font-bold">{statusLabel}</span>
             </div>
 
             {c?.has_limit && (
-                <p className="flex flex-wrap gap-x-6 gap-y-1 text-body-sm text-gray-600 border-t border-subtle pt-3">
-                    <span>{t("creditApproval.totalLimit")}: <b className="text-black"><Price amount={c.total} /></b></span>
-                    <span>{t("creditApproval.used")}: <b className="text-black"><Price amount={c.used} /></b></span>
-                    <span>{t("creditApproval.available")}: <b className="text-black"><Price amount={c.available} /></b></span>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-black border-t border-subtle pt-4">
+                    <span>{t("creditApproval.totalLimit")}: <b className="text-black"><Price amount={c.total} /></b></span><span className="text-gray-400">|</span>
+                    <span>{t("creditApproval.used")}: <b className="text-black"><Price amount={c.used} /></b></span><span className="text-gray-400">|</span>
+                    <span>{t("creditApproval.available")}: <b className="text-black"><Price amount={c.available} /></b></span><span className="text-gray-400">|</span>
                     <span>{t("creditApproval.grandTotal")}: <b className="text-black"><Price amount={grand} /></b></span>
-                    {remaining !== null && <span>{t("creditApproval.remaining")}: <b className="text-black"><Price amount={remaining} /></b></span>}
+                    {remaining !== null && <><span className="text-gray-400">|</span><span>{t("creditApproval.remaining")}: <b className="text-black"><Price amount={remaining} /></b></span></>}
                 </p>
             )}
 
             {data.can_add_remark ? (
                 <div className="mt-4 space-y-4">
                     <div>
-                        <label className="block text-body-sm font-bold mb-2">{t("quote.remarks")}</label>
+                        <label className="block text-body font-bold mb-2">{t("quote.remarks")}</label>
                         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={t("quote.remarkRequiredWhenRejecting")}
                             className="w-full px-4 py-3 text-body text-black bg-white border border-gray-300 rounded-md focus:border-brand-yellow focus:outline-none transition-all resize-y placeholder:text-gray-400" />
                     </div>
@@ -150,7 +150,7 @@ export default function CreditApprovalPanel({ orderId }: { orderId: number }) {
 
             {data.remarks.length > 0 && (
                 <div className="mt-6 pt-5 border-t border-subtle">
-                    <h3 className="text-xs font-black uppercase tracking-widest mb-4">{t("quote.remarksHistory")}</h3>
+                    <h3 className="text-body-sm font-black uppercase tracking-widest mb-4">{t("quote.remarksHistory")}</h3>
                     <ul className="space-y-3">
                         {data.remarks.map((r, i) => (
                             <li key={i} className="border border-subtle rounded-md p-4 text-body">
