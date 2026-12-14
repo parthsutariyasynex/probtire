@@ -150,21 +150,21 @@ export default function CreditApprovalPanel({ orderId }: { orderId: number }) {
 
             {data.remarks.length > 0 && (
                 <div className="mt-6 pt-5 border-t border-subtle">
-                    <h3 className="text-body-sm font-black uppercase tracking-widest mb-4">{t("quote.remarksHistory")}</h3>
+                    <h3 className="text-body-lg font-black uppercase tracking-widest mb-4">{t("quote.remarksHistory")}</h3>
                     <ul className="space-y-3">
                         {data.remarks.map((r, i) => (
-                            <li key={i} className="border border-subtle rounded-md p-4 text-body">
+                            <li key={i} className="border border-subtle rounded-md p-4 text-body-lg">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <b>{r.name || r.role}</b>
-                                    {r.role && <span className="px-2 py-0.5 border border-gray-300 rounded-sm bg-white text-caption font-medium uppercase tracking-wider">{r.role}</span>}
-                                    <span className="text-label text-gray-500" dir="ltr">{r.date}</span>
-                                    {r.source && <span className="px-2 py-0.5 rounded-full bg-gray-100 text-caption text-gray-600" dir="ltr">{t("creditApproval.quotation")} #{r.source}</span>}
+                                    {r.role && <span className="px-2 py-0.5 border border-gray-300 rounded-sm bg-white text-label font-medium uppercase tracking-wider">{r.role}</span>}
+                                    <span className="text-body-sm text-gray-500" dir="ltr">{r.date}</span>
+                                    {r.source && <span className="px-2 py-0.5 rounded-full bg-gray-100 text-label text-gray-600" dir="ltr">{t("creditApproval.quotation")} #{r.source}</span>}
                                 </div>
                                 {r.text && <p className="mt-1 whitespace-pre-line">{r.text}</p>}
                                 {r.files && r.files.length > 0 && (
                                     <ul className="mt-1 space-y-0.5">
                                         {r.files.map((f, k) => (
-                                            <li key={k}><a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label underline underline-offset-2 hover:text-brand-yellow-dark" dir="ltr"><Paperclip size={12} />{f.name}</a></li>
+                                            <li key={k}><a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-body-sm underline underline-offset-2 hover:text-brand-yellow-dark" dir="ltr"><Paperclip size={12} />{f.name}</a></li>
                                         ))}
                                     </ul>
                                 )}
