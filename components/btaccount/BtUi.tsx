@@ -184,7 +184,7 @@ export function FilterBar({ children, onSearch, onReset, oneRow = false, shortFi
             <div className={shortField
                 ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-none xl:w-[280px] xl:grid-cols-1"
                 : oneRow
-                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]"
+                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(125px,1fr))]"
                 : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
             <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} ${shortField ? "xl:ml-auto" : ""} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}

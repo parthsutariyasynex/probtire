@@ -290,6 +290,9 @@ export interface MagentoOrderFilters {
     company: { label: string; options: MagentoFilterOption[] } | null;
     /** Any other text field Magento shows (e.g. company code). */
     companyCode: { label: string } | null;
+    /** Magento's date range fields (labels only; the values are sent by us as dateFrom / dateTo). */
+    dateFrom: { label: string } | null;
+    dateTo: { label: string } | null;
     searchButton: string | null;
     resetButton: string | null;
 }
@@ -304,7 +307,7 @@ function parseOrderFilters(html: string): MagentoOrderFilters | null {
         [...selectHtml.matchAll(/<option[^>]*value="([^"]*)"[^>]*>([\s\S]*?)<\/option>/g)]
             .map((m) => ({ value: decodeHtml(m[1]), label: decodeHtml(m[2]) }));
 
-    const filters: MagentoOrderFilters = { status: null, order: null, company: null, companyCode: null, searchButton: null, resetButton: null };
+    const filters: MagentoOrderFilters = { status: null, order: null, company: null, companyCode: null, dateFrom: null, dateTo: null, searchButton: null, resetButton: null };
     // each <label> belongs to the first <select>/<input> that follows it (before the next <label>)
     const labels = [...group.matchAll(/<label[^>]*>([\s\S]*?)<\/label>/g)];
     labels.forEach((m, i) => {
@@ -319,6 +322,10 @@ function parseOrderFilters(html: string): MagentoOrderFilters | null {
             else if (!filters.company) filters.company = { label, options: options(select[2]) };
         } else if (input) {
             if (/id="search-input"/.test(input[1])) filters.order = { label };
+            else if (/type="date"/i.test(input[1]) || /\bdate\b|التاريخ/i.test(label)) {
+                if (/\bto\b|إلى|الى/i.test(label) && !/\bfrom\b/i.test(label)) { if (!filters.dateTo) filters.dateTo = { label }; }
+                else if (!filters.dateFrom) filters.dateFrom = { label };
+            }
             else if (!filters.companyCode) filters.companyCode = { label };
         }
     });
