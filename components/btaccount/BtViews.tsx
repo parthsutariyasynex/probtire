@@ -17,7 +17,7 @@ import {
     type BtTable,
 } from "@/lib/site-login/btaccount-client";
 import {
-    Card, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTdLeft, refTh, refThLeft, td, th,
+    Card, DateField, FilterBar, Message, Pager, SelectField, SkeletonRows, OutlineStatus, StatusBadge, Table, TextField, WebsiteBadge, refTd, refTdLeft, refTh, refThLeft, td, th,
 } from "./BtUi";
 
 // The four /btaccount tables + the statement form. Each reads the data of ALL the customer's
@@ -72,8 +72,8 @@ function useBtTable<Row>(
 }
 
 // ── filter state (draft = what is typed, applied = what the table uses) ─────
-type Draft = { website: string; status: string; company: string; order_number: string; company_code: string; document_type: string; invoice_due: string };
-const EMPTY: Draft = { website: "", status: "", company: "", order_number: "", company_code: "", document_type: "", invoice_due: "" };
+type Draft = { website: string; status: string; company: string; order_number: string; company_code: string; document_type: string; invoice_due: string; date_from: string; date_to: string };
+const EMPTY: Draft = { website: "", status: "", company: "", order_number: "", company_code: "", document_type: "", invoice_due: "", date_from: "", date_to: "" };
 
 function toFilter(d: Draft): BtFilter {
     const f: BtFilter = {};
@@ -84,6 +84,8 @@ function toFilter(d: Draft): BtFilter {
     if (d.company_code) f.company_code = d.company_code;
     if (d.document_type) f.document_type = d.document_type;
     if (d.invoice_due) f.invoice_due = d.invoice_due;
+    if (d.date_from) f.date_from = d.date_from;
+    if (d.date_to) f.date_to = d.date_to;
     return f;
 }
 
@@ -123,6 +125,8 @@ export function OrdersView(props: BtViewProps) {
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
                 <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
+                <DateField label={t("orders.dateFrom")} value={f.draft.date_from} onChange={f.set("date_from")} onEnter={f.search} max={f.draft.date_to} />
+                <DateField label={t("orders.dateTo")} value={f.draft.date_to} onChange={f.set("date_to")} onEnter={f.search} min={f.draft.date_from} />
             </FilterBar>
             <Card>
                 <Table variant="ref" minWidth={showCompany ? 1100 : 900} head={<>

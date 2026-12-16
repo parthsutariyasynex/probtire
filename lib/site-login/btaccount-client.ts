@@ -87,6 +87,9 @@ export type BtFilter = {
     company_code?: string;
     document_type?: string;
     invoice_due?: string;
+    /** YYYY-MM-DD (Saudi date) — orders from / up to and including this day. */
+    date_from?: string;
+    date_to?: string;
 };
 
 export type BtTable<Row> = {

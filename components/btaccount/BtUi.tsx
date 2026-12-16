@@ -158,6 +158,23 @@ export function TextField({ label, value, onChange, onEnter }: { label: string; 
     );
 }
 
+export function DateField({ label, value, onChange, onEnter, min, max }: { label: string; value: string; onChange: (v: string) => void; onEnter: () => void; min?: string; max?: string }) {
+    return (
+        <label className="flex flex-col gap-1.5 min-w-0">
+            <span className="text-label font-bold uppercase tracking-wider text-gray-600">{label}</span>
+            <input
+                type="date"
+                value={value}
+                min={min || undefined}
+                max={max || undefined}
+                onChange={(e) => onChange(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") onEnter(); }}
+                className={control}
+            />
+        </label>
+    );
+}
+
 /** Filter bar: fields on the left, Search / Reset on the right. */
 export function FilterBar({ children, onSearch, onReset, oneRow = false, shortField = false }: { children: React.ReactNode; onSearch: () => void; onReset: () => void; /** Fields + Search + Reset on one line (wide screens). */ oneRow?: boolean; /** One short field on the left, Search + Reset pushed to the right (wide screens). */ shortField?: boolean }) {
     const { t } = useTranslation();

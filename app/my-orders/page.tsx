@@ -157,10 +157,14 @@ function MyOrdersPageContent() {
     const searchInput = searchParams.get("orderNumber") || "All";
     const statusInput = searchParams.get("status") || "All";
     const companyInput = searchParams.get("companyCode") || "All";
+    const dateFromInput = searchParams.get("dateFrom") || "";
+    const dateToInput = searchParams.get("dateTo") || "";
     const currentPage = parseInt(searchParams.get("page") || "1", 10);
     const pageSize = parseInt(searchParams.get("pageSize") || "10", 10);
 
     // Local states for inputs to handle debounce
+    const [localDateFrom, setLocalDateFrom] = useState(dateFromInput);
+    const [localDateTo, setLocalDateTo] = useState(dateToInput);
     const [localSearch, setLocalSearch] = useState(searchInput);
     const [localStatus, setLocalStatus] = useState(statusInput);
     const [localCompany, setLocalCompany] = useState(companyInput);
@@ -178,7 +182,9 @@ function MyOrdersPageContent() {
         setLocalSearch(searchInput);
         setLocalStatus(statusInput);
         setLocalCompany(companyInput);
-    }, [searchInput, statusInput, companyInput]);
+        setLocalDateFrom(dateFromInput);
+        setLocalDateTo(dateToInput);
+    }, [searchInput, statusInput, companyInput, dateFromInput, dateToInput]);
 
     useEffect(() => {
         if (authStatus === "unauthenticated") {
@@ -217,7 +223,7 @@ function MyOrdersPageContent() {
         }
     }, [session]);
 
-    const fetchOrders = useCallback(async (search: string, status: string, page: number, size: number, company: string) => {
+    const fetchOrders = useCallback(async (search: string, status: string, page: number, size: number, company: string, dateFrom: string, dateTo: string) => {
         const token = (session as any)?.accessToken;
         if (!token) return;
 
@@ -235,6 +241,8 @@ function MyOrdersPageContent() {
                 params.append("orderNumber", search);
             }
             if (company && company !== "All") params.append("companyCode", company);
+            if (dateFrom) params.append("dateFrom", dateFrom);
+            if (dateTo) params.append("dateTo", dateTo);
 
             const res = await fetch(`/api/kleverapi/my-orders?${params.toString()}`, {
                 headers: { Authorization: `Bearer ${token}`, "x-locale": getClientLang() },
@@ -291,13 +299,13 @@ function MyOrdersPageContent() {
     // Initial fetch
     useEffect(() => {
         if (authStatus === "authenticated") {
-            fetchOrders(searchInput, statusInput, currentPage, pageSize, companyInput);
+            fetchOrders(searchInput, statusInput, currentPage, pageSize, companyInput, dateFromInput, dateToInput);
             fetchAllOrdersForCounts();
         }
-    }, [authStatus, fetchOrders, fetchAllOrdersForCounts, searchInput, statusInput, currentPage, pageSize, companyInput]);
+    }, [authStatus, fetchOrders, fetchAllOrdersForCounts, searchInput, statusInput, currentPage, pageSize, companyInput, dateFromInput, dateToInput]);
 
     // Update URL helper
-    const updateURLParams = useCallback((newSearch: string, newStatus: string, newPage: number, newSize: number = pageSize, newCompany: string = companyInput) => {
+    const updateURLParams = useCallback((newSearch: string, newStatus: string, newPage: number, newSize: number = pageSize, newCompany: string = companyInput, newDateFrom: string = dateFromInput, newDateTo: string = dateToInput) => {
         const params = new URLSearchParams(searchParams.toString());
 
         // Handle Toast if no data for selected status
@@ -314,6 +322,11 @@ function MyOrdersPageContent() {
         if (newCompany && newCompany !== "All") params.set("companyCode", newCompany);
         else params.delete("companyCode");
 
+        if (newDateFrom) params.set("dateFrom", newDateFrom);
+        else params.delete("dateFrom");
+        if (newDateTo) params.set("dateTo", newDateTo);
+        else params.delete("dateTo");
+
         if (newPage > 1) params.set("page", newPage.toString());
         else params.delete("page");
 
@@ -322,7 +335,7 @@ function MyOrdersPageContent() {
 
         // Same page (its URL is Magento's own), new filter params.
         router.push(`${window.location.pathname}?${params.toString()}`);
-    }, [router, searchParams, statusCounts, pageSize, companyInput]);
+    }, [router, searchParams, statusCounts, pageSize, companyInput, dateFromInput, dateToInput]);
 
     // Auto search with debounce
     useEffect(() => {
@@ -336,7 +349,7 @@ function MyOrdersPageContent() {
     }, [localSearch, localStatus, effectiveCompany, updateURLParams, searchInput, statusInput, companyInput, pageSize]);
 
     const handleSearchClick = () => {
-        updateURLParams(localSearch, localStatus, 1, pageSize, effectiveCompany);
+        updateURLParams(localSearch, localStatus, 1, pageSize, effectiveCompany, localDateFrom, localDateTo);
     };
 
     const handleResetClick = () => {
@@ -345,6 +358,8 @@ function MyOrdersPageContent() {
         setLocalStatus("All");
         setLocalCompany("All");
         setLocalCompanyCode("");
+        setLocalDateFrom("");
+        setLocalDateTo("");
         router.push(lp("/sales/order/history"));
     };
 
@@ -456,7 +471,7 @@ function MyOrdersPageContent() {
     };
 
     const totalPages = Math.ceil(totalItems / pageSize);
-    const isFiltered = !!(localSearch !== "All" || localStatus !== "All" || effectiveCompany !== "All" || searchParams.get("orderNumber") || searchParams.get("status") || searchParams.get("companyCode"));
+    const isFiltered = !!(localSearch !== "All" || localStatus !== "All" || effectiveCompany !== "All" || searchParams.get("orderNumber") || searchParams.get("status") || searchParams.get("companyCode") || localDateFrom || localDateTo || dateFromInput || dateToInput);
 
     if (authStatus === "loading") {
         return (
@@ -521,6 +536,10 @@ function MyOrdersPageContent() {
                             onCompanyChange={setLocalCompany}
                             companyCode={localCompanyCode}
                             onCompanyCodeChange={setLocalCompanyCode}
+                            dateFrom={localDateFrom}
+                            dateTo={localDateTo}
+                            onDateFromChange={setLocalDateFrom}
+                            onDateToChange={setLocalDateTo}
                             showCompanyFilters={showCompanyFilters}
                             magento={tableLayout.filters}
                         />
@@ -600,7 +619,7 @@ function MyOrdersPageContent() {
                     // Show the order as paid right away, then reload the real state.
                     const id = paymentOrder?.entity_id;
                     if (id) setOrders((prev) => prev.map((o) => (o.entity_id === id ? { ...o, is_paid: true } : o)));
-                    fetchOrders(searchInput, statusInput, currentPage, pageSize, companyInput);
+                    fetchOrders(searchInput, statusInput, currentPage, pageSize, companyInput, dateFromInput, dateToInput);
                 }}
             />
         </div>

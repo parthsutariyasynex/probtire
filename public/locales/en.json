@@ -314,6 +314,8 @@
   "orders.orderId": "Order #",
   "orders.sapOrder": "SAP Order Number",
   "orders.date": "Date",
+  "orders.dateFrom": "Date From",
+  "orders.dateTo": "Date To",
   "orders.grandTotal": "Grand Total",
   "orders.orderedBy": "Ordered By",
   "orders.company": "Company",
