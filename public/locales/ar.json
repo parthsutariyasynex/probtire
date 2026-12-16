@@ -320,6 +320,8 @@
   "orders.orderId": "رقم الطلب",
   "orders.sapOrder": "رقم طلب SAP",
   "orders.date": "التاريخ",
+  "orders.dateFrom": "التاريخ من",
+  "orders.dateTo": "التاريخ إلى",
   "orders.grandTotal": "المجموع الكلي",
   "orders.orderedBy": "طلب بواسطة",
   "orders.company": "الشركة",

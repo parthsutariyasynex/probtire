@@ -125,7 +125,15 @@ export default function WebsiteSwitchGate({ kind, children }: { kind: WebsitePag
                     id="website-switch"
                     value={selectedId != null ? String(selectedId) : ""}
                     disabled={busy}
-                    onChange={(v) => setSelected(Number(v))}
+                    onChange={(v) => {
+                        setSelected(Number(v));
+                        // The filters belong to the website they were set on: drop them from the URL
+                        // (the other website starts with no filters, and so does this one when chosen again).
+                        const q = new URLSearchParams(window.location.search);
+                        ["dateFrom", "dateTo", "orderNumber", "status", "companyCode", "page", "pageSize"].forEach((k) => q.delete(k));
+                        const qs = q.toString();
+                        window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+                    }}
                     options={accounts.map((a) => ({ value: String(a.account_id), label: String(a.label || a.website_code || "") }))}
                     className="min-w-[200px]"
                     minWidth={200}

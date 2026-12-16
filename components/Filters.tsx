@@ -226,6 +226,11 @@ interface FiltersProps {
     companyCode?: string;
     onCompanyCodeChange?: (code: string) => void;
     showCompanyFilters?: boolean;
+    /** Date range (YYYY-MM-DD). Shown only when the change handlers are given. */
+    dateFrom?: string;
+    dateTo?: string;
+    onDateFromChange?: (v: string) => void;
+    onDateToChange?: (v: string) => void;
     /** Magento's own filter bar for this customer + store view. When given, it is the only source:
      *  exactly Magento's filters, labels, options and button texts — nothing local is added. */
     magento?: MagentoOrderFilters | null;
@@ -245,6 +250,10 @@ const Filters: React.FC<FiltersProps> = ({
     companyCode = "",
     onCompanyCodeChange,
     showCompanyFilters = false,
+    dateFrom = "",
+    dateTo = "",
+    onDateFromChange,
+    onDateToChange,
     magento = null,
 }) => {
     const { t } = useTranslation();
@@ -387,11 +396,11 @@ const Filters: React.FC<FiltersProps> = ({
     }, [company, companyOptions, magento]);
 
     return (
-        <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 overflow-visible w-full md:w-fit md:max-w-full">
-            <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap">
+        <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 overflow-visible w-full md:w-fit md:max-w-full 2xl:w-full">
+            <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap 2xl:flex-nowrap">
                 {/* Filter By Company Dropdown */}
                 {showCompanyDropdown && (
-                    <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
+                    <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-0 2xl:flex-shrink">
                         <label className="text-xs font-bold text-black uppercase tracking-wide">
                             {magento ? magento.company?.label : "Filter By Company"}
                         </label>
@@ -412,7 +421,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Status Dropdown */}
                 {showStatus && (
-                <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
+                <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-0 2xl:flex-shrink">
                     <label className="text-xs font-bold text-black uppercase tracking-wide">
                         {magento ? magento.status?.label : `${t("common.filter")} ${t("common.status")}`}
                     </label>
@@ -435,7 +444,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Search By Order # (Text Input) */}
                 {showOrder && (
-                <div className="w-full md:w-[240px] flex-shrink-0">
+                <div className="w-full md:w-[240px] flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-0 2xl:flex-shrink">
                     <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">
                         {magento ? magento.order?.label : `${t("common.filter")} ${t("orders.orderId")}`}
                     </label>
@@ -459,7 +468,7 @@ const Filters: React.FC<FiltersProps> = ({
 
                 {/* Filter By Company Code (Text Input) */}
                 {showCompanyCode && (
-                    <div className="w-full md:w-[240px] flex-shrink-0">
+                    <div className="w-full md:w-[240px] flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-0 2xl:flex-shrink">
                         <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">
                             {magento ? magento.companyCode?.label : "Filter By Company Code"}
                         </label>
@@ -479,6 +488,25 @@ const Filters: React.FC<FiltersProps> = ({
                         </div>
                     </div>
                 )}
+
+                {/* Date From / Date To */}
+                {([
+                    { key: "from", label: magento?.dateFrom?.label || t("orders.dateFrom"), value: dateFrom, onChange: onDateFromChange, min: undefined, max: dateTo },
+                    { key: "to", label: magento?.dateTo?.label || t("orders.dateTo"), value: dateTo, onChange: onDateToChange, min: dateFrom, max: undefined },
+                ] as const).map((d) => d.onChange && (
+                    <div key={d.key} className="w-full md:w-[170px] flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-[140px] 2xl:flex-shrink">
+                        <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">{d.label}</label>
+                        <input
+                            type="date"
+                            value={d.value}
+                            min={d.min || undefined}
+                            max={d.max || undefined}
+                            onChange={(e) => d.onChange?.(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") onApplySearch(); }}
+                            className="w-full h-[38px] px-3 bg-white border border-gray-300 text-xs text-black focus:outline-none focus:border-brand-yellow transition-colors rounded-md"
+                        />
+                    </div>
+                ))}
 
                 {/* Actions */}
                 <div className="flex gap-2 w-full md:w-auto flex-shrink-0">

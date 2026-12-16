@@ -116,6 +116,24 @@ export async function GET(request: NextRequest) {
             filtered = filtered.filter(o => o.company_code === companyCodeFilter);
         }
 
+        // Date From / Date To (YYYY-MM-DD, inclusive): compared on the date the customer sees (store timezone).
+        const isoDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+        const dateFrom = isoDay(sp.get("dateFrom"));
+        const dateTo = isoDay(sp.get("dateTo"));
+        const tz = (await getStoreConfig(store, getLocaleFromRequest(request)))?.timezone || "Asia/Riyadh";
+        if (dateFrom || dateTo) {
+            const dayOf = (utc: string | null | undefined): string | null => {
+                if (!utc) return null;
+                const d = new Date(/\dT\d|Z$/.test(utc) ? utc : `${utc.replace(" ", "T")}Z`);
+                return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: tz }).format(d);
+            };
+            filtered = filtered.filter((o) => {
+                const day = dayOf(o.created_at);
+                if (!day) return false;
+                return (!dateFrom || day >= dateFrom) && (!dateTo || day <= dateTo);
+            });
+        }
+
         const total = filtered.length;
 
         // Sort newest-first.
@@ -126,7 +144,6 @@ export async function GET(request: NextRequest) {
         const pageItems = filtered.slice(start, start + pageSize);
 
         // Magento's My Orders date ("10/10/26"): created_at is UTC; shown in Magento's store timezone.
-        const tz = (await getStoreConfig(store, getLocaleFromRequest(request)))?.timezone ?? null;
         const dateLabel = (utc: string | null | undefined): string | null => {
             if (!utc || !tz) return null;
             const d = new Date(/\dT\d|Z$/.test(utc) ? utc : `${utc.replace(" ", "T")}Z`);

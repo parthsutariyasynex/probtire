@@ -51,6 +51,10 @@ function filterOf(raw: any): Record<string, unknown> {
         const s = str(raw[k], 50);
         if (s !== undefined) f[k] = s;
     }
+    for (const k of ["date_from", "date_to"] as const) {
+        const s = str(raw[k], 10);
+        if (s !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(s)) f[k] = s;
+    }
     return f;
 }
 

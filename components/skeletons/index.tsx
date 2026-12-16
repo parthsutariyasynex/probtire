@@ -887,17 +887,20 @@ export function MyOrdersSkeleton({ rows = 8 }: { rows?: number }) {
 // ─── Filters bar skeleton (components/Filters.tsx) ──────────────────────────────
 // Same box + fixed widths as the real bar: STATUS 200px, ORDER # 240px, Search/Reset.
 export function FiltersBarSkeleton() {
+  // Status, Order, Date From, Date To, Search/Reset — one row on wide screens, like components/Filters.tsx.
+  const field = (w: string) => (
+    <div className={`flex flex-col gap-1.5 w-full ${w} flex-shrink-0 2xl:w-auto 2xl:flex-1 2xl:min-w-0 2xl:flex-shrink`}>
+      <Pulse className="h-3 w-28 rounded" />
+      <Pulse className="h-[38px] w-full rounded-md" />
+    </div>
+  );
   return (
-    <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 w-full md:w-fit md:max-w-full">
-      <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap">
-        <div className="flex flex-col gap-1.5 w-full md:w-[200px] flex-shrink-0">
-          <Pulse className="h-3 w-28 rounded" />
-          <Pulse className="h-[38px] w-full rounded-md" />
-        </div>
-        <div className="flex flex-col gap-1.5 w-full md:w-[240px] flex-shrink-0">
-          <Pulse className="h-3 w-28 rounded" />
-          <Pulse className="h-[38px] w-full rounded-md" />
-        </div>
+    <div className="bg-white p-3 md:p-4 rounded-md border border-gray-200 mb-4 w-full md:w-fit md:max-w-full 2xl:w-full">
+      <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end flex-wrap 2xl:flex-nowrap">
+        {field("md:w-[200px]")}
+        {field("md:w-[240px]")}
+        {field("md:w-[170px]")}
+        {field("md:w-[170px]")}
         <div className="flex gap-2 w-full md:w-auto flex-shrink-0">
           <Pulse className="h-[38px] flex-1 md:flex-none md:w-[92px] rounded-md" />
           <Pulse className="h-[38px] flex-1 md:flex-none md:w-[84px] rounded-md" />
@@ -2326,8 +2329,8 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                 {/* Filters + Search/Reset on ONE row (wide screens), like the real page */}
                 <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
                   <div className="xl:flex xl:items-end xl:gap-3">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-                      {Array.from({ length: view === "attachments" ? 5 : view === "notifications" ? 1 : 4 }).map((_, i) => (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(125px,1fr))]">
+                      {Array.from({ length: view === "attachments" ? 5 : view === "notifications" ? 1 : view === "orders" ? 6 : 4 }).map((_, i) => (
                         <div key={i} className="space-y-1.5">
                           <Pulse className="h-3 w-16 rounded" />
                           <Pulse className="h-10 w-full rounded-sm" />
