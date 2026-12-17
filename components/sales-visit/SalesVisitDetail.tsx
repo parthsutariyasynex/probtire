@@ -5,9 +5,9 @@
 // review.can_decide / review.can_remark — Approve / Reject and the remark box) and a "Visit Details" table.
 // Data: kleverSalesVisit(id), kleverReviewSalesVisit (via /api/kleverapi/sales-visit/[id] and /review).
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Paperclip, X } from "lucide-react";
+import { Paperclip } from "lucide-react";
 import ConfirmDialog from "@/components/quote/ConfirmDialog";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -15,17 +15,6 @@ import { api } from "@/lib/api/api-client";
 import type { SalesVisit, SalesVisitReviewInput, SalesVisitReviewResult } from "@/modules/sales-visit/types";
 import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "./SalesVisitUi";
 
-const MAX_FILES = 5;
-const MAX_BYTES = 30 * 1024 * 1024; // Magento sales visit limit (30 MB per file)
-
-function readAsDataUrl(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-    });
-}
 
 const errMessage = (err: any, fallback: string) => (typeof err === "string" ? err : err?.message || fallback);
 
@@ -45,10 +34,8 @@ export default function SalesVisitDetail({
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [text, setText] = useState("");
-    const [files, setFiles] = useState<File[]>([]);
     const [busy, setBusy] = useState(false);
     const [confirm, setConfirm] = useState<"approve" | "reject" | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -66,18 +53,6 @@ export default function SalesVisitDetail({
 
     useEffect(() => { load(); }, [load]);
 
-    const pick = (list: FileList | null) => {
-        if (!list) return;
-        const next = [...files];
-        for (const f of Array.from(list)) {
-            if (f.size > MAX_BYTES) { toast.error(`${f.name}: ${t("quote.fileSize")}`); continue; }
-            if (next.length >= MAX_FILES) { toast.error(t("quote.fileCount")); break; }
-            next.push(f);
-        }
-        setFiles(next);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-    };
-
     const run = async (action: SalesVisitReviewInput["action"], busyText: string) => {
         if (busy || !visit) return;
         setBusy(true);
@@ -85,13 +60,9 @@ export default function SalesVisitDetail({
         try {
             const input: SalesVisitReviewInput = { visit_id: visit.id, action };
             if (text.trim()) input.text = text.trim();
-            if (files.length) {
-                input.attachments = await Promise.all(files.map(async (f) => ({ file_name: f.name, file_content: await readAsDataUrl(f) })));
-            }
             const result: SalesVisitReviewResult = await api.post("/kleverapi/sales-visit/review", { input });
             toast.success(result.message || t("quote.updated"));
             setText("");
-            setFiles([]);
             if (result.visit) setVisit(result.visit); else await load();
         } catch (err: any) {
             toast.error(errMessage(err, t("quote.failed")));
@@ -220,31 +191,11 @@ export default function SalesVisitDetail({
                                 <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={t("quote.remarkRequiredWhenRejecting")}
                                     className="w-full px-4 py-3 text-body text-black bg-white border border-gray-300 rounded-md focus:border-brand-yellow focus:outline-none transition-all resize-y placeholder:text-gray-400" />
                             </div>
-                            {review.can_remark && (
-                                <div>
-                                    <p className="text-body text-black"><b>{t("quote.attachments")}</b> <span className="text-gray-500 text-body-sm">({tr(`optional, up to ${MAX_FILES} files, 30 MB each`, `اختياري، حتى ${MAX_FILES} ملفات، 30 ميجابايت لكل ملف`)})</span></p>
-                                    <div className="mt-2 flex flex-wrap items-center gap-3">
-                                        <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => pick(e.target.files)} />
-                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-black text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
-                                        {files.length === 0 && <span className="text-body-sm text-gray-500">{t("quote.noFileChosen")}</span>}
-                                    </div>
-                                    {files.length > 0 && (
-                                        <ul className="mt-2 flex flex-wrap gap-2">
-                                            {files.map((f, i) => (
-                                                <li key={`${f.name}-${i}`} className="inline-flex items-center gap-2 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-sm text-label">
-                                                    <span dir="ltr">{f.name}</span>
-                                                    <button type="button" aria-label={t("quote.remove")} onClick={() => setFiles(files.filter((_, k) => k !== i))} className="text-gray-400 hover:text-red-600 cursor-pointer"><X size={12} strokeWidth={3} /></button>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            )}
                             <div className="flex flex-wrap gap-3">
                                 {review.can_decide && <button onClick={() => askDecision("approve")} disabled={busy} className={`${btnBase} bg-green-700 hover:bg-black`}>{t("quote.approve")}</button>}
                                 {review.can_decide && <button onClick={() => askDecision("reject")} disabled={busy} className={`${btnBase} bg-red-700 hover:bg-black`}>{t("quote.reject")}</button>}
                                 {review.can_remark && (
-                                    <button onClick={() => run("remark", t("quote.addingRemark"))} disabled={busy || (!text.trim() && files.length === 0)}
+                                    <button onClick={() => run("remark", t("quote.addingRemark"))} disabled={busy || !text.trim()}
                                         className="h-[42px] min-w-[140px] px-6 bg-white hover:bg-black text-black hover:text-white border border-black font-black rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">{t("quote.addRemarks")}</button>
                                 )}
                             </div>
