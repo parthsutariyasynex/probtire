@@ -1796,13 +1796,8 @@ export const KLEVER_SALES_VISIT_FORM_OPTIONS_QUERY = /* GraphQL */ `
   }
 `;
 
-// The logged-in sales person's submitted visits, newest first (pageSize max 100).
-export const KLEVER_SALES_VISITS_QUERY = /* GraphQL */ `
-  query KleverSalesVisits($pageSize: Int, $currentPage: Int) {
-    kleverSalesVisits(pageSize: $pageSize, currentPage: $currentPage) {
-      total_count
-      page_info { current_page total_pages page_size }
-      items {
+// Fields of one visit incl. the supervisor review block (shared by the list and the single visit).
+export const SALES_VISIT_FIELDS = `
         id
         visit_at
         salesperson_name
@@ -1820,8 +1815,28 @@ export const KLEVER_SALES_VISITS_QUERY = /* GraphQL */ `
         gps_location
         remarks
         attachments { name url }
-      }
+        review {
+          status status_label reviewed_by_name reviewed_at can_decide can_remark
+          remarks { id role role_label name action action_label text files { name url } created_at }
+        }
+`;
+
+// The logged-in sales person's submitted visits, newest first (pageSize max 100).
+// A supervisor token returns the visits of the supervised sales persons instead.
+export const KLEVER_SALES_VISITS_QUERY = /* GraphQL */ `
+  query KleverSalesVisits($pageSize: Int, $currentPage: Int) {
+    kleverSalesVisits(pageSize: $pageSize, currentPage: $currentPage) {
+      total_count
+      page_info { current_page total_pages page_size }
+      items {${SALES_VISIT_FIELDS}}
     }
+  }
+`;
+
+// One visit with its review block (sales person: own visits; supervisor: supervised sales persons').
+export const KLEVER_SALES_VISIT_QUERY = /* GraphQL */ `
+  query KleverSalesVisit($id: Int!) {
+    kleverSalesVisit(id: $id) {${SALES_VISIT_FIELDS}}
   }
 `;
 

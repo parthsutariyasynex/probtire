@@ -8,9 +8,11 @@
 import PortalDropdown from "@/components/PortalDropdown";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocalePath } from "@/hooks/useLocalePath";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import Sidebar from "@/components/Sidebar";
+import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "@/components/sales-visit/SalesVisitUi";
 import { SidebarSkeleton, FormSkeleton } from "@/components/skeletons";
 import { api } from "@/lib/api/api-client";
 import { redirectToLogin } from "@/utils/helpers";
@@ -25,40 +27,6 @@ import type {
 } from "@/modules/sales-visit/types";
 
 const HISTORY_PAGE_SIZE = 20;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// Fallback labels, used only when Magento doesn't return a label for a key.
-const DEFAULT_LABELS: Record<string, string> = {
-    visit_at: "Visit date \\ تاريخ الزيارة",
-    salesperson: "Sales Developer Name \\ اسم المندوب",
-    customer: "Customer Code & name - كود العميل واسم العميل",
-    responsible_name: "Responsible Person Name - اسم الشخص المسؤول",
-    responsible_number: "Responsible Person Number-رقم الجوال الشخص المسؤول",
-    job_title: "Job Title - المسمى الوظيفي",
-    purpose: "Purpose Of Visit - الهدف من الزيارة",
-    new_account_name: "Cust_Name for New Account-اسم العميل في فتح الحساب",
-    brands: "Brand - الماركة",
-    collection_amount: "Collection Amount - مبلغ التحصيل",
-    gps_location: "GPS Location - الموقع",
-    remarks: "Remarks - ملاحظات",
-    attachments: "File Upload",
-};
-
-/** "2026-11-24 13:02:39" (store time) → "Nov 24, 2026, 1:02 PM", as Magento shows it. */
-function formatVisitDate(value: string | null | undefined): string {
-    const m = (value || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-    if (!m) return value || "";
-    const [, y, mo, d, h, mi] = m;
-    const hour = Number(h);
-    const h12 = hour % 12 === 0 ? 12 : hour % 12;
-    return `${MONTHS[Number(mo) - 1]} ${Number(d)}, ${y}, ${h12}:${mi} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-function formatAmount(value: SalesVisit["collection_amount"]): string {
-    if (value === null || value === undefined || value === "") return "";
-    const n = Number(value);
-    return Number.isFinite(n) ? n.toFixed(2) : String(value);
-}
 
 function normalizeExtensions(value: string[] | string | null | undefined): string[] {
     const list = Array.isArray(value) ? value : (value || "").split(/[\s,;]+/);
@@ -76,9 +44,13 @@ function readAsDataUrl(file: File): Promise<string> {
 
 export default function SalesVisitPage() {
     const router = useRouter();
+    const lp = useLocalePath();
     const { status } = useSession();
     const { isRtl } = useTranslation();
     const tr = (en: string, ar: string) => (isRtl ? ar : en);
+
+    // The single-visit screen has its own address, like Magento: /salesvisit/visit/view/id/<id>/
+    const openVisit = (id: number) => router.push(lp(`/salesvisit/visit/view/id/${id}`));
 
     const [options, setOptions] = useState<SalesVisitFormOptions | null>(null);
     const [loading, setLoading] = useState(true);
@@ -87,6 +59,7 @@ export default function SalesVisitPage() {
     // History ("My Visits")
     const [history, setHistory] = useState<SalesVisitList | null>(null);
     const [historyPage, setHistoryPage] = useState(1);
+    const [historyReady, setHistoryReady] = useState(false);
 
     // Form state
     const [customer, setCustomer] = useState("");
@@ -111,7 +84,7 @@ export default function SalesVisitPage() {
         try {
             setLoadError(null);
             const data: SalesVisitFormOptionsResponse = await api.get("/kleverapi/sales-visit");
-            setOptions(data.options);
+            setOptions(data.options ?? null);
         } catch (err: any) {
             setLoadError(typeof err === "string" ? err : err?.message || "Failed to load the form.");
         } finally {
@@ -125,6 +98,8 @@ export default function SalesVisitPage() {
             setHistory(data);
         } catch {
             setHistory(null);
+        } finally {
+            setHistoryReady(true);
         }
     }, []);
 
@@ -322,6 +297,91 @@ export default function SalesVisitPage() {
     const items = history?.items || [];
     const totalPages = history?.page_info?.total_pages || 1;
 
+    // Supervisor: Magento has no submit form for this role (the form options fail), so the page shows
+    // the supervised sales persons' visits only, with a Sales Person column.
+    const listOnly = !options && historyReady && !!history;
+    const cell = "border border-[#e3e3e3] px-2 py-1.5 align-top";
+    const headers = [
+        label("visit_at"),
+        ...(listOnly ? [label("salesperson")] : []),
+        label("customer"), label("job_title"), label("purpose"), "Details",
+        tr("Status", "الحالة"), "",
+    ];
+
+    const historySection = (
+        <>
+            <h3 className="text-[18px] font-semibold text-[#333] mb-3">{listOnly ? tr("Sales Visits", "زيارات المبيعات") : "My Visits"}</h3>
+            {items.length === 0 && listOnly && (
+                <p className="text-[14px] text-[#666]">{tr("There are no sales visits to show.", "لا توجد زيارات لعرضها.")}</p>
+            )}
+            {items.length > 0 && (
+                <>
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-[13px] text-[#333] min-w-[640px]">
+                            <thead>
+                                <tr className="bg-[#f5f5f5]">
+                                    {headers.map((h, i) => (
+                                        <th key={i} className="border border-[#e3e3e3] px-2 py-1.5 align-top ltr:text-left rtl:text-right font-semibold">{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {items.map((v) => (
+                                    <tr key={v.id}>
+                                        <td className={`${cell} whitespace-nowrap`} dir="ltr">{formatVisitDate(v.visit_at)}</td>
+                                        {listOnly && <td className={cell}>{v.salesperson_name}</td>}
+                                        <td className={cell}>
+                                            {v.customer_label}
+                                            {v.new_account_name && <><br /><em>{v.new_account_name}</em></>}
+                                        </td>
+                                        <td className={cell}>{v.job_title}</td>
+                                        <td className={cell}>
+                                            {(v.purpose || []).map((p) => <div key={p}>{p}</div>)}
+                                        </td>
+                                        <td className={cell}>
+                                            {(v.responsible_name || v.responsible_number) && (
+                                                <div>{[v.responsible_name, v.responsible_number].filter(Boolean).join(" ")}</div>
+                                            )}
+                                            {(v.brands || []).map((b) => {
+                                                const pct = v.brand_percentages?.find((p) => p.brand === b)?.percentage;
+                                                return <div key={b}>{pct ? `${b}: ${pct}` : b}</div>;
+                                            })}
+                                            {formatAmount(v.collection_amount) && <div>Collection: {formatAmount(v.collection_amount)}</div>}
+                                            {v.remarks && <div className="whitespace-pre-line break-words">{v.remarks}</div>}
+                                            {(v.attachments || []).map((a) => (
+                                                <div key={a.url}>
+                                                    <a href={a.url} target="_blank" rel="noopener" className="text-[#006bb4] hover:underline break-all">{a.name}</a>
+                                                </div>
+                                            ))}
+                                        </td>
+                                        <td className={cell}><StatusBadge visit={v} /></td>
+                                        <td className={`${cell} whitespace-nowrap`}>
+                                            <button type="button" onClick={() => openVisit(v.id)} className="px-3 py-1 border border-[#c2c2c2] font-semibold hover:border-black">
+                                                {tr("View", "عرض")}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {totalPages > 1 && (
+                        <div className="mt-2.5 flex flex-wrap gap-1 text-[13px]">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+                                n === historyPage ? (
+                                    <span key={n} className="inline-block px-[9px] py-[3px] border border-[#ddd] bg-[#333] text-white">{n}</span>
+                                ) : (
+                                    <button key={n} type="button" onClick={() => setHistoryPage(n)} className="inline-block px-[9px] py-[3px] border border-[#ddd] text-[#006bb4] hover:underline">{n}</button>
+                                ),
+                            )}
+                        </div>
+                    )}
+                </>
+            )}
+        </>
+    );
+
     return (
         <div className="min-h-screen flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-surface font-rubik">
             <Sidebar />
@@ -329,7 +389,11 @@ export default function SalesVisitPage() {
             <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white" dir={isRtl ? "rtl" : "ltr"}>
                 <h1 className="text-h3 md:text-h1-sm font-semibold text-black mb-5 uppercase tracking-tight">Sales Visit</h1>
 
-                {loadError || !options ? (
+                {listOnly ? (
+                    historySection
+                ) : (loadError || !options) && !historyReady ? (
+                    <div className="max-w-[780px]"><FormSkeleton fields={8} /></div>
+                ) : loadError || !options ? (
                     <div className="border border-[#e3e3e3] p-6 text-[14px] text-[#333]">
                         <p className="mb-4">{loadError || "The sales visit form is not available."}</p>
                         <button type="button" onClick={() => { setLoading(true); loadOptions(); }} className="px-5 py-2 border border-[#c2c2c2] font-semibold hover:border-black">
@@ -517,68 +581,7 @@ export default function SalesVisitPage() {
                             </div>
                         </form>
 
-                        {/* My Visits */}
-                        <div className="mt-10">
-                            <h3 className="text-[18px] font-semibold text-[#333] mb-3">My Visits</h3>
-                            {items.length > 0 && (
-                                <>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full border-collapse text-[13px] text-[#333] min-w-[640px]">
-                                            <thead>
-                                                <tr className="bg-[#f5f5f5]">
-                                                    {[label("visit_at"), label("customer"), label("job_title"), label("purpose"), "Details"].map((h) => (
-                                                        <th key={h} className="border border-[#e3e3e3] px-2 py-1.5 align-top ltr:text-left rtl:text-right font-semibold">{h}</th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {items.map((v) => (
-                                                    <tr key={v.id}>
-                                                        <td className="border border-[#e3e3e3] px-2 py-1.5 align-top whitespace-nowrap" dir="ltr">{formatVisitDate(v.visit_at)}</td>
-                                                        <td className="border border-[#e3e3e3] px-2 py-1.5 align-top">
-                                                            {v.customer_label}
-                                                            {v.new_account_name && <><br /><em>{v.new_account_name}</em></>}
-                                                        </td>
-                                                        <td className="border border-[#e3e3e3] px-2 py-1.5 align-top">{v.job_title}</td>
-                                                        <td className="border border-[#e3e3e3] px-2 py-1.5 align-top">
-                                                            {(v.purpose || []).map((p) => <div key={p}>{p}</div>)}
-                                                        </td>
-                                                        <td className="border border-[#e3e3e3] px-2 py-1.5 align-top">
-                                                            {(v.responsible_name || v.responsible_number) && (
-                                                                <div>{[v.responsible_name, v.responsible_number].filter(Boolean).join(" ")}</div>
-                                                            )}
-                                                            {(v.brands || []).map((b) => {
-                                                                const pct = v.brand_percentages?.find((p) => p.brand === b)?.percentage;
-                                                                return <div key={b}>{pct ? `${b}: ${pct}` : b}</div>;
-                                                            })}
-                                                            {formatAmount(v.collection_amount) && <div>Collection: {formatAmount(v.collection_amount)}</div>}
-                                                            {v.remarks && <div className="whitespace-pre-line break-words">{v.remarks}</div>}
-                                                            {(v.attachments || []).map((a) => (
-                                                                <div key={a.url}>
-                                                                    <a href={a.url} target="_blank" rel="noopener" className="text-[#006bb4] hover:underline break-all">{a.name}</a>
-                                                                </div>
-                                                            ))}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    {totalPages > 1 && (
-                                        <div className="mt-2.5 flex flex-wrap gap-1 text-[13px]">
-                                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
-                                                n === historyPage ? (
-                                                    <span key={n} className="inline-block px-[9px] py-[3px] border border-[#ddd] bg-[#333] text-white">{n}</span>
-                                                ) : (
-                                                    <button key={n} type="button" onClick={() => setHistoryPage(n)} className="inline-block px-[9px] py-[3px] border border-[#ddd] text-[#006bb4] hover:underline">{n}</button>
-                                                ),
-                                            )}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                        <div className="mt-10">{historySection}</div>
                     </>
                 )}
             </main>

@@ -204,7 +204,7 @@ const SALES_PERSON_PAGES = [
     {
         code: "sales_visit",
         label: "Sales Visit",
-        route: { href: "/customer/sales-visit", match: ["/customer/sales-visit", "/salesvisit"] },
+        route: { href: "/salesvisit/visit/index", match: ["/salesvisit", "/customer/sales-visit"] },
         test: /sales[\s_-]?management|sales[\s_/-]?visit/,
     },
     {
@@ -310,11 +310,15 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
 
     // Sales Person: add Magento's "Sales Visit" + "Customer Stocks" right after "My Account"
     // when the sidebar API doesn't return them.
+    // Supervisor (customer User Type): sees the Sales Visit list of the supervised sales persons only.
+    const isSupervisor = /supervisor/i.test(String(sidebarData.user_type || ""));
     let menuItems = sidebarData.items;
-    if (isSalesPerson) {
+    if (isSalesPerson || isSupervisor) {
         const myAccount = menuItems.find((item) => item.code === "my_account");
         const base = myAccount ? Number(myAccount.sort_order) || 0 : -1;
-        const missing = SALES_PERSON_PAGES.filter((p) => !menuItems.some((item) => salesPersonPage(item)?.code === p.code));
+        const missing = SALES_PERSON_PAGES
+            .filter((p) => isSalesPerson || p.code === "sales_visit")
+            .filter((p) => !menuItems.some((item) => salesPersonPage(item)?.code === p.code));
         menuItems = [
             ...menuItems,
             ...missing.map((p) => ({
@@ -325,6 +329,14 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
                 sort_order: base + 0.1 * (SALES_PERSON_PAGES.indexOf(p) + 1),
             })),
         ];
+    }
+
+    // Sales Person order on Magento: My Account, My Quotations, Sales Visit, Customer Stocks, Manage Accounts …
+    // (the quotations item is placed right after My Account, before the sales pages).
+    if (isSalesPerson) {
+        const myAccount = menuItems.find((item) => item.code === "my_account");
+        const base = myAccount ? Number(myAccount.sort_order) || 0 : -1;
+        menuItems = menuItems.map((item) => (item.code === "my_quotations" ? { ...item, sort_order: base + 0.05 } : item));
     }
 
     // Quotation websites (Al-Talayi / Roya), customers only: "My Quotations" right after "My Account".
@@ -343,7 +355,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
         .filter(item => {
             // Product Manager: only My Account, My Quotations and Sign Out (as on Magento).
             if (sidebarData.user_type === "Product Manager") return ["my_account", "my_quotations", "sign_out", "logout", "customer_logout"].includes(item.code);
-            if (item.code === "manage_subaccounts") return (isSalesPerson || sidebarData.user_type === "Credit Manager") ? item.is_visible : !restrictedRole;
+            if (item.code === "manage_subaccounts") return (isSalesPerson || isSupervisor || sidebarData.user_type === "Credit Manager") ? item.is_visible : !restrictedRole;
             return item.is_visible;
         })
         .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));

@@ -38,6 +38,8 @@ function isAccountRoute(b: string): boolean {
     b.startsWith("/customer/") ||
     b.startsWith("/my-orders") ||
     b.startsWith("/address-book") ||
+    b.startsWith("/customerstock") || // Magento's Customer Stocks: /customerstock/stock/index
+    b.startsWith("/salesvisit") || // Magento's Sales Visit: /salesvisit/visit/index, /view/id/<id>
     b.startsWith("/subaccount") || // /subaccount/my-account and Magento's /subaccounts/manage
     b.includes("order-attachments") ||
     b.includes("orderupload") ||
@@ -95,6 +97,7 @@ export function skeletonKeyFor(b: string): SkeletonKey {
     if (b.includes("/forecast") || b.includes("/viewforcast")) return "account-forecast";
     // /customer/order-attachments AND the friendly /orderupload/upload/view
     if (b.includes("order-attachments") || b.includes("orderupload")) return "account-attachments";
+    if (b.startsWith("/salesvisit")) return "account-sales-visit"; // BEFORE the /sales* My Orders check
     // My Orders list — real path + friendly slugs (orders / sales / history / sales/order/history)
     if (b.startsWith("/my-orders") || b.startsWith("/orders") || b.startsWith("/sales") || b.startsWith("/history")) return "account-orders";
     if (b.includes("/orders")) return "account-orders-table";

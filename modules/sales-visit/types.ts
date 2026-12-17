@@ -45,8 +45,9 @@ export interface SalesVisitFormOptions {
 
 /** Form options as returned by our /api/kleverapi/sales-visit proxy (+ the store code used). */
 export interface SalesVisitFormOptionsResponse {
-    options: SalesVisitFormOptions;
-    store_code: string;
+    /** null for roles without the form (Supervisor). */
+    options: SalesVisitFormOptions | null;
+    store_code: string | null;
 }
 
 export interface SalesVisitAttachmentInput {
@@ -86,8 +87,45 @@ export interface SalesVisitSubmitResult {
     } | null;
 }
 
+export interface SalesVisitRemark {
+    id: number;
+    role: string | null;
+    role_label: string | null;
+    name: string | null;
+    action: string | null;
+    action_label: string | null;
+    text: string | null;
+    files: SalesVisitAttachment[] | null;
+    created_at: string | null;
+}
+
+/** Supervisor review of a visit: pending → approved / rejected. */
+export interface SalesVisitReview {
+    status: "pending" | "approved" | "rejected" | string;
+    status_label: string | null;
+    reviewed_by_name: string | null;
+    reviewed_at: string | null;
+    can_decide: boolean;
+    can_remark: boolean;
+    remarks: SalesVisitRemark[] | null;
+}
+
+export interface SalesVisitReviewInput {
+    visit_id: number;
+    action: "approve" | "reject" | "remark";
+    text?: string;
+    attachments?: SalesVisitAttachmentInput[];
+}
+
+export interface SalesVisitReviewResult {
+    success: boolean;
+    message: string | null;
+    visit: SalesVisit | null;
+}
+
 export interface SalesVisit {
     id: number;
+    review?: SalesVisitReview | null;
     visit_at: string;
     salesperson_name: string | null;
     customer_id: number | null;

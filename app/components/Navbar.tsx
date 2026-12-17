@@ -381,7 +381,7 @@ export default function Navbar() {
     const TOKEN_CACHE = "altalayi_role_token_v1";
     if (sessionStorage.getItem(TOKEN_CACHE) === token) {
       const type = sessionStorage.getItem(ROLE_CACHE) || "Customer";
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
+      setShouldHideCartActions(type === "Sales Person" || /supervisor/i.test(type) || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
       setIsManagerRole(type === "Product Manager" || type === "Credit Manager");
       return;
     }
@@ -393,7 +393,7 @@ export default function Navbar() {
         sessionStorage.setItem(ROLE_CACHE, type);
         sessionStorage.setItem(TOKEN_CACHE, token);
       }
-      setShouldHideCartActions(type === "Sales Person" || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
+      setShouldHideCartActions(type === "Sales Person" || /supervisor/i.test(type) || type === "Multiple Company User" || type === "Product Manager" || type === "Credit Manager");
       setIsManagerRole(type === "Product Manager" || type === "Credit Manager");
     }).catch(() => {});
   }, [(session as any)?.accessToken]);

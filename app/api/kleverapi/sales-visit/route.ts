@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
         request,
         KLEVER_SALES_VISIT_FORM_OPTIONS_QUERY,
     );
+    // Supervisors have no submit form: Magento answers 403 "available to sales persons only". That is not an error
+    // for the page (it shows the visit list) — answer 200 with options: null so no request fails.
+    if (!result.ok && result.response.status === 403) return NextResponse.json({ options: null, store_code: null });
     if (!result.ok) return result.response;
 
     const options = result.data.kleverSalesVisitFormOptions;

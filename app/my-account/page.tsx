@@ -79,7 +79,7 @@ export default function MyAccountPage() {
             setIsSalesPerson(type === "Sales Person");
             setIsMultiCompany(type === "Multiple Company User");
             setIsCompanySubAccount(type === "Company Sub Account");
-            setIsProductManager(type === "Product Manager" || type === "Credit Manager");
+            setIsProductManager(type === "Product Manager" || type === "Credit Manager" || type === "Supervisor");
             return;
         }
         fetch("/api/kleverapi/account-sidebar", {
@@ -93,7 +93,7 @@ export default function MyAccountPage() {
             setIsSalesPerson(type === "Sales Person");
             setIsMultiCompany(type === "Multiple Company User");
             setIsCompanySubAccount(type === "Company Sub Account");
-            setIsProductManager(type === "Product Manager" || type === "Credit Manager");
+            setIsProductManager(type === "Product Manager" || type === "Credit Manager" || type === "Supervisor");
         }).catch(() => { });
     }, [(session as any)?.accessToken]);
 
