@@ -30,7 +30,7 @@ const APP_ROUTES = new Set([
     // "Choose your website" after the login check (public: the visitor is not signed in yet)
     "btaccount",
     // Magento-native system URLs that have re-export pages in app/
-    "sales", "wishlist", "salesvisit",
+    "sales", "wishlist", "salesvisit", "customerstock",
     // Magento's account-menu addresses (each has a re-export page in app/)
     "mystatement", "subaccounts", "orderupload", "customertarget", "usernotifications", "kleverquote",
     // CMS-page Next.js implementations (visible browser URLs may use Magento slugs)

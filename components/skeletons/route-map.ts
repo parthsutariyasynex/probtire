@@ -38,6 +38,7 @@ function isAccountRoute(b: string): boolean {
     b.startsWith("/customer/") ||
     b.startsWith("/my-orders") ||
     b.startsWith("/address-book") ||
+    b.startsWith("/customerstock") || // Magento's Customer Stocks: /customerstock/stock/index
     b.startsWith("/salesvisit") || // Magento's Sales Visit: /salesvisit/visit/index, /view/id/<id>
     b.startsWith("/subaccount") || // /subaccount/my-account and Magento's /subaccounts/manage
     b.includes("order-attachments") ||
