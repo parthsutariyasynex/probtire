@@ -45,8 +45,9 @@ export interface SalesVisitFormOptions {
 
 /** Form options as returned by our /api/kleverapi/sales-visit proxy (+ the store code used). */
 export interface SalesVisitFormOptionsResponse {
-    options: SalesVisitFormOptions;
-    store_code: string;
+    /** null for roles without the form (Supervisor). */
+    options: SalesVisitFormOptions | null;
+    store_code: string | null;
 }
 
 export interface SalesVisitAttachmentInput {

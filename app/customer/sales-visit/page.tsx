@@ -84,7 +84,7 @@ export default function SalesVisitPage() {
         try {
             setLoadError(null);
             const data: SalesVisitFormOptionsResponse = await api.get("/kleverapi/sales-visit");
-            setOptions(data.options);
+            setOptions(data.options ?? null);
         } catch (err: any) {
             setLoadError(typeof err === "string" ? err : err?.message || "Failed to load the form.");
         } finally {
