@@ -10000,5 +10000,9 @@
   "creditApproval.confirmApproveTitle": "الموافقة على الطلب",
   "creditApproval.confirmApprove": "الموافقة على الطلب رقم {order}؟ سيستمر الطلب في مساره المعتاد.",
   "creditApproval.confirmRejectTitle": "رفض الطلب",
-  "creditApproval.confirmReject": "رفض الطلب رقم {order}؟ سيتم تعليقه."
+  "creditApproval.confirmReject": "رفض الطلب رقم {order}؟ سيتم تعليقه.",
+  "salesVisit.confirmApproveTitle": "الموافقة على الزيارة",
+  "salesVisit.confirmApprove": "الموافقة على زيارة المبيعات رقم {visit}؟ ستُغلق الملاحظات بعد ذلك.",
+  "salesVisit.confirmRejectTitle": "رفض الزيارة",
+  "salesVisit.confirmReject": "رفض زيارة المبيعات رقم {visit}؟ ستُغلق الملاحظات بعد ذلك."
 }
