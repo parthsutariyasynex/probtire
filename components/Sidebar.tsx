@@ -204,7 +204,7 @@ const SALES_PERSON_PAGES = [
     {
         code: "sales_visit",
         label: "Sales Visit",
-        route: { href: "/customer/sales-visit", match: ["/customer/sales-visit", "/salesvisit"] },
+        route: { href: "/salesvisit/visit/index", match: ["/salesvisit", "/customer/sales-visit"] },
         test: /sales[\s_-]?management|sales[\s_/-]?visit/,
     },
     {
@@ -329,6 +329,14 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
                 sort_order: base + 0.1 * (SALES_PERSON_PAGES.indexOf(p) + 1),
             })),
         ];
+    }
+
+    // Sales Person order on Magento: My Account, My Quotations, Sales Visit, Customer Stocks, Manage Accounts …
+    // (the quotations item is placed right after My Account, before the sales pages).
+    if (isSalesPerson) {
+        const myAccount = menuItems.find((item) => item.code === "my_account");
+        const base = myAccount ? Number(myAccount.sort_order) || 0 : -1;
+        menuItems = menuItems.map((item) => (item.code === "my_quotations" ? { ...item, sort_order: base + 0.05 } : item));
     }
 
     // Quotation websites (Al-Talayi / Roya), customers only: "My Quotations" right after "My Account".

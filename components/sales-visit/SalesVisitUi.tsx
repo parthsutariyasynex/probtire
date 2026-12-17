@@ -4,6 +4,23 @@
 
 import type { SalesVisit } from "@/modules/sales-visit/types";
 
+// Fallback labels, used only when Magento doesn't return a label for a key.
+export const DEFAULT_LABELS: Record<string, string> = {
+    visit_at: "Visit date \\ تاريخ الزيارة",
+    salesperson: "Sales Developer Name \\ اسم المندوب",
+    customer: "Customer Code & name - كود العميل واسم العميل",
+    responsible_name: "Responsible Person Name - اسم الشخص المسؤول",
+    responsible_number: "Responsible Person Number-رقم الجوال الشخص المسؤول",
+    job_title: "Job Title - المسمى الوظيفي",
+    purpose: "Purpose Of Visit - الهدف من الزيارة",
+    new_account_name: "Cust_Name for New Account-اسم العميل في فتح الحساب",
+    brands: "Brand - الماركة",
+    collection_amount: "Collection Amount - مبلغ التحصيل",
+    gps_location: "GPS Location - الموقع",
+    remarks: "Remarks - ملاحظات",
+    attachments: "File Upload",
+};
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-11-24 13:02:39" (store time) → "Nov 24, 2026, 1:02 PM", as Magento shows it. */

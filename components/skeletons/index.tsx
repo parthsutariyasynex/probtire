@@ -2329,7 +2329,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                 {/* Filters + Search/Reset on ONE row (wide screens), like the real page */}
                 <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
                   <div className="xl:flex xl:items-end xl:gap-3">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(125px,1fr))]">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]">
                       {Array.from({ length: view === "attachments" ? 5 : view === "notifications" ? 1 : view === "orders" ? 6 : 4 }).map((_, i) => (
                         <div key={i} className="space-y-1.5">
                           <Pulse className="h-3 w-16 rounded" />

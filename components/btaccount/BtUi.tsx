@@ -184,15 +184,15 @@ export function FilterBar({ children, onSearch, onReset, oneRow = false, shortFi
             <div className={shortField
                 ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-none xl:w-[280px] xl:grid-cols-1"
                 : oneRow
-                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(125px,1fr))]"
+                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]"
                 : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
             <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} ${shortField ? "xl:ml-auto" : ""} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}
-                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.search")}
                 </button>
                 <button type="button" onClick={onReset}
-                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.reset")}
                 </button>
             </div>

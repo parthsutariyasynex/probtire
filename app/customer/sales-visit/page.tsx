@@ -7,12 +7,12 @@
 
 import PortalDropdown from "@/components/PortalDropdown";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useLocalePath } from "@/hooks/useLocalePath";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import Sidebar from "@/components/Sidebar";
-import SalesVisitDetail from "@/components/sales-visit/SalesVisitDetail";
-import { StatusBadge, formatAmount, formatVisitDate } from "@/components/sales-visit/SalesVisitUi";
+import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "@/components/sales-visit/SalesVisitUi";
 import { SidebarSkeleton, FormSkeleton } from "@/components/skeletons";
 import { api } from "@/lib/api/api-client";
 import { redirectToLogin } from "@/utils/helpers";
@@ -27,23 +27,6 @@ import type {
 } from "@/modules/sales-visit/types";
 
 const HISTORY_PAGE_SIZE = 20;
-
-// Fallback labels, used only when Magento doesn't return a label for a key.
-const DEFAULT_LABELS: Record<string, string> = {
-    visit_at: "Visit date \\ تاريخ الزيارة",
-    salesperson: "Sales Developer Name \\ اسم المندوب",
-    customer: "Customer Code & name - كود العميل واسم العميل",
-    responsible_name: "Responsible Person Name - اسم الشخص المسؤول",
-    responsible_number: "Responsible Person Number-رقم الجوال الشخص المسؤول",
-    job_title: "Job Title - المسمى الوظيفي",
-    purpose: "Purpose Of Visit - الهدف من الزيارة",
-    new_account_name: "Cust_Name for New Account-اسم العميل في فتح الحساب",
-    brands: "Brand - الماركة",
-    collection_amount: "Collection Amount - مبلغ التحصيل",
-    gps_location: "GPS Location - الموقع",
-    remarks: "Remarks - ملاحظات",
-    attachments: "File Upload",
-};
 
 function normalizeExtensions(value: string[] | string | null | undefined): string[] {
     const list = Array.isArray(value) ? value : (value || "").split(/[\s,;]+/);
@@ -61,17 +44,13 @@ function readAsDataUrl(file: File): Promise<string> {
 
 export default function SalesVisitPage() {
     const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
+    const lp = useLocalePath();
     const { status } = useSession();
     const { isRtl } = useTranslation();
     const tr = (en: string, ar: string) => (isRtl ? ar : en);
 
-    // ?visit=<id> → the single-visit (review) screen instead of the form + list.
-    const visitParam = Number(searchParams.get("visit"));
-    const openVisitId = Number.isInteger(visitParam) && visitParam > 0 ? visitParam : null;
-    const openVisit = (id: number) => router.push(`${pathname}?visit=${id}`);
-    const closeVisit = () => router.push(pathname);
+    // The single-visit screen has its own address, like Magento: /salesvisit/visit/view/id/<id>/
+    const openVisit = (id: number) => router.push(lp(`/salesvisit/visit/view/id/${id}`));
 
     const [options, setOptions] = useState<SalesVisitFormOptions | null>(null);
     const [loading, setLoading] = useState(true);
@@ -410,14 +389,7 @@ export default function SalesVisitPage() {
             <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white" dir={isRtl ? "rtl" : "ltr"}>
                 <h1 className="text-h3 md:text-h1-sm font-semibold text-black mb-5 uppercase tracking-tight">Sales Visit</h1>
 
-                {openVisitId ? (
-                    <SalesVisitDetail
-                        visitId={openVisitId}
-                        isRtl={isRtl}
-                        onBack={closeVisit}
-                        onChanged={() => loadHistory(historyPage)}
-                    />
-                ) : listOnly ? (
+                {listOnly ? (
                     historySection
                 ) : (loadError || !options) && !historyReady ? (
                     <div className="max-w-[780px]"><FormSkeleton fields={8} /></div>
