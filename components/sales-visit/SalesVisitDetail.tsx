@@ -7,11 +7,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { Paperclip, X } from "lucide-react";
+import ConfirmDialog from "@/components/quote/ConfirmDialog";
+import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
+import { useTranslation } from "@/hooks/useTranslation";
 import { api } from "@/lib/api/api-client";
 import type { SalesVisit, SalesVisitReviewInput, SalesVisitReviewResult } from "@/modules/sales-visit/types";
 import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "./SalesVisitUi";
 
 const MAX_FILES = 5;
+const MAX_BYTES = 30 * 1024 * 1024; // Magento sales visit limit (30 MB per file)
 
 function readAsDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -24,14 +29,6 @@ function readAsDataUrl(file: File): Promise<string> {
 
 const errMessage = (err: any, fallback: string) => (typeof err === "string" ? err : err?.message || fallback);
 
-const PILL = "inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold whitespace-nowrap";
-const ROLE_PILL = `${PILL} bg-[#e6f0fa] text-[#1a4f8b]`;
-const ACTION_PILL: Record<string, string> = {
-    approve: `${PILL} bg-[#e3f5e6] text-[#1d6b2e]`,
-    reject: `${PILL} bg-[#fde6e6] text-[#a12020]`,
-    remark: `${PILL} bg-[#eee] text-[#444]`,
-};
-
 export default function SalesVisitDetail({
     visitId,
     isRtl,
@@ -42,12 +39,15 @@ export default function SalesVisitDetail({
     onBack: () => void;
 }) {
     const tr = (en: string, ar: string) => (isRtl ? ar : en);
+    const { t } = useTranslation();
+    const { showLoading, hideLoading } = useLoadingOverlay();
     const [visit, setVisit] = useState<SalesVisit | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [text, setText] = useState("");
-    const [error, setError] = useState<string | null>(null);
-    const [busy, setBusy] = useState<string | null>(null);
+    const [files, setFiles] = useState<File[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [confirm, setConfirm] = useState<"approve" | "reject" | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const load = useCallback(async () => {
@@ -66,32 +66,22 @@ export default function SalesVisitDetail({
 
     useEffect(() => { load(); }, [load]);
 
-    const submit = async (action: SalesVisitReviewInput["action"]) => {
-        if (busy || !visit) return;
-        const files = Array.from(fileInputRef.current?.files || []);
-        if (action === "reject" && !text.trim()) {
-            setError(tr("Please enter the reason for rejecting this visit.", "يرجى إدخال سبب رفض هذه الزيارة."));
-            return;
+    const pick = (list: FileList | null) => {
+        if (!list) return;
+        const next = [...files];
+        for (const f of Array.from(list)) {
+            if (f.size > MAX_BYTES) { toast.error(`${f.name}: ${t("quote.fileSize")}`); continue; }
+            if (next.length >= MAX_FILES) { toast.error(t("quote.fileCount")); break; }
+            next.push(f);
         }
-        if (action === "remark" && !text.trim() && files.length === 0) {
-            setError(tr("Please enter a remark or attach a file.", "يرجى إدخال ملاحظة أو إرفاق ملف."));
-            return;
-        }
-        if (files.length > MAX_FILES) {
-            setError(tr(`You can attach up to ${MAX_FILES} files.`, `يمكنك إرفاق ${MAX_FILES} ملفات كحد أقصى.`));
-            return;
-        }
-        if (action !== "remark") {
-            const ok = window.confirm(
-                action === "approve"
-                    ? tr("Approve this visit? Remarks will be closed afterwards.", "الموافقة على هذه الزيارة؟ ستُغلق الملاحظات بعد ذلك.")
-                    : tr("Reject this visit? Remarks will be closed afterwards.", "رفض هذه الزيارة؟ ستُغلق الملاحظات بعد ذلك."),
-            );
-            if (!ok) return;
-        }
+        setFiles(next);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    };
 
-        setError(null);
-        setBusy(action);
+    const run = async (action: SalesVisitReviewInput["action"], busyText: string) => {
+        if (busy || !visit) return;
+        setBusy(true);
+        showLoading(busyText);
         try {
             const input: SalesVisitReviewInput = { visit_id: visit.id, action };
             if (text.trim()) input.text = text.trim();
@@ -99,15 +89,21 @@ export default function SalesVisitDetail({
                 input.attachments = await Promise.all(files.map(async (f) => ({ file_name: f.name, file_content: await readAsDataUrl(f) })));
             }
             const result: SalesVisitReviewResult = await api.post("/kleverapi/sales-visit/review", { input });
-            toast.success(result.message || tr("Saved.", "تم الحفظ."));
+            toast.success(result.message || t("quote.updated"));
             setText("");
-            if (fileInputRef.current) fileInputRef.current.value = "";
+            setFiles([]);
             if (result.visit) setVisit(result.visit); else await load();
         } catch (err: any) {
-            toast.error(errMessage(err, tr("The review could not be saved.", "تعذر حفظ المراجعة.")));
+            toast.error(errMessage(err, t("quote.failed")));
         } finally {
-            setBusy(null);
+            setBusy(false);
+            hideLoading();
         }
+    };
+
+    const askDecision = (d: "approve" | "reject") => {
+        if (d === "reject" && !text.trim()) { toast.error(t("quote.rejectRemarkRequired")); return; }
+        setConfirm(d);
     };
 
     const title = (
@@ -189,7 +185,8 @@ export default function SalesVisitDetail({
         },
     ].filter((r) => (Array.isArray(r.value) ? r.value.length > 0 : !!r.value));
 
-    const btn = "px-6 py-2.5 text-[14px] uppercase font-bold rounded-[3px] transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+    // Same look as the Credit Manager / Product Manager approval panels.
+    const btnBase = "h-[42px] min-w-[140px] px-6 text-white font-black rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-60";
 
     return (
         <div className="max-w-[1130px]">
@@ -197,94 +194,104 @@ export default function SalesVisitDetail({
 
             {/* Supervisor Review */}
             {review && (
-                <section className="border border-[#e3e3e3] border-l-[4px] border-l-[#fdb913] rounded-[3px] px-5 py-4 mb-8 text-[14px] text-[#333]">
-                    <div className="flex items-center gap-3 flex-wrap pb-3 mb-3 border-b border-[#eee]">
-                        <h2 className="text-[18px] font-semibold text-black">{tr("Supervisor Review", "مراجعة المشرف")}</h2>
+                <section className="bg-white rounded-md border border-subtle border-s-4 border-s-brand-yellow shadow-sm p-4 md:p-6 mb-8 text-body text-black">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                        <h2 className="text-h3 md:text-[22px] font-bold">{tr("Supervisor Review", "مراجعة المشرف")}</h2>
                         <StatusBadge visit={visit} />
                     </div>
 
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-[14px] text-[#555]">
-                        <span>{tr("Visit", "الزيارة")}: <strong className="text-black">#{visit.id}</strong></span>
-                        <span>{DEFAULT_LABELS.salesperson}: <strong className="text-black">{visit.salesperson_name}</strong></span>
-                        <span>{DEFAULT_LABELS.customer}: <strong className="text-black">{headerCustomer}</strong></span>
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-body text-black border-t border-subtle pt-4">
+                        <span>{tr("Visit", "الزيارة")}: <b>#{visit.id}</b></span>
+                        <span>{DEFAULT_LABELS.salesperson}: <b>{visit.salesperson_name}</b></span>
+                        <span>{DEFAULT_LABELS.customer}: <b>{headerCustomer}</b></span>
                         {decided && review.reviewed_by_name && (
-                            <span>{tr("Decided By", "تم البت بواسطة")}: <strong className="text-black">{review.reviewed_by_name}</strong></span>
+                            <span>{tr("Decided By", "تم البت بواسطة")}: <b>{review.reviewed_by_name}</b></span>
                         )}
                         {decided && review.reviewed_at && (
-                            <span>{tr("Decision Date", "تاريخ القرار")}: <strong className="text-black" dir="ltr">{formatVisitDate(review.reviewed_at)}</strong></span>
+                            <span>{tr("Decision Date", "تاريخ القرار")}: <b dir="ltr">{formatVisitDate(review.reviewed_at)}</b></span>
                         )}
                     </div>
 
-                    {decided && !review.can_remark && (
-                        <p className="italic text-[#555] mt-4 pb-4 border-b border-[#eee]">
-                            {tr("This sales visit has been reviewed by the supervisor. Remarks are closed.", "تمت مراجعة زيارة المبيعات هذه من قبل المشرف. الملاحظات مغلقة.")}
-                        </p>
-                    )}
-
-                    <h3 className="text-[16px] font-semibold text-black mt-5 mb-3">{tr("Remarks History", "سجل الملاحظات")}</h3>
-                    {remarks.length === 0 ? (
-                        <p className="text-[#666]">{tr("No remarks yet.", "لا توجد ملاحظات بعد.")}</p>
-                    ) : (
-                        <ul className="space-y-3">
-                            {remarks.map((r) => (
-                                <li key={r.id}>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <strong className="text-black">{r.name}</strong>
-                                        {r.role_label && <span className={ROLE_PILL}>{r.role_label}</span>}
-                                        {r.action_label && <span className={ACTION_PILL[r.action || ""] || ACTION_PILL.remark}>{r.action_label}</span>}
-                                        {r.created_at && <span className="text-[13px] text-[#777]" dir="ltr">{formatVisitDate(r.created_at)}</span>}
-                                    </div>
-                                    {r.text && <div className="whitespace-pre-line break-words mt-1">{r.text}</div>}
-                                    {(r.files || []).map((f) => (
-                                        <div key={f.url}><a href={f.url} target="_blank" rel="noopener" className="text-[#006bb4] hover:underline break-all">{f.name}</a></div>
-                                    ))}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-
                     {/* Actions — only what Magento allows */}
-                    {(review.can_decide || review.can_remark) && (
-                        <div className="mt-6 pt-4 border-t border-[#eee]">
-                            <label htmlFor="ksv-review-text" className="block font-semibold mb-1.5 text-[14px] text-[#333]">
-                                {review.can_decide ? tr("Remark (required to reject)", "ملاحظة (مطلوبة عند الرفض)") : tr("Remark", "ملاحظة")}
-                            </label>
-                            <textarea
-                                id="ksv-review-text"
-                                rows={5}
-                                value={text}
-                                onChange={(e) => { setText(e.target.value); setError(null); }}
-                                className="w-full border border-[#c2c2c2] rounded-[1px] px-2.5 py-2 text-[14px] text-[#333] bg-white outline-none focus:border-[#999]"
-                            />
+                    {review.can_remark || review.can_decide ? (
+                        <div className="mt-4 space-y-4">
+                            <div>
+                                <label className="block text-body font-bold mb-2">{t("quote.remarks")}</label>
+                                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={t("quote.remarkRequiredWhenRejecting")}
+                                    className="w-full px-4 py-3 text-body text-black bg-white border border-gray-300 rounded-md focus:border-brand-yellow focus:outline-none transition-all resize-y placeholder:text-gray-400" />
+                            </div>
                             {review.can_remark && (
-                                <div className="mt-3">
-                                    <label htmlFor="ksv-review-files" className="block font-semibold mb-1.5 text-[14px] text-[#333]">
-                                        {tr("Attachments", "المرفقات")} <span className="font-normal text-[#666]">({tr(`up to ${MAX_FILES} files`, `حتى ${MAX_FILES} ملفات`)})</span>
-                                    </label>
-                                    <input type="file" id="ksv-review-files" ref={fileInputRef} multiple onChange={() => setError(null)} className="block text-[14px]" />
+                                <div>
+                                    <p className="text-body text-black"><b>{t("quote.attachments")}</b> <span className="text-gray-500 text-body-sm">({tr(`optional, up to ${MAX_FILES} files, 30 MB each`, `اختياري، حتى ${MAX_FILES} ملفات، 30 ميجابايت لكل ملف`)})</span></p>
+                                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                                        <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => pick(e.target.files)} />
+                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-black text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
+                                        {files.length === 0 && <span className="text-body-sm text-gray-500">{t("quote.noFileChosen")}</span>}
+                                    </div>
+                                    {files.length > 0 && (
+                                        <ul className="mt-2 flex flex-wrap gap-2">
+                                            {files.map((f, i) => (
+                                                <li key={`${f.name}-${i}`} className="inline-flex items-center gap-2 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-sm text-label">
+                                                    <span dir="ltr">{f.name}</span>
+                                                    <button type="button" aria-label={t("quote.remove")} onClick={() => setFiles(files.filter((_, k) => k !== i))} className="text-gray-400 hover:text-red-600 cursor-pointer"><X size={12} strokeWidth={3} /></button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
                                 </div>
                             )}
-                            {error && <div className="text-[#e02b27] text-[13px] mt-2">{error}</div>}
-
-                            <div className="mt-4 flex flex-wrap gap-3">
-                                {review.can_decide && (
-                                    <>
-                                        <button type="button" disabled={!!busy} onClick={() => submit("approve")} className={`${btn} bg-[#1d8a3a] text-white enabled:hover:bg-[#166b2d]`}>
-                                            {busy === "approve" ? tr("Approving…", "جارٍ الموافقة…") : tr("Approve", "موافقة")}
-                                        </button>
-                                        <button type="button" disabled={!!busy} onClick={() => submit("reject")} className={`${btn} bg-[#c62828] text-white enabled:hover:bg-[#9f1f1f]`}>
-                                            {busy === "reject" ? tr("Rejecting…", "جارٍ الرفض…") : tr("Reject", "رفض")}
-                                        </button>
-                                    </>
-                                )}
+                            <div className="flex flex-wrap gap-3">
+                                {review.can_decide && <button onClick={() => askDecision("approve")} disabled={busy} className={`${btnBase} bg-green-700 hover:bg-black`}>{t("quote.approve")}</button>}
+                                {review.can_decide && <button onClick={() => askDecision("reject")} disabled={busy} className={`${btnBase} bg-red-700 hover:bg-black`}>{t("quote.reject")}</button>}
                                 {review.can_remark && (
-                                    <button type="button" disabled={!!busy} onClick={() => submit("remark")} className={`${btn} bg-brand-yellow text-black enabled:hover:bg-black enabled:hover:text-white`}>
-                                        {busy === "remark" ? tr("Sending…", "جارٍ الإرسال…") : tr("Add remark", "إضافة ملاحظة")}
-                                    </button>
+                                    <button onClick={() => run("remark", t("quote.addingRemark"))} disabled={busy || (!text.trim() && files.length === 0)}
+                                        className="h-[42px] min-w-[140px] px-6 bg-white hover:bg-black text-black hover:text-white border border-black font-black rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">{t("quote.addRemarks")}</button>
                                 )}
                             </div>
                         </div>
-                    )}
+                    ) : decided ? (
+                        <p className="mt-4 text-body italic text-gray-500">
+                            {tr("This sales visit has been reviewed by the supervisor. Remarks are closed.", "تمت مراجعة زيارة المبيعات هذه من قبل المشرف. الملاحظات مغلقة.")}
+                        </p>
+                    ) : null}
+
+                    <div className="mt-6 pt-5 border-t border-subtle">
+                        <h3 className="text-body-lg font-black uppercase tracking-widest mb-4">{t("quote.remarksHistory")}</h3>
+                        {remarks.length === 0 ? (
+                            <p className="text-body text-gray-500">{tr("No remarks yet.", "لا توجد ملاحظات بعد.")}</p>
+                        ) : (
+                            <ul className="space-y-3">
+                                {remarks.map((r) => (
+                                    <li key={r.id} className="border border-subtle rounded-md p-4 text-body-lg">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <b>{r.name}</b>
+                                            {r.role_label && <span className="px-2 py-0.5 border border-gray-300 rounded-sm bg-white text-label font-medium uppercase tracking-wider">{r.role_label}</span>}
+                                            {r.action_label && <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#fdf2c8] text-[#8a6d1a] text-label font-bold">{r.action_label}</span>}
+                                            {r.created_at && <span className="text-body-sm text-gray-500" dir="ltr">{formatVisitDate(r.created_at)}</span>}
+                                        </div>
+                                        {r.text && <p className="mt-1 whitespace-pre-line break-words">{r.text}</p>}
+                                        {(r.files || []).length > 0 && (
+                                            <ul className="mt-1 space-y-0.5">
+                                                {(r.files || []).map((f) => (
+                                                    <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-body-sm underline underline-offset-2 hover:text-brand-yellow-dark" dir="ltr"><Paperclip size={12} />{f.name}</a></li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <ConfirmDialog
+                        open={confirm !== null}
+                        title={t(confirm === "reject" ? "salesVisit.confirmRejectTitle" : "salesVisit.confirmApproveTitle")}
+                        message={t(confirm === "reject" ? "salesVisit.confirmReject" : "salesVisit.confirmApprove").replace("{visit}", String(visit.id))}
+                        okLabel={confirm === "reject" ? t("quote.reject") : t("quote.approve")}
+                        busy={busy}
+                        onCancel={() => setConfirm(null)}
+                        onOk={() => { const d = confirm!; setConfirm(null); run(d, t(d === "approve" ? "quote.approving" : "quote.rejecting")); }}
+                    />
                 </section>
             )}
 

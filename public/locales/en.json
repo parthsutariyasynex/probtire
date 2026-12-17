@@ -9993,5 +9993,9 @@
   "creditApproval.confirmApproveTitle": "Approve Order",
   "creditApproval.confirmApprove": "Approve order #{order}? The order will continue its normal flow.",
   "creditApproval.confirmRejectTitle": "Reject Order",
-  "creditApproval.confirmReject": "Reject order #{order}? It will be put on hold."
+  "creditApproval.confirmReject": "Reject order #{order}? It will be put on hold.",
+  "salesVisit.confirmApproveTitle": "Approve Visit",
+  "salesVisit.confirmApprove": "Approve sales visit #{visit}? Remarks will be closed afterwards.",
+  "salesVisit.confirmRejectTitle": "Reject Visit",
+  "salesVisit.confirmReject": "Reject sales visit #{visit}? Remarks will be closed afterwards."
 }
