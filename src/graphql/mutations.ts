@@ -1,3 +1,5 @@
+import { SALES_VISIT_FIELDS } from "./queries";
+
 export const ADD_PRODUCTS_TO_CART_MUTATION = /* GraphQL */ `
   mutation AddToCart($cartId: String!, $cartItems: [CartItemInput!]!) {
     addProductsToCart(cartId: $cartId, cartItems: $cartItems) {
@@ -927,6 +929,18 @@ export const KLEVER_SUBMIT_SALES_VISIT_MUTATION = /* GraphQL */ `
         purpose
         attachments { name url }
       }
+    }
+  }
+`;
+
+// Supervisor review of a sales visit: approve / reject (supervisor, pending, reject needs text) or
+// remark (supervisor or the submitting sales person, pending, text or attachments). Returns the fresh visit.
+export const KLEVER_REVIEW_SALES_VISIT_MUTATION = /* GraphQL */ `
+  mutation KleverReviewSalesVisit($input: KleverSalesVisitReviewInput!) {
+    kleverReviewSalesVisit(input: $input) {
+      success
+      message
+      visit {${SALES_VISIT_FIELDS}}
     }
   }
 `;
