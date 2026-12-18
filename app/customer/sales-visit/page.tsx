@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
+import { Paperclip, X } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "@/components/sales-visit/SalesVisitUi";
 import { SidebarSkeleton, FormSkeleton } from "@/components/skeletons";
@@ -76,6 +77,7 @@ export default function SalesVisitPage() {
     const [locating, setLocating] = useState(false);
     const [remarks, setRemarks] = useState("");
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [files, setFiles] = useState<File[]>([]);
 
     const [errors, setErrors] = useState<Record<string, string | undefined>>({});
     const [submitting, setSubmitting] = useState(false);
@@ -196,8 +198,23 @@ export default function SalesVisitPage() {
         setCollectionAmount("");
         setGpsLocation("");
         setRemarks("");
+        setFiles([]);
         if (fileInputRef.current) fileInputRef.current.value = "";
         setErrors({});
+    };
+
+    // File Upload: same picker as the approval panels (black button + removable file chips).
+    const pickFiles = (list: FileList | null) => {
+        if (!list) return;
+        const next = [...files];
+        for (const f of Array.from(list)) {
+            if (next.some((x) => x.name === f.name && x.size === f.size)) continue;
+            if (maxFileCount && next.length >= maxFileCount) { toast.error(`You can upload up to ${maxFileCount} files.`); break; }
+            next.push(f);
+        }
+        setFiles(next);
+        clearError("attachments");
+        if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
     const validate = (files: File[]): Record<string, string> => {
@@ -230,7 +247,6 @@ export default function SalesVisitPage() {
         ev.preventDefault();
         if (submitting) return;
 
-        const files = Array.from(fileInputRef.current?.files || []);
         const found = validate(files);
         setErrors(found);
         const firstKey = Object.keys(found)[0];
@@ -562,7 +578,21 @@ export default function SalesVisitPage() {
                             {anyPurpose && (
                                 <div className={fieldClass} id="ksv-field-attachments">
                                     <label className={labelClass} htmlFor="ksv-files">{label("attachments")}</label>
-                                    <input type="file" id="ksv-files" ref={fileInputRef} multiple onChange={() => clearError("attachments")} className="block text-[14px]" />
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <input type="file" id="ksv-files" ref={fileInputRef} multiple hidden onChange={(e) => pickFiles(e.target.files)} />
+                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-black text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{tr("Choose Files", "اختيار ملفات")}</button>
+                                        {files.length === 0 && <span className="text-body-sm text-gray-500">{tr("No file chosen", "لم يتم اختيار ملف")}</span>}
+                                    </div>
+                                    {files.length > 0 && (
+                                        <ul className="mt-2 flex flex-wrap gap-2">
+                                            {files.map((f, i) => (
+                                                <li key={`${f.name}-${i}`} className="inline-flex items-center gap-2 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-sm text-label">
+                                                    <span dir="ltr">{f.name}</span>
+                                                    <button type="button" aria-label={tr("Remove", "إزالة")} onClick={() => setFiles(files.filter((_, k) => k !== i))} className="text-gray-400 hover:text-red-600 cursor-pointer"><X size={12} strokeWidth={3} /></button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
                                     <div className={helpClass}>
                                         Up to {maxFileCount || 10} files, max {Math.round((maxFileSize || 31457280) / 1048576)} MB each.
                                     </div>
