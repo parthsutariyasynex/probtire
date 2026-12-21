@@ -10,6 +10,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export interface LoginSlide {
     /** Image URL. Without one a soft gradient background (`tone`) is used. */
     image?: string | null;
+    /** Which part of the image stays visible when it is cropped to the panel (CSS object-position). */
+    imagePosition?: string;
     /** Placeholder background while there is no image. */
     tone?: "sky" | "warm" | "slate";
     eyebrow?: string;
@@ -21,7 +23,8 @@ export interface LoginSlide {
 // Placeholder content (taken from the client's reference design) until Magento sends the real slides.
 export const DEFAULT_SLIDES: LoginSlide[] = [
     {
-        tone: "sky",
+        image: "/images/login/slide-1.jpg", // placeholder photo until Magento sends the real ones
+        imagePosition: "22% 50%",
         eyebrow: "Welcome to BTIRE",
         title: "Driving Saudi Arabia's Tire Business Through One Digital Platform, One Network, Infinite Possibilities.",
         paragraphs: [
@@ -31,7 +34,8 @@ export const DEFAULT_SLIDES: LoginSlide[] = [
         tagline: "One Platform. One Network. Infinite Possibilities.",
     },
     {
-        tone: "warm",
+        image: "/images/login/slide-2.jpg", // placeholder photo until Magento sends the real ones
+        imagePosition: "28% 50%",
         eyebrow: "Real-time visibility",
         title: "Live stock and competitive pricing across every brand you trade.",
         paragraphs: ["Check availability, compare prices and build your order from a single, always up-to-date catalogue."],
@@ -87,10 +91,10 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES }: { slides?: Logi
                 >
                     {s.image && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={s.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                        <img src={s.image} alt="" style={{ objectPosition: s.imagePosition || "center" }} className="absolute inset-0 w-full h-full object-cover" />
                     )}
-                    {/* Soft light fade on top so the dark text stays readable on any image */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/30 to-transparent" aria-hidden="true" />
+                    {/* Light fade over the upper part so the dark text stays readable on any image */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent" aria-hidden="true" />
 
                     <div className="relative z-10 px-8 xl:px-14 pt-10 xl:pt-12 pb-24 max-w-[760px]">
                         {s.eyebrow && <p className="text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
@@ -109,7 +113,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES }: { slides?: Logi
                     <div className="flex items-center gap-2">
                         {slides.map((_, i) => (
                             <button key={i} type="button" aria-label={`Slide ${i + 1}`} aria-current={i === index} onClick={() => go(i)}
-                                className={`h-2.5 rounded-full transition-all cursor-pointer ${i === index ? "w-7 bg-brand-yellow" : "w-2.5 bg-gray-400/70 hover:bg-gray-500"}`} />
+                                className={`h-2.5 rounded-full transition-all cursor-pointer ${i === index ? "w-7 bg-brand-yellow" : "w-2.5 bg-white/90 ring-1 ring-gray-400/60 hover:bg-white"}`} />
                         ))}
                     </div>
                     <button type="button" aria-label="Next slide" onClick={() => go(index + 1)} className="w-8 h-8 rounded-full bg-white/80 hover:bg-brand-yellow text-gray-900 flex items-center justify-center shadow-sm transition-colors cursor-pointer"><ChevronRight size={18} /></button>
