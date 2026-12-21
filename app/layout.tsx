@@ -2,6 +2,7 @@
 import "intl-tel-input/build/css/intlTelInput.css";
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies, headers } from "next/headers";
 import { CartProvider } from "../modules/cart/context/CartContext";
 import { GiftProvider } from "../modules/cart/context/GiftContext";
@@ -21,6 +22,17 @@ import {
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import TranslationWrapper from "@/components/providers/TranslationWrapper";
 import { getSiteMetadata } from "@/src/lib/metadata";
+
+// Brand font (client request): Amoriah, for English and Arabic. Only a Regular file exists, so it is declared for
+// every weight (100-900): the browser then uses it as is instead of faking bold. Rubik stays loaded as a fallback
+// for characters Amoriah does not have (e.g. the Saudi riyal sign, some symbols).
+const amoriah = localFont({
+  src: "./fonts/Amoriah-Regular.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-amoriah",
+});
 
 const rubik = Rubik({
   subsets: ["latin", "arabic"],
@@ -68,7 +80,7 @@ export default async function RootLayout({
             skeleton (items / empty) is the right one from the very first frame. */}
         <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("quote:count")==="0")document.documentElement.setAttribute("data-quote-empty","1")}catch(e){}' }} />
       </head>
-      <body className={`${rubik.variable} font-rubik`}>
+      <body className={`${amoriah.variable} ${rubik.variable} font-rubik`}>
         <LocaleProvider initialLocale={locale} initialStore={store}>
           <TranslationWrapper>
             <ReduxProvider>

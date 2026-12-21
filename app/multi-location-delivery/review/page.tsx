@@ -723,7 +723,7 @@ const MultiShippingReviewPage: React.FC = () => {
 
             <style jsx>{`
                 .font-sans {
-                    font-family: var(--font-rubik), sans-serif;
+                    font-family: var(--font-amoriah), var(--font-rubik), sans-serif;
                 }
             `}</style>
         </div>

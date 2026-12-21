@@ -41,7 +41,7 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 font-['Rubik']">
+    <div className="min-h-screen bg-gray-100 font-rubik">
       
       <div className="max-w-md mx-auto p-4 sm:p-6 mt-6 sm:mt-10">
         <div className="bg-white p-4 sm:p-6 md:p-8 rounded shadow-sm border border-gray-200">
