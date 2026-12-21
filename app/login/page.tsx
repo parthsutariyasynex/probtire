@@ -352,15 +352,15 @@ function LoginPageContent() {
         </div>
       </header>
 
-      <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-2">
+      <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
         {/* Left: image slider with text on top — slides come from Magento, built-in ones if none */}
         <div className="hidden lg:block">
           <LoginSlider slides={slides && slides.length ? slides : undefined} loading={slides === null} />
         </div>
 
         {/* Right: login card */}
-        <div className="bg-[#f6f7f9] flex items-start lg:items-center justify-center px-4 py-8 sm:py-12 lg:px-10">
-          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9">
+        <div className="bg-[#f6f7f9] flex items-start lg:items-center justify-center px-4 py-8 sm:py-12 lg:px-6 xl:px-10">
+          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9 min-h-[561px] sm:min-h-[598px]">
             <div className="flex flex-col items-center text-center">
               <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-14 sm:h-16 w-auto" />
               <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900">{t("login.signInTitle")}</h1>
@@ -539,7 +539,7 @@ function LoginPageContent() {
           <span className="flex items-center gap-4">
             <a href="/privacy-policy" className="hover:text-white transition-colors">{t("login.privacy")}</a>
             <span className="h-4 w-px bg-gray-600" aria-hidden="true" />
-            <span>{t("login.footer")}</span>
+            <span>{t("login.copyright")}</span>
           </span>
         </div>
       </footer>
