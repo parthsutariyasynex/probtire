@@ -539,7 +539,7 @@ function LoginPageContent() {
           <span className="flex items-center gap-4">
             <a href="/privacy-policy" className="hover:text-white transition-colors">{t("login.privacy")}</a>
             <span className="h-4 w-px bg-gray-600" aria-hidden="true" />
-            <span>{t("login.footer")}</span>
+            <span>{t("login.copyright")}</span>
           </span>
         </div>
       </footer>
