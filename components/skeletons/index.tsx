@@ -2396,7 +2396,7 @@ function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
       <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
       <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
       <div className={`mt-8 w-full ${noLogo ? "grid grid-cols-1 xl:grid-cols-2 gap-4" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
-        {Array.from({ length: noLogo ? 4 : 3 }).map((_, i) => (
+        {Array.from({ length: noLogo ? 6 : 3 }).map((_, i) => (
           noLogo ? (
             // mirrors the /btaccount dashboard row card: logo | website + account | button
             <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center gap-4 sm:gap-0">
