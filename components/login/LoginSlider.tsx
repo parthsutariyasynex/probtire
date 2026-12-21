@@ -24,7 +24,7 @@ export interface LoginSlide {
 export const DEFAULT_SLIDES: LoginSlide[] = [
     {
         image: "/images/login/slide-1.jpg", // placeholder photo until Magento sends the real ones
-        imagePosition: "40% 50%",
+        imagePosition: "58% 50%",
         eyebrow: "Welcome to BTIRE",
         title: "Driving Saudi Arabia's Tire Business Through One Digital Platform, One Network, Infinite Possibilities.",
         paragraphs: [
