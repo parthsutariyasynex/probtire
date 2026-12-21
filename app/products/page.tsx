@@ -1048,7 +1048,7 @@ export default function ProductsPage() {
                 </div>
                 <button onClick={() => setIsMobileFilterOpen(true)} className="h-[44px] bg-white border border-gray-200 rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                   <Filter className="w-4 h-4" /> {t("m.filter-options")}
-                  {Object.keys(selectedFilters).length > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black flex items-center justify-center">{Object.keys(selectedFilters).length}</span>}
+                  {Object.keys(selectedFilters).length > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black text-white flex items-center justify-center">{Object.keys(selectedFilters).length}</span>}
                 </button>
               </div>
               {/* Active filter chips */}
