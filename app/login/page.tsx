@@ -354,7 +354,7 @@ function LoginPageContent() {
 
       <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
         {/* Left: image slider with text on top — slides come from Magento, built-in ones if none */}
-        <div className="hidden lg:block">
+        <div>
           <LoginSlider slides={slides && slides.length ? slides : undefined} loading={slides === null} />
         </div>
 
