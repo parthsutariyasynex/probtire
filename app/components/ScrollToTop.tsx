@@ -100,7 +100,7 @@ export default function ScrollToTop() {
                         cx="28"
                         cy="28"
                         r={radius}
-                        stroke="#F5B21B"
+                        stroke="#4E82C2"
                         strokeWidth="3"
                         fill="none"
                         strokeLinecap="round"

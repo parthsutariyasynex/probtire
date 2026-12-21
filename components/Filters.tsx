@@ -126,7 +126,7 @@
 //                                 setIsStatusOpen(!isStatusOpen);
 //                                 setIsOrderOpen(false);
 //                             }}
-//                             className="h-[42px] min-w-[180px] px-3 bg-brand-yellow text-black text-body font-bold flex items-center justify-between cursor-pointer focus:outline-none rounded-xs"
+//                             className="h-[42px] min-w-[180px] px-3 bg-brand-yellow text-white text-body font-bold flex items-center justify-between cursor-pointer focus:outline-none rounded-xs"
 //                         >
 //                             <span>{t(`data.${selectedStatusLabel}`) !== `data.${selectedStatusLabel}` ? t(`data.${selectedStatusLabel}`) : selectedStatusLabel}</span>
 //                             <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -513,7 +513,7 @@ const Filters: React.FC<FiltersProps> = ({
                     {showSearchButton && (
                     <button
                         onClick={onApplySearch}
-                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95"
                     >
                         {magento ? magento.searchButton : t("m.search")}
                     </button>
@@ -521,7 +521,7 @@ const Filters: React.FC<FiltersProps> = ({
                     {showResetButton && (
                     <button
                         onClick={onReset}
-                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow"
+                        className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow"
                     >
                         {magento ? magento.resetButton : t("m.reset")}
                     </button>

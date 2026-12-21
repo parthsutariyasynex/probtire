@@ -1404,7 +1404,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
             <thead>
-              <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest h-10">
+              <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest h-10">
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[15%] min-w-[105px]"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[20%] min-w-[130px]"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[41%] min-w-[200px]"><Pulse className="h-3 w-24 mx-auto rounded" /></th>
@@ -1757,7 +1757,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
       <div className="hidden md:block overflow-x-auto w-full">
         <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
           <thead>
-            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-black">
+            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
               {["w-16", "w-32", "w-20", "w-24", "w-20", "w-20"].map((w, i) => (
                 <th key={i} className={`px-3 py-2 border border-[#ddd] ${i === 1 ? "ltr:text-left rtl:text-right" : "text-center whitespace-nowrap"}`}>
                   <Pulse className={`h-3 ${w} ${i === 0 || i === 2 ? "mx-auto" : ""}`} />
@@ -2624,7 +2624,7 @@ export function AddressBookSkeleton() {
         <div className="hidden md:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
-              <tr className="bg-brand-yellow text-black">
+              <tr className="bg-brand-yellow text-white">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <th key={i} className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right">
                     <Pulse className="h-3 w-20 rounded" />

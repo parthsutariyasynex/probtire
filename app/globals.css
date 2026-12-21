@@ -23,9 +23,11 @@
   --font-weight-black: 600;
 
   /* ── Brand Colors ───────────────────────────────────────────────────────── */
-  --color-brand-yellow:       #F5B21B;   /* bg/text/border-brand-yellow        */
-  --color-brand-yellow-dark:  #E0A218;   /* bg/text/border-brand-yellow-dark   */
-  --color-brand-yellow-light: #FEF3C7;   /* bg/text/border-brand-yellow-light  */
+  --color-brand-yellow:       #4E82C2;   /* main brand colour (Cyan-Blue Azure; token name kept from the old yellow theme) */
+  --color-brand-yellow-dark:  #3F6BA3;   /* bg/text/border-brand-yellow-dark   */
+  --color-brand-yellow-light: #E8EEF7;   /* soft tint of Light Steel Blue */
+  --color-brand-steel:        #8BACD5;   /* Light Steel Blue: light shades */
+  --color-brand-gold:         #D3AE34;   /* Bughsan Gold: limited use */
 
   /* ── Surface / Background Colors ───────────────────────────────────────── */
   --color-canvas:        #F4F4F4;   /* page background        → bg-canvas       */

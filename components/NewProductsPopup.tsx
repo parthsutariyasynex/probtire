@@ -156,7 +156,7 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
                         <Link
                             href={viewAllHref}
                             onClick={close}
-                            className="inline-block h-[42px] px-6 leading-[42px] text-body-sm bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
+                            className="inline-block h-[42px] px-6 leading-[42px] text-body-sm bg-brand-yellow text-white font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
                         >
                             {t("newProducts.viewAll")}
                         </Link>

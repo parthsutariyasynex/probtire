@@ -321,7 +321,7 @@ function LoginPageContent() {
 
   const tabClass = (active: boolean) =>
     `flex-1 h-10 px-2 rounded-lg text-body-sm font-semibold transition-all cursor-pointer ${active
-      ? "bg-brand-yellow text-black shadow-sm"
+      ? "bg-brand-yellow text-white shadow-sm"
       : "text-gray-600 hover:text-black hover:bg-white"}`;
 
   const labelClass = "text-[13px] font-semibold text-gray-900 cursor-pointer";
@@ -487,7 +487,7 @@ function LoginPageContent() {
                 type={mode === 'otp' && !otpSent ? 'button' : 'submit'}
                 disabled={loading || reduxLoading}
                 onClick={mode === 'otp' && !otpSent ? handleSendOtp : undefined}
-                className="mt-1 w-full h-12 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-base font-bold rounded-lg transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+                className="mt-1 w-full h-12 bg-brand-yellow hover:bg-brand-yellow-dark text-white text-base font-bold rounded-lg transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
               >
                 {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
               </button>

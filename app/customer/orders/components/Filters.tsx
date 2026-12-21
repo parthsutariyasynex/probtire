@@ -121,7 +121,7 @@ const Filters: React.FC<FiltersProps> = ({
                                 setIsStatusOpen(!isStatusOpen);
                                 setIsOrderOpen(false);
                             }}
-                            className="h-[42px] min-w-[180px] px-3 bg-brand-yellow text-black text-body font-bold flex items-center justify-between cursor-pointer focus:outline-none rounded-xs"
+                            className="h-[42px] min-w-[180px] px-3 bg-brand-yellow text-white text-body font-bold flex items-center justify-between cursor-pointer focus:outline-none rounded-xs"
                         >
                             <span>{status || "All"}</span>
                             <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

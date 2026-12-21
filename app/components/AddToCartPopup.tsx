@@ -66,7 +66,7 @@ const AddToCartPopup: React.FC<AddToCartPopupProps> = ({ isOpen, onClose, produc
                     <div className="flex w-full gap-2 md:gap-5">
                         <button
                             onClick={handleProceedToCart}
-                            className="flex-1 h-[36px] md:h-[46px] bg-brand-yellow text-black font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
+                            className="flex-1 h-[36px] md:h-[46px] bg-brand-yellow text-white font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
                         >
                             {t("cart.proceed_to_cart") || "PROCEED TO CART"}
                         </button>

@@ -338,7 +338,7 @@ export default function OrderAttachmentsPage() {
                                 {layout.search && layout.search.button && (
                                             <button
                                                 type="submit"
-                                                className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
+                                                className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
                                             >
                                                 {layout.search.button}
                                             </button>
@@ -347,7 +347,7 @@ export default function OrderAttachmentsPage() {
                                         <button
                                             type="button"
                                             onClick={handleReset}
-                                            className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
+                                            className="h-9 px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap w-full sm:w-auto cursor-pointer"
                                         >
                                             {layout.resetButton}
                                         </button>
@@ -373,7 +373,7 @@ export default function OrderAttachmentsPage() {
                                     <div className="hidden md:block overflow-x-auto w-full">
                                         <table className="w-full border-collapse border border-[#ddd] bg-white">
                                             <thead>
-                                                <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-black">
+                                                <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
                                                     {columns.map((c) => (
                                                         <th key={c.key} className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right whitespace-nowrap text-body-sm">{c.label}</th>
                                                     ))}

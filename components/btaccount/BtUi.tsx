@@ -29,7 +29,7 @@ export function Table({ head, children, minWidth = 760, variant = "default", str
         <div className="overflow-x-auto">
             <table className={`w-full border-collapse ${ref ? "border border-[#ddd] text-left" : ""}`} style={{ minWidth }}>
                 <thead className={ref ? "" : "bg-gray-900 text-white"}>
-                    <tr className={ref ? "bg-brand-yellow text-black text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
+                    <tr className={ref ? "bg-brand-yellow text-white text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
                 </thead>
                 <tbody className={ref
                     ? `[&>tr]:border-b [&>tr]:border-gray-200 [&>tr]:transition-colors [&>tr:hover]:bg-gray-50/50 ${striped ? "[&>tr:nth-child(even)]:bg-gray-50" : ""}`
@@ -71,7 +71,7 @@ export function WebsiteBadge({ name }: { name?: string | null }) {
     if (!name) return <span className="text-gray-400">—</span>;
     return (
         <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gray-100 py-1 ltr:pl-1 ltr:pr-3 rtl:pr-1 rtl:pl-3 text-body-sm font-semibold text-gray-800">
-            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand-yellow text-[10px] font-bold text-black">
+            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand-yellow text-[10px] font-bold text-white">
                 {name.trim().charAt(0).toUpperCase()}
             </span>
             {name}
@@ -188,11 +188,11 @@ export function FilterBar({ children, onSearch, onReset, oneRow = false, shortFi
                 : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"}>{children}</div>
             <div className={`${oneRow ? "mt-4 xl:mt-0 xl:flex-shrink-0" : "mt-4"} ${shortField ? "xl:ml-auto" : ""} flex flex-wrap items-center gap-2`}>
                 <button type="button" onClick={onSearch}
-                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-white transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.search")}
                 </button>
                 <button type="button" onClick={onReset}
-                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-black transition-colors cursor-pointer active:scale-95`}>
+                    className={`rounded-sm border border-black bg-black px-6 py-2 ${oneRow ? "xl:h-[40px] xl:py-0 xl:px-4" : ""} text-body-sm font-bold uppercase tracking-widest text-white hover:bg-brand-yellow hover:border-brand-yellow hover:text-white transition-colors cursor-pointer active:scale-95`}>
                     {t("btaccount.reset")}
                 </button>
             </div>

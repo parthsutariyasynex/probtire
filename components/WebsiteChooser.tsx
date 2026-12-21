@@ -99,7 +99,7 @@ export default function WebsiteChooser({
                                             ${busy && !isBusy ? "opacity-50" : ""}`}
                                     >
                                         {isCurrent && (
-                                            <span className={`absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 font-bold text-black ${isAr ? "text-xs" : "text-[10px] uppercase tracking-wider"}`}>
+                                            <span className={`absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 font-bold text-white ${isAr ? "text-xs" : "text-[10px] uppercase tracking-wider"}`}>
                                                 {text.current}
                                             </span>
                                         )}
@@ -135,7 +135,7 @@ export default function WebsiteChooser({
                                         {/* Dashboard: the button area itself turns into "Opening…", so the card keeps its layout */}
                                         {dash && (
                                             isBusy ? (
-                                                <span className="mt-auto inline-flex w-full items-center justify-center gap-2 border border-brand-yellow bg-brand-yellow py-2.5 text-xs font-semibold uppercase tracking-wide text-black">
+                                                <span className="mt-auto inline-flex w-full items-center justify-center gap-2 border border-brand-yellow bg-brand-yellow py-2.5 text-xs font-semibold uppercase tracking-wide text-white">
                                                     <span className="h-3.5 w-3.5 rounded-full border-2 border-black border-t-transparent animate-spin" />
                                                     {text.opening}
                                                 </span>

@@ -71,7 +71,7 @@ function AddressCard({ title, address, onEdit, buttonLabel, t, isRtl }: AddressC
               <div className="pt-4 mt-auto">
                 <button
                   type="button"
-                  className="bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold px-6 py-2 uppercase transition-all shadow-sm tracking-widest active:scale-95 flex items-center gap-2 cursor-pointer"
+                  className="bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold px-6 py-2 uppercase transition-all shadow-sm tracking-widest active:scale-95 flex items-center gap-2 cursor-pointer"
                   onClick={() => onEdit?.(address.id)}
                 >
                   {buttonLabel}
@@ -223,7 +223,7 @@ export default function Addresses() {
         <div className="hidden md:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
-              <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-black">
+              <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
                 <th className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right text-body-sm">{t("addressBook.firstName")}</th>
                 <th className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right text-body-sm">{t("addressBook.lastName")}</th>
                 <th className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right text-body-sm">{t("addressBook.streetAddress")}</th>

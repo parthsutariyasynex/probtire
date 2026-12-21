@@ -202,7 +202,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <button
                         onClick={handleConfirm}
                         disabled={totalSelected === 0}
-                        className="bg-brand-yellow text-black px-10 sm:px-16 py-3 rounded-sm font-bold uppercase tracking-wider hover:bg-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="bg-brand-yellow text-white px-10 sm:px-16 py-3 rounded-sm font-bold uppercase tracking-wider hover:bg-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {t("gift.addToCart")}
                     </button>

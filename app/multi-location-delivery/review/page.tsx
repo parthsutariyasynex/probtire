@@ -714,7 +714,7 @@ const MultiShippingReviewPage: React.FC = () => {
                     <button
                         onClick={handlePlaceOrder}
                         disabled={isPlacingOrder}
-                        className="w-full sm:w-auto bg-brand-yellow text-black px-10 md:px-16 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.15em] hover:bg-black hover:text-white transition-all shadow-sm flex items-center justify-center gap-2 font-sans"
+                        className="w-full sm:w-auto bg-brand-yellow text-white px-10 md:px-16 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.15em] hover:bg-black hover:text-white transition-all shadow-sm flex items-center justify-center gap-2 font-sans"
                     >
                         {t("multi.placeOrder")}
                     </button>

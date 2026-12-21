@@ -819,7 +819,7 @@ export default function ProductsPage() {
             <p className="text-body-sm md:text-body font-black text-gray-900 leading-tight mt-0.5 truncate">{isAutoono ? (product?.name || "—") : (product?.pattern || product?.name || "—")}</p>
             <div className="flex items-center gap-1.5 mt-1">
               {!isAutoono && <span dir="ltr" className="text-body-sm font-bold text-black">{product?.tyre_size || "—"}</span>}
-              {!isAutoono && <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm active:scale-95 flex-shrink-0">i</div>}
+              {!isAutoono && <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-white transition-all shadow-sm active:scale-95 flex-shrink-0">i</div>}
               {!isAutoono && product?.origin && <span className="text-label text-gray-400 font-normal">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
               {!isAutoono && product?.year && <span className="text-label text-gray-400 font-mono font-normal">{product.year}</span>}
             </div>
@@ -880,7 +880,7 @@ export default function ProductsPage() {
                   <button
                     onClick={() => handleAddToCart(product)}
                     disabled={loadingSkus.has(product.sku)}
-                    className={`w-9 h-9 flex-shrink-0 rounded-none flex items-center justify-center shadow-md active:scale-95 cursor-pointer ${justAdded === product.sku ? "bg-green-500 text-white" : "bg-brand-yellow text-black"}`}
+                    className={`w-9 h-9 flex-shrink-0 rounded-none flex items-center justify-center shadow-md active:scale-95 cursor-pointer ${justAdded === product.sku ? "bg-green-500 text-white" : "bg-brand-yellow text-white"}`}
                   >
                     {justAdded === product.sku ? <Check size={14} strokeWidth={3} /> : <ShoppingCart size={15} strokeWidth={2.5} />}
                   </button>
@@ -889,7 +889,7 @@ export default function ProductsPage() {
               ) : (
                 <button
                   onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }}
-                  className="h-9 px-2.5 bg-brand-yellow text-black rounded-none flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0"
+                  className="h-9 px-2.5 bg-brand-yellow text-white rounded-none flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0"
                 >
                   <Info size={14} strokeWidth={2.5} />
                 </button>
@@ -899,7 +899,7 @@ export default function ProductsPage() {
               <button
                 onClick={() => toggleFavorite(product)}
                 disabled={loadingSkus.has(product.sku)}
-                className={`w-9 h-9 rounded-none flex items-center justify-center active:scale-95 cursor-pointer flex-shrink-0 ${favIds.includes(product.product_id) ? "bg-brand-yellow text-black" : "bg-gray-100 text-gray-400"}`}
+                className={`w-9 h-9 rounded-none flex items-center justify-center active:scale-95 cursor-pointer flex-shrink-0 ${favIds.includes(product.product_id) ? "bg-brand-yellow text-white" : "bg-gray-100 text-gray-400"}`}
               >
                 <Star size={16} fill={favIds.includes(product.product_id) ? "currentColor" : "none"} strokeWidth={2.5} />
               </button>
@@ -940,7 +940,7 @@ export default function ProductsPage() {
             <div className="flex items-center gap-1 md:gap-1.5">
               <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronRight size={compact ? 14 : 16} /> : <ChevronLeft size={compact ? 14 : 16} />}</button>
               {pages.map(p => (
-                <button key={p} onClick={() => setCurrentPage(p)} className={`rounded-sm font-bold ${compact ? 'w-8 h-8 text-label' : 'w-9 h-9 text-xs'} ${currentPage === p ? "bg-brand-yellow text-black" : "bg-white text-gray-400 border border-gray-200"}`}>{p}</button>
+                <button key={p} onClick={() => setCurrentPage(p)} className={`rounded-sm font-bold ${compact ? 'w-8 h-8 text-label' : 'w-9 h-9 text-xs'} ${currentPage === p ? "bg-brand-yellow text-white" : "bg-white text-gray-400 border border-gray-200"}`}>{p}</button>
               ))}
               <button disabled={currentPage === tp} onClick={() => setCurrentPage(p => p + 1)} className={`border border-gray-200 rounded-sm bg-white disabled:opacity-30 ${compact ? 'p-1.5' : 'p-2'}`}>{isRtl ? <ChevronLeft size={compact ? 14 : 16} /> : <ChevronRight size={compact ? 14 : 16} />}</button>
             </div>
@@ -1089,7 +1089,7 @@ export default function ProductsPage() {
                   )}
                   <div className="flex flex-1 items-center gap-2 overflow-x-auto custom-scrollbar-hide max-w-[800px]">
                     {isFavorite && (
-                      <div className="flex items-center gap-1.5 bg-brand-yellow border border-brand-yellow-dark px-3 py-1.5 rounded-full text-body-sm font-bold text-black shadow-sm flex-shrink-0">
+                      <div className="flex items-center gap-1.5 bg-brand-yellow border border-brand-yellow-dark px-3 py-1.5 rounded-full text-body-sm font-bold text-white shadow-sm flex-shrink-0">
                         {t("sidebar.favoriteProducts")} <button onClick={() => setIsFavorite(false)} className="hover:text-red-700"><X size={14} /></button>
                       </div>
                     )}
@@ -1168,7 +1168,7 @@ export default function ProductsPage() {
                                 <div className="flex items-center justify-center gap-1.5">
                                   <span className="text-body-sm font-normal text-black leading-tight">{product?.name || "—"}</span>
                                   {/* Info ("i") button hidden on Autoono:
-                                  <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm flex-shrink-0">i</div>
+                                  <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-white transition-all shadow-sm flex-shrink-0">i</div>
                                   */}
                                 </div>
                               </td>
@@ -1176,7 +1176,7 @@ export default function ProductsPage() {
                             <td className="px-2 md:px-4 text-center whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
                                 <span dir="ltr" className="text-body-sm font-normal text-black">{product?.tyre_size}</span>
-                                <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-black transition-all shadow-sm flex-shrink-0">i</div>
+                                <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-white transition-all shadow-sm flex-shrink-0">i</div>
                               </div>
                             </td>
                             <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{product?.pattern || "—"}</td>
@@ -1189,7 +1189,7 @@ export default function ProductsPage() {
                                   <div className="relative w-10 h-10 group/img cursor-pointer" onClick={() => { setSelectedImage(product.image_url); setPreviewProduct(product); setIsImageModalOpen(true); }}>
                                     <img src={product.image_url} alt={product.name} width={40} height={40} className="w-10 h-10 object-contain rounded border border-gray-100 shadow-sm" />
                                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/img:opacity-100 transition-all duration-300 flex items-center justify-center rounded">
-                                      <div className="w-5 h-5 bg-brand-yellow rounded-full flex items-center justify-center text-black font-semibold text-caption shadow-lg transform scale-50 group-hover/img:scale-100 transition-transform duration-300">+</div>
+                                      <div className="w-5 h-5 bg-brand-yellow rounded-full flex items-center justify-center text-white font-semibold text-caption shadow-lg transform scale-50 group-hover/img:scale-100 transition-transform duration-300">+</div>
                                     </div>
                                   </div>
                                 ) : (
@@ -1254,16 +1254,16 @@ export default function ProductsPage() {
                                           product?.hide_buy_now ? (
                                             <div className="w-9 h-8 flex-shrink-0" />
                                           ) : (
-                                          <button onClick={() => handleAddToCart(product)} disabled={loadingSkus.has(product.sku)} className={`w-9 h-8 flex-shrink-0 rounded-sm flex items-center justify-center shadow-md transition-all cursor-pointer ${justAdded === product.sku ? "bg-green-500 text-white" : "bg-brand-yellow hover:bg-brand-yellow-dark text-black"}`}>
+                                          <button onClick={() => handleAddToCart(product)} disabled={loadingSkus.has(product.sku)} className={`w-9 h-8 flex-shrink-0 rounded-sm flex items-center justify-center shadow-md transition-all cursor-pointer ${justAdded === product.sku ? "bg-green-500 text-white" : "bg-brand-yellow hover:bg-brand-yellow-dark text-white"}`}>
                                             {justAdded === product.sku ? <Check size={15} strokeWidth={3} /> : <ShoppingCart size={15} strokeWidth={2.5} />}
                                           </button>
                                           )
                                         ) : (
-                                          <button onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }} className="w-9 h-8 flex-shrink-0 bg-brand-yellow hover:bg-brand-yellow-dark text-black rounded-sm flex items-center justify-center shadow-md active:scale-95 cursor-pointer"><Info size={15} strokeWidth={2.5} /></button>
+                                          <button onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }} className="w-9 h-8 flex-shrink-0 bg-brand-yellow hover:bg-brand-yellow-dark text-white rounded-sm flex items-center justify-center shadow-md active:scale-95 cursor-pointer"><Info size={15} strokeWidth={2.5} /></button>
                                         )
                                       )}
                                       {/* Col 3: Wishlist */}
-                                      <button onClick={() => toggleFavorite(product)} disabled={loadingSkus.has(product.sku)} className={`w-9 h-8 flex-shrink-0 rounded-sm flex items-center justify-center shadow-md cursor-pointer ${favIds.includes(product.product_id) ? "bg-brand-yellow text-black" : "bg-white text-black/50 border border-[#ddd]"}`}>
+                                      <button onClick={() => toggleFavorite(product)} disabled={loadingSkus.has(product.sku)} className={`w-9 h-8 flex-shrink-0 rounded-sm flex items-center justify-center shadow-md cursor-pointer ${favIds.includes(product.product_id) ? "bg-brand-yellow text-white" : "bg-white text-black/50 border border-[#ddd]"}`}>
                                         <Star size={15} fill={favIds.includes(product.product_id) ? "currentColor" : "none"} strokeWidth={2.5} />
                                       </button>
                                     </div>

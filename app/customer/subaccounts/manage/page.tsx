@@ -253,7 +253,7 @@ export default function ManageSubAccountsPage() {
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setSearchQuery(inputText)}
-                                    className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                    className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
                                 >
                                     {t("m.search") || "SEARCH"}
                                 </button>
@@ -314,7 +314,7 @@ export default function ManageSubAccountsPage() {
                                             <button
                                                 onClick={() => handleLoginAsSubAccount(account)}
                                                 disabled={loggingInId === accountId}
-                                                className="w-full bg-brand-yellow hover:bg-brand-yellow-dark text-black text-label font-black px-4 py-2.5 uppercase tracking-widest transition-colors rounded-sm shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
+                                                className="w-full bg-brand-yellow hover:bg-brand-yellow-dark text-white text-label font-black px-4 py-2.5 uppercase tracking-widest transition-colors rounded-sm shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
                                             >
                                                 {loggingInId === accountId ? t("common.loading") : t("m.sign-in")}
                                             </button>
@@ -382,7 +382,7 @@ export default function ManageSubAccountsPage() {
                                                         <button
                                                             onClick={() => handleLoginAsSubAccount(account)}
                                                             disabled={loggingInId === accountId}
-                                                            className="bg-brand-yellow hover:bg-brand-yellow-dark text-black text-caption font-black px-4 py-2 uppercase tracking-widest transition-colors rounded-sm shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
+                                                            className="bg-brand-yellow hover:bg-brand-yellow-dark text-white text-caption font-black px-4 py-2 uppercase tracking-widest transition-colors rounded-sm shadow-sm disabled:opacity-50 active:scale-95 cursor-pointer"
                                                         >
                                                             {loggingInId === accountId ? t("common.loading") : t("m.login")}
                                                         </button>
@@ -458,7 +458,7 @@ export default function ManageSubAccountsPage() {
                                                     setSelectedSubAccount(null);
                                                 }}
                                                 disabled={loggingInId === subAccountId}
-                                                className="w-full py-3 md:py-4 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-body-sm md:text-body-lg font-bold uppercase tracking-widest rounded shadow-lg transition-all disabled:opacity-50 active:scale-95 cursor-pointer"
+                                                className="w-full py-3 md:py-4 bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm md:text-body-lg font-bold uppercase tracking-widest rounded shadow-lg transition-all disabled:opacity-50 active:scale-95 cursor-pointer"
                                             >
                                                 {loggingInId === subAccountId ? t("common.loading") : t("m.sign-in") || "SIGN IN"}
                                             </button>

@@ -55,7 +55,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                                 type="button"
                                 disabled={disabled}
                                 onClick={() => onOpenWebsite(a)}
-                                className="px-5 lg:px-6 text-sm font-semibold text-black transition-colors hover:bg-black hover:text-white focus-visible:bg-black focus-visible:text-white focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                                className="px-5 lg:px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-yellow-dark hover:text-white focus-visible:bg-brand-yellow-dark focus-visible:text-white focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-60"
                             >
                                 {a.label || a.name}
                             </button>

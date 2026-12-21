@@ -353,7 +353,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
                 <div className="flex gap-3 mt-2">
                     <button
                         onClick={handleSearchClick}
-                        className="flex-1 h-[48px] bg-brand-yellow hover:bg-black hover:text-white rounded-lg text-black font-semibold italic uppercase text-body tracking-tight active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-sm transition-all"
+                        className="flex-1 h-[48px] bg-brand-yellow hover:bg-black hover:text-white rounded-lg text-white font-semibold italic uppercase text-body tracking-tight active:scale-95 cursor-pointer flex items-center justify-center gap-2 shadow-sm transition-all"
                     >
                         <Search className="w-4 h-4" /> {t("m.search")}
                     </button>
@@ -399,7 +399,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
 
             <button
                 onClick={handleSearchClick}
-                className="bg-brand-yellow hover:bg-black hover:text-white px-8 h-[44px] rounded border-none shadow-sm transition-all text-black font-black italic uppercase text-xs md:text-sm tracking-wider active:scale-95 cursor-pointer flex-shrink-0 flex items-center justify-center"
+                className="bg-brand-yellow hover:bg-black hover:text-white px-8 h-[44px] rounded border-none shadow-sm transition-all text-white font-black italic uppercase text-xs md:text-sm tracking-wider active:scale-95 cursor-pointer flex-shrink-0 flex items-center justify-center"
             >
                 {t("m.search")}
             </button>

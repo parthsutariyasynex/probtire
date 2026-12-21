@@ -171,7 +171,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         <Link
                             href={lp("/checkout/cart")}
                             onClick={onClose}
-                            className="w-full h-[55px] bg-brand-yellow hover:bg-black text-black hover:text-white font-bold rounded-sm transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl uppercase tracking-[0.2em] text-body-sm"
+                            className="w-full h-[55px] bg-brand-yellow hover:bg-black text-white hover:text-white font-bold rounded-sm transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl uppercase tracking-[0.2em] text-body-sm"
                         >
                             {t("cart.viewAndEditCart")}
                         </Link>
@@ -211,7 +211,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         <button
                             onClick={handleConfirmDelete}
                             disabled={isRemoving}
-                            className="px-10 py-2.5 bg-brand-yellow text-black font-black uppercase tracking-widest text-body-sm hover:bg-brand-yellow-dark transition-all rounded-sm min-w-[100px] flex items-center justify-center gap-2"
+                            className="px-10 py-2.5 bg-brand-yellow text-white font-black uppercase tracking-widest text-body-sm hover:bg-brand-yellow-dark transition-all rounded-sm min-w-[100px] flex items-center justify-center gap-2"
                         >
                             {isRemoving ? t("common.loading") : t("common.ok")}
                         </button>

@@ -158,7 +158,7 @@ export default function NotificationsPage() {
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
                                 <thead>
-                                    <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest h-10">
+                                    <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest h-10">
                                         <th className="px-3 sm:px-4 py-2 border border-[#ddd] ltr:text-left rtl:text-right w-[15%] min-w-[105px]">{t('common.date')}</th>
                                         <th className="px-3 sm:px-4 py-2 border border-[#ddd] ltr:text-left rtl:text-right w-[20%] min-w-[130px]">{t('m.title')}</th>
                                         <th className="px-3 sm:px-4 py-2 border border-[#ddd] ltr:text-left rtl:text-right w-[41%] min-w-[200px]">{t('m.message')}</th>
@@ -296,7 +296,7 @@ export default function NotificationsPage() {
                                             key={num}
                                             onClick={() => setCurrentPage(num)}
                                             className={`w-8 h-8 flex items-center justify-center text-body-sm font-bold rounded-full border transition-all ${currentPage === num
-                                                ? "bg-brand-yellow border-brand-yellow text-black"
+                                                ? "bg-brand-yellow border-brand-yellow text-white"
                                                 : "bg-white border-[#ddd] text-black hover:border-brand-yellow hover:text-brand-yellow"
                                                 }`}
                                         >

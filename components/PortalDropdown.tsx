@@ -121,7 +121,7 @@ export default function PortalDropdown({
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 onClick={handleToggle}
-                className={`${buttonClassName || (compact ? DROPDOWN_BUTTON_COMPACT_CLASS : DROPDOWN_BUTTON_CLASS)} ltr:text-left rtl:text-right disabled:opacity-60 disabled:cursor-not-allowed ${yellow ? "!bg-brand-yellow !border-brand-yellow !text-black hover:!bg-brand-yellow-dark" : ""} ${invalid ? "!border-red-500" : ""} ${isOpen ? "!border-brand-yellow z-[9999]" : ""}`}
+                className={`${buttonClassName || (compact ? DROPDOWN_BUTTON_COMPACT_CLASS : DROPDOWN_BUTTON_CLASS)} ltr:text-left rtl:text-right disabled:opacity-60 disabled:cursor-not-allowed ${yellow ? "!bg-brand-yellow !border-brand-yellow !text-white hover:!bg-brand-yellow-dark" : ""} ${invalid ? "!border-red-500" : ""} ${isOpen ? "!border-brand-yellow z-[9999]" : ""}`}
                 style={{ minWidth }}
             >
                 <span className={`truncate ${yellow ? "flex-1 text-center" : ""}`} {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" } } : {})}>{selected ? selected.label : placeholder}</span>
@@ -161,7 +161,7 @@ export default function PortalDropdown({
                                 key={opt.value}
                                 type="button"
                                 onClick={() => { onChange(opt.value); setIsOpen(false); }}
-                                className={`w-full ltr:text-left rtl:text-right px-3 py-2.5 text-body font-bold cursor-pointer transition-colors border-b last:border-0 border-gray-50 whitespace-nowrap ${String(opt.value) === String(value) ? "bg-brand-yellow text-black" : "text-gray-700 hover:bg-gray-50 hover:text-brand-yellow"}`}
+                                className={`w-full ltr:text-left rtl:text-right px-3 py-2.5 text-body font-bold cursor-pointer transition-colors border-b last:border-0 border-gray-50 whitespace-nowrap ${String(opt.value) === String(value) ? "bg-brand-yellow text-white" : "text-gray-700 hover:bg-gray-50 hover:text-brand-yellow"}`}
                                 {...(ltrLabels ? { dir: "ltr", style: { unicodeBidi: "isolate" as const } } : {})}
                             >
                                 {opt.label}
