@@ -1,0 +1,120 @@
+"use client";
+
+// Login page, left side: image slider with text on top of each image.
+// The slides are STATIC for now (placeholder images/text, see DEFAULT_SLIDES). Magento will send the
+// images and texts later — pass them through the `slides` prop (same shape) and nothing else changes.
+
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+export interface LoginSlide {
+    /** Image URL. Without one a soft gradient background (`tone`) is used. */
+    image?: string | null;
+    /** Placeholder background while there is no image. */
+    tone?: "sky" | "warm" | "slate";
+    eyebrow?: string;
+    title: string;
+    paragraphs?: string[];
+    tagline?: string;
+}
+
+// Placeholder content (taken from the client's reference design) until Magento sends the real slides.
+export const DEFAULT_SLIDES: LoginSlide[] = [
+    {
+        tone: "sky",
+        eyebrow: "Welcome to BTIRE",
+        title: "Driving Saudi Arabia's Tire Business Through One Digital Platform, One Network, Infinite Possibilities.",
+        paragraphs: [
+            "The official B2B platform of Bugshan Group, bringing together six specialized companies and 12+ world-leading tire brands under one connected ecosystem.",
+            "From real-time inventory visibility and competitive pricing to quotation management, order processing, and delivery tracking, B-TIRE empowers businesses across the Kingdom with a faster, smarter, and more transparent procurement experience.",
+        ],
+        tagline: "One Platform. One Network. Infinite Possibilities.",
+    },
+    {
+        tone: "warm",
+        eyebrow: "Real-time visibility",
+        title: "Live stock and competitive pricing across every brand you trade.",
+        paragraphs: ["Check availability, compare prices and build your order from a single, always up-to-date catalogue."],
+        tagline: "Faster. Smarter. More transparent.",
+    },
+    {
+        tone: "slate",
+        eyebrow: "From quotation to delivery",
+        title: "Quotations, orders and delivery tracking in one place.",
+        paragraphs: ["Request a quote, get it approved, place the order and follow it all the way to your door."],
+        tagline: "One Network. Infinite Possibilities.",
+    },
+];
+
+const TONES: Record<NonNullable<LoginSlide["tone"]>, string> = {
+    sky: "bg-gradient-to-b from-[#cfe3f7] via-[#e8f1fa] to-[#f7fafd]",
+    warm: "bg-gradient-to-b from-[#fde9b8] via-[#fdf3d6] to-[#fffaf0]",
+    slate: "bg-gradient-to-b from-[#d5dbe4] via-[#e6eaf0] to-[#f5f7fa]",
+};
+
+const INTERVAL_MS = 6000;
+
+export default function LoginSlider({ slides = DEFAULT_SLIDES }: { slides?: LoginSlide[] }) {
+    const [index, setIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const count = slides.length;
+
+    const go = useCallback((n: number) => setIndex(((n % count) + count) % count), [count]);
+
+    useEffect(() => {
+        if (paused || count < 2) return;
+        const id = setInterval(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
+        return () => clearInterval(id);
+    }, [paused, count]);
+
+    if (count === 0) return null;
+
+    return (
+        <section
+            aria-roledescription="carousel"
+            className="relative h-full min-h-[560px] overflow-hidden"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+        >
+            {slides.map((s, i) => (
+                <div
+                    key={i}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${i + 1} / ${count}`}
+                    aria-hidden={i !== index}
+                    className={`absolute inset-0 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0 pointer-events-none"} ${s.image ? "" : TONES[s.tone || "sky"]}`}
+                >
+                    {s.image && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={s.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    )}
+                    {/* Soft light fade on top so the dark text stays readable on any image */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/30 to-transparent" aria-hidden="true" />
+
+                    <div className="relative z-10 px-8 xl:px-14 pt-10 xl:pt-12 pb-24 max-w-[760px]">
+                        {s.eyebrow && <p className="text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
+                        <h2 className="mt-2 text-[28px] xl:text-[38px] leading-[1.15] font-bold text-gray-900">{s.title}</h2>
+                        {(s.paragraphs || []).map((p, k) => (
+                            <p key={k} className="mt-4 text-[15px] xl:text-[17px] leading-relaxed text-gray-800 max-w-[620px]">{p}</p>
+                        ))}
+                        {s.tagline && <p className="mt-5 text-[16px] xl:text-[18px] font-semibold text-brand-yellow-dark">{s.tagline}</p>}
+                    </div>
+                </div>
+            ))}
+
+            {count > 1 && (
+                <div className="absolute bottom-6 inset-x-0 z-20 flex items-center justify-center gap-4" dir="ltr">
+                    <button type="button" aria-label="Previous slide" onClick={() => go(index - 1)} className="w-8 h-8 rounded-full bg-white/80 hover:bg-brand-yellow text-gray-900 flex items-center justify-center shadow-sm transition-colors cursor-pointer"><ChevronLeft size={18} /></button>
+                    <div className="flex items-center gap-2">
+                        {slides.map((_, i) => (
+                            <button key={i} type="button" aria-label={`Slide ${i + 1}`} aria-current={i === index} onClick={() => go(i)}
+                                className={`h-2.5 rounded-full transition-all cursor-pointer ${i === index ? "w-7 bg-brand-yellow" : "w-2.5 bg-gray-400/70 hover:bg-gray-500"}`} />
+                        ))}
+                    </div>
+                    <button type="button" aria-label="Next slide" onClick={() => go(index + 1)} className="w-8 h-8 rounded-full bg-white/80 hover:bg-brand-yellow text-gray-900 flex items-center justify-center shadow-sm transition-colors cursor-pointer"><ChevronRight size={18} /></button>
+                </div>
+            )}
+        </section>
+    );
+}

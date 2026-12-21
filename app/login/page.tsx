@@ -21,6 +21,8 @@ import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { type Locale } from "@/lib/i18n/config";
 import LanguagePill from "@/components/LanguagePill";
+import LoginSlider from "@/components/login/LoginSlider";
+import { Eye, EyeOff, Headphones, Lock, Mail, ShieldCheck } from "lucide-react";
 
 const COUNTRY_CODES = [
   { code: "+966", country: "Saudi Arabia", arCountry: "المملكة العربية السعودية", iso: "sa", flagClass: "iti__flag iti__sa" },
@@ -127,6 +129,7 @@ function LoginPageContent() {
   }, [status, session, searchParams, router]);
 
   const [email, setEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [countryCode, setCountryCode] = useState("+966");
   const [mobileNumber, setMobileNumber] = useState("");
@@ -317,89 +320,108 @@ function LoginPageContent() {
 
 
   const tabClass = (active: boolean) =>
-    `flex-1 h-10 px-2 rounded-[3px] text-body-sm font-semibold transition-colors cursor-pointer border ${active
-      ? "bg-brand-yellow border-brand-yellow text-black"
-      : "bg-white border-gray-200 text-gray-700 hover:border-brand-yellow hover:text-black"}`;
+    `flex-1 h-10 px-2 rounded-lg text-body-sm font-semibold transition-all cursor-pointer ${active
+      ? "bg-brand-yellow text-black shadow-sm"
+      : "text-gray-600 hover:text-black hover:bg-white"}`;
 
+  const labelClass = "text-[13px] font-semibold text-gray-900 cursor-pointer";
   const inputClass = (hasError: boolean) =>
-    `w-full h-11 bg-white px-3 text-sm rounded-[3px] border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 ${hasError ? "border-red-500" : "border-gray-300 focus:border-brand-yellow"}`;
+    `w-full h-12 bg-white ps-11 pe-3 text-sm rounded-lg border transition-all outline-none cursor-text focus:ring-2 focus:ring-brand-yellow/40 placeholder:text-gray-400 ${hasError ? "border-red-500" : "border-gray-200 focus:border-brand-yellow"}`;
+  const iconClass = "pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400";
 
   return (
-    <div data-page="login" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
-      {/* White header: BTire logo in the centre, EN | AR pill on the right, a yellow line underneath */}
-      <header className="w-full bg-white border-b-2 border-brand-yellow">
-        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
-          <span aria-hidden="true" />
+    <div data-page="login" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-white flex flex-col font-rubik">
+      {/* Header: logo on the start side, language switch on the end side */}
+      <header className="w-full bg-white shadow-[0_1px_0_rgba(0,0,0,0.06)] relative z-10">
+        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-8 flex items-center justify-between">
           <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-10 sm:h-12 w-auto" />
-          <div className="justify-self-end"><LanguagePill current={locale} onChange={switchLoginLanguage} /></div>
+          <LanguagePill current={locale} onChange={switchLoginLanguage} />
         </div>
       </header>
 
-      <main className="flex-1 w-full flex flex-col items-center px-4 pt-8 sm:pt-12 pb-10">
-        {/* One white card: welcome title + description, then the login tabs and form */}
-        <div className="w-full max-w-[520px] bg-white rounded-[3px] border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8">
-          <div className="flex flex-col items-center">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-gray-900 text-center">{t("login.welcomeTitle")}</h1>
-            <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />
-            <p className="mt-4 text-center text-sm sm:text-base text-gray-600 leading-relaxed">
-              {t("login.welcomeSubtitle")}
-            </p>
-          </div>
+      <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-2">
+        {/* Left: image slider with text on top (static placeholder slides for now) */}
+        <div className="hidden lg:block">
+          <LoginSlider />
+        </div>
 
-          {/* Login method tabs */}
-          <div className="mt-6 flex gap-2" role="tablist">
-            <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
-              {t("login.tabEmail")}
-            </button>
-            <button type="button" role="tab" aria-selected={mode === "otp"} className={tabClass(mode === "otp")} onClick={() => switchModeTo("otp")}>
-              {t("login.tabOtp")}
-            </button>
-          </div>
+        {/* Right: login card */}
+        <div className="bg-[#f6f7f9] flex items-start lg:items-center justify-center px-4 py-8 sm:py-12 lg:px-10">
+          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9">
+            <div className="flex flex-col items-center text-center">
+              <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-14 sm:h-16 w-auto" />
+              <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900">{t("login.signInTitle")}</h1>
+              <p className="mt-2 text-sm text-gray-600">{t("login.signInSubtitle")}</p>
+            </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4" noValidate>
-            {mode === "password" && (
-              <>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email-input" className="text-xs font-medium text-gray-700 cursor-pointer">
-                    {t("login.emailLabel")} <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    id="email-input"
-                    type="email"
-                    autoComplete="username"
-                    placeholder={t("login.emailPlaceholder")}
-                    value={email}
-                    onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors({ ...errors, email: '' }); }}
-                    className={inputClass(!!errors.email)}
-                  />
-                  {errors.email && <span className="text-red-500 text-label font-bold">{errors.email}</span>}
-                </div>
+            {/* Login method tabs */}
+            <div className="mt-7 flex gap-1 p-1 bg-gray-100 rounded-xl" role="tablist">
+              <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
+                {t("login.tabEmail")}
+              </button>
+              <button type="button" role="tab" aria-selected={mode === "otp"} className={tabClass(mode === "otp")} onClick={() => switchModeTo("otp")}>
+                {t("login.tabOtp")}
+              </button>
+            </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="password-input" className="text-xs font-medium text-gray-700 cursor-pointer">
-                    {t("login.passwordLabel")} <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    id="password-input"
-                    type="password"
-                    autoComplete="current-password"
-                    placeholder={t("login.passwordPlaceholder")}
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors({ ...errors, password: '' }); }}
-                    className={inputClass(!!errors.password)}
-                  />
-                  {errors.password && <span className="text-red-500 text-label font-bold">{errors.password}</span>}
-                </div>
-              </>
-            )}
+            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
+              {mode === "password" && (
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="email-input" className={labelClass}>
+                      {t("login.emailLabel")} <span className="text-red-600">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail size={18} className={iconClass} aria-hidden="true" />
+                      <input
+                        id="email-input"
+                        type="email"
+                        autoComplete="username"
+                        placeholder={t("login.emailPlaceholder")}
+                        value={email}
+                        onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors({ ...errors, email: '' }); }}
+                        className={`${inputClass(!!errors.email)}${locale === "ar" ? " !pl-3 !pr-11" : ""}`}
+                      />
+                    </div>
+                    {errors.email && <span className="text-red-500 text-label font-bold">{errors.email}</span>}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="password-input" className={labelClass}>
+                      {t("login.passwordLabel")} <span className="text-red-600">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock size={18} className={iconClass} aria-hidden="true" />
+                      <input
+                        id="password-input"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        placeholder={t("login.passwordPlaceholder")}
+                        value={password}
+                        onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors({ ...errors, password: '' }); }}
+                        className={`${inputClass(!!errors.password)} pe-11`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={t(showPassword ? "login.hidePassword" : "login.showPassword")}
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                    {errors.password && <span className="text-red-500 text-label font-bold">{errors.password}</span>}
+                  </div>
+                </>
+              )}
 
             {mode === "otp" && (
               <>
                 <div className="flex flex-col gap-1.5 relative">
-                  <label htmlFor="mobile-input" className="text-xs font-medium text-gray-700">
+                  <label htmlFor="mobile-input" className="text-[13px] font-semibold text-gray-900">
                     {t("login.mobileNumberLabel")} <span className="text-red-600">*</span>
                   </label>
-                  <div dir="ltr" className={`flex h-11 bg-white rounded-[3px] border transition-all focus-within:ring-2 focus-within:ring-brand-yellow/40 ${errors.mobile ? 'border-red-500' : 'border-gray-300 focus-within:border-brand-yellow'}`}>
+                  <div dir="ltr" className={`flex h-12 bg-white rounded-lg border transition-all focus-within:ring-2 focus-within:ring-brand-yellow/40 ${errors.mobile ? 'border-red-500' : 'border-gray-200 focus-within:border-brand-yellow'}`}>
                     <div
                       className="px-3 flex items-center gap-2 border-r border-gray-200 cursor-pointer min-w-[104px] hover:bg-gray-50 transition-colors"
                       onClick={() => setShowDropdown(!showDropdown)}
@@ -441,7 +463,7 @@ function LoginPageContent() {
 
                 {otpSent && (
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="otp-input" className="text-xs font-medium text-gray-700">
+                    <label htmlFor="otp-input" className="text-[13px] font-semibold text-gray-900">
                       {t("login.verificationCode")} <span className="text-red-600">*</span>
                     </label>
                     <input
@@ -460,38 +482,60 @@ function LoginPageContent() {
               </>
             )}
 
-            <button
-              id="submit-button"
-              type={mode === 'otp' && !otpSent ? 'button' : 'submit'}
-              disabled={loading || reduxLoading}
-              onClick={mode === 'otp' && !otpSent ? handleSendOtp : undefined}
-              className="mt-1 w-full h-11 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-base font-bold rounded-[3px] transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
-            >
-              {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
-            </button>
+              <button
+                id="submit-button"
+                type={mode === 'otp' && !otpSent ? 'button' : 'submit'}
+                disabled={loading || reduxLoading}
+                onClick={mode === 'otp' && !otpSent ? handleSendOtp : undefined}
+                className="mt-1 w-full h-12 bg-brand-yellow hover:bg-brand-yellow-dark text-black text-base font-bold rounded-lg transition-colors disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+              >
+                {mode === 'otp' && !otpSent ? t("forgotPassword.sendOtp") : (loading || reduxLoading ? t("login.pleaseWait") : t("login.logIn"))}
+              </button>
 
-            {/* Forgot password row — commented out: "Forgot your password?" + the website list (Al-Talayi, Roya, Afaq, Arkan, Imdad).
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
-                {t("login.forgotPasswordFor")}
-              </Link>
-              {forgotSites.map((site) => (
-                <button
-                  key={site.website_id}
-                  type="button"
-                  onClick={() => openForgotPassword(site)}
-                  className="font-semibold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark cursor-pointer"
-                >
-                  {site.label}
-                </button>
-              ))}
+              {/* Forgot password row — commented out: "Forgot your password?" + the website list (Al-Talayi, Roya, Afaq, Arkan, Imdad).
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <Link href={lp("/customer/account/forgotpassword")} className="text-gray-500 hover:text-black">
+                  {t("login.forgotPasswordFor")}
+                </Link>
+                {forgotSites.map((site) => (
+                  <button
+                    key={site.website_id}
+                    type="button"
+                    onClick={() => openForgotPassword(site)}
+                    className="font-semibold text-gray-900 underline decoration-brand-yellow decoration-2 underline-offset-4 hover:text-brand-yellow-dark cursor-pointer"
+                  >
+                    {site.label}
+                  </button>
+                ))}
+              </div>
+              */}
+            </form>
+
+            <p className="mt-5 flex items-center justify-center gap-2 text-[13px] text-gray-600">
+              <ShieldCheck size={16} className="text-brand-yellow-dark shrink-0" aria-hidden="true" />
+              {t("login.accessNote")}
+            </p>
+            <div className="mt-5 pt-5 border-t border-gray-200 flex justify-center">
+              <a href="mailto:btire@al-talayi.com.sa" className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-brand-yellow-dark transition-colors">
+                <Headphones size={18} aria-hidden="true" />
+                {t("login.contactSupport")}
+              </a>
             </div>
-            */}
-          </form>
+          </div>
         </div>
       </main>
 
-      <footer className="py-5 text-center text-xs text-gray-500">{t("login.footer")}</footer>
+      {/* Footer bar */}
+      <footer className="w-full bg-gray-900 text-gray-300 text-xs">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span>{t("login.footerLeft")}</span>
+          <span className="flex items-center gap-4">
+            <a href="/privacy-policy" className="hover:text-white transition-colors">{t("login.privacy")}</a>
+            <span className="h-4 w-px bg-gray-600" aria-hidden="true" />
+            <span>{t("login.footer")}</span>
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -10004,5 +10004,13 @@
   "salesVisit.confirmApproveTitle": "الموافقة على الزيارة",
   "salesVisit.confirmApprove": "الموافقة على زيارة المبيعات رقم {visit}؟ ستُغلق الملاحظات بعد ذلك.",
   "salesVisit.confirmRejectTitle": "رفض الزيارة",
-  "salesVisit.confirmReject": "رفض زيارة المبيعات رقم {visit}؟ ستُغلق الملاحظات بعد ذلك."
+  "salesVisit.confirmReject": "رفض زيارة المبيعات رقم {visit}؟ ستُغلق الملاحظات بعد ذلك.",
+  "login.signInTitle": "تسجيل الدخول إلى بي تاير",
+  "login.signInSubtitle": "استخدم حسابك المعتمد في بي تاير للمتابعة.",
+  "login.accessNote": "يعتمد الوصول على صلاحيات حسابك.",
+  "login.contactSupport": "اتصل بالدعم",
+  "login.footerLeft": "المنصة الرسمية للأعمال بين الشركات لمجموعة بقشان.",
+  "login.privacy": "سياسة الخصوصية",
+  "login.showPassword": "إظهار كلمة المرور",
+  "login.hidePassword": "إخفاء كلمة المرور"
 }

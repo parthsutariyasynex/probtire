@@ -9997,5 +9997,13 @@
   "salesVisit.confirmApproveTitle": "Approve Visit",
   "salesVisit.confirmApprove": "Approve sales visit #{visit}? Remarks will be closed afterwards.",
   "salesVisit.confirmRejectTitle": "Reject Visit",
-  "salesVisit.confirmReject": "Reject sales visit #{visit}? Remarks will be closed afterwards."
+  "salesVisit.confirmReject": "Reject sales visit #{visit}? Remarks will be closed afterwards.",
+  "login.signInTitle": "Sign in to B-Tire",
+  "login.signInSubtitle": "Use your authorized B-Tire account to continue.",
+  "login.accessNote": "Access is based on your account permissions.",
+  "login.contactSupport": "Contact Support",
+  "login.footerLeft": "The official B2B platform of Bugshan Group.",
+  "login.privacy": "Privacy Policy",
+  "login.showPassword": "Show password",
+  "login.hidePassword": "Hide password"
 }
