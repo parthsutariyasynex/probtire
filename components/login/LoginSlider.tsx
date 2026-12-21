@@ -1,8 +1,8 @@
 "use client";
 
 // Login page, left side: image slider with text on top of each image.
-// The slides are STATIC for now (placeholder images/text, see DEFAULT_SLIDES). Magento will send the
-// images and texts later — pass them through the `slides` prop (same shape) and nothing else changes.
+// The slides come from Magento (CMS blocks home_page_btaccount_<lang>_N, read by /api/login-slides) and are
+// passed in through the `slides` prop. DEFAULT_SLIDES below are only the fallback when Magento sends none.
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -58,7 +58,7 @@ const TONES: Record<NonNullable<LoginSlide["tone"]>, string> = {
 
 const INTERVAL_MS = 6000;
 
-export default function LoginSlider({ slides = DEFAULT_SLIDES }: { slides?: LoginSlide[] }) {
+export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }: { slides?: LoginSlide[]; loading?: boolean }) {
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
     const count = slides.length;
@@ -70,6 +70,24 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES }: { slides?: Logi
         const id = setInterval(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
         return () => clearInterval(id);
     }, [paused, count]);
+
+    // A different set of slides (e.g. after a language switch) starts again from the first one.
+    useEffect(() => { setIndex(0); }, [slides]);
+
+    if (loading) {
+        return (
+            <section aria-busy="true" className="relative h-full min-h-[560px] overflow-hidden bg-[#eef3fa]">
+                <div className="px-8 xl:px-14 pt-10 xl:pt-12 max-w-[760px] animate-pulse">
+                    <div className="h-5 w-44 rounded bg-gray-200" />
+                    <div className="mt-4 h-9 w-[92%] rounded bg-gray-200" />
+                    <div className="mt-3 h-9 w-[80%] rounded bg-gray-200" />
+                    <div className="mt-3 h-9 w-[55%] rounded bg-gray-200" />
+                    <div className="mt-8 h-4 w-[90%] rounded bg-gray-200" />
+                    <div className="mt-2 h-4 w-[75%] rounded bg-gray-200" />
+                </div>
+            </section>
+        );
+    }
 
     if (count === 0) return null;
 

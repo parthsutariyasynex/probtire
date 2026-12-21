@@ -21,7 +21,7 @@ import { setLocaleCookie, useLocale, useStoreCode } from "@/lib/i18n/client";
 import { withStoreCode } from "@/lib/store/website";
 import { type Locale } from "@/lib/i18n/config";
 import LanguagePill from "@/components/LanguagePill";
-import LoginSlider from "@/components/login/LoginSlider";
+import LoginSlider, { type LoginSlide } from "@/components/login/LoginSlider";
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 
 const COUNTRY_CODES = [
@@ -80,6 +80,19 @@ function LoginPageContent() {
 
   // Language + Magento store code of this login URL (/roya_ar/login → "ar", "roya_ar").
   const locale = useLocale();
+
+  // Slider content from Magento (CMS blocks home_page_btaccount_<lang>_N). null = still loading;
+  // an empty answer or an error keeps the built-in slides.
+  const [slides, setSlides] = useState<LoginSlide[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setSlides(null);
+    fetch(`/api/login-slides?lang=${locale}`)
+      .then((r) => r.json())
+      .then((d) => { if (!cancelled) setSlides(Array.isArray(d?.slides) && d.slides.length ? d.slides : []); })
+      .catch(() => { if (!cancelled) setSlides([]); });
+    return () => { cancelled = true; };
+  }, [locale]);
   const currentStore = useStoreCode();
 
   // Store code of the website being opened (set before signIn) — wins over the login URL's.
@@ -340,9 +353,9 @@ function LoginPageContent() {
       </header>
 
       <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-2">
-        {/* Left: image slider with text on top (static placeholder slides for now) */}
+        {/* Left: image slider with text on top — slides come from Magento, built-in ones if none */}
         <div className="hidden lg:block">
-          <LoginSlider />
+          <LoginSlider slides={slides && slides.length ? slides : undefined} loading={slides === null} />
         </div>
 
         {/* Right: login card */}
