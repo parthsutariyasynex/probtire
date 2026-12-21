@@ -94,7 +94,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
     return (
         <section
             aria-roledescription="carousel"
-            className="relative h-full min-h-[560px] overflow-hidden"
+            className="relative h-full min-h-[420px] lg:min-h-[560px] overflow-hidden grid"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
         >
@@ -105,7 +105,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                     aria-roledescription="slide"
                     aria-label={`${i + 1} / ${count}`}
                     aria-hidden={i !== index}
-                    className={`absolute inset-0 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0 pointer-events-none"} ${s.image ? "" : TONES[s.tone || "sky"]}`}
+                    className={`relative col-start-1 row-start-1 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0 pointer-events-none"} ${s.image ? "" : TONES[s.tone || "sky"]}`}
                 >
                     {s.image && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -114,9 +114,9 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                     {/* Light fade over the upper part so the dark text stays readable on any image */}
                     <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent" aria-hidden="true" />
 
-                    <div className="relative z-10 px-8 xl:px-14 pt-10 xl:pt-12 pb-24 max-w-[760px]">
-                        {s.eyebrow && <p className="text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
-                        <h2 className="mt-2 text-[28px] xl:text-[38px] leading-[1.15] font-bold text-gray-900">{s.title}</h2>
+                    <div className="relative z-10 px-5 sm:px-8 xl:px-14 pt-8 sm:pt-10 xl:pt-12 pb-20 lg:pb-24 max-w-[760px]">
+                        {s.eyebrow && <p className="text-[16px] sm:text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
+                        <h2 className="mt-2 text-[22px] sm:text-[28px] xl:text-[38px] leading-[1.15] font-bold text-gray-900">{s.title}</h2>
                         {(s.paragraphs || []).map((p, k) => (
                             <p key={k} className="mt-4 text-[15px] xl:text-[17px] leading-relaxed text-gray-800 max-w-[620px]">{p}</p>
                         ))}
