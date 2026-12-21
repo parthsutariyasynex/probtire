@@ -2390,17 +2390,17 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
 // /select-website share this).
 function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
   return (
-    <div className={`mx-auto w-full ${noLogo ? "max-w-[820px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center`}>
+    <div className={`mx-auto w-full ${noLogo ? "max-w-[1180px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center`}>
       {!noLogo && <Pulse className="h-12 sm:h-14 w-40 rounded" />}
       <Pulse className={`${noLogo ? "mt-2" : "mt-6"} h-7 w-56 rounded`} />
       <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow/40" aria-hidden="true" />
       <Pulse className="mt-4 h-4 w-full max-w-[420px] rounded" />
-      <div className={`mt-8 w-full ${noLogo ? "flex flex-col gap-4" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
+      <div className={`mt-8 w-full ${noLogo ? "grid grid-cols-1 xl:grid-cols-2 gap-4" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
         {Array.from({ length: noLogo ? 4 : 3 }).map((_, i) => (
           noLogo ? (
             // mirrors the /btaccount dashboard row card: logo | website + account | button
             <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center gap-4 sm:gap-0">
-              <Pulse className="h-[64px] w-[150px] sm:w-[170px] shrink-0 rounded" />
+              <Pulse className="h-[64px] w-[150px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0 rounded" />
               <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
               <div className="flex-1 w-full flex flex-col items-center sm:items-start gap-1.5">
                 <Pulse className="h-2.5 w-14 rounded" />

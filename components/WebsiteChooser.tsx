@@ -67,7 +67,7 @@ export default function WebsiteChooser({
 
     return (
         <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="flex-1 w-full bg-canvas font-rubik">
-            <div className={`mx-auto w-full ${dash ? "max-w-[820px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center`}>
+            <div className={`mx-auto w-full ${dash ? "max-w-[1180px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center`}>
                 {showLogo && <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-12 sm:h-14 w-auto" />}
 
                 <h1 className={`${showLogo ? "mt-6" : "mt-2"} text-2xl sm:text-[28px] font-bold text-gray-900`}>{dash ? text.dashTitle : text.title}</h1>
@@ -76,7 +76,7 @@ export default function WebsiteChooser({
                     {dash ? text.dashSubtitle : text.subtitle}
                 </p>
 
-                <ul className={`mt-8 w-full ${dash ? "flex flex-col gap-4" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
+                <ul className={`mt-8 w-full ${dash ? "grid grid-cols-1 xl:grid-cols-2 gap-4" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"}`}>
                     {loading
                         ? Array.from({ length: dash ? 3 : 3 }).map((_, i) => (
                             <li key={i} className={`border border-gray-200 bg-white animate-pulse ${dash ? "h-[108px] w-full rounded-xl" : "h-[184px] rounded-[3px]"}`} />
@@ -105,7 +105,7 @@ export default function WebsiteChooser({
                                                 {text.current}
                                             </span>
                                         )}
-                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[64px] w-[150px] sm:w-[170px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
+                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[64px] w-[150px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
                                             {account.logo ? (
                                                 <img
                                                     src={account.logo}
@@ -120,25 +120,25 @@ export default function WebsiteChooser({
                                         </div>
                                         {dash ? (
                                             <>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
                                                 <div className="flex-1 min-w-0 w-full sm:w-auto text-center sm:text-start">
                                                     <p className="text-[11px] text-gray-500">{text.website}</p>
-                                                    <p className="text-base font-bold text-gray-900 truncate">{account.label || account.website_code}</p>
+                                                    <p className="text-base font-bold text-gray-900 break-words">{account.label || account.website_code}</p>
                                                     {account.name && (
                                                         <>
                                                             <p className="mt-2 text-[11px] text-gray-500">{text.account}</p>
-                                                            <p className="text-sm font-semibold text-gray-800 truncate" dir="auto" title={account.name}>{account.name}</p>
+                                                            <p className="text-sm font-semibold text-gray-800 break-words" dir="auto" title={account.name}>{account.name}</p>
                                                         </>
                                                     )}
                                                 </div>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
                                                 {isBusy ? (
-                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow-dark px-5 py-2.5 text-sm font-semibold text-white">
+                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow-dark px-5 xl:px-4 py-2.5 text-sm font-semibold text-white">
                                                         <span className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
                                                         {text.opening}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-brand-yellow-dark">
+                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow px-5 xl:px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-brand-yellow-dark">
                                                         {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
                                                     </span>
                                                 )}
