@@ -148,7 +148,7 @@ export default function PaymentHistorySection({ orderId, token }: Props) {
                                 </td>
                                 <td className={td}>
                                     <div className="flex items-center justify-center gap-2">
-                                        <button type="button" onClick={() => setEditing(p)} className="px-3.5 py-1.5 bg-brand-yellow text-black font-semibold rounded-sm hover:bg-black hover:text-white transition-colors cursor-pointer">
+                                        <button type="button" onClick={() => setEditing(p)} className="px-3.5 py-1.5 bg-brand-yellow text-white font-semibold rounded-sm hover:bg-black hover:text-white transition-colors cursor-pointer">
                                             {t("paymentHistory.edit")}
                                         </button>
                                         <button type="button" onClick={() => download(p)} disabled={downloadingId === p.id} className="px-3.5 py-1.5 bg-black text-white font-semibold rounded-sm hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait">
@@ -341,7 +341,7 @@ function EditPaymentModal({ payment, headers, onClose, onSaved }: { payment: any
                         </label>
                     </div>
 
-                    <button type="submit" disabled={saving} className="mt-7 h-[48px] px-8 bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                    <button type="submit" disabled={saving} className="mt-7 h-[48px] px-8 bg-brand-yellow text-white font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                         {saving ? t("paymentHistory.saving") : t("paymentHistory.saveChanges")}
                     </button>
                 </form>

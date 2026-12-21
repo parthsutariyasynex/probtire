@@ -407,7 +407,7 @@ export default function DashboardPage() {
                                 </div>
                             ) : (() => {
                                 const tab = magentoCompare.tabs[Math.min(activeTab, magentoCompare.tabs.length - 1)];
-                                const colors = ["#F5B21B", "#111827"];
+                                const colors = ["#4E82C2", "#111827"];
                                 return (<>
                             <div className="py-3 border-b border-[#ddd] bg-gray-50/50">
                                 <h2 className="text-lg md:text-xl font-bold text-black uppercase tracking-tight ltr:text-left rtl:text-right">
@@ -422,7 +422,7 @@ export default function DashboardPage() {
                                         key={tb.key}
                                         onClick={() => setActiveTab(i)}
                                         className={`px-6 outline-none py-3 text-sm font-semibold uppercase tracking-widest cursor-pointer transition-all border-t border-x border-[#ddd]
-                                            ${tab.key === tb.key ? 'bg-brand-yellow text-black' : 'bg-[#f5f5f5] text-black hover:text-black'}`}
+                                            ${tab.key === tb.key ? 'bg-brand-yellow text-white' : 'bg-[#f5f5f5] text-black hover:text-black'}`}
                                     >
                                         {tb.label}
                                     </button>
@@ -475,13 +475,13 @@ export default function DashboardPage() {
                                 <div className="overflow-x-auto mt-6">
                                     <table className="w-full border-collapse border border-[#ddd]">
                                         <thead>
-                                            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-black">
+                                            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
                                                 <th className="px-2 xl:px-4 py-2 border border-brand-yellow/30" />
                                                 {tab.years.map((y) => (
                                                     <th key={y.year} className="px-2 xl:px-4 py-2 border border-brand-yellow/30 text-label font-bold text-black uppercase tracking-widest text-center">{y.year}</th>
                                                 ))}
                                             </tr>
-                                            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-black">
+                                            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
                                                 <th className="px-2 xl:px-4 py-2 border border-brand-yellow/30 text-label font-bold text-black uppercase tracking-widest text-center">{tab.periodHeader}</th>
                                                 {tab.years.map((y) => (
                                                     <th key={y.year} className="px-2 xl:px-4 py-2 border border-brand-yellow/30 text-label font-bold text-black uppercase tracking-widest text-center">{y.qtyHeader}</th>
@@ -544,7 +544,7 @@ function TickDropdownCard({ list, ticks, onToggle, amount, large = false }: {
                     onClick={() => setOpen((o) => !o)}
                     aria-haspopup="listbox"
                     aria-expanded={open}
-                    className={`${DROPDOWN_BUTTON_COMPACT_CLASS} ltr:text-left rtl:text-right !bg-brand-yellow !border-brand-yellow !text-black hover:!bg-brand-yellow-dark`}
+                    className={`${DROPDOWN_BUTTON_COMPACT_CLASS} ltr:text-left rtl:text-right !bg-brand-yellow !border-brand-yellow !text-white hover:!bg-brand-yellow-dark`}
                 >
                     <span className="truncate flex-1 text-center">{list.title}</span>
                     <ChevronDown size={13} className={`text-black transition-transform flex-shrink-0 ${open ? "rotate-180" : ""}`} />

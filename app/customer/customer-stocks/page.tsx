@@ -196,7 +196,7 @@ export default function CustomerStocksPage() {
     const controlClass = "w-full h-[38px] border border-[#c2c2c2] rounded-[1px] px-2.5 text-[14px] text-[#333] bg-white outline-none focus:border-[#999] focus:shadow-[0_0_3px_1px_#68a8e0]";
     const Req = () => <span className="text-[#e02b27]"> *</span>;
     const errBorder = (bad: boolean | undefined) => (bad ? " !border-[#ed8380]" : "");
-    const btnClass = "bg-brand-yellow text-black enabled:hover:bg-black enabled:hover:text-white transition-colors text-[14px] px-[30px] py-3 uppercase font-bold rounded-[3px] leading-normal disabled:opacity-60 disabled:cursor-not-allowed";
+    const btnClass = "bg-brand-yellow text-white enabled:hover:bg-black enabled:hover:text-white transition-colors text-[14px] px-[30px] py-3 uppercase font-bold rounded-[3px] leading-normal disabled:opacity-60 disabled:cursor-not-allowed";
     const cell = "border border-[#e3e3e3] px-2 py-1.5 align-middle";
     const placeholder = tr("-- Please Select --", "--الرجاء الاختيار-");
 

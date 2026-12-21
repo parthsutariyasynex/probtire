@@ -277,7 +277,7 @@ export default function MyStatementPage() {
                                 <button
                                     onClick={handleGetStatement}
                                     disabled={isDownloading || !typesLoaded || !startDate || !endDate || !statementType}
-                                    className={`w-full sm:w-auto bg-brand-yellow text-black px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-black hover:text-white transition-all rounded-sm flex items-center justify-center gap-3 ${isDownloading || !typesLoaded || !startDate || !endDate || !statementType ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                                    className={`w-full sm:w-auto bg-brand-yellow text-white px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-black hover:text-white transition-all rounded-sm flex items-center justify-center gap-3 ${isDownloading || !typesLoaded || !startDate || !endDate || !statementType ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                                 >
                                     {isDownloading ? (
                                         t("common.loading")

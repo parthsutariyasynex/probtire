@@ -46,7 +46,7 @@ interface GiftContextType {
 
 const GiftContext = createContext<GiftContextType | undefined>(undefined);
 
-const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.svg";
+const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.png";
 
 // /cart, /en/cart, /autoono_en/checkout/cart … and the checkout page (/checkout, /autoono_en/checkout).
 // Not /cart/something, not /checkout/success.

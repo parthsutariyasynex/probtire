@@ -202,7 +202,7 @@ export default function MakePaymentModal({ isOpen, onClose, order, token, custom
                 <button
                     type="submit"
                     disabled={submitting || loading}
-                    className="mt-6 h-[45px] w-full bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="mt-6 h-[45px] w-full bg-brand-yellow text-white font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {submitting ? t("payment.submitting") : t("payment.submit")}
                 </button>

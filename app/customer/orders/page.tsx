@@ -180,7 +180,7 @@ export default function MyOrdersPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white font-['Rubik'] pb-20">
+        <div className="min-h-screen bg-white font-rubik pb-20">
 
 
             <div className="flex flex-1 min-h-0 w-full px-4 md:px-8 py-6 md:py-10">

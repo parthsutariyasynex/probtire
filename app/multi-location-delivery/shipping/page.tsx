@@ -171,7 +171,7 @@ const MultiShippingShippingPage: React.FC = () => {
                 <h2 className="text-xl font-bold mb-4">{t("multi.noShipping")}</h2>
                 <button
                     onClick={() => router.push(lp('/multishipping/checkout/addresses'))}
-                    className="bg-brand-yellow text-black px-8 py-3 font-bold uppercase"
+                    className="bg-brand-yellow text-white px-8 py-3 font-bold uppercase"
                 >
                     {t("multi.backToSelection")}
                 </button>
@@ -287,7 +287,7 @@ const MultiShippingShippingPage: React.FC = () => {
                             }
                         }}
                         disabled={isLoading || isCheckoutLoading || !allMethodsChosen}
-                        className="w-full sm:w-auto text-center bg-brand-yellow text-black px-6 md:px-10 py-3 md:py-3.5 text-label font-bold uppercase tracking-wider hover:bg-black hover:text-white transition-all shadow-sm disabled:opacity-50 font-sans"
+                        className="w-full sm:w-auto text-center bg-brand-yellow text-white px-6 md:px-10 py-3 md:py-3.5 text-label font-bold uppercase tracking-wider hover:bg-black hover:text-white transition-all shadow-sm disabled:opacity-50 font-sans"
                     >
                         {t("multi.continueToBilling")}
                     </button>

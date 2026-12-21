@@ -67,11 +67,11 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
         if (!onMakePayment || !paymentLabels) return null;
         if (/cancel/i.test(order.status)) return null;   // nothing to pay on a cancelled order
         return order.is_paid ? (
-            <button onClick={() => onViewOrder(order.entity_id)} className="px-3 py-1 bg-black text-white hover:bg-brand-yellow hover:text-black transition-colors cursor-pointer">
+            <button onClick={() => onViewOrder(order.entity_id)} className="px-3 py-1 bg-black text-white hover:bg-brand-yellow hover:text-white transition-colors cursor-pointer">
                 {paymentLabels.view}
             </button>
         ) : (
-            <button onClick={() => onMakePayment(order)} className="px-3 py-1 bg-brand-yellow text-black hover:bg-black hover:text-white transition-colors cursor-pointer">
+            <button onClick={() => onMakePayment(order)} className="px-3 py-1 bg-brand-yellow text-white hover:bg-black hover:text-white transition-colors cursor-pointer">
                 {paymentLabels.make}
             </button>
         );
@@ -141,7 +141,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
             <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-body text-left border-collapse min-w-[1100px] border border-[#ddd]">
                     <thead>
-                        <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest">
+                        <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest">
                             {columns.map((c) => (
                                 <th
                                     key={c.key}

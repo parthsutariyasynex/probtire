@@ -295,7 +295,7 @@ export default function MyForecastPage() {
                         <button
                             onClick={handleUpload}
                             disabled={uploading}
-                            className="w-full sm:w-auto bg-brand-yellow text-black text-body-sm md:text-body font-semibold px-6 md:px-8 py-2 uppercase tracking-wider hover:bg-black hover:text-white transition-all disabled:opacity-50"
+                            className="w-full sm:w-auto bg-brand-yellow text-white text-body-sm md:text-body font-semibold px-6 md:px-8 py-2 uppercase tracking-wider hover:bg-black hover:text-white transition-all disabled:opacity-50"
                         >
                             {uploading ? t("forecast.uploading") : t("forecast.submit")}
                         </button>
@@ -320,7 +320,7 @@ export default function MyForecastPage() {
                 <div className="overflow-x-auto border border-[#ddd] rounded-sm">
                     <table className="w-full text-body text-left border-collapse">
                         <thead>
-                            <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest h-10">
+                            <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest h-10">
                                 <th className="px-4 py-2 border border-[#ddd] ltr:text-left rtl:text-right">{t("forecast.fileName")}</th>
                                 <th className="px-4 py-2 border border-[#ddd] text-center w-[150px] sm:w-[200px]">{t("forecast.uploadedDate")}</th>
                             </tr>

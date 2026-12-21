@@ -26,7 +26,7 @@ type NewProduct = {
 type NewProducts = { total_count: number; view_all_url: string | null; products: NewProduct[] };
 
 const SEEN_KEY = "new-products-popup-seen";
-const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.svg";
+const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.png";
 
 export default function NewProductsPopup({ categoryId }: { categoryId: string | number | null }) {
     const { t, isRtl } = useTranslation();
@@ -112,7 +112,7 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
         >
             <div role="dialog" aria-modal="true" aria-label={t("newProducts.title")} className="relative w-full max-w-[460px] bg-white shadow-2xl font-rubik">
                 <div className="relative flex min-h-[48px] items-center justify-center bg-brand-yellow px-12 py-2">
-                    <h2 className="text-body-lg font-semibold text-black text-center">{t("newProducts.title")}</h2>
+                    <h2 className="text-body-lg font-semibold text-white text-center">{t("newProducts.title")}</h2>
                     <button
                         type="button"
                         onClick={close}
@@ -156,7 +156,7 @@ export default function NewProductsPopup({ categoryId }: { categoryId: string | 
                         <Link
                             href={viewAllHref}
                             onClick={close}
-                            className="inline-block h-[42px] px-6 leading-[42px] text-body-sm bg-brand-yellow text-black font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
+                            className="inline-block h-[42px] px-6 leading-[42px] text-body-sm bg-brand-yellow text-white font-semibold uppercase tracking-wide transition-colors hover:bg-black hover:text-white"
                         >
                             {t("newProducts.viewAll")}
                         </Link>

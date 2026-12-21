@@ -68,6 +68,8 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
   const [openingAccountId, setOpeningAccountId] = useState<number | null>(null);
   const [viewKey, setViewKey] = useState(initialView && VIEW_KEYS.includes(initialView) ? initialView : "dashboard");
   const [choices, setChoices] = useState<BtChoices | null>(null);
+  // The menu call failed (not an auth problem): stop showing the menu placeholder and fall back to Dashboard only.
+  const [choicesFailed, setChoicesFailed] = useState(false);
   const [options, setOptions] = useState<BtFilterOptions | null>(null);
   const [tokenAccounts, setTokenAccounts] = useState<SiteLoginAccount[]>([]);
   // token mode: the website list has been answered (so the page can show real content, not placeholders)
@@ -122,7 +124,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
         setChoices(c);
         if (c?.expires_in > 0) updatePending({ expiresAt: Date.now() + c.expires_in * 1000 });
       })
-      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
+      .catch((e: BtError) => { if (!cancelled) { if (e.isAuth) onAuthError(e); else setChoicesFailed(true); } });
     return () => { cancelled = true; };
   }, [mode, loginKey, locale, onAuthError]);
 
@@ -133,7 +135,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
     let cancelled = false;
     btCall<BtChoices>("choices", { login_key: null, lang: locale })
       .then((c) => { if (!cancelled) setChoices(c); })
-      .catch((e: BtError) => { if (!cancelled && e.isAuth) onAuthError(e); });
+      .catch((e: BtError) => { if (!cancelled) { if (e.isAuth) onAuthError(e); else setChoicesFailed(true); } });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, locale]);
@@ -299,6 +301,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
       <div className="flex flex-col lg:flex-row flex-1 w-full">
         <BtSidebar
           items={menu}
+          loading={!choices && !choicesFailed}
           activeKey={current?.key ?? "dashboard"}
           onOpen={openView}
           onSignOut={signOutAll}

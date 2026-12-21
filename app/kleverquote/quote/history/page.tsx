@@ -102,8 +102,8 @@ export default function QuoteHistoryPage() {
                                 <input type="date" value={draft.date_to} onChange={(e) => setDraft({ ...draft, date_to: e.target.value })} className={field} />
                             </div>
                             <div className="flex gap-2 w-full md:w-auto flex-shrink-0">
-                                <button onClick={search} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 cursor-pointer">{t("quote.search")}</button>
-                                <button onClick={reset} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-black text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow cursor-pointer">{t("quote.reset")}</button>
+                                <button onClick={search} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 cursor-pointer">{t("quote.search")}</button>
+                                <button onClick={reset} className="flex-1 md:flex-none h-[38px] px-6 bg-black hover:bg-brand-yellow text-white hover:text-white text-xs font-bold uppercase tracking-wider transition-all rounded-md shadow-sm active:scale-95 border border-black hover:border-brand-yellow cursor-pointer">{t("quote.reset")}</button>
                             </div>
                         </div>
                     </div>
@@ -130,7 +130,7 @@ export default function QuoteHistoryPage() {
                             <div className="hidden md:block overflow-x-auto">
                                 <table className="w-full text-body text-left border-collapse min-w-[1000px] border border-[#ddd]">
                                     <thead>
-                                        <tr className="bg-brand-yellow text-black text-label uppercase font-bold tracking-widest">
+                                        <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest">
                                             {[
                                                 ["quote.colQuote", ""], ["quote.colCustomer", "text-center"], ["quote.colCompany", "text-center"],
                                                 ["quote.colQuoteItems", "text-center"], ["quote.colApprovedItems", "text-center"],
