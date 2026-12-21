@@ -97,7 +97,7 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
     const renderDropdownList = () => (
         <>
             <div className="px-3 sm:px-4 py-2 bg-brand-yellow border-b border-brand-yellow/20">
-                <span className="text-body-sm sm:text-body-lg font-semibold text-black uppercase tracking-tight">
+                <span className="text-body-sm sm:text-body-lg font-semibold text-white uppercase tracking-tight">
                     {label.replace(" Options", "")}
                 </span>
             </div>
@@ -374,7 +374,7 @@ const HorizontalFilter: React.FC<HorizontalFilterProps> = ({ onSearch, initialVa
         <div className="w-full bg-white h-full px-2 sm:px-4 md:px-6 flex items-center justify-center gap-2 sm:gap-4 flex-nowrap overflow-visible relative">
             {/* Label */}
             <div className="bg-brand-yellow px-6 h-[44px] rounded flex-shrink-0 select-none flex items-center justify-center cursor-default shadow-sm">
-                <span className="text-black font-black italic uppercase text-xs md:text-sm tracking-wider whitespace-nowrap">
+                <span className="text-white font-black italic uppercase text-xs md:text-sm tracking-wider whitespace-nowrap">
                     {t("m.search-by-size")}
                 </span>
             </div>

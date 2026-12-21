@@ -313,8 +313,8 @@ function SidebarFilter({
                     <div className="p-4 border-t border-gray-100 bg-white">
                         <Link href={lp("/guides")}>
                             <div className="bg-brand-yellow rounded-sm p-4 flex items-center gap-4 cursor-pointer hover:bg-black group transition-all">
-                                <FileText size={20} className="text-black group-hover:scale-110 transition-transform" />
-                                <span className="font-bold text-black group-hover:text-white text-xs uppercase">{t("guides.title")}</span>
+                                <FileText size={20} className="text-white group-hover:scale-110 transition-transform" />
+                                <span className="font-bold text-white text-xs uppercase">{t("guides.title")}</span>
                             </div>
                         </Link>
                     </div>

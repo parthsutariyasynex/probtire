@@ -428,7 +428,7 @@ export default function ManageSubAccountsPage() {
                                 <div className="flex flex-col h-full bg-white" dir={isRtl ? "rtl" : "ltr"}>
                                     {/* Yellow Header */}
                                     <div className="bg-brand-yellow px-14 py-2 min-h-[56px] flex items-center justify-center relative flex-shrink-0">
-                                        <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center tracking-tight uppercase">
+                                        <h2 className="text-body-lg md:text-h4 font-semibold text-white text-center tracking-tight uppercase">
                                             {displayName}
                                         </h2>
                                     </div>

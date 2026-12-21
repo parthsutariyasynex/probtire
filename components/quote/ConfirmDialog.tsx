@@ -19,7 +19,7 @@ export default function ConfirmDialog({ open, title, message, busy, okLabel, onO
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4" onClick={onCancel}>
             <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-[400px] bg-white rounded-2xl overflow-hidden shadow-2xl">
                 <div className="bg-brand-yellow px-5 py-3 flex items-center justify-between">
-                    <h2 className="flex-1 text-center text-body font-black text-black uppercase tracking-wide">{title}</h2>
+                    <h2 className="flex-1 text-center text-body font-black text-white uppercase tracking-wide">{title}</h2>
                     <button onClick={onCancel} aria-label={t("common.close")} className="w-7 h-7 rounded-full bg-black text-brand-yellow flex items-center justify-center cursor-pointer hover:scale-110 active:scale-95 transition-all"><X size={14} strokeWidth={3} /></button>
                 </div>
                 <div className="px-6 py-6 text-center">

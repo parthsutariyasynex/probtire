@@ -91,7 +91,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
             <div className="bg-white w-full sm:max-w-2xl sm:rounded-sm shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
                 {/* Header */}
                 <div className="bg-brand-yellow px-4 sm:px-6 py-4 flex items-center justify-between relative">
-                    <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-black uppercase tracking-wider">
+                    <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-white uppercase tracking-wider">
                         {ruleName || t("gift.chooseTitle")}
                         {remaining !== undefined && (
                             // `remaining` = free units still open in the cart; what is ticked here counts down live

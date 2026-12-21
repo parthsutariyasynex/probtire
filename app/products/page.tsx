@@ -972,7 +972,7 @@ export default function ProductsPage() {
         <Drawer isOpen={isMobileFilterOpen} onClose={() => setIsMobileFilterOpen(false)}>
           <div className="flex flex-col h-full" dir={isRtl ? "rtl" : "ltr"}>
             <div className="bg-brand-yellow h-[56px] px-5 flex items-center justify-between flex-shrink-0">
-              <h2 className="text-body-lg font-black text-black uppercase tracking-tight">{t("m.filter-options")}</h2>
+              <h2 className="text-body-lg font-black text-white uppercase tracking-tight">{t("m.filter-options")}</h2>
               {Object.keys(selectedFilters).length > 0 && (
                 <button onClick={() => { clearAllFilters(); setIsMobileFilterOpen(false); }} className="text-label font-bold text-black/70 uppercase underline mr-10 rtl:mr-0 rtl:ml-10">{t("m.clear-all")}</button>
               )}
@@ -995,7 +995,7 @@ export default function ProductsPage() {
         <Drawer isOpen={isMobileSearchOpen} onClose={() => setIsMobileSearchOpen(false)}>
           <div className="flex flex-col h-full" dir={isRtl ? "rtl" : "ltr"}>
             <div className="bg-brand-yellow h-[56px] px-5 flex items-center flex-shrink-0">
-              <h2 className="text-body-lg font-black text-black uppercase tracking-tight">{t("m.search-by-size")}</h2>
+              <h2 className="text-body-lg font-black text-white uppercase tracking-tight">{t("m.search-by-size")}</h2>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
               <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w && h && r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
@@ -1298,7 +1298,7 @@ export default function ProductsPage() {
         <Drawer isOpen={isImageModalOpen && !!selectedImage} onClose={() => setIsImageModalOpen(false)}>
           <div className="flex flex-col h-full bg-white">
             <div className="bg-brand-yellow px-4 md:px-8 py-4 md:py-6 flex items-center justify-center flex-shrink-0">
-              <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center uppercase tracking-tight">
+              <h2 className="text-body-lg md:text-h4 font-semibold text-white text-center uppercase tracking-tight">
                 {previewProduct ? (isAutoono ? <span dir="auto">{previewProduct?.name || t("m.preview")}</span> : <span dir="ltr">{previewProduct?.pattern || '-'} - {previewProduct?.tyre_size || '-'}</span>) : t("m.preview")}
               </h2>
             </div>

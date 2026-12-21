@@ -932,7 +932,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
             >
                 <div className="flex flex-col h-full bg-white">
                     <div className="bg-brand-yellow px-14 py-2 min-h-[56px] flex items-center justify-center relative flex-shrink-0">
-                        <h2 className="text-body-lg md:text-h4 font-semibold text-black text-center uppercase tracking-tight">
+                        <h2 className="text-body-lg md:text-h4 font-semibold text-white text-center uppercase tracking-tight">
                             {previewProduct ? (isAutoono ? <span dir="auto">{previewProduct.name || t("m.preview")}</span> : <span dir="ltr">{previewProduct.pattern || '-'} - {previewProduct.tyre_size || '-'}</span>) : t("m.preview")}
                         </h2>
                     </div>
