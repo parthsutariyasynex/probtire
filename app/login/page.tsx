@@ -22,7 +22,7 @@ import { withStoreCode } from "@/lib/store/website";
 import { type Locale } from "@/lib/i18n/config";
 import LanguagePill from "@/components/LanguagePill";
 import LoginSlider from "@/components/login/LoginSlider";
-import { Eye, EyeOff, Headphones, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 
 const COUNTRY_CODES = [
   { code: "+966", country: "Saudi Arabia", arCountry: "المملكة العربية السعودية", iso: "sa", flagClass: "iti__flag iti__sa" },
@@ -515,12 +515,6 @@ function LoginPageContent() {
               <ShieldCheck size={16} className="text-brand-yellow-dark shrink-0" aria-hidden="true" />
               {t("login.accessNote")}
             </p>
-            <div className="mt-5 pt-5 border-t border-gray-200 flex justify-center">
-              <a href="mailto:btire@al-talayi.com.sa" className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900 hover:text-brand-yellow-dark transition-colors">
-                <Headphones size={18} aria-hidden="true" />
-                {t("login.contactSupport")}
-              </a>
-            </div>
           </div>
         </div>
       </main>
