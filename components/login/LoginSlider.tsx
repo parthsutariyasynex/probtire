@@ -112,7 +112,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                         <img src={s.image} alt="" style={{ objectPosition: s.imagePosition || "center" }} className="absolute inset-0 w-full h-full object-cover" />
                     )}
                     {/* Light fade over the upper part so the dark text stays readable on any image */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent" aria-hidden="true" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent max-lg:via-white/80 max-lg:via-80% max-lg:to-white/55" aria-hidden="true" />
 
                     <div className="relative z-10 px-5 sm:px-8 xl:px-14 pt-8 sm:pt-10 xl:pt-12 pb-20 lg:pb-24 max-w-[760px]">
                         {s.eyebrow && <p className="text-[16px] sm:text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
