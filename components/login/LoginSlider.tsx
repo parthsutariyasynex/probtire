@@ -24,7 +24,7 @@ export interface LoginSlide {
 export const DEFAULT_SLIDES: LoginSlide[] = [
     {
         image: "/images/login/slide-1.jpg", // placeholder photo until Magento sends the real ones
-        imagePosition: "22% 50%",
+        imagePosition: "40% 50%",
         eyebrow: "Welcome to BTIRE",
         title: "Driving Saudi Arabia's Tire Business Through One Digital Platform, One Network, Infinite Possibilities.",
         paragraphs: [
@@ -35,7 +35,7 @@ export const DEFAULT_SLIDES: LoginSlide[] = [
     },
     {
         image: "/images/login/slide-2.jpg", // placeholder photo until Magento sends the real ones
-        imagePosition: "28% 50%",
+        imagePosition: "30% 50%",
         eyebrow: "Real-time visibility",
         title: "Live stock and competitive pricing across every brand you trade.",
         paragraphs: ["Check availability, compare prices and build your order from a single, always up-to-date catalogue."],
