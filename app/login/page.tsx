@@ -330,7 +330,7 @@ function LoginPageContent() {
       <header className="w-full bg-white border-b-2 border-brand-yellow">
         <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
           <span aria-hidden="true" />
-          <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-10 sm:h-12 w-auto" />
+          <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-10 sm:h-12 w-auto" />
           <div className="justify-self-end"><LanguagePill current={locale} onChange={switchLoginLanguage} /></div>
         </div>
       </header>

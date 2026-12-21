@@ -19,7 +19,7 @@ interface GiftModalProps {
     remaining?: number;
 }
 
-const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.svg";
+const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.png";
 
 const GiftModal: React.FC<GiftModalProps> = ({
     isOpen, onClose, onSelectGifts, maxGifts, availableGifts,

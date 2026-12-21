@@ -628,7 +628,7 @@ export default function Navbar() {
           {/* LEFT: BTIRE logo */}
           <Link href={lp("/")} className="flex items-center flex-shrink-0 z-10">
             <img
-              src="/logo/btire-logo-horizontal.svg"
+              src="/logo/btire-logo-horizontal.png"
               alt="BTIRE Logo"
               className="h-6 sm:h-8 lg:h-10 w-auto"
             />

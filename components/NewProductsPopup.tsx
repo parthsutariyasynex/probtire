@@ -26,7 +26,7 @@ type NewProduct = {
 type NewProducts = { total_count: number; view_all_url: string | null; products: NewProduct[] };
 
 const SEEN_KEY = "new-products-popup-seen";
-const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.svg";
+const FALLBACK_IMAGE = "/logo/btire-logo-horizontal.png";
 
 export default function NewProductsPopup({ categoryId }: { categoryId: string | number | null }) {
     const { t, isRtl } = useTranslation();

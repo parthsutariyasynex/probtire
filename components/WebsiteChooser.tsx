@@ -66,7 +66,7 @@ export default function WebsiteChooser({
     return (
         <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="flex-1 w-full bg-canvas font-rubik">
             <div className={`mx-auto w-full ${dash ? "max-w-[1100px]" : "max-w-[760px]"} px-4 pt-10 sm:pt-14 pb-12 flex flex-col items-center text-center`}>
-                {showLogo && <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-12 sm:h-14 w-auto" />}
+                {showLogo && <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-12 sm:h-14 w-auto" />}
 
                 <h1 className={`${showLogo ? "mt-6" : "mt-2"} text-2xl sm:text-[28px] font-bold text-gray-900`}>{dash ? text.dashTitle : text.title}</h1>
                 <span className="mt-3 block h-1 w-14 rounded-full bg-brand-yellow" aria-hidden="true" />

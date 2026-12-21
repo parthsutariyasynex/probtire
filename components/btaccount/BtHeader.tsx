@@ -28,7 +28,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
             <div className="bg-white w-full">
                 <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
                     <span aria-hidden="true" />
-                    <img src="/logo/btire-logo-horizontal.svg" alt="BTire" className="h-8 sm:h-10 lg:h-12 w-auto" />
+                    <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-8 sm:h-10 lg:h-12 w-auto" />
                     <div className="justify-self-end flex items-center gap-2 sm:gap-3">
                         <LanguagePill current={locale} onChange={onLocaleChange} />
                         {name && (
