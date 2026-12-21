@@ -360,7 +360,7 @@ function LoginPageContent() {
 
         {/* Right: login card */}
         <div className="bg-[#f6f7f9] flex items-start lg:items-center justify-center px-4 py-8 sm:py-12 lg:px-10">
-          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9">
+          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9 min-h-[561px] sm:min-h-[598px]">
             <div className="flex flex-col items-center text-center">
               <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-14 sm:h-16 w-auto" />
               <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900">{t("login.signInTitle")}</h1>
