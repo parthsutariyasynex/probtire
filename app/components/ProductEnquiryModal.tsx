@@ -173,7 +173,7 @@ export default function ProductEnquiryModal({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full py-3.5 bg-brand-yellow hover:bg-black hover:text-white text-white font-bold uppercase tracking-[0.1em] rounded transition-all duration-300 text-body shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[46px] border border-brand-yellow hover:border-black cursor-pointer"
+                            className="w-full py-3.5 bg-brand-yellow hover:bg-black hover:text-white text-on-brand font-bold uppercase tracking-[0.1em] rounded transition-all duration-300 text-body shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-h-[46px] border border-brand-yellow hover:border-black cursor-pointer"
                         >
                             {isSubmitting ? (
                                 t("common.loading")

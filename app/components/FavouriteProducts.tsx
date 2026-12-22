@@ -602,11 +602,11 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                 <div className="flex items-center gap-1 flex-shrink-0">
                                     {!shouldHideCartActions && (
                                         !isOutOfStock ? (
-                                            <button onClick={() => onAddToCart(product)} disabled={addingToCart === product.sku} className="h-9 px-2.5 rounded-sm flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0 bg-brand-yellow text-white">
+                                            <button onClick={() => onAddToCart(product)} disabled={addingToCart === product.sku} className="h-9 px-2.5 rounded-sm flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0 bg-brand-yellow text-on-brand">
                                                 <ShoppingCart size={14} strokeWidth={2.5} />
                                             </button>
                                         ) : (
-                                            <button onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }} className="h-9 px-2.5 bg-brand-yellow text-white rounded-sm flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0">
+                                            <button onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }} className="h-9 px-2.5 bg-brand-yellow text-on-brand rounded-sm flex items-center gap-1.5 text-label font-black uppercase shadow-sm active:scale-95 cursor-pointer flex-shrink-0">
                                                 <Info size={14} strokeWidth={2.5} />
                                             </button>
                                         )
@@ -731,7 +731,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                                     <span dir="ltr" className="text-body-sm font-normal text-black">{product.tyre_size || "—"}</span>
                                                     <div
                                                         onClick={() => handleShowProductDetail(product)}
-                                                        className="w-3.5 h-3.5 bg-gray-900 rounded-full flex items-center justify-center text-[8px] font-black text-white cursor-pointer hover:bg-brand-yellow hover:text-white transition-all shadow-sm flex-shrink-0"
+                                                        className="w-3.5 h-3.5 bg-gray-900 rounded-full flex items-center justify-center text-[8px] font-black text-white cursor-pointer hover:bg-brand-yellow hover:text-on-brand transition-all shadow-sm flex-shrink-0"
                                                     >
                                                         i
                                                     </div>
@@ -773,7 +773,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                                                 className="w-12 h-12 object-contain rounded border border-gray-100 shadow-sm"
                                                             />
                                                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-all duration-300 flex items-center justify-center rounded">
-                                                                <div className="w-5 h-5 bg-brand-yellow rounded-full flex items-center justify-center text-white font-bold text-caption shadow-lg transform scale-50 group-hover/img:scale-100 transition-transform duration-300">+</div>
+                                                                <div className="w-5 h-5 bg-brand-yellow rounded-full flex items-center justify-center text-on-brand font-bold text-caption shadow-lg transform scale-50 group-hover/img:scale-100 transition-transform duration-300">+</div>
                                                             </div>
                                                         </div>
                                                     ) : (
@@ -844,7 +844,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                                             <button
                                                                 onClick={() => onAddToCart(product)}
                                                                 disabled={addingToCart === product.sku}
-                                                                className="w-8 h-8 bg-brand-yellow hover:bg-brand-yellow-dark text-white rounded-sm flex items-center justify-center shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                                                                className="w-8 h-8 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand rounded-sm flex items-center justify-center shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                                                                 title={t("m.add-to-cart")}
                                                             >
                                                                 <ShoppingCart size={15} strokeWidth={2.5} />
@@ -852,7 +852,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                                         ) : (
                                                             <button
                                                                 onClick={() => { setInquiryProduct(product); setIsInquiryModalOpen(true); }}
-                                                                className="w-8 h-8 bg-brand-yellow hover:bg-brand-yellow-dark text-white rounded-sm flex items-center justify-center shadow-sm transition-all cursor-pointer"
+                                                                className="w-8 h-8 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand rounded-sm flex items-center justify-center shadow-sm transition-all cursor-pointer"
                                                             >
                                                                 <Info size={15} strokeWidth={2.5} />
                                                             </button>
@@ -932,7 +932,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
             >
                 <div className="flex flex-col h-full bg-white">
                     <div className="bg-brand-yellow px-14 py-2 min-h-[56px] flex items-center justify-center relative flex-shrink-0">
-                        <h2 className="text-body-lg md:text-h4 font-semibold text-white text-center uppercase tracking-tight">
+                        <h2 className="text-body-lg md:text-h4 font-semibold text-on-brand text-center uppercase tracking-tight">
                             {previewProduct ? (isAutoono ? <span dir="auto">{previewProduct.name || t("m.preview")}</span> : <span dir="ltr">{previewProduct.pattern || '-'} - {previewProduct.tyre_size || '-'}</span>) : t("m.preview")}
                         </h2>
                     </div>

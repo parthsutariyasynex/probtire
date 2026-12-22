@@ -838,7 +838,7 @@ export default function OrderDetailsPage() {
                             {canReorder && (
                                 <button
                                     onClick={handleReorder}
-                                    className="bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto"
+                                    className="bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto"
                                 >
                                     {t("orderDetails.reorder")}
                                 </button>
@@ -848,7 +848,7 @@ export default function OrderDetailsPage() {
                                 <button
                                     onClick={handleCancelOrder}
                                     disabled={isCancelling}
-                                    className={`bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto ${isCancelling ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                    className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto ${isCancelling ? 'opacity-70 cursor-not-allowed' : ''}`}
                                 >
                                     {isCancelling ? t("orderDetails.cancelling") : t("orderDetails.cancelOrder")}
                                 </button>
@@ -857,7 +857,7 @@ export default function OrderDetailsPage() {
                             <button
                                 onClick={handlePrintOrder}
                                 disabled={isPrinting}
-                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {isPrinting ? (
                                     <span>{t("common.loading")}</span>
@@ -941,7 +941,7 @@ export default function OrderDetailsPage() {
                                         <button
                                             type="submit"
                                             disabled={isConfirming}
-                                            className={`bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer ${isConfirming ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                            className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer ${isConfirming ? 'opacity-70 cursor-not-allowed' : ''}`}
                                         >
                                             {isConfirming && (
                                                 <svg className="animate-spin h-4 w-4 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

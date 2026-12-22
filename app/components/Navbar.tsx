@@ -680,7 +680,7 @@ export default function Navbar() {
                   className="flex items-center gap-1.5 lg:gap-2 bg-white border border-[#ddd] rounded-full ltr:pl-1 ltr:pr-3 rtl:pr-1 rtl:pl-3 py-1 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.12)] hover:shadow-md transition-shadow group cursor-pointer"
                 >
                   <div className="w-7 h-7 bg-brand-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-transform">
-                    <UserCircle size={16} strokeWidth={2.5} className="text-white" />
+                    <UserCircle size={16} strokeWidth={2.5} className="text-on-brand" />
                   </div>
                   <div className="flex flex-col min-w-0 pr-1 rtl:pr-0 rtl:pl-1">
                     <span className="hidden lg:block text-[8px] text-black/50 font-semibold uppercase tracking-widest leading-none">{t("nav.welcomeBack")}</span>
@@ -756,7 +756,7 @@ export default function Navbar() {
               >
                 <Bell size={24} fill="black" stroke="black" strokeWidth={1} />
                 {unreadCount > 0 && (
-                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-white font-black flex items-center justify-center rounded-full border border-white">
+                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
                     {unreadCount}
                   </span>
                 )}
@@ -773,7 +773,7 @@ export default function Navbar() {
               >
                 <FileText size={24} fill="black" stroke="white" strokeWidth={1.5} />
                 {quoteCount > 0 && (
-                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-white font-black flex items-center justify-center rounded-full border border-white">
+                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
                     {quoteCount}
                   </span>
                 )}
@@ -789,7 +789,7 @@ export default function Navbar() {
               >
                 <ShoppingCart size={24} strokeWidth={1.5} />
                 {cartCount > 0 && (
-                  <span className="absolute w-[20px] h-[20px] lg:w-[26px] lg:h-[26px] font-medium text-micro lg:text-body-sm -top-[10px] -right-[6px] lg:-right-[14px] lg:-top-[13px] bg-brand-yellow text-white font-black flex items-center justify-center rounded-full border border-white">
+                  <span className="absolute w-[20px] h-[20px] lg:w-[26px] lg:h-[26px] font-medium text-micro lg:text-body-sm -top-[10px] -right-[6px] lg:-right-[14px] lg:-top-[13px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
                     {cartCount}
                   </span>
                 )}
@@ -819,7 +819,7 @@ export default function Navbar() {
           {navLoading ? (
             <div className="flex items-center gap-6 min-h-[48px]">
               {(isAutoonoSite ? [1, 2, 3] : [1, 2, 3, 4, 5]).map(i => (
-                <div key={i} className={`h-3 bg-white/30 rounded animate-pulse ${isAutoonoSite ? "w-24" : "w-20"}`} />
+                <div key={i} className={`h-3 bg-on-brand/30 rounded animate-pulse ${isAutoonoSite ? "w-24" : "w-20"}`} />
               ))}
             </div>
           ) : (
@@ -835,7 +835,7 @@ export default function Navbar() {
                     <Link
                       href={href}
                       className={`py-3 flex items-center gap-1.5 h-full px-2.5 lg:px-7 text-label lg:text-h3-sm font-semibold capitalize transition-all duration-200 whitespace-nowrap ${
-                        isActive ? "bg-brand-yellow-dark text-white" : "text-white hover:bg-brand-yellow-dark hover:text-white"
+                        isActive ? "bg-nav-active text-white" : "text-on-brand hover:bg-nav-active hover:text-white"
                       }`}
                     >
                       {item.label}
@@ -861,8 +861,8 @@ export default function Navbar() {
                   key={item.href || item.code || item.label}
                   href={href}
                   className={`py-3 flex items-center h-full px-2.5 lg:px-7 text-label lg:text-h3-sm font-semibold capitalize transition-all duration-200 whitespace-nowrap ${isActive
-                    ? "bg-brand-yellow-dark text-white"
-                    : "text-white hover:bg-brand-yellow-dark hover:text-white"
+                    ? "bg-nav-active text-white"
+                    : "text-on-brand hover:bg-nav-active hover:text-white"
                     }`}
                 >
                   {item.label}

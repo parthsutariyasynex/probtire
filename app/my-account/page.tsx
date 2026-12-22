@@ -249,7 +249,7 @@ export default function MyAccountPage() {
                             <p className="text-body text-gray-600 mb-6">{t("m.sorry-there-has-been-an-error-processing-your-request-please-try-again-later")}</p>
                             <button
                                 onClick={retryLoad}
-                                className="bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold px-6 py-2.5 uppercase transition-all rounded-sm"
+                                className="bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold px-6 py-2.5 uppercase transition-all rounded-sm"
                             >
                                 {t("common.tryAgain")}
                             </button>
@@ -364,10 +364,10 @@ export default function MyAccountPage() {
                                             <p>{t("account.contactInformation")}: {(customer as any).email} ,{customerMobile !== "N/A" ? customerMobile : ""}</p>
 
                                             <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6">
-                                                <Link href={lp("/customer/account/edit")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm">
+                                                <Link href={lp("/customer/account/edit")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm">
                                                     {t("m.edit")}
                                                 </Link>
-                                                <Link href={lp("/customer/account/edit?change=password")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm whitespace-nowrap">
+                                                <Link href={lp("/customer/account/edit?change=password")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm whitespace-nowrap">
                                                     {t("changePassword.title")}
                                                 </Link>
                                             </div>
@@ -381,7 +381,7 @@ export default function MyAccountPage() {
                                                 <span>{t("dashboard.businessOverview")}</span>
                                                 <button
                                                     onClick={() => setIsEditModalOpen(true)}
-                                                    className="bg-brand-yellow hover:bg-black hover:text-white text-white text-caption font-bold px-4 py-1.5 uppercase transition-all rounded-sm shadow-sm"
+                                                    className="bg-brand-yellow hover:bg-black hover:text-white text-on-brand text-caption font-bold px-4 py-1.5 uppercase transition-all rounded-sm shadow-sm"
                                                 >
                                                     {t("m.edit")}
                                                 </button>
@@ -504,11 +504,11 @@ export default function MyAccountPage() {
 
                                             <div className="pt-4 md:pt-8">
                                                 {defaultShipping?.id ? (
-                                                    <Link href={lp(`/customer/address/edit/id/${defaultShipping.id}`)} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body font-bold px-4 md:px-8 py-2.5 uppercase transition-all rounded-sm inline-block">
+                                                    <Link href={lp(`/customer/address/edit/id/${defaultShipping.id}`)} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body font-bold px-4 md:px-8 py-2.5 uppercase transition-all rounded-sm inline-block">
                                                         {t("addressBook.editAddress")}
                                                     </Link>
                                                 ) : (
-                                                    <Link href={lp("/customer/address")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body font-bold px-4 md:px-8 py-2.5 uppercase transition-all rounded-sm inline-block">
+                                                    <Link href={lp("/customer/address")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body font-bold px-4 md:px-8 py-2.5 uppercase transition-all rounded-sm inline-block">
                                                         {t("addressBook.editAddress")}
                                                     </Link>
                                                 )}

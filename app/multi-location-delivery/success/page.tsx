@@ -130,7 +130,7 @@ const MultiShippingSuccessContent = () => {
                     <div className="bg-surface-muted p-4 flex justify-end">
                         <Link
                             href={lp("/products")}
-                            className="bg-brand-yellow text-white px-8 md:px-12 py-3 text-label font-black uppercase tracking-[0.1em] hover:bg-black hover:text-white transition-all shadow-sm"
+                            className="bg-brand-yellow text-on-brand px-8 md:px-12 py-3 text-label font-black uppercase tracking-[0.1em] hover:bg-black hover:text-white transition-all shadow-sm"
                         >
                             {t("multi.continueShopping")}
                         </Link>

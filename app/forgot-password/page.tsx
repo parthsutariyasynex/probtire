@@ -402,7 +402,7 @@ export default function ForgotPasswordPage() {
                   id="submit-button"
                   type="submit"
                   disabled={loading || reduxLoading}
-                  className="w-full h-10 sm:h-[46px] bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black uppercase transition-all disabled:opacity-50 cursor-pointer active:scale-[0.98] tracking-widest text-label sm:text-body-sm rounded-sm"
+                  className="w-full h-10 sm:h-[46px] bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black uppercase transition-all disabled:opacity-50 cursor-pointer active:scale-[0.98] tracking-widest text-label sm:text-body-sm rounded-sm"
                 >
                   {loading || reduxLoading ? t("forgotPassword.sending") : (
                     step === 'input' ? (resetMode === 'email' ? t("forgotPassword.sendResetLink") : t("forgotPassword.sendOtp")) :

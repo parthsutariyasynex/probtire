@@ -95,7 +95,7 @@ export default function TargetGauge({ label, target, achieved }: TargetGaugeProp
                 <text x={CX - slotX} y={CY + 20} textAnchor="middle" className="fill-black" fontSize="13">0</text>
                 <text x={CX + slotX} y={CY + 20} textAnchor="middle" className="fill-black" fontSize="13">{target}</text>
             </svg>
-            <div className="bg-brand-yellow text-white text-center font-bold text-label md:text-body px-2 py-3 mt-auto break-words">{label}</div>
+            <div className="bg-brand-yellow text-on-brand text-center font-bold text-label md:text-body px-2 py-3 mt-auto break-words">{label}</div>
         </div>
     );
 }

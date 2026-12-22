@@ -88,7 +88,7 @@ export default async function RootLayout({
   const store = headerStore && /^[a-z0-9_]+$/i.test(headerStore) ? headerStore : locale;
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning>
+    <html lang={locale} dir={dir} data-site={headerList.get("x-site") === "altalayi" ? "altalayi" : undefined} suppressHydrationWarning>
       <head>
         {/* Before the first paint: tell the CSS whether the last loaded quote was empty, so the quote
             skeleton (items / empty) is the right one from the very first frame. */}

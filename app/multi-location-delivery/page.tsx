@@ -235,7 +235,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
 
                     <Link
                         href={lp("/")}
-                        className="bg-brand-yellow text-white px-8 sm:px-10 md:px-12 py-3.5 md:py-4 text-label sm:text-body-sm md:text-body font-black uppercase tracking-[0.1em] hover:bg-black hover:text-white transition-all shadow-md"
+                        className="bg-brand-yellow text-on-brand px-8 sm:px-10 md:px-12 py-3.5 md:py-4 text-label sm:text-body-sm md:text-body font-black uppercase tracking-[0.1em] hover:bg-black hover:text-white transition-all shadow-md"
                     >
                         {t("multi.continueShopping")}
                     </Link>
@@ -398,7 +398,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                         disabled={!isReadyToProceed || isAssigning}
                         className={`w-full sm:w-auto justify-center px-6 md:px-10 py-3.5 md:py-4 text-label font-bold uppercase tracking-[0.1em] transition-all flex items-center gap-2
                             ${isReadyToProceed
-                                ? 'bg-brand-yellow text-white hover:bg-black hover:text-white cursor-pointer'
+                                ? 'bg-brand-yellow text-on-brand hover:bg-black hover:text-white cursor-pointer'
                                 : 'bg-brand-yellow/60 text-black/40 cursor-not-allowed'
                             }
                         `}

@@ -107,7 +107,7 @@ export function NavbarSkeleton() {
         <div className="flex items-center justify-center max-w-[1280px] mx-auto px-2 lg:px-4 min-h-[48px]">
           <div className="flex items-center gap-6">
             {Array.from({ length: isAutoono ? 3 : 5 }).map((_, i) => (
-              <div key={i} className={`h-3 bg-white/30 rounded animate-pulse ${isAutoono ? "w-24" : "w-20"}`} />
+              <div key={i} className={`h-3 bg-on-brand/30 rounded animate-pulse ${isAutoono ? "w-24" : "w-20"}`} />
             ))}
           </div>
         </div>
@@ -1404,7 +1404,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
             <thead>
-              <tr className="bg-brand-yellow text-white text-label uppercase font-bold tracking-widest h-10">
+              <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest h-10">
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[15%] min-w-[105px]"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[20%] min-w-[130px]"><Pulse className="h-3 w-16 mx-auto rounded" /></th>
                 <th className="px-3 sm:px-4 py-2 border border-[#ddd] text-center w-[41%] min-w-[200px]"><Pulse className="h-3 w-24 mx-auto rounded" /></th>
@@ -1757,7 +1757,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
       <div className="hidden md:block overflow-x-auto w-full">
         <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
           <thead>
-            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-white">
+            <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-on-brand">
               {["w-16", "w-32", "w-20", "w-24", "w-20", "w-20"].map((w, i) => (
                 <th key={i} className={`px-3 py-2 border border-[#ddd] ${i === 1 ? "ltr:text-left rtl:text-right" : "text-center whitespace-nowrap"}`}>
                   <Pulse className={`h-3 ${w} ${i === 0 || i === 2 ? "mx-auto" : ""}`} />
@@ -2304,7 +2304,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
       {/* yellow bar: the websites of the customer (6 labels) */}
       <div className="bg-brand-yellow w-full min-h-[48px] flex items-center justify-center gap-8 px-4 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-3 w-16 rounded bg-white/30 animate-pulse flex-shrink-0" />
+          <div key={i} className="h-3 w-16 rounded bg-on-brand/30 animate-pulse flex-shrink-0" />
         ))}
       </div>
       <div className="flex flex-col lg:flex-row flex-1 w-full">
@@ -2364,7 +2364,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                     <div className="min-w-[760px] border border-[#ddd]">
                       <div className="flex divide-x divide-[#ddd] bg-brand-yellow/70 border-b border-[#ddd]">
                         {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((_, c) => (
-                          <div key={c} className="flex-1 px-3 py-3"><Pulse className="h-3.5 w-3/4 rounded bg-white/50" /></div>
+                          <div key={c} className="flex-1 px-3 py-3"><Pulse className="h-3.5 w-3/4 rounded bg-on-brand/50" /></div>
                         ))}
                       </div>
                       {Array.from({ length: 8 }).map((_, r) => (
@@ -2642,7 +2642,7 @@ export function AddressBookSkeleton() {
         <div className="hidden md:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
-              <tr className="bg-brand-yellow text-white">
+              <tr className="bg-brand-yellow text-on-brand">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <th key={i} className="px-3 py-2 border border-[#ddd] ltr:text-left rtl:text-right">
                     <Pulse className="h-3 w-20 rounded" />

@@ -290,6 +290,9 @@ export async function middleware(request: NextRequest) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-locale", locale);
     requestHeaders.set(STORE_HEADER, store);
+    // Colour theme: Al-Talayi (the plain "en" / "ar" store views) is yellow, every other website is blue.
+    // The login page is always the blue one, even when opened as /en/login.
+    if ((store === "en" || store === "ar") && restSegments[0] !== "login") requestHeaders.set("x-site", "altalayi");
 
     const withCookies = (response: NextResponse) => {
         response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });

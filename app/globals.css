@@ -28,6 +28,8 @@
   --color-brand-yellow-light: #E8EEF7;   /* soft tint of Light Steel Blue */
   --color-brand-steel:        #8BACD5;   /* Light Steel Blue: light shades */
   --color-brand-gold:         #D3AE34;   /* Bughsan Gold: limited use */
+  --color-on-brand:           #FFFFFF;   /* text / icons on top of the brand colour (text-on-brand) */
+  --color-nav-active:         #3F6BA3;   /* active / hover item of the main menu bar */
 
   /* ── Surface / Background Colors ───────────────────────────────────────── */
   --color-canvas:        #F4F4F4;   /* page background        → bg-canvas       */
@@ -65,6 +67,16 @@
 
   /* ── Animations ─────────────────────────────────────────────────────────── */
   --animate-scale-in: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Al-Talayi (store views "en" / "ar") keeps the original yellow theme; every other site and page uses the blue
+   theme above. <html data-site="altalayi"> is set in app/layout.tsx from the x-site header (middleware). */
+html[data-site="altalayi"] {
+  --color-brand-yellow:       #F5B21B;
+  --color-brand-yellow-dark:  #E0A218;
+  --color-brand-yellow-light: #FEF3C7;
+  --color-on-brand:           #000000;
+  --color-nav-active:         #000000;
 }
 
 @keyframes scaleIn {

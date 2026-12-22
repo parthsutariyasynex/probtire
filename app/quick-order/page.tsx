@@ -447,7 +447,7 @@ export default function QuickOrderPage() {
                         </button>
                         <button
                             onClick={handleCheckout}
-                            className="flex-1 sm:flex-none h-[40px] px-5 md:px-6 bg-brand-yellow text-white hover:bg-black hover:text-white text-label font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
+                            className="flex-1 sm:flex-none h-[40px] px-5 md:px-6 bg-brand-yellow text-on-brand hover:bg-black hover:text-white text-label font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer"
                         >
                             {t("quickOrder.checkout")}
                         </button>
@@ -494,7 +494,7 @@ export default function QuickOrderPage() {
                                         <p className="text-label text-gray-400 font-medium truncate">{p.name}</p>
                                     </div>
                                     <div className="ltr:ml-6 rtl:mr-6 flex-shrink-0">
-                                        <span className="w-8 h-8 bg-brand-yellow text-white rounded flex items-center justify-center font-black text-h3-sm hover:bg-black hover:text-white transition-all shadow-sm active:scale-90">+</span>
+                                        <span className="w-8 h-8 bg-brand-yellow text-on-brand rounded flex items-center justify-center font-black text-h3-sm hover:bg-black hover:text-white transition-all shadow-sm active:scale-90">+</span>
                                     </div>
                                 </div>
                             ))}
@@ -652,7 +652,7 @@ export default function QuickOrderPage() {
                             </button>
                             <button
                                 onClick={handleCheckout}
-                                className="flex-1 md:flex-none h-[44px] px-6 md:px-8 bg-brand-yellow text-white hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+                                className="flex-1 md:flex-none h-[44px] px-6 md:px-8 bg-brand-yellow text-on-brand hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer whitespace-nowrap"
                             >
                                 {t("quickOrder.checkout")}
                             </button>
@@ -684,7 +684,7 @@ export default function QuickOrderPage() {
                             <button
                                 onClick={handleAddMultipleSkus}
                                 disabled={loading}
-                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-white hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 group/btn"
+                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-on-brand hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 group/btn"
                             >
                                 {loading ? t("common.loading") : t("quickOrder.addToList")}
                                 {!loading && <ArrowIcon size={14} className="group-hover/btn:translate-x-1 transition-transform" />}
@@ -739,7 +739,7 @@ export default function QuickOrderPage() {
                             <button
                                 onClick={processFile}
                                 disabled={loading}
-                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-white hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                                className="w-full sm:w-auto h-[44px] px-8 bg-brand-yellow text-on-brand hover:bg-black hover:text-white text-body-sm font-bold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 <><Upload size={14} /> {t("quickOrder.uploadNow")}</>
                             </button>
