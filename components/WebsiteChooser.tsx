@@ -15,7 +15,7 @@ const TEXT = {
         opening: "Opening…",
         dashTitle: "Your authorized accounts",
         dashSubtitle: "Open a website to place orders, or use the menu to see your statements and orders from all websites.",
-        open: "Open website",
+        open: "Visit Website",
         account: "Account",
         website: "Website",
     },
