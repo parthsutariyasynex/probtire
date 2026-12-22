@@ -173,7 +173,7 @@ const CartSummary: React.FC<CartSummaryProps> = ({
                         onClick={() => { if (!checkoutBlocked) router.push(lp("/checkout")); }}
                         disabled={checkoutBlocked}
                         aria-disabled={checkoutBlocked}
-                        className="w-full py-3.5 bg-brand-yellow text-white text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-yellow disabled:hover:text-white disabled:active:scale-100"
+                        className="w-full py-3.5 bg-brand-yellow text-on-brand text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-yellow disabled:hover:text-on-brand disabled:active:scale-100"
                     >
                         {t("cart.proceedCheckout")} »
                     </button>

@@ -21,7 +21,7 @@ const salesFetcher = async ([url, token]: [string, string, number]) => {
 
 const SP_CARD = "border border-gray-300 bg-white shadow-sm rounded-none";
 const SP_HEADER = "bg-[#f5f5f5] px-4 py-3 border-b border-gray-300 text-black font-bold uppercase text-body";
-const SP_BUTTON = "w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-white text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm whitespace-nowrap cursor-pointer";
+const SP_BUTTON = "w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm whitespace-nowrap cursor-pointer";
 // Magento's three credit tiles, in Magento's order: total, used, available.
 const SP_CREDIT_COLORS = [
     { icon: "bg-[#2980b9]", body: "bg-[#3498db]" },
@@ -121,7 +121,7 @@ export default function MagentoAccountView({ token, onEditBusinessOverview, refr
     const action = (a: MagentoAccountLink, key: string, small = false) =>
         a.kind === "business-overview" ? (
             <button key={key} type="button" onClick={onEditBusinessOverview}
-                className={small ? "bg-brand-yellow hover:bg-black hover:text-white text-white text-caption font-bold px-4 py-1.5 uppercase transition-all rounded-sm shadow-sm cursor-pointer" : SP_BUTTON}>
+                className={small ? "bg-brand-yellow hover:bg-black hover:text-white text-on-brand text-caption font-bold px-4 py-1.5 uppercase transition-all rounded-sm shadow-sm cursor-pointer" : SP_BUTTON}>
                 {a.label}
             </button>
         ) : (

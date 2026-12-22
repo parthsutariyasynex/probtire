@@ -176,7 +176,7 @@ export default function QuoteToOrderPage() {
             <span className={label}>{title}</span>
             <input ref={ref} type="file" multiple hidden accept={EXT.map((e) => "." + e).join(",")} onChange={(e) => addFiles(e.target.files, list, set, ref)} />
             <div className="flex flex-wrap items-center gap-3">
-                <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-white text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
+                <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-on-brand text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
                 {list.length === 0 && <span className="text-label text-gray-500">{t("quote.noFileChosen")}</span>}
             </div>
             {list.length > 0 && (
@@ -200,7 +200,7 @@ export default function QuoteToOrderPage() {
         body = (
             <div className="bg-red-50 border border-red-100 text-red-700 p-6 rounded-md text-body-lg font-medium">
                 {(error as any)?.message && !/Internal/i.test((error as any).message) ? (error as any).message : t("quote.notFound")}
-                <div className="mt-4"><Link href={lp(`/kleverquote/quote/view/id/${id}`)} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-white font-black py-2.5 px-6 rounded-sm text-label uppercase tracking-widest transition-all">{t("quote.backToQuotations")}</Link></div>
+                <div className="mt-4"><Link href={lp(`/kleverquote/quote/view/id/${id}`)} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-on-brand font-black py-2.5 px-6 rounded-sm text-label uppercase tracking-widest transition-all">{t("quote.backToQuotations")}</Link></div>
             </div>
         );
     } else {
@@ -357,7 +357,7 @@ export default function QuoteToOrderPage() {
                             <span>{t("quote.available")}: <b className="text-green-700">{money(q.credit.available)}</b></span>
                         </>)}
                     </p>
-                    <button onClick={place} disabled={busy} className="bg-brand-yellow hover:bg-black text-white hover:text-white font-black py-2.5 px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer disabled:opacity-60">{t("quote.placeOrder")}</button>
+                    <button onClick={place} disabled={busy} className="bg-brand-yellow hover:bg-black text-on-brand hover:text-white font-black py-2.5 px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer disabled:opacity-60">{t("quote.placeOrder")}</button>
                 </div>
             </>
         );

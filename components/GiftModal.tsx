@@ -91,7 +91,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
             <div className="bg-white w-full sm:max-w-2xl sm:rounded-sm shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
                 {/* Header */}
                 <div className="bg-brand-yellow px-4 sm:px-6 py-4 flex items-center justify-between relative">
-                    <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-white uppercase tracking-wider">
+                    <h2 className="flex-1 text-center text-base sm:text-lg font-bold text-on-brand uppercase tracking-wider">
                         {ruleName || t("gift.chooseTitle")}
                         {remaining !== undefined && (
                             // `remaining` = free units still open in the cart; what is ticked here counts down live
@@ -202,7 +202,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <button
                         onClick={handleConfirm}
                         disabled={totalSelected === 0}
-                        className="bg-brand-yellow text-white px-10 sm:px-16 py-3 rounded-sm font-bold uppercase tracking-wider hover:bg-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="bg-brand-yellow text-on-brand px-10 sm:px-16 py-3 rounded-sm font-bold uppercase tracking-wider hover:bg-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {t("gift.addToCart")}
                     </button>

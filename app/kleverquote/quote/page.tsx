@@ -202,7 +202,7 @@ export default function MyQuotePage() {
                             <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                                 <Link href={lp("/products")} className="flex-1 md:flex-none px-6 py-3 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-800 transition-all cursor-pointer rounded-sm text-center active:scale-95 shadow-sm">{t("quote.continueShopping")}</Link>
                                 <button onClick={clear} disabled={busy} className="flex-1 md:flex-none px-6 py-3 bg-white text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-50 transition-all border border-gray-200 cursor-pointer rounded-sm active:scale-95 shadow-sm disabled:opacity-60">{t("quote.clearQuote")}</button>
-                                <button onClick={update} disabled={busy} className="flex-1 md:flex-none px-6 py-3 bg-brand-yellow text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all cursor-pointer rounded-sm active:scale-95 shadow-md shadow-black/5 disabled:opacity-60">{t("quote.updateQuote")}</button>
+                                <button onClick={update} disabled={busy} className="flex-1 md:flex-none px-6 py-3 bg-brand-yellow text-on-brand text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all cursor-pointer rounded-sm active:scale-95 shadow-md shadow-black/5 disabled:opacity-60">{t("quote.updateQuote")}</button>
                             </div>
                             <div className="flex items-center gap-4">
                                 <span className="text-micro font-bold text-black uppercase tracking-widest">{t("quote.totalQty")}</span>
@@ -245,7 +245,7 @@ export default function MyQuotePage() {
                                     <button
                                         onClick={() => setConfirming(true)}
                                         disabled={busy}
-                                        className="w-full py-3.5 bg-brand-yellow text-white text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="w-full py-3.5 bg-brand-yellow text-on-brand text-[13px] font-[800] uppercase tracking-[0.1em] hover:bg-black hover:text-white active:scale-[0.98] transition-all duration-300 shadow-md rounded-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {t("quote.submitQuote")} »
                                     </button>

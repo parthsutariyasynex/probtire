@@ -15,7 +15,7 @@ const TEXT = {
         opening: "Opening…",
         dashTitle: "Your authorized accounts",
         dashSubtitle: "Open a website to place orders, or use the menu to see your statements and orders from all websites.",
-        open: "Open website",
+        open: "Visit Website",
         account: "Account",
         website: "Website",
     },
@@ -101,7 +101,7 @@ export default function WebsiteChooser({
                                             ${busy && !isBusy ? "opacity-50" : ""}`}
                                     >
                                         {isCurrent && (
-                                            <span className={`absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 font-bold text-white ${isAr ? "text-xs" : "text-[10px] uppercase tracking-wider"}`}>
+                                            <span className={`absolute top-2 end-2 rounded-sm bg-brand-yellow px-2 py-0.5 font-bold text-on-brand ${isAr ? "text-xs" : "text-[10px] uppercase tracking-wider"}`}>
                                                 {text.current}
                                             </span>
                                         )}

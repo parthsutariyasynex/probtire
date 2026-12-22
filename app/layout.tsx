@@ -23,7 +23,7 @@ import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import TranslationWrapper from "@/components/providers/TranslationWrapper";
 import { getSiteMetadata } from "@/src/lib/metadata";
 
-// Brand font (client request): Amoriah, for English and Arabic. Only a Regular file exists, so it is declared for
+// Brand font (client request): Amoriah for Arabic. Only a Regular file exists, so it is declared for
 // every weight (100-900): the browser then uses it as is instead of faking bold. Rubik stays loaded as a fallback
 // for characters Amoriah does not have (e.g. the Saudi riyal sign, some symbols).
 const amoriah = localFont({
@@ -32,6 +32,20 @@ const amoriah = localFont({
   style: "normal",
   display: "swap",
   variable: "--font-amoriah",
+  // the auto-generated "Fallback" face covers every character and would block the next font in the stack
+  adjustFontFallback: false,
+});
+
+// Client update: Montserrat for English (Latin text and digits). Montserrat has no Arabic glyphs, so Arabic text
+// falls through to Amoriah automatically (stack: Montserrat -> Amoriah -> Rubik). Variable font = all weights.
+const montserrat = localFont({
+  src: "./fonts/Montserrat-Variable.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-montserrat",
+  // the auto-generated "Fallback" face covers every character and would block the next font in the stack
+  adjustFontFallback: false,
 });
 
 const rubik = Rubik({
@@ -74,13 +88,13 @@ export default async function RootLayout({
   const store = headerStore && /^[a-z0-9_]+$/i.test(headerStore) ? headerStore : locale;
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning>
+    <html lang={locale} dir={dir} data-site={headerList.get("x-site") === "altalayi" ? "altalayi" : undefined} suppressHydrationWarning>
       <head>
         {/* Before the first paint: tell the CSS whether the last loaded quote was empty, so the quote
             skeleton (items / empty) is the right one from the very first frame. */}
         <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("quote:count")==="0")document.documentElement.setAttribute("data-quote-empty","1")}catch(e){}' }} />
       </head>
-      <body className={`${amoriah.variable} ${rubik.variable} font-rubik`}>
+      <body className={`${montserrat.variable} ${amoriah.variable} ${rubik.variable} font-rubik`}>
         <LocaleProvider initialLocale={locale} initialStore={store}>
           <TranslationWrapper>
             <ReduxProvider>

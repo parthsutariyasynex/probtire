@@ -469,7 +469,7 @@ export function StatementView({ loginKey, lang, options, onAuthError, onNotAllow
                         type="button"
                         onClick={download}
                         disabled={disabled}
-                        className={`w-full bg-brand-yellow text-white px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-black hover:text-white transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
+                        className={`w-full bg-brand-yellow text-on-brand px-6 sm:px-10 py-3 md:py-3.5 font-bold text-body-lg uppercase tracking-widest hover:bg-black hover:text-white transition-all rounded-sm flex items-center justify-center gap-3 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
                     >
                         {busy ? t("common.loading") : t("m.get-statement")}
                     </button>

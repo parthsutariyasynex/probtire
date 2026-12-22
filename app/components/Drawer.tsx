@@ -59,7 +59,7 @@ export default function Drawer({ isOpen, onClose, children, title, scrollable = 
             {/* Header if title exists */}
             {title && (
                 <div className="bg-brand-yellow h-[56px] px-4 flex items-center justify-between flex-shrink-0" dir={isRtl ? "rtl" : "ltr"}>
-                    <h2 className={`text-xl font-bold text-white truncate ${isRtl ? "pl-12" : "pr-12"}`}>{title}</h2>
+                    <h2 className={`text-xl font-bold text-on-brand truncate ${isRtl ? "pl-12" : "pr-12"}`}>{title}</h2>
                 </div>
             )}
 

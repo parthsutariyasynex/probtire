@@ -159,7 +159,7 @@ export default function BusinessOverviewEditModal({ isOpen, onClose, initialData
                     <button
                         onClick={handleSave}
                         disabled={isSaving}
-                        className="bg-brand-yellow hover:bg-black hover:text-white text-white text-body font-bold px-10 py-2.5 uppercase transition-all shadow-lg shadow-brand-yellow/10 tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="bg-brand-yellow hover:bg-black hover:text-white text-on-brand text-body font-bold px-10 py-2.5 uppercase transition-all shadow-lg shadow-brand-yellow/10 tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isSaving ? t("common.loading") : t("common.save")}
                     </button>

@@ -176,7 +176,7 @@ export default function QuoteViewPage() {
     const th = "px-2 xl:px-3 py-3 md:py-4 tracking-wider whitespace-nowrap";
     const td = "px-2 xl:px-3 py-3 md:py-5";
     const stripTitle = "py-3 md:py-4 text-body-sm font-black uppercase tracking-widest border-b-2 border-brand-yellow -mb-px text-black";
-    const btnYellow = "bg-brand-yellow hover:bg-brand-yellow-dark text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark";
+    const btnYellow = "bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark";
     const when = (d?: string) => (d ? new Date(d.replace(" ", "T")).toLocaleString(isRtl ? "ar" : "en-US", { dateStyle: "medium", timeStyle: "medium" }) : "");
     const sumRow = "flex justify-between items-center text-body";
     const sumLabel = "text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10";
@@ -256,7 +256,7 @@ export default function QuoteViewPage() {
                                         <p className="text-body text-black"><b>{t("quote.attachments")}</b> <span className="text-gray-500 text-label">{t("quote.attachmentsHint")}</span></p>
                                         <div className="mt-2 flex flex-wrap items-center gap-3">
                                             <input ref={fileInput} type="file" multiple hidden accept={EXT.map((e) => "." + e).join(",")} onChange={(e) => pick(e.target.files)} />
-                                            <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-white text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
+                                            <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-on-brand text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{t("quote.chooseFiles")}</button>
                                             {files.length === 0 && <span className="text-label text-gray-500">{t("quote.noFileChosen")}</span>}
                                         </div>
                                         {files.length > 0 && (
@@ -413,13 +413,13 @@ export default function QuoteViewPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
+                    <Link href={lp("/kleverquote/quote/history")} className="inline-block bg-black hover:bg-brand-yellow text-white hover:text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-black hover:border-brand-yellow-dark">{t("quote.backToQuotations")}</Link>
                     <div className="flex flex-wrap items-center gap-3">
                     {(q.permissions.can_proforma || q.permissions.can_download_invoice) && (
                         <button
                             onClick={() => downloadPdf(q.permissions.can_proforma ? "PROFORMA" : "INVOICE")}
                             disabled={busy}
-                            className="bg-brand-yellow hover:bg-black text-white hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer disabled:opacity-60"
+                            className="bg-brand-yellow hover:bg-black text-on-brand hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer disabled:opacity-60"
                         >
                             {q.permissions.can_proforma ? t("quote.proformaInvoice") : t("quote.quotationInvoice")}
                         </button>
@@ -427,7 +427,7 @@ export default function QuoteViewPage() {
                         {q.permissions.can_convert && (
                             <button
                                 onClick={() => setConfirmConvert(true)}
-                                className="bg-brand-yellow hover:bg-black text-white hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer"
+                                className="bg-brand-yellow hover:bg-black text-on-brand hover:text-white font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark hover:border-black cursor-pointer"
                             >
                                 {t("quote.convertToOrder")}
                             </button>

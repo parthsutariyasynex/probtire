@@ -820,7 +820,7 @@ const CheckoutPageUI: React.FC = () => {
                     <ShoppingBag size={64} className="mx-auto text-gray-200 mb-6" />
                     <h1 className="text-2xl font-bold text-black uppercase tracking-widest mb-4">{t("cart.empty")}</h1>
                     <p className="text-gray-500 mb-8 max-w-md mx-auto">{t("common.loading")}</p>
-                    <Link href={lp("/products")} className="inline-flex items-center gap-2 bg-brand-yellow text-white font-black px-8 py-4 text-body-sm uppercase tracking-widest hover:bg-black hover:text-white transition-all">
+                    <Link href={lp("/products")} className="inline-flex items-center gap-2 bg-brand-yellow text-on-brand font-black px-8 py-4 text-body-sm uppercase tracking-widest hover:bg-black hover:text-white transition-all">
                         {t("m.products")}
                     </Link>
                 </div>
@@ -913,7 +913,7 @@ const CheckoutPageUI: React.FC = () => {
 
                                                     <div className="flex gap-3 pt-1">
                                                         <button
-                                                            className="text-[10px] md:text-[11px] font-[800] uppercase tracking-wider px-4 py-2 transition-all duration-300 border bg-black text-white border-black hover:bg-brand-yellow hover:text-white hover:border-brand-yellow rounded-sm active:scale-95 shadow-sm"
+                                                            className="text-[10px] md:text-[11px] font-[800] uppercase tracking-wider px-4 py-2 transition-all duration-300 border bg-black text-white border-black hover:bg-brand-yellow hover:text-on-brand hover:border-brand-yellow rounded-sm active:scale-95 shadow-sm"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 handleAddressSelect(addr.id);
@@ -1073,7 +1073,7 @@ const CheckoutPageUI: React.FC = () => {
                                                     {/* As Magento: "Select Warehouse" (the popup) only when Magento lists at least one warehouse for this website */}
                                                     {pickupStoresLoaded && stores.length >= 1 && (
                                                         <button
-                                                            className="bg-brand-yellow text-white px-6 py-2.5 text-label font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all active:scale-95 border border-transparent shadow-sm"
+                                                            className="bg-brand-yellow text-on-brand px-6 py-2.5 text-label font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all active:scale-95 border border-transparent shadow-sm"
                                                             onClick={() => {
                                                                 setIsWarehouseModalOpen(true);
                                                                 setIsPickupFormOpen(!isPickupFormOpen);
@@ -1514,7 +1514,7 @@ const CheckoutPageUI: React.FC = () => {
                             onClick={handlePlaceOrder}
                             className={`w-full px-2 py-3 xl:py-4 text-sm font-bold uppercase tracking-wide leading-tight transition-all duration-300 shadow-md rounded-sm text-center border ${isPlacingOrder
                                 ? "bg-gray-100 text-gray-400 cursor-not-allowed border-subtle"
-                                : "bg-brand-yellow text-white hover:bg-black hover:text-white border-brand-yellow hover:border-black active:scale-[0.98]"
+                                : "bg-brand-yellow text-on-brand hover:bg-black hover:text-white border-brand-yellow hover:border-black active:scale-[0.98]"
                                 }`}
                         >
                             {isPlacingOrder ? t("common.loading") : t("common.placeOrder")}
@@ -1608,7 +1608,7 @@ const CheckoutPageUI: React.FC = () => {
                         {/* Modal Footer */}
                         <div className="p-6 border-t border-gray-100 flex justify-end gap-3 bg-white">
                             <button
-                                className={`px-10 py-3 text-body font-black uppercase tracking-widest transition-all ${tempSelectedWarehouse ? "bg-brand-yellow text-white hover:bg-black hover:text-white shadow-md" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}
+                                className={`px-10 py-3 text-body font-black uppercase tracking-widest transition-all ${tempSelectedWarehouse ? "bg-brand-yellow text-on-brand hover:bg-black hover:text-white shadow-md" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}
                                 onClick={() => {
                                     if (tempSelectedWarehouse) {
                                         setSelectedWarehouse(tempSelectedWarehouse.name);

@@ -557,7 +557,7 @@ export default function SalesVisitPage() {
                                             type="button"
                                             onClick={handleUseMyLocation}
                                             disabled={locating}
-                                            className="bg-black text-white hover:bg-brand-yellow hover:text-white transition-colors text-[13px] px-5 uppercase font-medium whitespace-nowrap rounded-[3px] disabled:opacity-60"
+                                            className="bg-black text-white hover:bg-brand-yellow hover:text-on-brand transition-colors text-[13px] px-5 uppercase font-medium whitespace-nowrap rounded-[3px] disabled:opacity-60"
                                         >
                                             Use my location
                                         </button>
@@ -580,7 +580,7 @@ export default function SalesVisitPage() {
                                     <label className={labelClass} htmlFor="ksv-files">{label("attachments")}</label>
                                     <div className="flex flex-wrap items-center gap-3">
                                         <input type="file" id="ksv-files" ref={fileInputRef} multiple hidden onChange={(e) => pickFiles(e.target.files)} />
-                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-white text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{tr("Choose Files", "اختيار ملفات")}</button>
+                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 h-[32px] w-[140px] bg-black hover:bg-brand-yellow text-white hover:text-on-brand text-label font-black uppercase tracking-widest transition-all rounded-sm shadow-sm active:scale-95 cursor-pointer"><Paperclip size={14} />{tr("Choose Files", "اختيار ملفات")}</button>
                                         {files.length === 0 && <span className="text-body-sm text-gray-500">{tr("No file chosen", "لم يتم اختيار ملف")}</span>}
                                     </div>
                                     {files.length > 0 && (
@@ -604,7 +604,7 @@ export default function SalesVisitPage() {
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="bg-brand-yellow text-white enabled:hover:bg-black enabled:hover:text-white transition-colors text-[14px] px-[30px] py-3 uppercase font-bold rounded-[3px] leading-normal disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="bg-brand-yellow text-on-brand enabled:hover:bg-black enabled:hover:text-white transition-colors text-[14px] px-[30px] py-3 uppercase font-bold rounded-[3px] leading-normal disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
                                     {tr("Submit", "إرسال")}
                                 </button>

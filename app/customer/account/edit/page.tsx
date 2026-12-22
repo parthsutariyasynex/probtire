@@ -289,7 +289,7 @@ function EditAccountPageContent() {
                             <button
                                 onClick={handleSave}
                                 disabled={isSaving}
-                                className="bg-brand-yellow hover:bg-black hover:text-white text-white text-body md:text-body-xl font-black px-8 md:px-12 py-3 md:py-3.5 uppercase transition-all rounded-sm shadow-md tracking-wider active:scale-95 w-full sm:w-auto"
+                                className="bg-brand-yellow hover:bg-black hover:text-white text-on-brand text-body md:text-body-xl font-black px-8 md:px-12 py-3 md:py-3.5 uppercase transition-all rounded-sm shadow-md tracking-wider active:scale-95 w-full sm:w-auto"
                             >
                                 {isSaving ? t("common.loading") : t("common.save")}
                             </button>

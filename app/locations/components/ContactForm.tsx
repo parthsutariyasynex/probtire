@@ -155,7 +155,7 @@ const ContactForm: React.FC = () => {
                     <button
                         type="submit"
                         disabled={isLoading}
-                        className={`bg-brand-yellow text-white font-bold px-10 py-4 uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-300 text-body-xl flex items-center justify-center gap-3 min-w-[240px]`}
+                        className={`bg-brand-yellow text-on-brand font-bold px-10 py-4 uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-300 text-body-xl flex items-center justify-center gap-3 min-w-[240px]`}
                     >
                         {isLoading ? (
                             <>

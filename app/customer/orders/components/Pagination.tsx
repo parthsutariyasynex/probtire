@@ -73,7 +73,7 @@ const Pagination: React.FC<PaginationProps> = ({
                             key={p}
                             onClick={() => onPageChange(p as number)}
                             className={`w-8 h-8 flex items-center justify-center text-body rounded-full transition-all duration-200 ${currentPage === p
-                                ? "bg-brand-yellow text-white font-bold shadow-sm"
+                                ? "bg-brand-yellow text-on-brand font-bold shadow-sm"
                                 : "bg-white text-gray-700 hover:bg-gray-200 border border-gray-200"
                                 }`}
                         >

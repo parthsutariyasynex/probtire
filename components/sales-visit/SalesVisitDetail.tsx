@@ -83,7 +83,7 @@ export default function SalesVisitDetail({
         </h1>
     );
     const backButton = (
-        <button type="button" onClick={onBack} className="mt-5 bg-black text-white hover:bg-brand-yellow hover:text-white transition-colors text-[14px] px-6 py-3 uppercase font-bold rounded-[3px]">
+        <button type="button" onClick={onBack} className="mt-5 bg-black text-white hover:bg-brand-yellow hover:text-on-brand transition-colors text-[14px] px-6 py-3 uppercase font-bold rounded-[3px]">
             {tr("Back to Sales Visits", "العودة إلى زيارات المبيعات")}
         </button>
     );

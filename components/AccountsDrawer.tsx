@@ -87,7 +87,7 @@ export default function AccountsDrawer({ isOpen, onClose, accounts, lang, onSele
                                             )}
                                         </div>
                                         {isCurrent && (
-                                            <span className="rounded-sm bg-brand-yellow px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">{text.current}</span>
+                                            <span className="rounded-sm bg-brand-yellow px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-brand">{text.current}</span>
                                         )}
                                     </button>
                                 </li>

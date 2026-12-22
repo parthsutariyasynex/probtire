@@ -40,7 +40,7 @@ const SelectedAddressCard: React.FC<SelectedAddressCardProps> = ({ address, onEd
                     e.stopPropagation();
                     onEdit();
                 }}
-                className="bg-brand-yellow text-white text-[11px] font-[800] px-5 py-2.5 uppercase tracking-wider hover:bg-black hover:text-white transition-all duration-300 flex-shrink-0 rounded-sm"
+                className="bg-brand-yellow text-on-brand text-[11px] font-[800] px-5 py-2.5 uppercase tracking-wider hover:bg-black hover:text-white transition-all duration-300 flex-shrink-0 rounded-sm"
             >
                 {t("addressBook.editAddress")}
             </button>

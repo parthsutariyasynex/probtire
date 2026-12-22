@@ -110,7 +110,7 @@ const CheckoutSuccessContent = () => {
                     <div className="pt-4 sm:pt-6 md:pt-8">
                         <Link
                             href={lp("/products")}
-                            className="inline-block w-full sm:w-auto px-6 sm:px-12 py-3 sm:py-3.5 bg-brand-yellow text-white text-body font-bold uppercase tracking-wider hover:bg-black hover:text-white transition-all shadow-sm rounded-sm"
+                            className="inline-block w-full sm:w-auto px-6 sm:px-12 py-3 sm:py-3.5 bg-brand-yellow text-on-brand text-body font-bold uppercase tracking-wider hover:bg-black hover:text-white transition-all shadow-sm rounded-sm"
                         >
                             {t("checkoutSuccess.continueShopping")}
                         </Link>
