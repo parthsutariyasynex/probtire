@@ -124,7 +124,6 @@ export function OrdersView(props: BtViewProps) {
                         options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
-                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
                 <DateField label={t("orders.dateFrom")} value={f.draft.date_from} onChange={f.set("date_from")} onEnter={f.search} max={f.draft.date_to} />
                 <DateField label={t("orders.dateTo")} value={f.draft.date_to} onChange={f.set("date_to")} onEnter={f.search} min={f.draft.date_from} />
             </FilterBar>
@@ -182,7 +181,6 @@ export function AttachmentsView(props: BtViewProps) {
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
-                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
                 {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
                     <SelectField label={t("btaccount.filterByCompany")} value={f.draft.company} onChange={f.set("company")} allLabel={all}
                         options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
