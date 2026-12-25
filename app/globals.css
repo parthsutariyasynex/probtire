@@ -410,6 +410,6 @@ html[data-quote-empty="1"] .quote-sk-items { display: none; }
 
 /* Phones (< 425px): smaller EN/AR toggle so the header fits */
 @media (max-width: 424px) {
-  .lang-switch { gap: 0; padding: 1px; }
-  .lang-switch button { padding: 3px 7px; font-size: 10px; }
+  header .lang-switch { gap: 0; padding: 1px; }
+  header .lang-switch button { padding: 3px 7px; font-size: 10px; }
 }

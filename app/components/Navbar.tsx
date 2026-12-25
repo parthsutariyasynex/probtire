@@ -706,8 +706,8 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Language Switcher */}
-            <div className="flex-shrink-0">
+            {/* Language Switcher — in the hamburger menu on phones (below 768px) */}
+            <div className="hidden md:block flex-shrink-0">
               <LanguageSwitcher />
             </div>
 
@@ -781,7 +781,7 @@ export default function Navbar() {
             {showSearchIcon && (
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="hidden lg:flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center -mb-1 focus:outline-none"
+                className="flex md:hidden lg:flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center focus:outline-none lg:-mb-1 flex-shrink-0"
                 aria-label="Search"
               >
                 <Search size={22} stroke="black" strokeWidth={1.5} />
@@ -1017,7 +1017,7 @@ export default function Navbar() {
                   {showSearchIcon && (
                     <button
                       onClick={() => { setIsSearchOpen(true); setIsMenuOpen(false); }}
-                      className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full text-start"
+                      className="py-2.5 text-body-sm font-bold text-gray-700 hidden md:flex items-center gap-3 w-full text-start"
                     >
                       <Search size={16} /> {t("nav.searchProducts") || "Search Products"}
                     </button>
@@ -1040,6 +1040,10 @@ export default function Navbar() {
                 </>
               )}
 
+              {/* Phones: the language toggle lives here (the header has the search icon instead) */}
+              <div className="md:hidden py-2.5">
+                <LanguageSwitcher />
+              </div>
             </div>
           </div>
         </div>
