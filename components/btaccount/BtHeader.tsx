@@ -43,9 +43,9 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                             onClick={() => setOpen((o) => !o)}
                             aria-label="Websites"
                             aria-expanded={open}
-                            className="md:hidden w-10 h-10 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
+                            className="md:hidden w-9 h-9 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
                         >
-                            <Menu size={22} />
+                            <Menu size={20} />
                         </button>
                     </div>
                     <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-10 sm:h-10 lg:h-12 w-auto" />
