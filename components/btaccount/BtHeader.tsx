@@ -25,15 +25,12 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
     const [open, setOpen] = useState(false);
     const wrap = useRef<HTMLElement>(null);
 
-    // Websites menu (tablet / phone): close on an outside click or Escape.
+    // Websites drawer (tablet / phone): Escape closes it.
     useEffect(() => {
         if (!open) return;
-        const onDown = (e: MouseEvent | TouchEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
         const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-        document.addEventListener("mousedown", onDown);
-        document.addEventListener("touchstart", onDown);
         document.addEventListener("keydown", onKey);
-        return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("touchstart", onDown); document.removeEventListener("keydown", onKey); };
+        return () => { document.removeEventListener("keydown", onKey); };
     }, [open]);
 
     return (
@@ -48,7 +45,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                             aria-expanded={open}
                             className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
                         >
-                            {open ? <X size={22} /> : <Menu size={22} />}
+                            <Menu size={22} />
                         </button>
                     </div>
                     <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-8 sm:h-10 lg:h-12 w-auto" />
@@ -87,25 +84,36 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                 </ul>
             </nav>
 
-            {/* Tablet / phone: hamburger opens the list of websites */}
-            {open && (
-                <nav className="lg:hidden absolute z-40 left-0 right-0 top-full bg-white border-t border-gray-200 shadow-xl" aria-label="Websites">
-                    <ul className="py-1 max-h-[70vh] overflow-y-auto">
+            {/* Tablet / phone: hamburger opens a drawer from the right (65% of the screen) with the websites */}
+            <div className={`lg:hidden fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+                <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
+                <aside
+                    role="dialog"
+                    aria-label="Websites"
+                    className={`absolute inset-y-0 right-0 w-[65%] max-w-[420px] bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
+                >
+                    <div className="flex items-center justify-between gap-2 bg-brand-yellow px-4 h-14 flex-shrink-0">
+                        <h2 className="text-base font-bold text-on-brand truncate">{locale === "ar" ? "المواقع" : "Websites"}</h2>
+                        <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="w-9 h-9 flex items-center justify-center rounded-md text-on-brand cursor-pointer">
+                            <X size={22} />
+                        </button>
+                    </div>
+                    <ul className="flex-1 overflow-y-auto py-1" dir={locale === "ar" ? "rtl" : "ltr"}>
                         {accounts.map((a) => (
                             <li key={a.account_id}>
                                 <button
                                     type="button"
                                     disabled={disabled}
                                     onClick={() => { setOpen(false); onOpenWebsite(a); }}
-                                    className="w-full px-5 py-3.5 ltr:text-left rtl:text-right text-body font-semibold text-black hover:bg-brand-yellow-light cursor-pointer disabled:cursor-wait disabled:opacity-60 border-b border-gray-100 last:border-b-0"
+                                    className="w-full px-5 py-4 text-start text-body font-semibold text-black hover:bg-brand-yellow-light cursor-pointer disabled:cursor-wait disabled:opacity-60 border-b border-gray-100"
                                 >
                                     {a.label || a.name}
                                 </button>
                             </li>
                         ))}
                     </ul>
-                </nav>
-            )}
+                </aside>
+            </div>
         </header>
     );
 }
