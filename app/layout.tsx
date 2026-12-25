@@ -33,6 +33,8 @@ const amoriah = localFont({
   style: "normal",
   display: "swap",
   variable: "--font-amoriah",
+  // Amoriah's letters are drawn small next to Montserrat/Rubik: enlarge only its glyphs (Latin text is not affected)
+  declarations: [{ prop: "size-adjust", value: "125%" }],
   // the auto-generated "Fallback" face covers every character and would block the next font in the stack
   adjustFontFallback: false,
 });
