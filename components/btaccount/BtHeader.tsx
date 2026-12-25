@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { UserCircle } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Menu, UserCircle, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import LanguagePill from "@/components/LanguagePill";
 import { type Locale } from "@/lib/i18n/config";
@@ -22,12 +22,35 @@ type Props = {
 
 export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpenWebsite, disabled = false }: Props) {
     const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const wrap = useRef<HTMLElement>(null);
+
+    // Websites menu (tablet / phone): close on an outside click or Escape.
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: MouseEvent | TouchEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("touchstart", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("touchstart", onDown); document.removeEventListener("keydown", onKey); };
+    }, [open]);
 
     return (
-        <header className="w-full">
+        <header ref={wrap} className="w-full relative">
             <div className="bg-white w-full">
                 <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
-                    <span aria-hidden="true" />
+                    <div className="justify-self-start">
+                        <button
+                            type="button"
+                            onClick={() => setOpen((o) => !o)}
+                            aria-label="Websites"
+                            aria-expanded={open}
+                            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
+                        >
+                            {open ? <X size={22} /> : <Menu size={22} />}
+                        </button>
+                    </div>
                     <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-8 sm:h-10 lg:h-12 w-auto" />
                     <div className="justify-self-end flex items-center gap-2 sm:gap-3">
                         <LanguagePill current={locale} onChange={onLocaleChange} />
@@ -46,16 +69,16 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                 </div>
             </div>
 
-            {/* Yellow bar: the websites of this customer (opens the website) */}
-            <nav className="bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
-                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:items-stretch lg:justify-center gap-0 min-h-[48px] px-0 lg:px-4">
+            {/* Desktop: bar listing the websites of this customer (opens the website) */}
+            <nav className="hidden lg:block bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
+                <ul className="flex items-stretch justify-center gap-0 min-h-[48px] px-4">
                     {accounts.map((a) => (
-                        <li key={a.account_id} className="flex lg:block">
+                        <li key={a.account_id} className="flex">
                             <button
                                 type="button"
                                 disabled={disabled}
                                 onClick={() => onOpenWebsite(a)}
-                                className="w-full min-h-[48px] px-3 lg:px-6 text-center text-sm font-semibold text-on-brand transition-colors hover:bg-nav-active hover:text-white focus-visible:bg-nav-active focus-visible:text-white focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                                className="px-6 text-sm font-semibold text-on-brand transition-colors hover:bg-nav-active hover:text-white focus-visible:bg-nav-active focus-visible:text-white focus:outline-none cursor-pointer disabled:cursor-wait disabled:opacity-60"
                             >
                                 {a.label || a.name}
                             </button>
@@ -63,6 +86,26 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                     ))}
                 </ul>
             </nav>
+
+            {/* Tablet / phone: hamburger opens the list of websites */}
+            {open && (
+                <nav className="lg:hidden absolute z-40 left-0 right-0 top-full bg-white border-t border-gray-200 shadow-xl" aria-label="Websites">
+                    <ul className="py-1 max-h-[70vh] overflow-y-auto">
+                        {accounts.map((a) => (
+                            <li key={a.account_id}>
+                                <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={() => { setOpen(false); onOpenWebsite(a); }}
+                                    className="w-full px-5 py-3.5 ltr:text-left rtl:text-right text-body font-semibold text-black hover:bg-brand-yellow-light cursor-pointer disabled:cursor-wait disabled:opacity-60 border-b border-gray-100 last:border-b-0"
+                                >
+                                    {a.label || a.name}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            )}
         </header>
     );
 }
