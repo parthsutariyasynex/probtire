@@ -781,7 +781,7 @@ export default function Navbar() {
             {showSearchIcon && (
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="flex md:hidden lg:flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center focus:outline-none lg:-mb-1 flex-shrink-0"
+                className="flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center focus:outline-none lg:-mb-1 flex-shrink-0"
                 aria-label="Search"
               >
                 <Search size={22} stroke="black" strokeWidth={1.5} />
@@ -1014,15 +1014,6 @@ export default function Navbar() {
 
               {isAuthenticated && pathname !== "/login" && (
                 <>
-                  {showSearchIcon && (
-                    <button
-                      onClick={() => { setIsSearchOpen(true); setIsMenuOpen(false); }}
-                      className="py-2.5 text-body-sm font-bold text-gray-700 hidden md:flex items-center gap-3 w-full text-start"
-                    >
-                      <Search size={16} /> {t("nav.searchProducts") || "Search Products"}
-                    </button>
-                  )}
-
                   {!shouldHideCartActions && (
                     <button
                       onClick={() => { setIsNotificationOpen(true); setIsMenuOpen(false); }}
