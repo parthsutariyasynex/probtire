@@ -10,6 +10,9 @@ import { useBranchLocations } from "../useBranchLocations";
 const MapSection: React.FC = () => {
     const ref = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
+    // The embedded Google map draws itself once at the size it was loaded with and does not follow a
+    // later resize (window resize, rotating the phone): remount it when the width changes.
+    const [mapKey, setMapKey] = useState(0);
     const { t } = useTranslation();
     const { locations } = useBranchLocations();
     const center = locations?.center ?? null;
@@ -28,6 +31,25 @@ const MapSection: React.FC = () => {
         return () => observer.disconnect();
     }, []);
 
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof ResizeObserver === "undefined") return;
+        let lastWidth = el.clientWidth;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const observer = new ResizeObserver(() => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const width = el.clientWidth;
+                if (Math.abs(width - lastWidth) > 8) {
+                    lastWidth = width;
+                    setMapKey((k) => k + 1);
+                }
+            }, 300);
+        });
+        observer.observe(el);
+        return () => { clearTimeout(timer); observer.disconnect(); };
+    }, []);
+
     return (
         <section
             ref={ref}
@@ -35,6 +57,7 @@ const MapSection: React.FC = () => {
         >
             {center && (
                 <iframe
+                    key={mapKey}
                     src={`https://maps.google.com/maps?q=${center.lat},${center.lng}&z=14&output=embed`}
                     width="100%"
                     height="100%"
