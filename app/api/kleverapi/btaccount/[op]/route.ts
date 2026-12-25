@@ -33,6 +33,8 @@ type Op = {
     build: (b: any) => Record<string, unknown>;
     /** The query declares no variables (login_key / lang are not sent). */
     noVars?: boolean;
+    /** Always ask for English data, whatever the page language (as the live site does). */
+    english?: boolean;
 };
 
 const int = (v: unknown): number | undefined => {
@@ -64,7 +66,7 @@ const OPS: Record<string, Op> = {
     "accounts": { query: BT_ACCOUNTS_QUERY, field: "kleverSiteLoginAccounts", build: () => ({}), noVars: true },
     "choices": { query: BT_CHOICES_QUERY, field: "kleverSiteLoginChoices", build: () => ({}) },
     "filter-options": { query: BT_FILTER_OPTIONS_QUERY, field: "kleverAccountFilterOptions", build: (b) => ({ account_id: int(b.account_id) }) },
-    "orders": { query: BT_ORDERS_QUERY, field: "kleverAccountOrders", build: table },
+    "orders": { query: BT_ORDERS_QUERY, field: "kleverAccountOrders", build: table, english: true },
     "attachments": { query: BT_ATTACHMENTS_QUERY, field: "kleverAccountAttachments", build: table },
     "notifications": { query: BT_NOTIFICATIONS_QUERY, field: "kleverAccountNotifications", build: table },
     "notification-mark-read": { query: BT_NOTIFICATION_MARK_READ_MUTATION, field: "kleverAccountNotificationMarkAsRead", build: (b) => ({ account_id: int(b.account_id), id: int(b.id) }) },
@@ -97,7 +99,7 @@ async function sessionStoreCode(request: NextRequest): Promise<string | null> {
     }
 }
 
-/** Same website, other language: en/ar → lang, roya_en → roya_ar (the page language decides the text). */
+/** Same website, Same website, store view in the given language (en/ar → lang, roya_ar → roya_en). */
 const withLang = (code: string, lang: "en" | "ar"): string =>
     /^(en|ar)$/i.test(code) ? lang : code.replace(/_(en|ar)$/i, `_${lang}`);
 
@@ -128,11 +130,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     try {
         const data = await siteLoginGraphql(
             op.query,
-            op.noVars ? {} : { ...op.build(body), ...(loginKey ? { login_key: loginKey } : {}), lang },
+            op.noVars ? {} : { ...op.build(body), ...(loginKey ? { login_key: loginKey } : {}), lang: op.english ? "en" : lang },
             {
                 // A customer token only works with the store view of its own website (the one the
                 // login chose, kept in the selected_store cookie); a login_key works with any.
-                store: token ? withLang((await sessionStoreCode(request)) ?? toStoreCode(getLocaleFromRequest(request), request), lang) : lang,
+                store: token ? withLang((await sessionStoreCode(request)) ?? toStoreCode(getLocaleFromRequest(request), request), "en") : op.english ? "en" : lang,
                 token,
                 cookies: request.headers.get("cookie"),
             },
