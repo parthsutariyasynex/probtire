@@ -80,7 +80,7 @@ export default function AddressBookPage() {
 
     if (status === "loading" || loading || !roleLoaded) {
         return (
-            <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
+            <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
                 <SidebarSkeleton />
                 <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
                     <div className="flex items-center gap-4 mb-6">
@@ -98,7 +98,7 @@ export default function AddressBookPage() {
     if (userType === "Company Sub Account") return null;
 
     return (
-        <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full">
             {/* Left Sidebar */}
             <Sidebar />
 

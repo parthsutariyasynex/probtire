@@ -61,7 +61,7 @@ export default function QuoteHistoryPage() {
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik" dir={isRtl ? "rtl" : "ltr"}>
-            <div className="flex flex-col lg:flex-row flex-1 w-full">
+            <div className="flex flex-col md:flex-row flex-1 w-full">
                 <Sidebar />
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
                     <div className="flex items-center gap-4 mb-5">

@@ -209,7 +209,7 @@ export default function ManageSubAccountsPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-                <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <div className="flex flex-col md:flex-row flex-1 w-full">
                     <SidebarSkeleton />
                     <main className="flex-1 min-w-0"><ManageAccountsSkeleton /></main>
                 </div>
@@ -219,7 +219,7 @@ export default function ManageSubAccountsPage() {
 
     return (
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-            <div className="flex flex-col lg:flex-row flex-1 w-full">
+            <div className="flex flex-col md:flex-row flex-1 w-full">
                 <Sidebar />
 
                 <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">

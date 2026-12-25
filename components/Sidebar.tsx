@@ -260,7 +260,7 @@ function MobileAccountMenu({ entries, onSignOut }: { entries: MenuEntry[]; onSig
     }, [open]);
     const current = entries.find((e) => e.active) ?? entries[0];
     return (
-        <div ref={wrap} className="lg:hidden relative p-3 bg-surface-muted">
+        <div ref={wrap} className="md:hidden relative p-3 bg-surface-muted">
             <button
                 type="button"
                 aria-haspopup="listbox"
@@ -465,9 +465,9 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
     }));
 
     return (
-        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 lg:sticky lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
+        <aside className="w-full md:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b md:border-b-0 ltr:md:border-r rtl:md:border-l border-gray-200 z-30 md:sticky md:top-[72px] lg:top-[108px] h-auto md:h-[calc(100vh-72px)] lg:h-[calc(100vh-108px)] md:overflow-x-hidden md:overflow-y-auto custom-scrollbar">
             <MobileAccountMenu entries={mobileEntries} onSignOut={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })} />
-            <nav className="hidden lg:block lg:p-4">
+            <nav className="hidden md:block md:p-4">
                 <ul className="flex flex-col space-y-1 bg-[#f5f5f5]">
                     {visibleItems.map((item) => {
                         // Magento's own URL for this account link (same as the Magento site, store code included).

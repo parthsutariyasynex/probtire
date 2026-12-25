@@ -123,7 +123,7 @@ export default function EditAddressPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-                <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <div className="flex flex-col md:flex-row flex-1 w-full">
                     <SidebarSkeleton />
                     <main className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-10">
                         <div className="max-w-2xl"><FormSkeleton fields={7} /></div>
@@ -137,7 +137,7 @@ export default function EditAddressPage() {
         <div className="min-h-screen bg-white font-rubik text-[#333]">
 
 
-            <div className="flex flex-col lg:flex-row max-w-[1440px] mx-auto mt-4 md:mt-8">
+            <div className="flex flex-col md:flex-row max-w-[1440px] mx-auto mt-4 md:mt-8">
                 {/* Left Sidebar */}
                 <Sidebar />
 

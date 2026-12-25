@@ -20,7 +20,7 @@ export default function FavoritesPage() {
     }, [authStatus, router]);
 
     return (
-        <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-white font-rubik">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0 bg-white font-rubik">
             <Sidebar />
 
             <div className="w-full bg-white">

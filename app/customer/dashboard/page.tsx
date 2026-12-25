@@ -162,7 +162,7 @@ export default function DashboardPage() {
     // First load: wait for Magento's dashboard page (cards / compare box).
     if (loading || (!magentoCompare && !compareError)) {
         return (
-            <div className="flex-1 flex flex-col lg:flex-row min-h-0 w-full bg-surface font-rubik">
+            <div className="flex-1 flex flex-col md:flex-row min-h-0 w-full bg-surface font-rubik">
                 <SidebarSkeleton />
                 <main className="flex-1 min-w-0">
                     <DashboardSkeleton />
@@ -191,7 +191,7 @@ export default function DashboardPage() {
     const chooseYear = (val: string) => { setYearChosen(true); setSearchYear(Number(val)); };
 
     return (
-        <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0">
             <Sidebar />
 
             {/* Right Content Area */}

@@ -115,7 +115,7 @@ export default function MyStatementPage() {
     if (authStatus === "loading") {
         return (
             <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-                <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <div className="flex flex-col md:flex-row flex-1 w-full">
                     <SidebarSkeleton />
                     <main className="flex-1 min-w-0"><StatementSkeleton /></main>
                 </div>
@@ -210,7 +210,7 @@ export default function MyStatementPage() {
         <div className="min-h-screen bg-white">
 
 
-            <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full">
+            <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full">
                 {/* Left Sidebar */}
                 <Sidebar />
 

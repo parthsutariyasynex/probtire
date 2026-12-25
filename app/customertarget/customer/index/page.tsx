@@ -116,7 +116,7 @@ export default function TargetPage() {
     const num = "ltr:text-right rtl:text-left";
 
     const wrapper = (children: React.ReactNode) => (
-        <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0">
             <Sidebar />
             <main className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-surface min-h-0 font-rubik" dir={isRtl ? "rtl" : "ltr"}>
                 {children}
@@ -126,7 +126,7 @@ export default function TargetPage() {
 
     if (status === "loading" || (loading && !data && !error)) {
         return (
-            <div className="flex-1 flex flex-col lg:flex-row min-h-0 w-full bg-surface font-rubik">
+            <div className="flex-1 flex flex-col md:flex-row min-h-0 w-full bg-surface font-rubik">
                 <SidebarSkeleton />
                 <main className="flex-1 min-w-0"><TargetSkeleton /></main>
             </div>
