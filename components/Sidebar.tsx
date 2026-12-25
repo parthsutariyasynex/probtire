@@ -148,7 +148,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import { useQuotationAccess } from "@/hooks/useQuote";
@@ -242,6 +243,62 @@ const SIDEBAR_LABEL_KEYS: Record<string, string> = {
     logout: "nav.signOut",
     customer_logout: "nav.signOut",
 };
+
+type MenuEntry = { key: string; label: string; href?: string; active: boolean; signOut?: boolean };
+
+// Below lg: the account menu is one dropdown (current page shown) instead of a sideways-scrolling strip.
+function MobileAccountMenu({ entries, onSignOut }: { entries: MenuEntry[]; onSignOut: () => void }) {
+    const [open, setOpen] = useState(false);
+    const wrap = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    }, [open]);
+    const current = entries.find((e) => e.active) ?? entries[0];
+    return (
+        <div ref={wrap} className="lg:hidden relative p-3 bg-surface-muted">
+            <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                onClick={() => setOpen((o) => !o)}
+                className="w-full flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-md px-4 py-3 text-body-sm font-semibold uppercase text-black cursor-pointer"
+            >
+                <span className="truncate">{current?.label}</span>
+                <ChevronDown size={18} className={`flex-shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+            </button>
+            {open && (
+                <ul role="listbox" className="absolute z-40 left-3 right-3 top-full -mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-[70vh] overflow-y-auto py-1">
+                    {entries.map((e) => (
+                        <li key={e.key} role="option" aria-selected={e.active}>
+                            {e.signOut ? (
+                                <button
+                                    type="button"
+                                    onClick={() => { setOpen(false); onSignOut(); }}
+                                    className="block w-full ltr:text-left rtl:text-right px-4 py-3 text-body-sm font-semibold uppercase text-black/70 hover:bg-gray-50 cursor-pointer border-t border-gray-100"
+                                >
+                                    {e.label}
+                                </button>
+                            ) : (
+                                <Link
+                                    href={e.href || "#"}
+                                    onClick={() => setOpen(false)}
+                                    className={`block px-4 py-3 text-body-sm font-semibold uppercase ltr:text-left rtl:text-right ltr:border-l-4 rtl:border-r-4 ${e.active ? "text-black border-brand-yellow bg-gray-50" : "text-black/70 border-transparent hover:bg-gray-50 hover:text-black"}`}
+                                >
+                                    {e.label}
+                                </Link>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
 
 const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } = {}) => {
     const pathname = usePathname();
@@ -393,10 +450,25 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
         }
     });
 
+    const hrefOf = (url?: string): string => {
+        let href: string = url || "#";
+        try { if (href.startsWith("http")) { const u = new URL(href); href = u.pathname + u.search; } } catch { }
+        return href;
+    };
+    const isSignOutCode = (c: string) => c === "sign_out" || c === "logout" || c === "customer_logout";
+    const mobileEntries: MenuEntry[] = visibleItems.map((item) => ({
+        key: item.code,
+        label: t(SIDEBAR_LABEL_KEYS[item.code] ?? "") || item.label,
+        href: hrefOf(item.url),
+        active: item.code === activeCode,
+        signOut: isSignOutCode(item.code),
+    }));
+
     return (
-        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
-            <nav className="p-0 lg:p-4">
-                <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
+        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 lg:sticky lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
+            <MobileAccountMenu entries={mobileEntries} onSignOut={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })} />
+            <nav className="hidden lg:block lg:p-4">
+                <ul className="flex flex-col space-y-1 bg-[#f5f5f5]">
                     {visibleItems.map((item) => {
                         // Magento's own URL for this account link (same as the Magento site, store code included).
                         let href: string = item.url || "#";

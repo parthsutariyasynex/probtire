@@ -347,13 +347,13 @@ export default function MyAccountPage() {
                                 <h2 className="text-body-lg md:text-h3-sm font-bold text-black uppercase mb-3">{t("account.accountInformation")}</h2>
                                 <hr className="border-gray-200 mb-6" />
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 md:gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 md:gap-6">
                                     {/* Contact Information */}
-                                    <div className={`${cardBase} md:col-span-1 lg:col-span-2`}>
+                                    <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
                                         <div className={sectionHeader}>
                                             {t("account.contactInformation")}
                                         </div>
-                                        <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
+                                        <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed [overflow-wrap:anywhere]">
                                             <p>{t("account.contactName")}: {(customer as any).firstname} {(customer as any).lastname}</p>
                                             <p>{t("account.email")}: {(customer as any).email}</p>
                                             {customerMobile !== "N/A" && <p>{t("account.customerMobile")}: {customerMobile}</p>}
@@ -363,7 +363,7 @@ export default function MyAccountPage() {
                                             {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && customerLocation !== "N/A" && <p>{t("m.location")}: {customerLocation}</p>}
                                             <p>{t("account.contactInformation")}: {(customer as any).email} ,{customerMobile !== "N/A" ? customerMobile : ""}</p>
 
-                                            <div className="flex flex-col md:flex-row gap-3 pt-4 md:pt-6">
+                                            <div className="flex flex-col md:flex-row md:flex-wrap gap-3 pt-4 md:pt-6">
                                                 <Link href={lp("/customer/account/edit")} className="w-full md:w-auto text-center bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold px-6 py-2 uppercase transition-all rounded-sm">
                                                     {t("m.edit")}
                                                 </Link>
@@ -376,7 +376,7 @@ export default function MyAccountPage() {
 
                                     {/* Business Overview — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 lg:col-span-2`}>
+                                        <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
                                             <div className={sectionHeader + " flex justify-between items-center"}>
                                                 <span>{t("dashboard.businessOverview")}</span>
                                                 <button
@@ -386,7 +386,7 @@ export default function MyAccountPage() {
                                                     {t("m.edit")}
                                                 </button>
                                             </div>
-                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
+                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed [overflow-wrap:anywhere]">
                                                 {overviewError ? (
                                                     <p className="text-[#e02b27]">{overviewError}</p>
                                                 ) : (
@@ -402,11 +402,11 @@ export default function MyAccountPage() {
 
                                     {/* Sales Data (Qty) — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 lg:col-span-2`}>
+                                        <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
                                             <div className={sectionHeader}>
                                                 {t("m.sales-data-qty")}
                                             </div>
-                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
+                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed [overflow-wrap:anywhere]">
                                                 <p>{t("m.total-sales-qty")}: {getAttr("total_sales_qty", "0")}</p>
                                                 <p>{t("m.order-frequency")}: {getAttr("order_frequency", "0")} {t("account.ordersPerMonth")}</p>
                                             </div>
@@ -415,7 +415,7 @@ export default function MyAccountPage() {
 
                                     {/* Targets & Achievements — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 lg:col-span-3`}>
+                                        <div className={`${cardBase} md:col-span-1 xl:col-span-3`}>
                                             <div className={sectionHeader + " flex justify-between items-center"}>
                                                 <span>{t("m.targets-and-achievements")}</span>
                                                 <PortalDropdown
@@ -427,7 +427,7 @@ export default function MyAccountPage() {
                                                     compact
                                                 />
                                             </div>
-                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
+                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed [overflow-wrap:anywhere]">
                                                 <p>{t("m.sales-targets")}: {targets?.sales_target ?? "N/A"}</p>
                                                 <p>{t("m.achievements")}: {targets?.achievement ?? "N/A"}</p>
                                                 <p>{t("m.incentive")}: {currency} {formatCurrency(String(targets?.incentive ?? "0"))}</p>
@@ -438,11 +438,11 @@ export default function MyAccountPage() {
 
                                     {/* Customer Behavior — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-2 lg:col-span-3`}>
+                                        <div className={`${cardBase} md:col-span-2 xl:col-span-3`}>
                                             <div className={sectionHeader}>
                                                 {t("m.customer-behavior")}
                                             </div>
-                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed">
+                                            <div className="p-3 md:p-5 text-body text-gray-700 space-y-2.5 font-medium leading-relaxed [overflow-wrap:anywhere]">
                                                 <p>{t("m.payment-historydso")}: {getAttr("payment_history")}</p>
                                                 <p>{t("m.credit-limit")}: {currency} {formatCurrency(getAttr("total_credit_limit"))}</p>
                                                 <p>{t("m.credit-period")}: {getAttr("credit_period")} {t("account.days")}</p>

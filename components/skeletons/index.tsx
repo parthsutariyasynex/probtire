@@ -127,14 +127,16 @@ export function SidebarSkeleton() {
   // ltr:lg:border-l-4 border-transparent) so the active-indicator space is reserved and the menu
   // text placeholder sits exactly where the real label lands → no shift when the real menu loads.
   return (
-    <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
-      <nav className="p-0 lg:p-4">
-        <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
+    <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 lg:sticky lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
+      {/* below lg: one dropdown bar (as the real menu) */}
+      <div className="lg:hidden p-3"><Pulse className="h-[46px] w-full rounded-md" /></div>
+      <nav className="hidden lg:block lg:p-4">
+        <ul className="flex flex-col space-y-1 bg-[#f5f5f5]">
           {/* ~10 items = the real account menu (SIDEBAR_ROUTES) so the skeleton column height
               matches the real sidebar and doesn't grow when the menu loads. */}
           {Array.from({ length: 10 }).map((_, i) => (
             <li key={i} className="flex-shrink-0">
-              <div className="block py-3 px-6 lg:px-4 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap">
+              <div className="block py-3 px-4 ltr:border-l-4 rtl:border-r-4 border-transparent whitespace-nowrap">
                 <Pulse className="h-3.5 w-full max-w-[150px] rounded" />
               </div>
             </li>
