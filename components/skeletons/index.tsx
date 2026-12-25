@@ -2894,14 +2894,14 @@ export function AboutSkeleton() {
 }
 
 // ─── Locations Skeleton ──────────────────────────────────────────────────────
-// Matches /locations: Google-map block (h-[200px] sm:h-[280px] md:h-[350px])
+// Matches /locations: Google-map block (h-[280px] sm:h-[320px] md:h-[380px] lg:h-[420px])
 // + max-w-[1280px] main area with title + 3-col region grid (RegionCard) +
 // contact form (2-col input grid + textarea + submit button).
 export function LocationsSkeleton({ regions = 3 }: { regions?: number }) {
   return (
     <div className="min-h-screen bg-white font-sans">
       {/* Map section */}
-      <Pulse className="w-full h-[200px] sm:h-[280px] md:h-[350px] rounded-none" />
+      <Pulse className="w-full h-[280px] sm:h-[320px] md:h-[380px] lg:h-[420px] rounded-none" />
 
       <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 md:py-12">
         {/* Title — same size as About / Guides / Catalogue, mb-10, centered */}
