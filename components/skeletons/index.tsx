@@ -2237,8 +2237,8 @@ export function LoginSkeleton() {
           <Pulse className="h-8 w-[88px] rounded-full" />
         </div>
       </div>
-      <main className="flex-1 grid lg:grid-cols-2">
-        <section className="hidden lg:flex flex-col justify-center bg-[#eef3fa] px-14 py-12">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
+        <section className="flex flex-col justify-center bg-[#eef3fa] px-5 sm:px-8 xl:px-14 py-8 lg:py-12 min-h-[420px] lg:min-h-0">
           <Pulse className="h-4 w-40 rounded" />
           <Pulse className="mt-4 h-9 w-[92%] rounded" />
           <Pulse className="mt-3 h-9 w-[85%] rounded" />
@@ -2274,9 +2274,9 @@ export function LoginSkeleton() {
           </div>
         </section>
       </main>
-      <div className="h-[56px] bg-gray-900 flex items-center justify-between px-4 sm:px-8">
-        <div className="h-3 w-56 rounded bg-white/20 animate-pulse" />
-        <div className="h-3 w-40 rounded bg-white/20 animate-pulse" />
+      <div className="bg-gray-900 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-8 py-5">
+        <div className="h-3 w-56 max-w-full rounded bg-white/20 animate-pulse" />
+        <div className="h-3 w-40 max-w-full rounded bg-white/20 animate-pulse" />
       </div>
     </div>
   );
@@ -2383,6 +2383,9 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
           </div>
         )}
       </div>
+      <div className="bg-gray-900 py-5 flex justify-center px-4">
+        <div className="h-3 w-64 max-w-full rounded bg-white/20 animate-pulse" />
+      </div>
     </div>
   );
 }
@@ -2400,17 +2403,17 @@ function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
         {Array.from({ length: noLogo ? 6 : 3 }).map((_, i) => (
           noLogo ? (
             // mirrors the /btaccount dashboard row card: logo | website + account | button
-            <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center gap-4 sm:gap-0">
-              <Pulse className="h-[64px] w-[150px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0 rounded" />
-              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
-              <div className="flex-1 w-full flex flex-col items-center sm:items-start gap-1.5">
+            <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 sm:px-6 py-3 sm:py-4 grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-row sm:gap-0">
+              <Pulse className="h-[48px] w-[84px] sm:h-[64px] sm:w-[110px] lg:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0 rounded" />
+              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5" aria-hidden="true" />
+              <div className="flex-1 w-full flex flex-col items-start gap-1.5">
                 <Pulse className="h-2.5 w-14 rounded" />
                 <Pulse className="h-4 w-24 rounded" />
                 <Pulse className="mt-1.5 h-2.5 w-14 rounded" />
                 <Pulse className="h-3.5 w-32 rounded" />
               </div>
-              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
-              <Pulse className="h-10 w-full sm:w-[150px] shrink-0 rounded-md" />
+              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5" aria-hidden="true" />
+              <Pulse className="col-span-2 h-9 sm:h-10 w-full sm:w-[150px] shrink-0 rounded-md" />
             </div>
           ) : (
             <div key={i} className="h-[184px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3 rounded-[3px]">
