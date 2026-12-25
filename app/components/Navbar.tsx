@@ -623,7 +623,7 @@ export default function Navbar() {
 
       {/* ── HEADER ── */}
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
-        <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
+        <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
 
           {/* LEFT: BTIRE logo (+ the selected website's logo next to it on lg+, like the live site) */}
           <div className="flex items-center flex-shrink-0 z-10 gap-6 xl:gap-12 min-w-0">
@@ -631,7 +631,7 @@ export default function Navbar() {
               <img
                 src="/logo/btire-logo-horizontal.png"
                 alt="BTIRE Logo"
-                className="h-6 sm:h-8 lg:h-10 w-auto"
+                className="h-8 sm:h-10 lg:h-10 w-auto"
               />
             </Link>
             <div className="site-logo-left items-center min-w-0">
@@ -657,7 +657,7 @@ export default function Navbar() {
                 <img
                   src={websiteLogo.src}
                   alt={websiteLogo.alt}
-                  className="h-[24px] sm:h-[32px] w-auto object-contain"
+                  className="h-[32px] sm:h-[40px] w-auto object-contain"
                 />
               </Link>
             )}
@@ -887,7 +887,7 @@ export default function Navbar() {
 
       {/* ── MOBILE DRAWER ── */}
       {isMenuOpen && (
-        <div className="lg:hidden absolute top-[56px] sm:top-[64px] left-0 w-full bg-white shadow-2xl z-40 border-t border-gray-100 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden absolute top-[64px] sm:top-[72px] left-0 w-full bg-white shadow-2xl z-40 border-t border-gray-100 animate-in slide-in-from-top duration-200">
           <div className="flex flex-col py-2">
 
             {/* User info */}
@@ -1020,7 +1020,7 @@ export default function Navbar() {
       <SearchPopup isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
     </div>
-    {isScrolled && <div className="h-[56px] sm:h-[64px] lg:h-[120px] pointer-events-none w-full" />}
+    {isScrolled && <div className="h-[64px] sm:h-[72px] lg:h-[120px] pointer-events-none w-full" />}
   </>
   );
 }

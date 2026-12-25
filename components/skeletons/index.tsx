@@ -78,11 +78,11 @@ export function NavbarSkeleton() {
   return (
     <div className="main-header w-full relative top-0 left-0 right-0 z-[60] flex flex-col">
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
-        {/* Main bar — real navbar h-[56px] sm:h-[64px] lg:h-[72px] */}
-        <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
+        {/* Main bar — real navbar h-[64px] sm:h-[72px] lg:h-[72px] */}
+        <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
           <div className="flex items-center gap-6 xl:gap-12">
-            <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
+            <Pulse className="h-8 sm:h-10 lg:h-10 w-28 sm:w-36 lg:w-40" />
             {/* the selected website's logo sits next to it on lg+ */}
             <Pulse className="hidden lg:block h-10 xl:h-[50px] w-36" />
           </div>
@@ -127,7 +127,7 @@ export function SidebarSkeleton() {
   // ltr:lg:border-l-4 border-transparent) so the active-indicator space is reserved and the menu
   // text placeholder sits exactly where the real label lands → no shift when the real menu loads.
   return (
-    <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
+    <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
       <nav className="p-0 lg:p-4">
         <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
           {/* ~10 items = the real account menu (SIDEBAR_ROUTES) so the skeleton column height

@@ -64,7 +64,7 @@
 //     // Graceful loading state
 //     if (loading) {
 //         return (
-//             <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] flex flex-col items-center justify-center p-10">
+//             <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] flex flex-col items-center justify-center p-10">
 //                 <Loader2 className="w-6 h-6 animate-spin text-brand-yellow mb-2" />
 //                 <span className="text-caption text-gray-400 font-bold uppercase tracking-widest">{t("common.loading") || "Loading..."}</span>
 //             </aside>
@@ -74,7 +74,7 @@
 //     // Graceful error state/fallback
 //     if (error || !sidebarData || !sidebarData.items || sidebarData.items.length === 0) {
 //         return (
-//             <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] p-4">
+//             <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] p-4">
 //                 <p className="text-body-sm text-gray-500 italic text-center py-10">
 //                     {t("sidebar.error") || "Account menu currently unavailable."}
 //                 </p>
@@ -88,7 +88,7 @@
 //         .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
 
 //     return (
-//         <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar shadow-sm lg:shadow-none">
+//         <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar shadow-sm lg:shadow-none">
 //             <nav className="p-0 lg:p-4">
 //                 <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1">
 //                     {visibleItems.map((item) => {
@@ -292,7 +292,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
     // Graceful error state/fallback
     if (error || !sidebarData || !sidebarData.items || sidebarData.items.length === 0) {
         return (
-            <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] p-4">
+            <aside className="w-full lg:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-subtle z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] p-4">
                 <p className="text-body-sm text-gray-500 italic text-center py-10">
                     {t("sidebar.error") || "Account menu currently unavailable."}
                 </p>
@@ -394,7 +394,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
     });
 
     return (
-        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
+        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[64px] sm:top-[72px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
             <nav className="p-0 lg:p-4">
                 <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
                     {visibleItems.map((item) => {
