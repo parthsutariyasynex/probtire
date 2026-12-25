@@ -127,7 +127,7 @@ export default function WebsiteChooser({
                                                     {account.name && (
                                                         <>
                                                             <p className="mt-1.5 sm:mt-2 text-[11px] text-gray-500">{text.account}</p>
-                                                            <p className="text-sm font-semibold text-gray-800 break-words" dir="auto" title={account.name}>{account.name}</p>
+                                                            <p className="text-sm font-semibold text-gray-800 break-words" title={account.name}><bdi>{account.name}</bdi></p>
                                                         </>
                                                     )}
                                                 </div>
