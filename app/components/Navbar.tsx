@@ -706,8 +706,8 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Language Switcher — in the hamburger menu on phones (below 768px) */}
-            <div className="hidden md:block flex-shrink-0">
+            {/* Language Switcher — in the hamburger menu below 425px */}
+            <div className="lang-header flex-shrink-0">
               <LanguageSwitcher />
             </div>
 
@@ -1031,8 +1031,8 @@ export default function Navbar() {
                 </>
               )}
 
-              {/* Phones: the language toggle lives here (the header has the search icon instead) */}
-              <div className="md:hidden py-2.5">
+              {/* Below 425px: the language toggle lives here (the header has the search icon instead) */}
+              <div className="lang-menu py-2.5">
                 <LanguageSwitcher />
               </div>
             </div>

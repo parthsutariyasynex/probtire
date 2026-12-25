@@ -413,3 +413,10 @@ html[data-quote-empty="1"] .quote-sk-items { display: none; }
   header .lang-switch { gap: 0; padding: 1px; }
   header .lang-switch button { padding: 3px 7px; font-size: 10px; }
 }
+
+/* EN/AR toggle: in the header from 425px, inside the hamburger menu below 425px */
+.lang-menu { display: none; }
+@media (max-width: 424px) {
+  .lang-header { display: none; }
+  .lang-menu { display: block; }
+}
