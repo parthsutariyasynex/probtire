@@ -31,7 +31,7 @@ const MapSection: React.FC = () => {
     return (
         <section
             ref={ref}
-            className={`w-full h-[280px] sm:h-[320px] md:h-[380px] lg:h-[420px] relative overflow-hidden bg-gray-100 transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+            className={`w-full h-[200px] sm:h-[280px] md:h-[350px] relative overflow-hidden transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
         >
             {center && (
                 <iframe
