@@ -196,6 +196,7 @@ import {
   LogOut,
   Search,
   ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 
 import CartDrawer from "./CartDrawer";
@@ -408,6 +409,8 @@ export default function Navbar() {
   const goSwitchAccounts = () => { window.location.href = btAccountUrl(locale); };
   const [isSitesOpen, setIsSitesOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Mobile menu: parent items that are expanded (by their href)
+  const [openParents, setOpenParents] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -923,55 +926,75 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Nav links */}
-            <div className="px-4 py-2">
+            {/* Nav links: parent items (with a + / - toggle) hold their child links, indented under them */}
+            <div className="px-4 pt-3 pb-2">
               <span className="text-micro font-bold text-gray-400 uppercase tracking-[0.2em] block mb-2">{t("nav.navigation")}</span>
-              {navView.map((item) => {
-                const href = resolveNavHref(item);
-                const isActive = pathname === href || pathname?.startsWith(href + "/");
-                const hasChildren = Boolean(item.children && item.children.length > 0);
+              <ul className="flex flex-col divide-y divide-gray-100 border-y border-gray-100">
+                {navView.map((item) => {
+                  const href = resolveNavHref(item);
+                  const isActive = pathname === href || pathname?.startsWith(href + "/");
+                  const hasChildren = Boolean(item.children && item.children.length > 0);
+                  const key = item.href || item.code || item.label;
+                  const expanded = hasChildren && (openParents.includes(key) || (item.children!.some((c) => pathname === c.href || pathname?.startsWith(c.href + "/"))));
 
-                if (hasChildren) {
-                  return (
-                    <div key={item.href} className="flex flex-col py-1">
-                      <div className="flex items-center justify-between py-2 text-body-sm font-bold uppercase tracking-wide">
+                  if (!hasChildren) {
+                    return (
+                      <li key={key}>
                         <Link
                           href={href}
-                          className={`flex-1 ${isActive ? "text-brand-yellow" : "text-black hover:text-brand-yellow"}`}
                           onClick={() => setIsMenuOpen(false)}
+                          className={`flex items-center justify-between py-3 text-body-sm font-bold uppercase tracking-wide ${isActive ? "text-brand-yellow-dark" : "text-black hover:text-brand-yellow-dark"}`}
+                        >
+                          {item.label}
+                          <ChevronRight size={16} className="text-gray-300 rtl:rotate-180" />
+                        </Link>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li key={key}>
+                      <div className="flex items-stretch">
+                        <Link
+                          href={href}
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`flex-1 py-3 text-body-sm font-bold uppercase tracking-wide ${isActive ? "text-brand-yellow-dark" : "text-black hover:text-brand-yellow-dark"}`}
                         >
                           {item.label}
                         </Link>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-label={item.label}
+                          onClick={() => setOpenParents((o) => o.includes(key) ? o.filter((k) => k !== key) : [...o, key])}
+                          className="w-11 flex items-center justify-center text-black cursor-pointer"
+                        >
+                          <ChevronDown size={18} className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+                        </button>
                       </div>
-                      <div className="ltr:pl-4 rtl:pr-4 flex flex-col gap-1 ltr:border-l-2 rtl:border-r-2 border-brand-yellow my-1">
-                        {item.children!.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            onClick={() => setIsMenuOpen(false)}
-                            className="py-1.5 text-caption font-semibold text-gray-600 hover:text-black transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
+                      {expanded && (
+                        <ul className="mb-3 ltr:ml-1 rtl:mr-1 ltr:pl-4 rtl:pr-4 ltr:border-l-2 rtl:border-r-2 border-brand-yellow flex flex-col bg-gray-50/70 rounded-sm">
+                          {item.children!.map((child) => {
+                            const childActive = pathname === child.href || pathname?.startsWith(child.href + "/");
+                            return (
+                              <li key={child.href || child.label}>
+                                <Link
+                                  href={child.href}
+                                  onClick={() => setIsMenuOpen(false)}
+                                  className={`flex items-center gap-2 py-2.5 pe-3 text-caption font-semibold normal-case ${childActive ? "text-brand-yellow-dark" : "text-gray-700 hover:text-black"}`}
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0" aria-hidden="true" />
+                                  {child.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
                   );
-                }
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={href}
-                    className={`py-2.5 text-body-sm font-bold uppercase tracking-wide flex items-center justify-between group ${isActive ? "text-brand-yellow" : "text-black hover:text-brand-yellow"
-                      }`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {item.label}
-                    <span className="text-gray-300 group-hover:text-brand-yellow transition-colors text-caption">→</span>
-                  </Link>
-                );
-              })}
+                })}
+              </ul>
             </div>
 
             {/* Quick actions */}
