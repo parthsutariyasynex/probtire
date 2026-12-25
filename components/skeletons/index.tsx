@@ -81,8 +81,11 @@ export function NavbarSkeleton() {
         {/* Main bar — real navbar h-[56px] sm:h-[64px] lg:h-[72px] */}
         <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
-          <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
-          {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
+          <div className="flex items-center gap-6 xl:gap-12">
+            <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
+            {/* the selected website's logo sits next to it on lg+ */}
+            <Pulse className="hidden lg:block h-10 xl:h-[50px] w-36" />
+          </div>
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
             {/* Switch-website button (before the EN/AR switch) — desktop, logged-in */}

@@ -625,27 +625,39 @@ export default function Navbar() {
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
         <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
 
-          {/* LEFT: BTIRE logo */}
-          <Link href={lp("/")} className="flex items-center flex-shrink-0 z-10">
-            <img
-              src="/logo/btire-logo-horizontal.png"
-              alt="BTIRE Logo"
-              className="h-6 sm:h-8 lg:h-10 w-auto"
-            />
-          </Link>
+          {/* LEFT: BTIRE logo (+ the selected website's logo next to it on lg+, like the live site) */}
+          <div className="flex items-center flex-shrink-0 z-10 gap-6 xl:gap-12 min-w-0">
+            <Link href={lp("/")} className="flex items-center flex-shrink-0">
+              <img
+                src="/logo/btire-logo-horizontal.png"
+                alt="BTIRE Logo"
+                className="h-6 sm:h-8 lg:h-10 w-auto"
+              />
+            </Link>
+            <div className="hidden lg:flex items-center min-w-0">
+              {!logoLoaded && !websiteLogo && isAutoonoSite && (
+                <div className="h-10 w-36 bg-gray-200 rounded animate-pulse" />
+              )}
+              {websiteLogo && (
+                <Link href={lp("/")} className="flex-shrink-0">
+                  <img
+                    src={websiteLogo.src}
+                    alt={websiteLogo.alt}
+                    className="h-[34px] lg:h-[42px] xl:h-[50px] w-auto object-contain"
+                  />
+                </Link>
+              )}
+            </div>
+          </div>
 
-          {/* CENTER: selected website's logo (Magento kleverSiteLoginWebsites) — flex center on mobile, absolute center on md+ */}
-          <div className="flex-1 flex items-center justify-center min-w-0 px-2 xl:px-0 overflow-hidden xl:overflow-visible xl:absolute xl:inset-0 xl:pointer-events-none">
-            {/* Autoono: a placeholder keeps the centre logo's place until Magento's logo has loaded (matches the skeleton) */}
-            {!logoLoaded && !websiteLogo && isAutoonoSite && (
-              <div className="hidden md:block h-10 w-36 bg-gray-200 rounded animate-pulse" />
-            )}
+          {/* CENTER (below lg only): selected website's logo (Magento kleverSiteLoginWebsites) */}
+          <div className="lg:hidden flex-1 flex items-center justify-center min-w-0 px-2 overflow-hidden">
             {websiteLogo && (
-              <Link href={lp("/")} className="flex-shrink-0 xl:pointer-events-auto">
+              <Link href={lp("/")} className="flex-shrink-0">
                 <img
                   src={websiteLogo.src}
                   alt={websiteLogo.alt}
-                  className="h-[24px] sm:h-[32px] lg:h-[42px] xl:h-[50px] w-auto object-contain"
+                  className="h-[24px] sm:h-[32px] w-auto object-contain"
                 />
               </Link>
             )}
