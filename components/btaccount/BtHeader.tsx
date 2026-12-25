@@ -48,7 +48,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                             <Menu size={22} />
                         </button>
                     </div>
-                    <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-12 w-auto shrink-0" />
+                    <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-8 sm:h-10 lg:h-12 w-auto" />
                     <div className="justify-self-end flex items-center gap-2 sm:gap-3">
                         <LanguagePill current={locale} onChange={onLocaleChange} />
                         {name && (
