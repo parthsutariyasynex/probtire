@@ -397,11 +397,10 @@ html[data-site="altalayi"] {
 html[data-quote-empty="1"] .quote-sk-empty { display: block; }
 html[data-quote-empty="1"] .quote-sk-items { display: none; }
 
-/* Header website logo: next to the BTire logo on the left between 1024-1200px, centred below 1024px and above 1200px */
+/* Header website logo: next to the BTire logo on the left up to 1200px, centred above 1200px */
 .site-logo-left { display: none; }
 .site-logo-center { display: none; }
-@media (min-width: 1024px) and (max-width: 1200px) { .site-logo-left { display: flex; } }
-@media (max-width: 1023px) { .site-logo-center { display: flex; } }
+@media (max-width: 1200px) { .site-logo-left { display: flex; } }
 @media (min-width: 1201px) {
   .site-logo-center { display: flex; position: absolute; inset: 0; padding: 0; overflow: visible; pointer-events: none; }
   .site-logo-center a { pointer-events: auto; }

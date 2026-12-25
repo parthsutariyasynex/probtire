@@ -82,9 +82,9 @@ export function NavbarSkeleton() {
         <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
           <div className="flex items-center gap-6 xl:gap-12">
-            <Pulse className="h-8 sm:h-10 lg:h-10 w-28 sm:w-36 lg:w-40" />
+            <Pulse className="h-9 w-9 md:h-10 md:w-36 lg:w-40 rounded" />
             {/* the selected website's logo sits next to it on lg+ */}
-            <Pulse className="hidden lg:block h-10 xl:h-[50px] w-36" />
+            <div className="site-logo-left"><Pulse className="h-8 sm:h-10 w-24 sm:w-36" /></div>
           </div>
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">

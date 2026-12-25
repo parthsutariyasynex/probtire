@@ -647,12 +647,18 @@ export default function Navbar() {
         <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
 
           {/* LEFT: BTIRE logo (+ the selected website's logo next to it on lg+, like the live site) */}
-          <div className="flex items-center flex-shrink-0 z-10 gap-6 xl:gap-12 min-w-0">
+          <div className="flex items-center flex-shrink min-w-0 z-10 gap-3 sm:gap-6 xl:gap-12">
             <Link href={lp("/")} className="flex items-center flex-shrink-0">
+              {/* below 768px the small "B" mark (as on the live site), from 768px the full logo */}
+              <img
+                src="/logo/btire-mobile-logo.webp"
+                alt="BTIRE Logo"
+                className="md:hidden h-9 w-auto"
+              />
               <img
                 src="/logo/btire-logo-horizontal.png"
                 alt="BTIRE Logo"
-                className="h-8 sm:h-10 lg:h-10 w-auto"
+                className="hidden md:block h-10 w-auto"
               />
             </Link>
             <div className="site-logo-left items-center min-w-0">
@@ -660,11 +666,11 @@ export default function Navbar() {
                 <div className="h-10 w-36 bg-gray-200 rounded animate-pulse" />
               )}
               {websiteLogo && (
-                <Link href={lp("/")} className="flex-shrink-0">
+                <Link href={lp("/")} className="min-w-0 flex-shrink">
                   <img
                     src={websiteLogo.src}
                     alt={websiteLogo.alt}
-                    className="h-[34px] lg:h-[42px] xl:h-[50px] w-auto object-contain"
+                    className="h-[32px] sm:h-[38px] lg:h-[42px] w-auto max-w-full object-contain"
                   />
                 </Link>
               )}
@@ -700,8 +706,8 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Language Switcher — desktop only (mobile has it in drawer) */}
-            <div className="hidden lg:block">
+            {/* Language Switcher */}
+            <div className="flex-shrink-0">
               <LanguageSwitcher />
             </div>
 
@@ -800,7 +806,7 @@ export default function Navbar() {
             {isAuthenticated && canQuote && !shouldHideCartActions && pathname !== "/login" && (
               <Link
                 href={lp("/kleverquote/quote")}
-                className="hidden lg:flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
+                className="flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
                 aria-label={t("quote.myQuote")}
                 title={t("quote.myQuote")}
               >
@@ -817,7 +823,7 @@ export default function Navbar() {
             {isAuthenticated && !shouldHideCartActions && pathname !== "/login" && (
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative text-black cursor-pointer pr-2 md:pr-0"
+                className="relative text-black cursor-pointer sm:pr-2 md:pr-0"
                 aria-label="Shopping Cart"
               >
                 <ShoppingCart size={24} strokeWidth={1.5} />
@@ -1037,10 +1043,6 @@ export default function Navbar() {
                   </button>
                 </>
               )}
-
-              <div className="py-2.5">
-                <LanguageSwitcher />
-              </div>
 
               {isAuthenticated && pathname !== "/login" && (
                 <button
