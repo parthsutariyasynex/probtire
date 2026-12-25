@@ -68,7 +68,7 @@ export default function LanguageSwitcher() {
     };
 
     return (
-        <div className="flex items-center gap-1 bg-gray-100 rounded-full p-0.5">
+        <div className="lang-switch flex items-center gap-1 bg-gray-100 rounded-full p-0.5">
             {locales.map((locale) => (
                 <button
                     key={locale}

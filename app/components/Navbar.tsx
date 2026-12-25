@@ -711,17 +711,22 @@ export default function Navbar() {
               <LanguageSwitcher />
             </div>
 
-            {/* Welcome badge & Account Dropdown — md+ */}
+            {/* Profile: icon only below lg, welcome badge with the name on lg+. Click opens the account menu. */}
             {isAuthenticated && pathname !== "/login" && (
-              <div className="relative hidden lg:block" ref={dropdownRef}>
+              <div className="relative flex-shrink-0" ref={dropdownRef}>
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t("nav.myAccount")}
+                  aria-expanded={isProfileOpen}
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
-                  className="flex items-center gap-1.5 lg:gap-2 bg-white border border-[#ddd] rounded-full ltr:pl-1 ltr:pr-3 rtl:pr-1 rtl:pl-3 py-1 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.12)] hover:shadow-md transition-shadow group cursor-pointer"
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIsProfileOpen(!isProfileOpen); } }}
+                  className="flex items-center gap-1.5 lg:gap-2 lg:bg-white lg:border lg:border-[#ddd] rounded-full lg:ltr:pl-1 lg:ltr:pr-3 lg:rtl:pr-1 lg:rtl:pl-3 lg:py-1 lg:shadow-[0_2px_8px_-3px_rgba(0,0,0,0.12)] hover:shadow-md transition-shadow group cursor-pointer"
                 >
-                  <div className="w-7 h-7 bg-brand-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-transform">
-                    <UserCircle size={16} strokeWidth={2.5} className="text-on-brand" />
+                  <div className="w-9 h-9 lg:w-7 lg:h-7 bg-brand-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-transform">
+                    <UserCircle size={20} strokeWidth={2.5} className="text-on-brand" />
                   </div>
-                  <div className="flex flex-col min-w-0 pr-1 rtl:pr-0 rtl:pl-1">
+                  <div className="hidden lg:flex flex-col min-w-0 pr-1 rtl:pr-0 rtl:pl-1">
                     <span className="hidden lg:block text-[8px] text-black/50 font-semibold uppercase tracking-widest leading-none">{t("nav.welcomeBack")}</span>
                     <span className="text-body text-black font-semibold tracking-tighter leading-snug mt-0.5 truncate max-w-[80px] lg:max-w-[140px]" dir="auto">
                       {isSubAccount && subAccountName ? subAccountName : displayUser}
@@ -731,7 +736,7 @@ export default function Navbar() {
                 </div>
 
                 {isProfileOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-sm shadow-2xl border border-gray-200 py-1 z-[100]" dir={isRtl ? "rtl" : "ltr"}>
+                  <div className="absolute ltr:right-0 rtl:left-0 mt-2 w-48 bg-white rounded-sm shadow-2xl border border-gray-200 py-1 z-[100]" dir={isRtl ? "rtl" : "ltr"}>
                     <Link
                       href={lp("/customer/account")}
                       className="block px-4 py-2.5 text-body-sm font-bold text-gray-800 hover:bg-gray-50 transition-colors ltr:text-left rtl:text-right"
@@ -1026,15 +1031,6 @@ export default function Navbar() {
                       <Bell size={16} /> {t("nav.notifications")} ({unreadCount})
                     </button>
                   )}
-                  <Link href={lp("/customer/account")} className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
-                    <UserCircle size={16} /> {t("nav.myAccount")}
-                  </Link>
-                  <button
-                    onClick={() => { setIsMenuOpen(false); goSwitchAccounts(); }}
-                    className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
-                  >
-                    <Repeat size={16} /> {t("nav.switchAccounts")}
-                  </button>
                   <button
                     onClick={() => { setIsMenuOpen(false); setIsSitesOpen(true); }}
                     className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
@@ -1044,14 +1040,6 @@ export default function Navbar() {
                 </>
               )}
 
-              {isAuthenticated && pathname !== "/login" && (
-                <button
-                  onClick={handleLogout}
-                  className="py-2.5 mt-2 text-body-sm font-bold text-red-600 flex items-center gap-3 border-t border-gray-100 w-full pt-3"
-                >
-                  <LogOut size={16} /> {t("nav.signOut")}
-                </button>
-              )}
             </div>
           </div>
         </div>

@@ -407,3 +407,9 @@ html[data-quote-empty="1"] .quote-sk-items { display: none; }
   .site-logo-center img { height: 50px; }
 }
 @media (min-width: 1201px) and (max-width: 1299px) { .site-logo-center img { height: 32px; } }
+
+/* Phones (< 425px): smaller EN/AR toggle so the header fits */
+@media (max-width: 424px) {
+  .lang-switch { gap: 0; padding: 1px; }
+  .lang-switch button { padding: 3px 7px; font-size: 10px; }
+}
