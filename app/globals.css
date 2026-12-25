@@ -409,14 +409,14 @@ html[data-quote-empty="1"] .quote-sk-items { display: none; }
 @media (min-width: 1201px) and (max-width: 1299px) { .site-logo-center img { height: 32px; } }
 
 /* Phones (< 425px): smaller EN/AR toggle so the header fits */
-@media (max-width: 424px) {
+@media (max-width: 499px) {
   header .lang-switch { gap: 0; padding: 1px; }
   header .lang-switch button { padding: 3px 7px; font-size: 10px; }
 }
 
-/* EN/AR toggle: in the header from 425px, inside the hamburger menu below 425px */
+/* EN/AR toggle: in the header from 500px, inside the hamburger menu below 500px */
 .lang-menu { display: none; }
-@media (max-width: 424px) {
+@media (max-width: 499px) {
   .lang-header { display: none; }
   .lang-menu { display: block; }
 }

@@ -706,7 +706,7 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Language Switcher — in the hamburger menu below 425px */}
+            {/* Language Switcher — in the hamburger menu below 500px */}
             <div className="lang-header flex-shrink-0">
               <LanguageSwitcher />
             </div>
@@ -1031,7 +1031,7 @@ export default function Navbar() {
                 </>
               )}
 
-              {/* Below 425px: the language toggle lives here (the header has the search icon instead) */}
+              {/* Below 500px: the language toggle lives here (the header has the search icon instead) */}
               <div className="lang-menu py-2.5">
                 <LanguageSwitcher />
               </div>
