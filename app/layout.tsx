@@ -21,6 +21,7 @@ import {
 } from "@/lib/i18n/config";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import TranslationWrapper from "@/components/providers/TranslationWrapper";
+import SiteThemeSync from "@/components/SiteThemeSync";
 import { getSiteMetadata } from "@/src/lib/metadata";
 
 // Brand font (client request): Amoriah for Arabic. Only a Regular file exists, so it is declared for
@@ -102,6 +103,7 @@ export default async function RootLayout({
                 <CartProvider>
                   <GiftProvider>
                     <DirectionSync />
+                    <SiteThemeSync />
                     <Toaster
                       position="top-right"
                       reverseOrder={false}
