@@ -97,6 +97,10 @@ async function sessionStoreCode(request: NextRequest): Promise<string | null> {
     }
 }
 
+/** Same website, other language: en/ar → lang, roya_en → roya_ar (the page language decides the text). */
+const withLang = (code: string, lang: "en" | "ar"): string =>
+    /^(en|ar)$/i.test(code) ? lang : code.replace(/_(en|ar)$/i, `_${lang}`);
+
 const statusOf = (category?: string): number =>
     category === "graphql-authentication" ? 401
         : category === "graphql-authorization" ? 403
@@ -128,7 +132,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             {
                 // A customer token only works with the store view of its own website (the one the
                 // login chose, kept in the selected_store cookie); a login_key works with any.
-                store: token ? (await sessionStoreCode(request)) ?? toStoreCode(getLocaleFromRequest(request), request) : lang,
+                store: token ? withLang((await sessionStoreCode(request)) ?? toStoreCode(getLocaleFromRequest(request), request), lang) : lang,
                 token,
                 cookies: request.headers.get("cookie"),
             },
