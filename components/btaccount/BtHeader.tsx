@@ -84,13 +84,13 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                 </ul>
             </nav>
 
-            {/* Tablet / phone: hamburger opens a drawer from the right (65% of the screen) with the websites */}
+            {/* Tablet / phone: hamburger opens a drawer from its own side (left; right in Arabic), 65% of the screen with the websites */}
             <div className={`lg:hidden fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
                 <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
                 <aside
                     role="dialog"
                     aria-label="Websites"
-                    className={`absolute inset-y-0 right-0 w-[65%] max-w-[420px] bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
+                    className={`absolute inset-y-0 ltr:left-0 rtl:right-0 w-[65%] max-w-[420px] bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out ${open ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
                 >
                     <div className="flex items-center justify-between gap-2 bg-brand-yellow px-4 h-14 flex-shrink-0">
                         <h2 className="text-base font-bold text-on-brand truncate">{locale === "ar" ? "المواقع" : "Websites"}</h2>
