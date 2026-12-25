@@ -2292,7 +2292,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
   return (
     <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="bg-white w-full">
-        <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+        <div className="mx-auto max-w-[1600px] h-[64px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
           <div className="justify-self-start"><Pulse className="md:hidden h-9 w-9 rounded-md" /></div>
           <Pulse className="h-8 sm:h-10 lg:h-12 w-28 rounded" />
           <div className="justify-self-end flex items-center gap-3">

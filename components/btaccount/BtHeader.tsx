@@ -36,7 +36,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
     return (
         <header ref={wrap} className="w-full relative">
             <div className="bg-white w-full">
-                <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+                <div className="mx-auto max-w-[1600px] h-[64px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
                     <div className="justify-self-start">
                         <button
                             type="button"
