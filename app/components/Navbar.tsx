@@ -634,7 +634,7 @@ export default function Navbar() {
                 className="h-6 sm:h-8 lg:h-10 w-auto"
               />
             </Link>
-            <div className="hidden lg:flex items-center min-w-0">
+            <div className="site-logo-left items-center min-w-0">
               {!logoLoaded && !websiteLogo && isAutoonoSite && (
                 <div className="h-10 w-36 bg-gray-200 rounded animate-pulse" />
               )}
@@ -651,7 +651,7 @@ export default function Navbar() {
           </div>
 
           {/* CENTER (below lg only): selected website's logo (Magento kleverSiteLoginWebsites) */}
-          <div className="lg:hidden flex-1 flex items-center justify-center min-w-0 px-2 overflow-hidden">
+          <div className="site-logo-center flex-1 items-center justify-center min-w-0 px-2 overflow-hidden">
             {websiteLogo && (
               <Link href={lp("/")} className="flex-shrink-0">
                 <img
