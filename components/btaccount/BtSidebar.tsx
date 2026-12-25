@@ -20,7 +20,7 @@ type Props = {
 };
 
 const base =
-    "block w-full py-3 px-6 lg:px-4 transition-all duration-200 whitespace-nowrap ltr:text-left rtl:text-right font-semibold uppercase text-body-sm " +
+    "block w-full py-3 px-3 lg:px-4 transition-all duration-200 lg:whitespace-nowrap text-center ltr:lg:text-left rtl:lg:text-right font-semibold uppercase text-body-sm " +
     "border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 cursor-pointer disabled:cursor-wait disabled:opacity-60";
 
 export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disabled = false, loading = false }: Props) {
@@ -29,21 +29,21 @@ export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disable
     return (
         <aside
             aria-label={t("sidebar.allCompanies")}
-            className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 overflow-x-auto lg:overflow-x-hidden"
+            className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200"
         >
             <nav className="p-0 lg:p-4">
                 {loading ? (
-                    <ul className="flex flex-row lg:flex-col gap-2 p-2 lg:p-0 bg-[#f5f5f5]" aria-busy="true">
+                    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-2 p-2 lg:p-0 bg-[#f5f5f5]" aria-busy="true">
                         {Array.from({ length: 6 }).map((_, i) => (
-                            <li key={i} className="flex-shrink-0"><div className="h-9 w-32 lg:w-full rounded-sm bg-gray-200/70 animate-pulse" /></li>
+                            <li key={i}><div className="h-9 w-full rounded-sm bg-gray-200/70 animate-pulse" /></li>
                         ))}
                     </ul>
                 ) : (
-                <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
+                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col lg:space-y-1 bg-[#f5f5f5]">
                     {items.map((item) => {
                         const active = activeKey === item.key;
                         return (
-                            <li key={item.key} className="flex-shrink-0">
+                            <li key={item.key}>
                                 <button
                                     type="button"
                                     disabled={disabled}
@@ -58,7 +58,7 @@ export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disable
                             </li>
                         );
                     })}
-                    <li className="flex-shrink-0">
+                    <li>
                         <button
                             type="button"
                             disabled={disabled}
