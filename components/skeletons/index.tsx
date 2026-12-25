@@ -2359,12 +2359,13 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                     </div>
                   </div>
                 </div>
-                {/* Orders: row cards below xl (as the real table), structured table from xl */}
-                {view === "orders" && (
+                {/* Row cards below xl (as the real tables), structured table from xl */}
+                {(
+
                   <div className="xl:hidden space-y-3">
                     {Array.from({ length: 4 }).map((_, r) => (
                       <div key={r} className="rounded-lg border border-gray-200 bg-white px-3 py-1">
-                        {Array.from({ length: 8 }).map((__, c) => (
+                        {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((__, c) => (
                           <div key={c} className="flex items-center justify-between gap-4 py-2.5 border-b border-gray-100 last:border-b-0">
                             <Pulse className="h-3 w-24 rounded" />
                             <Pulse className="h-3.5 w-28 rounded" />
@@ -2375,9 +2376,9 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                   </div>
                 )}
                 {/* Structured table: yellow header, bordered cells */}
-                <div className={`rounded-md border border-gray-200 bg-white overflow-hidden ${view === "orders" ? "hidden xl:block" : ""}`}>
+                <div className={`rounded-md border border-gray-200 bg-white overflow-hidden hidden xl:block`}>
                   <div className="overflow-x-auto">
-                    <div className={`${view === "orders" ? "" : "min-w-[760px]"} border border-[#ddd]`}>
+                    <div className={`border border-[#ddd]`}>
                       <div className="flex divide-x divide-[#ddd] bg-brand-yellow/70 border-b border-[#ddd]">
                         {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((_, c) => (
                           <div key={c} className="flex-1 px-3 py-3"><Pulse className="h-3.5 w-3/4 rounded bg-on-brand/50" /></div>

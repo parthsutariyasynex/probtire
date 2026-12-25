@@ -29,6 +29,7 @@ const STACK = [
     "max-xl:[&_thead]:hidden max-xl:[&_tbody]:block",
     "max-xl:[&_tr]:block max-xl:[&_tbody>tr]:mx-3 max-xl:[&_tbody>tr]:my-3 max-xl:[&_tbody>tr]:rounded-lg max-xl:[&_tbody>tr]:border max-xl:[&_tbody>tr]:border-gray-200 max-xl:[&_tbody>tr]:bg-white max-xl:[&_tbody>tr]:px-3 max-xl:[&_tbody>tr]:py-1",
     "max-xl:[&_td]:flex max-xl:[&_td]:items-center max-xl:[&_td]:justify-between max-xl:[&_td]:gap-4 max-xl:[&_td]:!border-0 max-xl:[&_td]:border-b max-xl:[&_td]:!px-0 max-xl:[&_td]:!py-2 max-xl:[&_td]:!text-end max-xl:[&_td]:whitespace-normal max-xl:[&_td]:break-words",
+    "max-xl:[&_td]:!max-w-none max-xl:[&_td[data-block]]:!flex-col max-xl:[&_td[data-block]]:!items-start max-xl:[&_td[data-block]]:!gap-1 max-xl:[&_td[data-block]]:!text-start",
     "max-xl:[&_td:not(:last-child)]:!border-b max-xl:[&_td:not(:last-child)]:!border-gray-100",
     "max-xl:[&_td[data-label]]:before:content-[attr(data-label)] max-xl:[&_td[data-label]]:before:shrink-0 max-xl:[&_td[data-label]]:before:text-start max-xl:[&_td[data-label]]:before:text-label max-xl:[&_td[data-label]]:before:font-bold max-xl:[&_td[data-label]]:before:uppercase max-xl:[&_td[data-label]]:before:tracking-wider max-xl:[&_td[data-label]]:before:text-gray-500",
 ].join(" ");

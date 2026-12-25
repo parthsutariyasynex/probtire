@@ -191,7 +191,7 @@ export function AttachmentsView(props: BtViewProps) {
                     options={props.options?.invoice_due ?? []} />
             </FilterBar>
             <Card>
-                <Table variant="ref" striped minWidth={showCompany ? 1150 : 950} head={<>
+                <Table variant="ref" striped stack minWidth={showCompany ? 1150 : 950} head={<>
                     <th className={refThLeft}>{t("btaccount.website")}</th>
                     <th className={refThLeft}>{t("orderAttachments.orderHash")}</th>
                     {showCompany && <th className={refThLeft}>{t("orders.company")}</th>}
@@ -204,8 +204,8 @@ export function AttachmentsView(props: BtViewProps) {
                 </>}>
                     {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
                         <tr key={`${a.account_id}-${a.id}`}>
-                            <td className={refTdLeft}><WebsiteBadge name={a.website} /></td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>
+                            <td data-label={t("btaccount.website")} className={refTdLeft}><WebsiteBadge name={a.website} /></td>
+                            <td data-label={t("orderAttachments.orderHash")} className={`${refTdLeft} whitespace-nowrap`}>
                                 {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
                                 {a.order_id > 0 ? (
                                     <button
@@ -220,9 +220,9 @@ export function AttachmentsView(props: BtViewProps) {
                                     <span className="font-medium text-black">{a.order_number}</span>
                                 )}
                             </td>
-                            {showCompany && <td className={refTdLeft}>{a.company || ""}</td>}
-                            {showCompany && <td className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
-                            <td className={`${refTdLeft} max-w-[260px]`}>
+                            {showCompany && <td data-label={t("orders.company")} className={refTdLeft}>{a.company || ""}</td>}
+                            {showCompany && <td data-label={t("orders.companyCode")} className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
+                            <td data-label={t("orderAttachments.fileName")} className={`${refTdLeft} max-w-[260px]`}>
                                 {a.file_url ? (
                                     <a href={a.file_url} target="_blank" rel="noopener noreferrer" title={a.file_name}
                                         className="inline-block break-all font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors">
@@ -232,10 +232,10 @@ export function AttachmentsView(props: BtViewProps) {
                                     <span className="inline-block break-all">{a.file_name}</span>
                                 )}
                             </td>
-                            <td className={refTdLeft}>{a.document_type || ""}</td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
-                            <td className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
+                            <td data-label={t("orderAttachments.documentType")} className={refTdLeft}>{a.document_type || ""}</td>
+                            <td data-label={t("orderAttachments.createdOn")} className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
+                            <td data-label={t("orderAttachments.invoiceDue")} className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
+                            <td data-label={t("orderAttachments.payment")} className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
                         </tr>
                     ))}
                 </Table>
@@ -282,7 +282,7 @@ export function NotificationsView(props: BtViewProps) {
                 </FilterBar>
             )}
             <Card>
-                <Table variant="ref" minWidth={820} head={<>
+                <Table variant="ref" stack minWidth={820} head={<>
                     <th className={`${refThLeft} w-[130px]`}>{t("common.date")}</th>
                     <th className={`${refThLeft} w-[170px]`}>{t("btaccount.website")}</th>
                     <th className={refThLeft}>{t("m.title")}</th>
@@ -291,9 +291,9 @@ export function NotificationsView(props: BtViewProps) {
                 </>}>
                     {loading ? <SkeletonRows cols={5} /> : (data?.items ?? []).map((n) => (
                         <tr key={`${n.account_id}-${n.id}`} className={n.is_read ? "bg-white" : "!bg-[#fcf8ec]"}>
-                            <td className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
-                            <td className={refTdLeft}><WebsiteBadge name={n.website} /></td>
-                            <td className={refTdLeft}>
+                            <td data-label={t("common.date")} className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
+                            <td data-label={t("btaccount.website")} className={refTdLeft}><WebsiteBadge name={n.website} /></td>
+                            <td data-label={t("m.title")} data-block className={refTdLeft}>
                                 <div className="flex items-start gap-2.5">
                                     <p className={n.is_read ? "font-normal text-[#666]" : "font-semibold text-black"}>
                                         {/* The title opens the order (on its website), like "View Order" did */}
@@ -306,8 +306,8 @@ export function NotificationsView(props: BtViewProps) {
                                     </p>
                                 </div>
                             </td>
-                            <td className={`${refTdLeft} leading-relaxed ${n.is_read ? "!text-[#666]" : "font-medium text-black"}`}>{n.message || ""}</td>
-                            <td className={`${refTdLeft} text-center text-body-sm`}>
+                            <td data-label={t("m.message")} data-block className={`${refTdLeft} leading-relaxed ${n.is_read ? "!text-[#666]" : "font-medium text-black"}`}>{n.message || ""}</td>
+                            <td data-label={t("common.action")} className={`${refTdLeft} text-center text-body-sm`}>
                                 <div className="flex flex-nowrap items-center justify-center gap-2">
                                     {!n.is_read && (
                                         <>
