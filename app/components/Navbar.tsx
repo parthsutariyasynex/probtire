@@ -635,13 +635,13 @@ export default function Navbar() {
           </Link>
 
           {/* CENTER: selected website's logo (Magento kleverSiteLoginWebsites) — flex center on mobile, absolute center on md+ */}
-          <div className="flex-1 flex items-center justify-center min-w-0 px-2 lg:px-0 lg:absolute lg:inset-0 lg:pointer-events-none">
+          <div className="flex-1 flex items-center justify-center min-w-0 px-2 xl:px-0 overflow-hidden xl:overflow-visible xl:absolute xl:inset-0 xl:pointer-events-none">
             {/* Autoono: a placeholder keeps the centre logo's place until Magento's logo has loaded (matches the skeleton) */}
             {!logoLoaded && !websiteLogo && isAutoonoSite && (
               <div className="hidden md:block h-10 w-36 bg-gray-200 rounded animate-pulse" />
             )}
             {websiteLogo && (
-              <Link href={lp("/")} className="flex-shrink-0 lg:pointer-events-auto">
+              <Link href={lp("/")} className="flex-shrink-0 xl:pointer-events-auto">
                 <img
                   src={websiteLogo.src}
                   alt={websiteLogo.alt}
