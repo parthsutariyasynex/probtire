@@ -65,6 +65,8 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                     </div>
                 </div>
             </div>
+            {/* Phone: thin blue line under the header (the blue website bar takes over from md) */}
+            <div className="md:hidden h-[2px] w-full bg-brand-yellow" aria-hidden="true" />
 
             {/* Desktop: bar listing the websites of this customer (opens the website) */}
             <nav className="hidden md:block bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
