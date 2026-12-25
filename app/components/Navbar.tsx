@@ -694,30 +694,18 @@ export default function Navbar() {
                 onClick={() => setIsSitesOpen(true)}
                 title={t("nav.switchWebsite")}
                 aria-label={t("nav.switchWebsite")}
-                className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#ddd] bg-white text-black hover:bg-brand-yellow hover:border-brand-yellow transition-colors cursor-pointer flex-shrink-0"
+                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full border border-[#ddd] bg-white text-black hover:bg-brand-yellow hover:border-brand-yellow transition-colors cursor-pointer"
               >
                 <Repeat size={16} />
               </button>
             )}
 
-            {/* Language Switcher */}
-            <div className="flex-shrink-0">
+            {/* Language Switcher — desktop only (mobile has it in drawer) */}
+            <div className="hidden lg:block">
               <LanguageSwitcher />
             </div>
 
-            {/* My Account — icon only below lg (the welcome badge below takes over on lg+) */}
-            {isAuthenticated && pathname !== "/login" && (
-              <Link
-                href={lp("/customer/account")}
-                className="lg:hidden flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-black hover:opacity-70 transition-opacity"
-                aria-label={t("nav.myAccount")}
-                title={t("nav.myAccount")}
-              >
-                <UserCircle size={26} strokeWidth={1.5} />
-              </Link>
-            )}
-
-            {/* Welcome badge & Account Dropdown — lg+ */}
+            {/* Welcome badge & Account Dropdown — md+ */}
             {isAuthenticated && pathname !== "/login" && (
               <div className="relative hidden lg:block" ref={dropdownRef}>
                 <div
@@ -1032,14 +1020,27 @@ export default function Navbar() {
                       <Bell size={16} /> {t("nav.notifications")} ({unreadCount})
                     </button>
                   )}
+                  <Link href={lp("/customer/account")} className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
+                    <UserCircle size={16} /> {t("nav.myAccount")}
+                  </Link>
                   <button
                     onClick={() => { setIsMenuOpen(false); goSwitchAccounts(); }}
                     className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
                   >
                     <Repeat size={16} /> {t("nav.switchAccounts")}
                   </button>
+                  <button
+                    onClick={() => { setIsMenuOpen(false); setIsSitesOpen(true); }}
+                    className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
+                  >
+                    <Repeat size={16} /> {t("nav.switchWebsite")}
+                  </button>
                 </>
               )}
+
+              <div className="py-2.5">
+                <LanguageSwitcher />
+              </div>
 
               {isAuthenticated && pathname !== "/login" && (
                 <button
