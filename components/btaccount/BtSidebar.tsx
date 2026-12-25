@@ -47,12 +47,12 @@ export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disable
     return (
         <aside
             aria-label={t("sidebar.allCompanies")}
-            className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200"
+            className="w-full md:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b md:border-b-0 ltr:md:border-r rtl:md:border-l border-gray-200"
         >
             {loading ? (
                 <div aria-busy="true">
-                    <div className="lg:hidden p-3"><div className="h-11 w-full rounded-md bg-gray-200/70 animate-pulse" /></div>
-                    <ul className="hidden lg:flex flex-col gap-2 p-4 bg-[#f5f5f5]">
+                    <div className="md:hidden p-3"><div className="h-11 w-full rounded-md bg-gray-200/70 animate-pulse" /></div>
+                    <ul className="hidden md:flex flex-col gap-2 p-4 bg-[#f5f5f5]">
                         {Array.from({ length: 6 }).map((_, i) => (
                             <li key={i}><div className="h-9 w-full rounded-sm bg-gray-200/70 animate-pulse" /></li>
                         ))}
@@ -61,7 +61,7 @@ export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disable
             ) : (
                 <>
                     {/* Tablet / phone: dropdown */}
-                    <div ref={wrap} className="lg:hidden relative p-3">
+                    <div ref={wrap} className="md:hidden relative p-3">
                         <button
                             type="button"
                             disabled={disabled}
@@ -100,7 +100,7 @@ export default function BtSidebar({ items, activeKey, onOpen, onSignOut, disable
                     </div>
 
                     {/* Desktop: sidebar list */}
-                    <nav className="hidden lg:block p-4">
+                    <nav className="hidden md:block p-4">
                         <ul className="flex flex-col space-y-1 bg-[#f5f5f5]">
                             {items.map((item) => {
                                 const active = activeKey === item.key;

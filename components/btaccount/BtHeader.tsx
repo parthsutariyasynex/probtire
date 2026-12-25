@@ -43,7 +43,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
                             onClick={() => setOpen((o) => !o)}
                             aria-label="Websites"
                             aria-expanded={open}
-                            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
+                            className="md:hidden w-10 h-10 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand cursor-pointer"
                         >
                             <Menu size={22} />
                         </button>
@@ -67,7 +67,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
             </div>
 
             {/* Desktop: bar listing the websites of this customer (opens the website) */}
-            <nav className="hidden lg:block bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
+            <nav className="hidden md:block bg-brand-yellow w-full min-h-[48px]" aria-label="Websites">
                 <ul className="flex items-stretch justify-center gap-0 min-h-[48px] px-4">
                     {accounts.map((a) => (
                         <li key={a.account_id} className="flex">
@@ -85,7 +85,7 @@ export default function BtHeader({ name, accounts, locale, onLocaleChange, onOpe
             </nav>
 
             {/* Tablet / phone: hamburger opens a drawer from its own side (left; right in Arabic), 65% of the screen with the websites */}
-            <div className={`lg:hidden fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+            <div className={`md:hidden fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
                 <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} />
                 <aside
                     role="dialog"

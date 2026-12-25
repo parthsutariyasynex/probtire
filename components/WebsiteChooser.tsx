@@ -105,7 +105,7 @@ export default function WebsiteChooser({
                                                 {text.current}
                                             </span>
                                         )}
-                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[48px] w-[84px] sm:h-[64px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
+                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[48px] w-[84px] sm:h-[64px] sm:w-[110px] lg:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
                                             {account.logo ? (
                                                 <img
                                                     src={account.logo}
@@ -120,7 +120,7 @@ export default function WebsiteChooser({
                                         </div>
                                         {dash ? (
                                             <>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5 xl:mx-4" aria-hidden="true" />
                                                 <div className={`flex-1 min-w-0 sm:w-auto text-start ${isCurrent ? "max-sm:pe-14" : ""}`}>
                                                     <p className="text-[11px] text-gray-500">{text.website}</p>
                                                     <p className="text-[15px] sm:text-base font-bold text-gray-900 break-words leading-snug">{account.label || account.website_code}</p>
@@ -131,7 +131,7 @@ export default function WebsiteChooser({
                                                         </>
                                                     )}
                                                 </div>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5 xl:mx-4" aria-hidden="true" />
                                                 {isBusy ? (
                                                     <span className="col-span-2 inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow-dark px-5 xl:px-4 py-2 sm:py-2.5 text-sm font-semibold text-white">
                                                         <span className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />

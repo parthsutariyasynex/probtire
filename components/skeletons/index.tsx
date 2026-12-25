@@ -2293,7 +2293,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
     <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="bg-white w-full">
         <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
-          <span />
+          <div className="justify-self-start"><Pulse className="md:hidden h-10 w-10 rounded-md" /></div>
           <Pulse className="h-8 sm:h-10 lg:h-12 w-28 rounded" />
           <div className="justify-self-end flex items-center gap-3">
             <Pulse className="h-8 w-[88px] rounded-full" />
@@ -2302,16 +2302,17 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
         </div>
       </div>
       {/* yellow bar: the websites of the customer (6 labels) */}
-      <div className="bg-brand-yellow w-full min-h-[48px] flex items-center justify-center gap-8 px-4 overflow-hidden">
+      <div className="hidden md:flex bg-brand-yellow w-full min-h-[48px] items-center justify-center gap-8 px-4 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="h-3 w-16 rounded bg-on-brand/30 animate-pulse flex-shrink-0" />
         ))}
       </div>
-      <div className="flex flex-col lg:flex-row flex-1 w-full">
-        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted lg:border-r border-gray-200">
-          <div className="flex flex-row lg:flex-col gap-2 p-2 lg:p-4 overflow-x-auto bg-[#f5f5f5]">
+      <div className="flex flex-col md:flex-row flex-1 w-full">
+        <aside className="w-full md:w-56 xl:w-64 flex-shrink-0 bg-surface-muted md:border-r border-gray-200">
+          <div className="md:hidden p-3"><Pulse className="h-11 w-full rounded-md" /></div>
+          <div className="hidden md:flex flex-col gap-2 p-4 bg-[#f5f5f5]">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-32 lg:w-full flex-shrink-0 rounded-sm" />
+              <Pulse key={i} className="h-9 w-full flex-shrink-0 rounded-sm" />
             ))}
           </div>
         </aside>

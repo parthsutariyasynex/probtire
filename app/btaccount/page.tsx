@@ -298,7 +298,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
         disabled={openingAccountId !== null}
       />
 
-      <div className="flex flex-col lg:flex-row flex-1 w-full">
+      <div className="flex flex-col md:flex-row flex-1 w-full">
         <BtSidebar
           items={menu}
           loading={!choices && !choicesFailed}
