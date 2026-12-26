@@ -846,11 +846,11 @@ export default function Navbar() {
             {/* Mobile hamburger */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand hover:bg-brand-yellow-dark transition-colors cursor-pointer"
+              className="lg:hidden flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand hover:bg-brand-yellow-dark transition-colors cursor-pointer"
               aria-label="Toggle Menu"
               aria-expanded={isMenuOpen}
             >
-              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
