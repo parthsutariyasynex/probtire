@@ -1,5 +1,6 @@
 "use client";
 
+import { STACK_LG } from "@/components/stackTable";
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { X } from "lucide-react";
@@ -113,7 +114,7 @@ export default function PaymentHistorySection({ orderId, token }: Props) {
             </div>
 
             <div className="overflow-x-auto bg-white">
-                <table className="w-full text-xs border-collapse">
+                <table className={`w-full text-xs border-collapse ${STACK_LG}`}>
                     <thead className="bg-white">
                         <tr className="h-[50px]">
                             <th className={th}>{t("paymentHistory.receiptNo")}</th>
@@ -130,23 +131,23 @@ export default function PaymentHistorySection({ orderId, token }: Props) {
                     <tbody>
                         {items.map((p) => (
                             <tr key={p.id} className="hover:bg-gray-50 transition-colors">
-                                <td className={td}>{p.receipt_no || "-"}</td>
-                                <td className={td}>{fmtDate(p.payment_date)}</td>
-                                <td className={td}>{p.payment_method || "-"}</td>
-                                <td className={td}>{money(p.invoice_amount)}</td>
-                                <td className={td}>{money(p.paid_payment)}</td>
-                                <td className={td}>{money(p.due_payment)}</td>
-                                <td className={td}>
+                                <td data-label={t("paymentHistory.receiptNo")} className={td}>{p.receipt_no || "-"}</td>
+                                <td data-label={t("paymentHistory.paymentDate")} className={td}>{fmtDate(p.payment_date)}</td>
+                                <td data-label={t("paymentHistory.paymentMethod")} className={td}>{p.payment_method || "-"}</td>
+                                <td data-label={t("paymentHistory.invoiceAmount")} className={td}>{money(p.invoice_amount)}</td>
+                                <td data-label={t("paymentHistory.paidAmount")} className={td}>{money(p.paid_payment)}</td>
+                                <td data-label={t("paymentHistory.dueAmount")} className={td}>{money(p.due_payment)}</td>
+                                <td data-label={t("paymentHistory.status")} className={td}>
                                     {p.payment_status
                                         ? <span className={`inline-block px-2.5 py-1 rounded font-bold ${statusClass(String(p.payment_status))}`}>{p.payment_status}</span>
                                         : "-"}
                                 </td>
-                                <td className={td}>
+                                <td data-label={t("paymentHistory.proof")} className={td}>
                                     {p.signed_doc_url
                                         ? <a href={p.signed_doc_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-brand-yellow">{t("paymentHistory.view")}</a>
                                         : "-"}
                                 </td>
-                                <td className={td}>
+                                <td data-label={t("paymentHistory.action")} className={td}>
                                     <div className="flex items-center justify-center gap-2">
                                         <button type="button" onClick={() => setEditing(p)} className="px-3.5 py-1.5 bg-brand-yellow text-on-brand font-semibold rounded-sm hover:bg-black hover:text-white transition-colors cursor-pointer">
                                             {t("paymentHistory.edit")}

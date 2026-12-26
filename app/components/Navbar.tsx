@@ -800,7 +800,7 @@ export default function Navbar() {
               >
                 <Bell size={24} fill="black" stroke="black" strokeWidth={1} />
                 {unreadCount > 0 && (
-                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
+                  <span className="absolute w-[20px] h-[20px] lg:w-[26px] lg:h-[26px] font-medium text-micro lg:text-body-sm -top-[10px] -right-[6px] lg:-right-[14px] lg:-top-[13px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
                     {unreadCount}
                   </span>
                 )}
@@ -817,7 +817,7 @@ export default function Navbar() {
               >
                 <FileText size={24} fill="black" stroke="white" strokeWidth={1.5} />
                 {quoteCount > 0 && (
-                  <span className="absolute w-[26px] h-[26px] font-medium text-body-sm -top-[13px] -right-[14px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
+                  <span className="absolute w-[20px] h-[20px] lg:w-[26px] lg:h-[26px] font-medium text-micro lg:text-body-sm -top-[10px] -right-[6px] lg:-right-[14px] lg:-top-[13px] bg-brand-yellow text-on-brand font-black flex items-center justify-center rounded-full border border-white">
                     {quoteCount}
                   </span>
                 )}
