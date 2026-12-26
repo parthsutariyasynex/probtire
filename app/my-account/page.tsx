@@ -347,9 +347,9 @@ export default function MyAccountPage() {
                                 <h2 className="text-body-lg md:text-h3-sm font-bold text-black uppercase mb-3">{t("account.accountInformation")}</h2>
                                 <hr className="border-gray-200 mb-6" />
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 md:gap-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-6 gap-4 md:gap-6">
                                     {/* Contact Information */}
-                                    <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
+                                    <div className={`${cardBase} lg:col-span-1 xl:col-span-2`}>
                                         <div className={sectionHeader}>
                                             {t("account.contactInformation")}
                                         </div>
@@ -376,7 +376,7 @@ export default function MyAccountPage() {
 
                                     {/* Business Overview — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
+                                        <div className={`${cardBase} lg:col-span-1 xl:col-span-2`}>
                                             <div className={sectionHeader + " flex justify-between items-center"}>
                                                 <span>{t("dashboard.businessOverview")}</span>
                                                 <button
@@ -402,7 +402,7 @@ export default function MyAccountPage() {
 
                                     {/* Sales Data (Qty) — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 xl:col-span-2`}>
+                                        <div className={`${cardBase} lg:col-span-1 xl:col-span-2`}>
                                             <div className={sectionHeader}>
                                                 {t("m.sales-data-qty")}
                                             </div>
@@ -415,7 +415,7 @@ export default function MyAccountPage() {
 
                                     {/* Targets & Achievements — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-1 xl:col-span-3`}>
+                                        <div className={`${cardBase} lg:col-span-1 xl:col-span-3`}>
                                             <div className={sectionHeader + " flex justify-between items-center"}>
                                                 <span>{t("m.targets-and-achievements")}</span>
                                                 <PortalDropdown
@@ -438,7 +438,7 @@ export default function MyAccountPage() {
 
                                     {/* Customer Behavior — hidden for Sales Person / Multiple Company / Sub Account */}
                                     {!isSalesPerson && !isMultiCompany && !isCompanySubAccount && (
-                                        <div className={`${cardBase} md:col-span-2 xl:col-span-3`}>
+                                        <div className={`${cardBase} lg:col-span-2 xl:col-span-3`}>
                                             <div className={sectionHeader}>
                                                 {t("m.customer-behavior")}
                                             </div>
