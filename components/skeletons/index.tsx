@@ -2282,9 +2282,8 @@ export function LoginSkeleton() {
           </div>
         </section>
       </main>
-      <div className="bg-gray-900 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-8 py-5">
-        <div className="h-3 w-56 max-w-full rounded bg-white/20 animate-pulse" />
-        <div className="h-3 w-40 max-w-full rounded bg-white/20 animate-pulse" />
+      <div className="bg-gray-900 flex items-center justify-center px-4 sm:px-8 py-5">
+        <div className="h-3 w-64 max-w-full rounded bg-white/20 animate-pulse" />
       </div>
     </div>
   );
