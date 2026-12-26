@@ -692,7 +692,7 @@ export default function Navbar() {
           </div>
 
           {/* RIGHT: Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 md:gap-5 flex-shrink-0 z-10">
+          <div className="flex items-center gap-1 min-[420px]:gap-1.5 sm:gap-2.5 md:gap-5 flex-shrink-0 z-10">
 
             {/* Switch website — right-side drawer; opens the same page on the chosen site */}
             {isAuthenticated && pathname !== "/login" && (
@@ -812,7 +812,7 @@ export default function Navbar() {
             {isAuthenticated && canQuote && !shouldHideCartActions && pathname !== "/login" && (
               <Link
                 href={lp("/kleverquote/quote")}
-                className="flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
+                className={`flex relative ${quoteCount > 0 ? "mr-1.5 md:mr-0" : ""} text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity`}
                 aria-label={t("quote.myQuote")}
                 title={t("quote.myQuote")}
               >
@@ -829,7 +829,7 @@ export default function Navbar() {
             {isAuthenticated && !shouldHideCartActions && pathname !== "/login" && (
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative text-black cursor-pointer sm:pr-2 md:pr-0"
+                className={`relative text-black cursor-pointer ${cartCount > 0 ? "mr-1.5 md:mr-0" : ""}`}
                 aria-label="Shopping Cart"
               >
                 <ShoppingCart size={24} strokeWidth={1.5} />
@@ -846,11 +846,11 @@ export default function Navbar() {
             {/* Mobile hamburger */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand hover:bg-brand-yellow-dark transition-colors cursor-pointer"
+              className="lg:hidden flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand hover:bg-brand-yellow-dark transition-colors cursor-pointer"
               aria-label="Toggle Menu"
               aria-expanded={isMenuOpen}
             >
-              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
