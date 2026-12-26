@@ -518,7 +518,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 />
             </div>
 
-            <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {loading && favProducts.length === 0 ? (
                     Array.from({ length: 6 }).map((_, i) => (
                         <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col gap-2 animate-pulse">
@@ -538,7 +538,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                 </div>
                                 <div className="w-14 h-14 bg-gray-200 rounded-lg flex-shrink-0" />
                             </div>
-                            <div className="flex items-center justify-between border-t border-gray-100 pt-2.5 mt-1 gap-2">
+                            <div className="flex flex-wrap items-center justify-between border-t border-gray-100 pt-2.5 mt-1 gap-2">
                                 <div className="h-3.5 bg-gray-200 rounded w-16" />
                                 <div className="flex items-center gap-1 flex-shrink-0">
                                     <div className="h-9 w-12 bg-gray-200 rounded-lg" />
@@ -548,7 +548,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                         </div>
                     ))
                 ) : sortedProducts.length === 0 ? (
-                    <div className="py-16 text-center text-gray-400 italic text-body">{t("favorites.empty")}</div>
+                    <div className="py-16 text-center text-gray-700 italic text-body">{t("favorites.empty")}</div>
                 ) : sortedProducts.map((product) => {
                     const brandName = product.brand || "—";
                     const isOutOfStock = product.stock_status === "Out of Stock" || product.stock_status === "Not Available" || Number(product.stock_qty || 0) <= 0;
@@ -560,17 +560,17 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                         <div key={product.product_id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col gap-2">
                             <div className="flex gap-3">
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-caption font-bold text-gray-400 uppercase tracking-wider">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</p>
+                                    <p className="text-caption font-bold text-gray-700 uppercase tracking-wider">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</p>
                                     <p className="text-body-sm font-black text-gray-900 leading-tight mt-0.5 truncate">{isAutoono ? (product.name || "—") : (product.pattern || product.name || "—")}</p>
-                                    {!isAutoono && <div className="flex items-center gap-1.5 mt-1">
+                                    {!isAutoono && <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
                                         <span dir="ltr" className="text-body-sm font-bold text-black">{product.tyre_size || "—"}</span>
                                         <div onClick={() => handleShowProductDetail(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer active:scale-95 flex-shrink-0">i</div>
-                                        {product.origin && <span className="text-label text-gray-400">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
-                                        {product.year && <span className="text-label text-gray-400 font-mono">{product.year}</span>}
+                                        {product.origin && <span className="text-label text-gray-700">{t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin}</span>}
+                                        {product.year && <span className="text-label text-gray-700 font-mono">{product.year}</span>}
                                     </div>}
                                     <div className="flex items-center gap-1.5 mt-1.5">
                                         <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
-                                        <span className="text-caption font-bold text-gray-600 uppercase">{stockLabel}</span>
+                                        <span className="text-caption font-bold text-gray-800 uppercase">{stockLabel}</span>
                                     </div>
                                     {!isAutoono && product.offer && <p className="text-caption font-bold text-red-600 uppercase mt-1">{product.offer}</p>}
                                 </div>
@@ -578,15 +578,15 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                     {isValidImageUrl(product.image_url) ? (
                                         <img src={product.image_url} alt={product.name} className="w-full h-full object-contain" />
                                     ) : (
-                                        <ImageIcon size={20} className="text-gray-300" />
+                                        <ImageIcon size={20} className="text-gray-500" />
                                     )}
                                 </div>
                             </div>
-                            <div className="flex items-center justify-between border-t border-gray-100 pt-2.5 mt-1 gap-2">
+                            <div className="flex flex-wrap items-center justify-between border-t border-gray-100 pt-2.5 mt-1 gap-2">
                                 <div className="flex flex-col">
                                     {product.original_price && product.original_price > product.final_price ? (
                                         <>
-                                            <span className="text-caption font-bold text-gray-400">
+                                            <span className="text-caption font-bold text-gray-700">
                                                 <Price amount={product.original_price} className="font-bold line-through" />
                                             </span>
                                             <span className="text-body font-black text-black rubik-sans">
@@ -611,7 +611,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                                             </button>
                                         )
                                     )}
-                                    <button onClick={() => handleRemove(product)} disabled={removing === product.product_id} className={`w-9 h-9 rounded-sm flex items-center justify-center active:scale-95 cursor-pointer flex-shrink-0 ${removing === product.product_id ? "bg-gray-100 text-gray-400" : "bg-white text-gray-400 border border-gray-100 hover:text-red-500"}`}>
+                                    <button onClick={() => handleRemove(product)} disabled={removing === product.product_id} className={`w-9 h-9 rounded-sm flex items-center justify-center active:scale-95 cursor-pointer flex-shrink-0 ${removing === product.product_id ? "bg-gray-100 text-gray-700" : "bg-white text-gray-700 border border-gray-100 hover:text-red-500"}`}>
                                         <Trash2 size={16} strokeWidth={2.5} />
                                     </button>
                                 </div>

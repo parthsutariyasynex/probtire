@@ -155,7 +155,7 @@ export default function NotificationsPage() {
                 ) : (
                     <div className="border border-[#ddd] rounded-sm overflow-hidden bg-white">
                         {/* Desktop Table */}
-                        <div className="hidden md:block overflow-x-auto">
+                        <div className="hidden lg:block overflow-x-auto">
                             <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
                                 <thead>
                                     <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest h-10">
@@ -220,7 +220,7 @@ export default function NotificationsPage() {
                         </div>
 
                         {/* Mobile Card List */}
-                        <div className="md:hidden">
+                        <div className="lg:hidden">
                             {(isLoading && (!notifications || notifications.length === 0)) ? (
                                 <div className="space-y-2 py-2">
                                     {Array.from({ length: pageSize }).map((_, i) => (
@@ -250,7 +250,7 @@ export default function NotificationsPage() {
                                                     <span className={`text-body ${!item.is_read ? "font-semibold text-black" : "font-normal text-[#666666]"}`}>{translateNotificationText(item.title, locale)}</span>
                                                 )}
                                             </div>
-                                            <span className="text-label text-gray-400 flex-shrink-0">{formatDate(item.date_added_formatted, locale)}</span>
+                                            <span className="text-label text-gray-700 flex-shrink-0">{formatDate(item.date_added_formatted, locale)}</span>
                                         </div>
                                         <p className={`text-body-sm leading-relaxed mb-1.5 ${!item.is_read ? "font-medium text-black" : "text-[#666666]"}`}>
                                             {translateNotificationText(item.description, locale)}

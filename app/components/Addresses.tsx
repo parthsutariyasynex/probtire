@@ -220,7 +220,8 @@ export default function Addresses() {
         {filteredAddresses.length === 0 && !loading && !error ? (
           <p className="text-black text-body">{magentoBook?.additional?.emptyMessage}</p>
         ) : (
-        <div className="hidden md:block overflow-x-auto w-full">
+        <>
+        <div className="hidden lg:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
               <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-on-brand">
@@ -261,6 +262,35 @@ export default function Addresses() {
             </tbody>
           </table>
         </div>
+
+        {/* Below 1024px: one card per address instead of a sideways-scrolling table */}
+        <div className="lg:hidden space-y-3">
+          {error && (
+            <div className="border border-gray-200 bg-white p-4 text-center">
+              <span className="text-red-500 text-xs font-black uppercase tracking-widest">{t("common.error")}</span>
+              <p className="text-gray-500 text-body mt-1">{error}</p>
+            </div>
+          )}
+          {filteredAddresses.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((address: any) => (
+            <div key={address.id} className="border border-[#ddd] bg-white p-4 text-body">
+              <p className="font-bold text-black uppercase mb-2 break-words">{address.firstname} {address.lastname}</p>
+              <dl className="space-y-1.5">
+                {([
+                  ["addressBook.streetAddress", Array.isArray(address.street) ? address.street.join(", ") : address.street],
+                  ["addressBook.city", address.city],
+                  ["addressBook.zipCode", address.postcode],
+                  ["addressBook.phone", address.telephone],
+                ] as [string, any][]).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4">
+                    <dt className="text-gray-500 flex-shrink-0">{t(k)}</dt>
+                    <dd dir={k === "addressBook.zipCode" || k === "addressBook.phone" ? "ltr" : undefined} className="text-black font-medium ltr:text-right rtl:text-left break-words min-w-0">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+        </>
         )}
 
         {filteredAddresses.length > 0 && (

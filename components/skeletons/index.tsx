@@ -823,7 +823,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
     <>
       {/* Desktop table (md+) */}
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden 2xl:block overflow-x-auto">
         <table className="w-full text-body text-left border-collapse min-w-[900px] border border-[#ddd]">
           <thead>
             <tr className="text-black text-label uppercase font-bold tracking-widest">
@@ -852,7 +852,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards (<md) */}
-      <div className="md:hidden space-y-3">
+      <div className="2xl:hidden space-y-3">
         {Array.from({ length: Math.min(rows, 5) }).map((_, i) => (
           <div key={i} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -1406,7 +1406,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
 
       <div className="border border-[#ddd] rounded-sm overflow-hidden bg-white">
         {/* Desktop table */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
             <thead>
               <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest h-10">
@@ -1430,7 +1430,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
         </div>
 
         {/* Mobile cards */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           {Array.from({ length: Math.min(count, 4) }).map((_, i) => (
             <div key={i} className="py-2.5 px-3.5 border-b border-[#ddd] last:border-0 bg-white">
               <div className="flex items-start justify-between gap-2 mb-1">
@@ -1759,7 +1759,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <>
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto w-full">
+      <div className="hidden lg:block overflow-x-auto w-full">
         <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
           <thead>
             <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-on-brand">
@@ -1788,7 +1788,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards */}
-      <div className="md:hidden space-y-3">
+      <div className="lg:hidden space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="bg-white border border-subtle rounded-md p-4 shadow-sm space-y-2">
             <div className="flex justify-between">
@@ -2664,7 +2664,7 @@ export function AddressBookSkeleton() {
           <Pulse className="h-6 w-56 rounded" />
           <div className="h-[1px] flex-1 bg-gray-300" />
         </div>
-        <div className="hidden md:block overflow-x-auto w-full">
+        <div className="hidden lg:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
               <tr className="bg-brand-yellow text-on-brand">
@@ -2689,6 +2689,11 @@ export function AddressBookSkeleton() {
             </tbody>
           </table>
         </div>
+        <div className="lg:hidden space-y-3">
+{Array.from({ length: 3 }).map((_, c) => (
+<div key={c} className="border border-[#ddd] bg-white p-4 space-y-2"><Pulse className="h-4 w-40 rounded" /><Pulse className="h-3 w-full rounded" /><Pulse className="h-3 w-3/4 rounded" /><Pulse className="h-3 w-1/2 rounded" /></div>
+))}
+</div>
 
         {/* Pagination footer (outside the table wrapper) */}
         <div className="mt-6">

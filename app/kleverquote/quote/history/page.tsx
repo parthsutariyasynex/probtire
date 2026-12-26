@@ -63,7 +63,7 @@ export default function QuoteHistoryPage() {
         <div className="min-h-screen flex flex-col w-full bg-surface font-rubik" dir={isRtl ? "rtl" : "ltr"}>
             <div className="flex flex-col md:flex-row flex-1 w-full">
                 <Sidebar />
-                <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+                <main className="flex-1 min-w-0 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
                     <div className="flex items-center gap-4 mb-5">
                         <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide whitespace-nowrap">{t("quote.myQuotations")}</h1>
                     </div>
@@ -127,7 +127,7 @@ export default function QuoteHistoryPage() {
                     ) : (
                         <div className={isLoading ? "opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
                             {/* Desktop table */}
-                            <div className="hidden md:block overflow-x-auto">
+                            <div className="hidden 2xl:block overflow-x-auto">
                                 <table className="w-full text-body text-left border-collapse min-w-[1000px] border border-[#ddd]">
                                     <thead>
                                         <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest">
@@ -167,12 +167,12 @@ export default function QuoteHistoryPage() {
                             </div>
 
                             {/* Mobile cards */}
-                            <div className="md:hidden space-y-3">
+                            <div className="2xl:hidden space-y-3">
                                 {rows.map((r) => (
                                     <div key={r.quote_id} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
                                         <div className="flex items-center justify-between">
                                             <Link href={viewHref(r)} className="text-body font-medium text-gray-800 hover:text-brand-yellow hover:underline underline-offset-2" dir="ltr">#{r.quote_number}</Link>
-                                            <span className="text-body-sm text-gray-500" dir="ltr">{dateOf(r)}</span>
+                                            <span className="text-body-sm text-gray-800" dir="ltr">{dateOf(r)}</span>
                                         </div>
                                         <div>
                                             {statusChip(r)}
@@ -183,9 +183,9 @@ export default function QuoteHistoryPage() {
                                             [t("quote.colQuoteItems"), String(r.number_of_items ?? 0)],
                                             [t("quote.colApprovedItems"), String(r.approved_item_count ?? 0)],
                                         ].filter(([, v]) => v).map(([k, v]) => (
-                                            <div key={k} className="flex justify-between text-body-sm"><span className="text-gray-400">{k}</span><span className="text-gray-600">{v}</span></div>
+                                            <div key={k} className="flex justify-between text-body-sm"><span className="text-gray-700">{k}</span><span className="text-black">{v}</span></div>
                                         ))}
-                                        <div className="flex justify-between text-body-sm"><span className="text-gray-400">{t("quote.colGrandTotal")}</span><span className="text-gray-800 font-medium price currency-riyal"><Price amount={r.grand_total} /></span></div>
+                                        <div className="flex justify-between text-body-sm"><span className="text-gray-700">{t("quote.colGrandTotal")}</span><span className="text-gray-800 font-medium price currency-riyal"><Price amount={r.grand_total} /></span></div>
                                         <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-gray-100 text-body-sm">
                                             <Link href={viewHref(r)} className="text-brand-yellow font-medium hover:underline underline-offset-2 transition-colors">{t("quote.view")}</Link>
                                         </div>
