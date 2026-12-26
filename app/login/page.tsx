@@ -534,14 +534,7 @@ function LoginPageContent() {
 
       {/* Footer bar */}
       <footer className="w-full bg-gray-900 text-gray-300 text-xs">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>{t("login.footerLeft")}</span>
-          <span className="flex items-center gap-4">
-            <a href="/privacy-policy" className="hover:text-white transition-colors">{t("login.privacy")}</a>
-            <span className="h-4 w-px bg-gray-600" aria-hidden="true" />
-            <span>{t("login.copyright")}</span>
-          </span>
-        </div>
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 py-5 text-center">{t("login.footer")}</div>
       </footer>
     </div>
   );

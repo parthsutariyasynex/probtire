@@ -62,7 +62,9 @@ const rubik = Rubik({
 
 // Site title/description of the selected website + language, from Magento storeConfig.
 export async function generateMetadata(): Promise<Metadata> {
-  return getSiteMetadata();
+  const meta = await getSiteMetadata();
+  // Same favicon as the live site (pro.btire.com/media/favicon/btire-favicon.png).
+  return { ...meta, icons: { icon: [{ url: "/btire-favicon.png", type: "image/png" }], shortcut: "/favicon.ico", apple: "/btire-favicon.png" } };
 }
 
 export default async function RootLayout({
