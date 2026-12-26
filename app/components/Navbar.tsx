@@ -812,7 +812,7 @@ export default function Navbar() {
             {isAuthenticated && canQuote && !shouldHideCartActions && pathname !== "/login" && (
               <Link
                 href={lp("/kleverquote/quote")}
-                className="flex relative mr-1.5 md:mr-0 text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
+                className={`flex relative ${quoteCount > 0 ? "mr-1.5 md:mr-0" : ""} text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity`}
                 aria-label={t("quote.myQuote")}
                 title={t("quote.myQuote")}
               >
@@ -829,7 +829,7 @@ export default function Navbar() {
             {isAuthenticated && !shouldHideCartActions && pathname !== "/login" && (
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative text-black cursor-pointer mr-1.5 md:mr-0"
+                className={`relative text-black cursor-pointer ${cartCount > 0 ? "mr-1.5 md:mr-0" : ""}`}
                 aria-label="Shopping Cart"
               >
                 <ShoppingCart size={24} strokeWidth={1.5} />
