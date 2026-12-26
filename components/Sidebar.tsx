@@ -114,7 +114,7 @@
 //                                 <li key={item.code} className="flex-shrink-0">
 //                                     <button
 //                                         onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })}
-//                                         className="block w-full ltr:text-left rtl:text-right py-3 px-6 lg:px-4 text-gray-600 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap font-medium text-body md:text-body-lg"
+//                                         className="block w-full ltr:text-left rtl:text-right py-3 px-6 md:px-4 text-gray-600 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-transparent whitespace-nowrap font-medium text-body md:text-body-lg"
 //                                     >
 //                                         {item.label}
 //                                     </button>
@@ -126,9 +126,9 @@
 //                             <li key={item.code} className="flex-shrink-0">
 //                                 <Link
 //                                     href={href}
-//                                     className={`block py-3 px-6 lg:px-4 transition-all duration-200 whitespace-nowrap ltr:text-left rtl:text-right text-body md:text-body-lg ${isActive
-//                                         ? "font-bold text-black border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-brand-yellow bg-white shadow-sm"
-//                                         : "text-gray-600 hover:text-black hover:bg-gray-100 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent"
+//                                     className={`block py-3 px-6 md:px-4 transition-all duration-200 whitespace-nowrap ltr:text-left rtl:text-right text-body md:text-body-lg ${isActive
+//                                         ? "font-bold text-black border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-brand-yellow bg-white shadow-sm"
+//                                         : "text-gray-600 hover:text-black hover:bg-gray-100 border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-transparent"
 //                                         }`}
 //                                 >
 //                                     {item.label}
@@ -494,7 +494,7 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
                                 <li key={item.code} className="flex-shrink-0">
                                     <button
                                         onClick={() => signOut({ callbackUrl: `${window.location.origin}${lp("/customer/account/login")}` })}
-                                        className="block w-full ltr:text-left rtl:text-right py-3 px-6 lg:px-4 text-black/70 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap font-bold uppercase text-body-sm"
+                                        className="block w-full ltr:text-left rtl:text-right py-3 px-6 md:px-4 text-black/70 hover:text-black hover:bg-gray-100 transition-all duration-200 border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-transparent whitespace-nowrap font-bold uppercase text-body-sm"
                                     >
                                         {t(SIDEBAR_LABEL_KEYS[item.code] ?? "") || item.label}
                                     </button>
@@ -506,9 +506,9 @@ const Sidebar = ({ token, hideCodes }: { token?: string; hideCodes?: string[] } 
                             <li key={item.code} className="flex-shrink-0">
                                 <Link
                                     href={href}
-                                    className={`block py-3 px-6 lg:px-4 transition-all duration-200 whitespace-nowrap ltr:text-left rtl:text-right font-semibold uppercase text-body-sm ${isActive
-                                        ? "text-black border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-brand-yellow"
-                                        : "text-black/70 hover:text-black hover:bg-gray-100 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent"
+                                    className={`block py-3 px-6 md:px-4 transition-all duration-200 md:whitespace-normal md:break-words ltr:text-left rtl:text-right font-semibold uppercase text-body-sm ${isActive
+                                        ? "text-black border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-brand-yellow"
+                                        : "text-black/70 hover:text-black hover:bg-gray-100 border-b-[3px] md:border-b-0 ltr:md:border-l-4 rtl:md:border-r-4 border-transparent"
                                         }`}
                                 >
                                     {t(SIDEBAR_LABEL_KEYS[item.code] ?? "") || item.label}
