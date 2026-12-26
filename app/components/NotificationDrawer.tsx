@@ -85,7 +85,7 @@ export default function NotificationDrawer({ isOpen, onClose }: NotificationDraw
             isOpen={isOpen}
             onClose={onClose}
             title={`${t("nav.notifications")} (${unreadCount})`}
-            widthClassName="h-screen w-full md:w-[400px] overflow-x-hidden"
+            widthClassName="h-dvh w-full md:w-[400px] overflow-x-hidden"
         >
             <div className="flex flex-col h-full bg-white" dir={isRtl ? "rtl" : "ltr"}>
                 {/* Notifications List */}
