@@ -692,7 +692,7 @@ export default function Navbar() {
           </div>
 
           {/* RIGHT: Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 md:gap-5 flex-shrink-0 z-10">
+          <div className="flex items-center gap-1 min-[420px]:gap-1.5 sm:gap-2.5 md:gap-5 flex-shrink-0 z-10">
 
             {/* Switch website — right-side drawer; opens the same page on the chosen site */}
             {isAuthenticated && pathname !== "/login" && (
