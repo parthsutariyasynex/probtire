@@ -196,6 +196,7 @@ import {
   LogOut,
   Search,
   ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 
 import CartDrawer from "./CartDrawer";
@@ -408,6 +409,8 @@ export default function Navbar() {
   const goSwitchAccounts = () => { window.location.href = btAccountUrl(locale); };
   const [isSitesOpen, setIsSitesOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Mobile menu: parent items that are expanded (by their href)
+  const [openParents, setOpenParents] = useState<string[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -494,6 +497,24 @@ export default function Navbar() {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Mobile menu: Esc closes it, and the page behind does not scroll while it is open.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsMenuOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [isMenuOpen]);
+
+  // Desktop width: no menu button, so close the panel.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => { if (mq.matches) setIsMenuOpen(false); };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
@@ -623,29 +644,47 @@ export default function Navbar() {
 
       {/* ── HEADER ── */}
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
-        <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
+        <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
 
-          {/* LEFT: BTIRE logo */}
-          <Link href={lp("/")} className="flex items-center flex-shrink-0 z-10">
-            <img
-              src="/logo/btire-logo-horizontal.png"
-              alt="BTIRE Logo"
-              className="h-6 sm:h-8 lg:h-10 w-auto"
-            />
-          </Link>
+          {/* LEFT: BTIRE logo (+ the selected website's logo next to it on lg+, like the live site) */}
+          <div className="flex items-center flex-shrink min-w-0 z-10 gap-3 sm:gap-6 xl:gap-12">
+            <Link href={lp("/")} className="flex items-center flex-shrink-0">
+              {/* below 768px the small "B" mark (as on the live site), from 768px the full logo */}
+              <img
+                src="/logo/btire-mobile-logo.webp"
+                alt="BTIRE Logo"
+                className="md:hidden h-9 w-auto"
+              />
+              <img
+                src="/logo/btire-logo-horizontal.png"
+                alt="BTIRE Logo"
+                className="hidden md:block h-10 w-auto"
+              />
+            </Link>
+            <div className="site-logo-left items-center min-w-0">
+              {!logoLoaded && !websiteLogo && isAutoonoSite && (
+                <div className="h-10 w-36 bg-gray-200 rounded animate-pulse" />
+              )}
+              {websiteLogo && (
+                <Link href={lp("/")} className="min-w-0 flex-shrink">
+                  <img
+                    src={websiteLogo.src}
+                    alt={websiteLogo.alt}
+                    className="h-[32px] sm:h-[38px] lg:h-[42px] w-auto max-w-full object-contain"
+                  />
+                </Link>
+              )}
+            </div>
+          </div>
 
-          {/* CENTER: selected website's logo (Magento kleverSiteLoginWebsites) — flex center on mobile, absolute center on md+ */}
-          <div className="flex-1 flex items-center justify-center min-w-0 px-2 lg:px-0 lg:absolute lg:inset-0 lg:pointer-events-none">
-            {/* Autoono: a placeholder keeps the centre logo's place until Magento's logo has loaded (matches the skeleton) */}
-            {!logoLoaded && !websiteLogo && isAutoonoSite && (
-              <div className="hidden md:block h-10 w-36 bg-gray-200 rounded animate-pulse" />
-            )}
+          {/* CENTER (below lg only): selected website's logo (Magento kleverSiteLoginWebsites) */}
+          <div className="site-logo-center flex-1 items-center justify-center min-w-0 px-2 overflow-hidden">
             {websiteLogo && (
-              <Link href={lp("/")} className="flex-shrink-0 lg:pointer-events-auto">
+              <Link href={lp("/")} className="flex-shrink-0">
                 <img
                   src={websiteLogo.src}
                   alt={websiteLogo.alt}
-                  className="h-[24px] sm:h-[32px] lg:h-[42px] xl:h-[50px] w-auto object-contain"
+                  className="h-[32px] sm:h-[40px] w-auto object-contain"
                 />
               </Link>
             )}
@@ -667,22 +706,27 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* Language Switcher — desktop only (mobile has it in drawer) */}
-            <div className="hidden lg:block">
+            {/* Language Switcher — in the hamburger menu below 500px */}
+            <div className="lang-header flex-shrink-0">
               <LanguageSwitcher />
             </div>
 
-            {/* Welcome badge & Account Dropdown — md+ */}
+            {/* Profile: icon only below lg, welcome badge with the name on lg+. Click opens the account menu. */}
             {isAuthenticated && pathname !== "/login" && (
-              <div className="relative hidden lg:block" ref={dropdownRef}>
+              <div className="relative flex-shrink-0" ref={dropdownRef}>
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t("nav.myAccount")}
+                  aria-expanded={isProfileOpen}
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
-                  className="flex items-center gap-1.5 lg:gap-2 bg-white border border-[#ddd] rounded-full ltr:pl-1 ltr:pr-3 rtl:pr-1 rtl:pl-3 py-1 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.12)] hover:shadow-md transition-shadow group cursor-pointer"
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIsProfileOpen(!isProfileOpen); } }}
+                  className="flex items-center gap-1.5 lg:gap-2 lg:bg-white lg:border lg:border-[#ddd] rounded-full lg:ltr:pl-1 lg:ltr:pr-3 lg:rtl:pr-1 lg:rtl:pl-3 lg:py-1 lg:shadow-[0_2px_8px_-3px_rgba(0,0,0,0.12)] hover:shadow-md transition-shadow group cursor-pointer"
                 >
-                  <div className="w-7 h-7 bg-brand-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-transform">
-                    <UserCircle size={16} strokeWidth={2.5} className="text-on-brand" />
+                  <div className="w-9 h-9 lg:w-7 lg:h-7 bg-brand-yellow rounded-full flex items-center justify-center flex-shrink-0 transition-transform">
+                    <UserCircle size={20} strokeWidth={2.5} className="text-on-brand" />
                   </div>
-                  <div className="flex flex-col min-w-0 pr-1 rtl:pr-0 rtl:pl-1">
+                  <div className="hidden lg:flex flex-col min-w-0 pr-1 rtl:pr-0 rtl:pl-1">
                     <span className="hidden lg:block text-[8px] text-black/50 font-semibold uppercase tracking-widest leading-none">{t("nav.welcomeBack")}</span>
                     <span className="text-body text-black font-semibold tracking-tighter leading-snug mt-0.5 truncate max-w-[80px] lg:max-w-[140px]" dir="auto">
                       {isSubAccount && subAccountName ? subAccountName : displayUser}
@@ -692,7 +736,7 @@ export default function Navbar() {
                 </div>
 
                 {isProfileOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-sm shadow-2xl border border-gray-200 py-1 z-[100]" dir={isRtl ? "rtl" : "ltr"}>
+                  <div className="absolute ltr:right-0 rtl:left-0 mt-2 w-48 bg-white rounded-sm shadow-2xl border border-gray-200 py-1 z-[100]" dir={isRtl ? "rtl" : "ltr"}>
                     <Link
                       href={lp("/customer/account")}
                       className="block px-4 py-2.5 text-body-sm font-bold text-gray-800 hover:bg-gray-50 transition-colors ltr:text-left rtl:text-right"
@@ -737,7 +781,7 @@ export default function Navbar() {
             {showSearchIcon && (
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="hidden lg:flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center -mb-1 focus:outline-none"
+                className="flex relative cursor-pointer hover:opacity-70 transition-opacity items-center justify-center focus:outline-none lg:-mb-1 flex-shrink-0"
                 aria-label="Search"
               >
                 <Search size={22} stroke="black" strokeWidth={1.5} />
@@ -767,7 +811,7 @@ export default function Navbar() {
             {isAuthenticated && canQuote && !shouldHideCartActions && pathname !== "/login" && (
               <Link
                 href={lp("/kleverquote/quote")}
-                className="hidden lg:flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
+                className="flex relative text-black cursor-pointer items-center justify-center hover:opacity-70 transition-opacity"
                 aria-label={t("quote.myQuote")}
                 title={t("quote.myQuote")}
               >
@@ -784,7 +828,7 @@ export default function Navbar() {
             {isAuthenticated && !shouldHideCartActions && pathname !== "/login" && (
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative text-black cursor-pointer pr-2 md:pr-0"
+                className="relative text-black cursor-pointer sm:pr-2 md:pr-0"
                 aria-label="Shopping Cart"
               >
                 <ShoppingCart size={24} strokeWidth={1.5} />
@@ -801,8 +845,9 @@ export default function Navbar() {
             {/* Mobile hamburger */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden text-black hover:opacity-70 transition-opacity cursor-pointer"
+              className="lg:hidden flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-md bg-brand-yellow text-on-brand hover:bg-brand-yellow-dark transition-colors cursor-pointer"
               aria-label="Toggle Menu"
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -875,7 +920,7 @@ export default function Navbar() {
 
       {/* ── MOBILE DRAWER ── */}
       {isMenuOpen && (
-        <div className="lg:hidden absolute top-[56px] sm:top-[64px] left-0 w-full bg-white shadow-2xl z-40 border-t border-gray-100 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden absolute top-[64px] sm:top-[72px] left-0 w-full max-h-[calc(100dvh-64px)] sm:max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-white shadow-2xl z-40 border-t border-gray-100 animate-in slide-in-from-top duration-200">
           <div className="flex flex-col py-2">
 
             {/* User info */}
@@ -892,55 +937,75 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Nav links */}
-            <div className="px-4 py-2">
+            {/* Nav links: parent items (with a + / - toggle) hold their child links, indented under them */}
+            <div className="px-4 pt-3 pb-2">
               <span className="text-micro font-bold text-gray-400 uppercase tracking-[0.2em] block mb-2">{t("nav.navigation")}</span>
-              {navView.map((item) => {
-                const href = resolveNavHref(item);
-                const isActive = pathname === href || pathname?.startsWith(href + "/");
-                const hasChildren = Boolean(item.children && item.children.length > 0);
+              <ul className="flex flex-col divide-y divide-gray-100 border-y border-gray-100">
+                {navView.map((item) => {
+                  const href = resolveNavHref(item);
+                  const isActive = pathname === href || pathname?.startsWith(href + "/");
+                  const hasChildren = Boolean(item.children && item.children.length > 0);
+                  const key = item.href || item.code || item.label;
+                  const expanded = hasChildren && (openParents.includes(key) || (item.children!.some((c) => pathname === c.href || pathname?.startsWith(c.href + "/"))));
 
-                if (hasChildren) {
-                  return (
-                    <div key={item.href} className="flex flex-col py-1">
-                      <div className="flex items-center justify-between py-2 text-body-sm font-bold uppercase tracking-wide">
+                  if (!hasChildren) {
+                    return (
+                      <li key={key}>
                         <Link
                           href={href}
-                          className={`flex-1 ${isActive ? "text-brand-yellow" : "text-black hover:text-brand-yellow"}`}
                           onClick={() => setIsMenuOpen(false)}
+                          className={`flex items-center justify-between py-3 text-body-sm font-bold uppercase tracking-wide ${isActive ? "text-brand-yellow-dark" : "text-black hover:text-brand-yellow-dark"}`}
+                        >
+                          {item.label}
+                          <ChevronRight size={16} className="text-gray-300 rtl:rotate-180" />
+                        </Link>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li key={key}>
+                      <div className="flex items-stretch">
+                        <Link
+                          href={href}
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`flex-1 py-3 text-body-sm font-bold uppercase tracking-wide ${isActive ? "text-brand-yellow-dark" : "text-black hover:text-brand-yellow-dark"}`}
                         >
                           {item.label}
                         </Link>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          aria-label={item.label}
+                          onClick={() => setOpenParents((o) => o.includes(key) ? o.filter((k) => k !== key) : [...o, key])}
+                          className="w-11 flex items-center justify-center text-black cursor-pointer"
+                        >
+                          <ChevronDown size={18} className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
+                        </button>
                       </div>
-                      <div className="ltr:pl-4 rtl:pr-4 flex flex-col gap-1 ltr:border-l-2 rtl:border-r-2 border-brand-yellow my-1">
-                        {item.children!.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            onClick={() => setIsMenuOpen(false)}
-                            className="py-1.5 text-caption font-semibold text-gray-600 hover:text-black transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
+                      {expanded && (
+                        <ul className="mb-3 ltr:ml-1 rtl:mr-1 ltr:pl-4 rtl:pr-4 ltr:border-l-2 rtl:border-r-2 border-brand-yellow flex flex-col bg-gray-50/70 rounded-sm">
+                          {item.children!.map((child) => {
+                            const childActive = pathname === child.href || pathname?.startsWith(child.href + "/");
+                            return (
+                              <li key={child.href || child.label}>
+                                <Link
+                                  href={child.href}
+                                  onClick={() => setIsMenuOpen(false)}
+                                  className={`flex items-center gap-2 py-2.5 pe-3 text-caption font-semibold normal-case ${childActive ? "text-brand-yellow-dark" : "text-gray-700 hover:text-black"}`}
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0" aria-hidden="true" />
+                                  {child.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
                   );
-                }
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={href}
-                    className={`py-2.5 text-body-sm font-bold uppercase tracking-wide flex items-center justify-between group ${isActive ? "text-brand-yellow" : "text-black hover:text-brand-yellow"
-                      }`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {item.label}
-                    <span className="text-gray-300 group-hover:text-brand-yellow transition-colors text-caption">→</span>
-                  </Link>
-                );
-              })}
+                })}
+              </ul>
             </div>
 
             {/* Quick actions */}
@@ -949,15 +1014,6 @@ export default function Navbar() {
 
               {isAuthenticated && pathname !== "/login" && (
                 <>
-                  {showSearchIcon && (
-                    <button
-                      onClick={() => { setIsSearchOpen(true); setIsMenuOpen(false); }}
-                      className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full text-start"
-                    >
-                      <Search size={16} /> {t("nav.searchProducts") || "Search Products"}
-                    </button>
-                  )}
-
                   {!shouldHideCartActions && (
                     <button
                       onClick={() => { setIsNotificationOpen(true); setIsMenuOpen(false); }}
@@ -966,15 +1022,6 @@ export default function Navbar() {
                       <Bell size={16} /> {t("nav.notifications")} ({unreadCount})
                     </button>
                   )}
-                  <Link href={lp("/customer/account")} className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
-                    <UserCircle size={16} /> {t("nav.myAccount")}
-                  </Link>
-                  <button
-                    onClick={() => { setIsMenuOpen(false); goSwitchAccounts(); }}
-                    className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
-                  >
-                    <Repeat size={16} /> {t("nav.switchAccounts")}
-                  </button>
                   <button
                     onClick={() => { setIsMenuOpen(false); setIsSitesOpen(true); }}
                     className="py-2.5 text-body-sm font-bold text-gray-700 flex items-center gap-3 w-full"
@@ -984,18 +1031,10 @@ export default function Navbar() {
                 </>
               )}
 
-              <div className="py-2.5">
+              {/* Below 500px: the language toggle lives here (the header has the search icon instead) */}
+              <div className="lang-menu py-2.5">
                 <LanguageSwitcher />
               </div>
-
-              {isAuthenticated && pathname !== "/login" && (
-                <button
-                  onClick={handleLogout}
-                  className="py-2.5 mt-2 text-body-sm font-bold text-red-600 flex items-center gap-3 border-t border-gray-100 w-full pt-3"
-                >
-                  <LogOut size={16} /> {t("nav.signOut")}
-                </button>
-              )}
             </div>
           </div>
         </div>
@@ -1008,7 +1047,7 @@ export default function Navbar() {
       <SearchPopup isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
     </div>
-    {isScrolled && <div className="h-[56px] sm:h-[64px] lg:h-[120px] pointer-events-none w-full" />}
+    {isScrolled && <div className="h-[64px] sm:h-[72px] lg:h-[120px] pointer-events-none w-full" />}
   </>
   );
 }

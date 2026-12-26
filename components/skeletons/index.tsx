@@ -78,11 +78,14 @@ export function NavbarSkeleton() {
   return (
     <div className="main-header w-full relative top-0 left-0 right-0 z-[60] flex flex-col">
       <header className="bg-white border-b border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
-        {/* Main bar — real navbar h-[56px] sm:h-[64px] lg:h-[72px] */}
-        <div className="relative flex items-center justify-between h-[56px] sm:h-[64px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
+        {/* Main bar — real navbar h-[64px] sm:h-[72px] lg:h-[72px] */}
+        <div className="relative flex items-center justify-between h-[64px] sm:h-[72px] lg:h-[72px] px-3 sm:px-5 lg:px-8 xl:px-14">
           {/* Logo */}
-          <Pulse className="h-6 sm:h-8 lg:h-10 w-24 sm:w-32 lg:w-40" />
-          {isAutoono && <Pulse className="hidden md:block absolute left-1/2 -translate-x-1/2 h-10 w-36" />}
+          <div className="flex items-center gap-6 xl:gap-12">
+            <Pulse className="h-9 w-9 md:h-10 md:w-36 lg:w-40 rounded" />
+            {/* the selected website's logo sits next to it on lg+ */}
+            <div className="site-logo-left"><Pulse className="h-8 sm:h-10 w-24 sm:w-36" /></div>
+          </div>
           {/* Right side: search + icons */}
           <div className="flex items-center gap-3 sm:gap-4 lg:gap-6">
             {/* Switch-website button (before the EN/AR switch) — desktop, logged-in */}
@@ -124,14 +127,16 @@ export function SidebarSkeleton() {
   // ltr:lg:border-l-4 border-transparent) so the active-indicator space is reserved and the menu
   // text placeholder sits exactly where the real label lands → no shift when the real menu loads.
   return (
-    <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b lg:border-b-0 ltr:lg:border-r rtl:lg:border-l border-gray-200 z-30 sticky top-[56px] sm:top-[64px] lg:top-[108px] h-auto lg:h-[calc(100vh-108px)] overflow-x-auto lg:overflow-x-hidden lg:overflow-y-auto custom-scrollbar">
-      <nav className="p-0 lg:p-4">
-        <ul className="flex flex-row lg:flex-col space-y-0 lg:space-y-1 bg-[#f5f5f5]">
+    <aside className="w-full md:w-56 xl:w-64 flex-shrink-0 bg-surface-muted border-b md:border-b-0 ltr:md:border-r rtl:md:border-l border-gray-200 z-30 md:sticky md:top-[72px] lg:top-[108px] h-auto md:h-[calc(100vh-72px)] lg:h-[calc(100vh-108px)] md:overflow-x-hidden md:overflow-y-auto custom-scrollbar">
+      {/* below lg: one dropdown bar (as the real menu) */}
+      <div className="md:hidden p-3"><Pulse className="h-[46px] w-full rounded-md" /></div>
+      <nav className="hidden md:block md:p-4">
+        <ul className="flex flex-col space-y-1 bg-[#f5f5f5]">
           {/* ~10 items = the real account menu (SIDEBAR_ROUTES) so the skeleton column height
               matches the real sidebar and doesn't grow when the menu loads. */}
           {Array.from({ length: 10 }).map((_, i) => (
             <li key={i} className="flex-shrink-0">
-              <div className="block py-3 px-6 lg:px-4 border-b-[3px] lg:border-b-0 ltr:lg:border-l-4 rtl:lg:border-r-4 border-transparent whitespace-nowrap">
+              <div className="block py-3 px-4 ltr:border-l-4 rtl:border-r-4 border-transparent whitespace-nowrap">
                 <Pulse className="h-3.5 w-full max-w-[150px] rounded" />
               </div>
             </li>
@@ -2237,8 +2242,8 @@ export function LoginSkeleton() {
           <Pulse className="h-8 w-[88px] rounded-full" />
         </div>
       </div>
-      <main className="flex-1 grid lg:grid-cols-2">
-        <section className="hidden lg:flex flex-col justify-center bg-[#eef3fa] px-14 py-12">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
+        <section className="flex flex-col justify-center bg-[#eef3fa] px-5 sm:px-8 xl:px-14 py-8 lg:py-12 min-h-[420px] lg:min-h-0">
           <Pulse className="h-4 w-40 rounded" />
           <Pulse className="mt-4 h-9 w-[92%] rounded" />
           <Pulse className="mt-3 h-9 w-[85%] rounded" />
@@ -2274,9 +2279,9 @@ export function LoginSkeleton() {
           </div>
         </section>
       </main>
-      <div className="h-[56px] bg-gray-900 flex items-center justify-between px-4 sm:px-8">
-        <div className="h-3 w-56 rounded bg-white/20 animate-pulse" />
-        <div className="h-3 w-40 rounded bg-white/20 animate-pulse" />
+      <div className="bg-gray-900 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-8 py-5">
+        <div className="h-3 w-56 max-w-full rounded bg-white/20 animate-pulse" />
+        <div className="h-3 w-40 max-w-full rounded bg-white/20 animate-pulse" />
       </div>
     </div>
   );
@@ -2292,8 +2297,8 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
   return (
     <div data-skeleton="btaccount" data-view={kind} className="flex-1 w-full min-h-screen bg-canvas flex flex-col font-rubik">
       <div className="bg-white w-full">
-        <div className="mx-auto max-w-[1600px] h-[56px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
-          <span />
+        <div className="mx-auto max-w-[1600px] h-[64px] sm:h-[64px] lg:h-[72px] px-4 sm:px-6 grid grid-cols-[1fr_auto_1fr] items-center">
+          <div className="justify-self-start"><Pulse className="md:hidden h-9 w-9 rounded-md" /></div>
           <Pulse className="h-8 sm:h-10 lg:h-12 w-28 rounded" />
           <div className="justify-self-end flex items-center gap-3">
             <Pulse className="h-8 w-[88px] rounded-full" />
@@ -2302,16 +2307,17 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
         </div>
       </div>
       {/* yellow bar: the websites of the customer (6 labels) */}
-      <div className="bg-brand-yellow w-full min-h-[48px] flex items-center justify-center gap-8 px-4 overflow-hidden">
+      <div className="hidden md:flex bg-brand-yellow w-full min-h-[48px] items-center justify-center gap-8 px-4 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="h-3 w-16 rounded bg-on-brand/30 animate-pulse flex-shrink-0" />
         ))}
       </div>
-      <div className="flex flex-col lg:flex-row flex-1 w-full">
-        <aside className="w-full lg:w-56 xl:w-64 flex-shrink-0 bg-surface-muted lg:border-r border-gray-200">
-          <div className="flex flex-row lg:flex-col gap-2 p-2 lg:p-4 overflow-x-auto bg-[#f5f5f5]">
+      <div className="flex flex-col md:flex-row flex-1 w-full">
+        <aside className="w-full md:w-56 xl:w-64 flex-shrink-0 bg-surface-muted md:border-r border-gray-200">
+          <div className="md:hidden p-3"><Pulse className="h-11 w-full rounded-md" /></div>
+          <div className="hidden md:flex flex-col gap-2 p-4 bg-[#f5f5f5]">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Pulse key={i} className="h-9 w-32 lg:w-full flex-shrink-0 rounded-sm" />
+              <Pulse key={i} className="h-9 w-full flex-shrink-0 rounded-sm" />
             ))}
           </div>
         </aside>
@@ -2345,7 +2351,7 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                 <div className="mb-4 rounded-md border border-gray-200 bg-white p-4">
                   <div className="xl:flex xl:items-end xl:gap-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex-1 xl:min-w-0 xl:grid-cols-[repeat(auto-fit,minmax(112px,1fr))]">
-                      {Array.from({ length: view === "attachments" ? 5 : view === "notifications" ? 1 : view === "orders" ? 6 : 4 }).map((_, i) => (
+                      {Array.from({ length: view === "attachments" ? 4 : view === "notifications" ? 1 : view === "orders" ? 5 : 4 }).map((_, i) => (
                         <div key={i} className="space-y-1.5">
                           <Pulse className="h-3 w-16 rounded" />
                           <Pulse className="h-10 w-full rounded-sm" />
@@ -2358,10 +2364,26 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
                     </div>
                   </div>
                 </div>
+                {/* Row cards below xl (as the real tables), structured table from xl */}
+                {(
+
+                  <div className="xl:hidden space-y-3">
+                    {Array.from({ length: 4 }).map((_, r) => (
+                      <div key={r} className="rounded-lg border border-gray-200 bg-white px-3 py-1">
+                        {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((__, c) => (
+                          <div key={c} className="flex items-center justify-between gap-4 py-2.5 border-b border-gray-100 last:border-b-0">
+                            <Pulse className="h-3 w-24 rounded" />
+                            <Pulse className="h-3.5 w-28 rounded" />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {/* Structured table: yellow header, bordered cells */}
-                <div className="rounded-md border border-gray-200 bg-white overflow-hidden">
+                <div className={`rounded-md border border-gray-200 bg-white overflow-hidden hidden xl:block`}>
                   <div className="overflow-x-auto">
-                    <div className="min-w-[760px] border border-[#ddd]">
+                    <div className={`border border-[#ddd]`}>
                       <div className="flex divide-x divide-[#ddd] bg-brand-yellow/70 border-b border-[#ddd]">
                         {Array.from({ length: view === "attachments" ? 7 : view === "notifications" ? 5 : 8 }).map((_, c) => (
                           <div key={c} className="flex-1 px-3 py-3"><Pulse className="h-3.5 w-3/4 rounded bg-on-brand/50" /></div>
@@ -2382,6 +2404,9 @@ export function BtAccountSkeleton({ view }: { view?: string | null }) {
           </div>
         )}
       </div>
+      <div className="bg-gray-900 py-5 flex justify-center px-4">
+        <div className="h-3 w-64 max-w-full rounded bg-white/20 animate-pulse" />
+      </div>
     </div>
   );
 }
@@ -2399,17 +2424,17 @@ function WebsiteCardsSkeleton({ noLogo = false }: { noLogo?: boolean }) {
         {Array.from({ length: noLogo ? 6 : 3 }).map((_, i) => (
           noLogo ? (
             // mirrors the /btaccount dashboard row card: logo | website + account | button
-            <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center gap-4 sm:gap-0">
-              <Pulse className="h-[64px] w-[150px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0 rounded" />
-              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
-              <div className="flex-1 w-full flex flex-col items-center sm:items-start gap-1.5">
+            <div key={i} className="w-full rounded-xl border border-gray-200 bg-white shadow-sm px-3 sm:px-6 py-3 sm:py-4 grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-row sm:gap-0">
+              <Pulse className="h-[48px] w-[84px] sm:h-[64px] sm:w-[110px] lg:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0 rounded" />
+              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5" aria-hidden="true" />
+              <div className="flex-1 w-full flex flex-col items-start gap-1.5">
                 <Pulse className="h-2.5 w-14 rounded" />
                 <Pulse className="h-4 w-24 rounded" />
                 <Pulse className="mt-1.5 h-2.5 w-14 rounded" />
                 <Pulse className="h-3.5 w-32 rounded" />
               </div>
-              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5" aria-hidden="true" />
-              <Pulse className="h-10 w-full sm:w-[150px] shrink-0 rounded-md" />
+              <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5" aria-hidden="true" />
+              <Pulse className="col-span-2 h-9 sm:h-10 w-full sm:w-[150px] shrink-0 rounded-md" />
             </div>
           ) : (
             <div key={i} className="h-[184px] border border-gray-200 bg-white p-4 flex flex-col items-center gap-3 rounded-[3px]">

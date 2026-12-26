@@ -120,7 +120,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                         {(s.paragraphs || []).map((p, k) => (
                             <p key={k} className="mt-4 text-[15px] xl:text-[17px] leading-relaxed text-gray-800 max-w-[620px]">{p}</p>
                         ))}
-                        {s.tagline && <p className="mt-5 text-[16px] xl:text-[18px] font-semibold text-brand-yellow-dark">{s.tagline}</p>}
+                        {s.tagline && <p className="mt-5 text-[16px] xl:text-[18px] font-bold text-[#17335c] [text-shadow:0_0_8px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.9)]">{s.tagline}</p>}
                     </div>
                 </div>
             ))}

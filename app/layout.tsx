@@ -21,6 +21,7 @@ import {
 } from "@/lib/i18n/config";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import TranslationWrapper from "@/components/providers/TranslationWrapper";
+import SiteThemeSync from "@/components/SiteThemeSync";
 import { getSiteMetadata } from "@/src/lib/metadata";
 
 // Brand font (client request): Amoriah for Arabic. Only a Regular file exists, so it is declared for
@@ -32,6 +33,8 @@ const amoriah = localFont({
   style: "normal",
   display: "swap",
   variable: "--font-amoriah",
+  // Amoriah's letters are drawn small next to Montserrat/Rubik: enlarge only its glyphs (Latin text is not affected)
+  declarations: [{ prop: "size-adjust", value: "125%" }],
   // the auto-generated "Fallback" face covers every character and would block the next font in the stack
   adjustFontFallback: false,
 });
@@ -102,6 +105,7 @@ export default async function RootLayout({
                 <CartProvider>
                   <GiftProvider>
                     <DirectionSync />
+                    <SiteThemeSync />
                     <Toaster
                       position="top-right"
                       reverseOrder={false}

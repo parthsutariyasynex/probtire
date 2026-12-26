@@ -83,7 +83,7 @@ const CreditLimit = () => {
             </h2>
             <hr className="border-[#ddd] mb-6" />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 mb-8">
                 {/* Total Credit Limit */}
                 <div className={cardClass}>
                     <div className={`${iconContainerClass} bg-[#2980b9] group-hover:bg-[#1f6391]`}>
@@ -94,7 +94,7 @@ const CreditLimit = () => {
                             {t("m.total-credit-limit") || "Total Credit Limit"}
                         </span>
                         <div className="flex items-center gap-1 mt-1 md:mt-1.5">
-                            <Price amount={data.total_credit_limit} className="text-base md:text-xl font-bold text-white" />
+                            <Price amount={data.total_credit_limit} className="text-base md:text-lg xl:text-xl font-bold text-white" />
                         </div>
                     </div>
                 </div>
@@ -109,7 +109,7 @@ const CreditLimit = () => {
                             {t("m.used-credit-limit") || "Used Credit Limit"}
                         </span>
                         <div className="flex items-center gap-1 mt-1 md:mt-1.5">
-                            <Price amount={data.used_credit_limit} className="text-base md:text-xl font-bold text-white" />
+                            <Price amount={data.used_credit_limit} className="text-base md:text-lg xl:text-xl font-bold text-white" />
                         </div>
                     </div>
                 </div>
@@ -124,7 +124,7 @@ const CreditLimit = () => {
                             {t("m.available-credit-limit") || "Available Credit Limit"}
                         </span>
                         <div className="flex items-center gap-1 mt-1 md:mt-1.5">
-                            <Price amount={data.available_credit_limit} className="text-base md:text-xl font-bold text-white" />
+                            <Price amount={data.available_credit_limit} className="text-base md:text-lg xl:text-xl font-bold text-white" />
                         </div>
                     </div>
                 </div>

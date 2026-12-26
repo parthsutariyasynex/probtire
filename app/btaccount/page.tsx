@@ -298,7 +298,7 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
         disabled={openingAccountId !== null}
       />
 
-      <div className="flex flex-col lg:flex-row flex-1 w-full">
+      <div className="flex flex-col md:flex-row flex-1 w-full">
         <BtSidebar
           items={menu}
           loading={!choices && !choicesFailed}
@@ -333,7 +333,9 @@ export default function BtAccountPage({ searchParams }: { searchParams?: Promise
           )}
         </div>
       </div>
-      <footer className="py-5 text-center text-xs text-gray-500 font-rubik">{t("login.footer")}</footer>
+      <footer className="w-full bg-gray-900 text-gray-300 text-xs font-rubik">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 py-5 text-center">{t("login.footer")}</div>
+      </footer>
     </div>
   );
 }

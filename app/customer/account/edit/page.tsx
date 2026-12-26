@@ -18,7 +18,7 @@ export default function EditAccountPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-                <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <div className="flex flex-col md:flex-row flex-1 w-full">
                     <SidebarSkeleton />
                     <main className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-10">
                         <div className="max-w-2xl"><FormSkeleton fields={6} /></div>
@@ -112,7 +112,7 @@ function EditAccountPageContent() {
     if (status === "loading" || loading || !customer) {
         return (
             <div className="min-h-screen flex flex-col w-full bg-surface font-rubik">
-                <div className="flex flex-col lg:flex-row flex-1 w-full">
+                <div className="flex flex-col md:flex-row flex-1 w-full">
                     <SidebarSkeleton />
                     <main className="flex-1 min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-10">
                         <div className="max-w-2xl"><FormSkeleton fields={6} /></div>
@@ -127,7 +127,7 @@ function EditAccountPageContent() {
     const sectionHeader = "bg-white px-4 md:px-6 py-2.5 md:py-3 border-b border-gray-100 text-black font-black uppercase text-body md:text-body-xl tracking-tight";
 
     return (
-        <div className="flex flex-col lg:flex-row flex-1 min-h-0 min-w-full">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-full">
             <Sidebar />
 
             <main className="flex-1 p-6 md:p-12 min-h-0 bg-[#FDFDFD]">

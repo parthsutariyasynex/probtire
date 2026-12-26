@@ -68,13 +68,13 @@ export default function LanguageSwitcher() {
     };
 
     return (
-        <div className="flex items-center gap-1 bg-gray-100 rounded-full p-0.5">
+        <div className="lang-switch flex items-center gap-1 bg-gray-100 rounded-full p-0.5">
             {locales.map((locale) => (
                 <button
                     key={locale}
                     onClick={() => handleSwitch(locale)}
                     className={`
-            px-3 py-1.5 text-xs font-semibold rounded-full transition-all duration-200
+            px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-full transition-all duration-200
             ${currentLocale === locale
                             ? "bg-brand-yellow text-white shadow-sm"
                             : "text-gray-600 hover:text-gray-900 hover:bg-gray-200"

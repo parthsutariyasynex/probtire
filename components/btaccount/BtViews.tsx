@@ -124,12 +124,11 @@ export function OrdersView(props: BtViewProps) {
                         options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
-                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
                 <DateField label={t("orders.dateFrom")} value={f.draft.date_from} onChange={f.set("date_from")} onEnter={f.search} max={f.draft.date_to} />
                 <DateField label={t("orders.dateTo")} value={f.draft.date_to} onChange={f.set("date_to")} onEnter={f.search} min={f.draft.date_from} />
             </FilterBar>
             <Card>
-                <Table variant="ref" minWidth={showCompany ? 1100 : 900} head={<>
+                <Table variant="ref" stack minWidth={showCompany ? 1100 : 900} head={<>
                     <th className={refTh}>{t("btaccount.website")}</th>
                     <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.orderId")}</th>
                     <th className={`${refTh} ltr:!text-left rtl:!text-right`}>{t("orders.sapOrder")}</th>
@@ -143,16 +142,16 @@ export function OrdersView(props: BtViewProps) {
                 </>}>
                     {loading ? <SkeletonRows cols={cols} /> : (data?.items ?? []).map((o) => (
                         <tr key={`${o.account_id}-${o.order_id}`}>
-                            <td className={refTd}><WebsiteBadge name={o.website} /></td>
-                            <td className={`${refTd} text-body-lg font-medium whitespace-nowrap`}>{o.order_number}</td>
-                            <td className={`${refTd} whitespace-nowrap`}>{o.sap_order_number || ""}</td>
-                            <td className={`${refTd} whitespace-nowrap text-center`}>{o.date}</td>
-                            <td className={`${refTd} text-center`}>{o.ordered_by || ""}</td>
-                            {showCompany && <td className={`${refTd} text-center`}>{o.company || ""}</td>}
-                            {showCompany && <td className={`${refTd} whitespace-nowrap text-center`}>{o.company_code || ""}</td>}
-                            <td className={`${refTd} text-body-lg font-semibold whitespace-nowrap tabular-nums text-center`}>{o.order_total}</td>
-                            <td className={`${refTd} text-center`}><OutlineStatus value={o.status} /></td>
-                            <td className={`${refTd} text-center`}>
+                            <td data-label={t("btaccount.website")} className={refTd}><WebsiteBadge name={o.website} /></td>
+                            <td data-label={t("orders.orderId")} className={`${refTd} text-body-lg font-medium whitespace-nowrap`}>{o.order_number}</td>
+                            <td data-label={t("orders.sapOrder")} className={`${refTd} whitespace-nowrap`}>{o.sap_order_number || ""}</td>
+                            <td data-label={t("orders.date")} className={`${refTd} whitespace-nowrap text-center`}>{o.date}</td>
+                            <td data-label={t("orders.orderedBy")} className={`${refTd} text-center`}>{o.ordered_by || ""}</td>
+                            {showCompany && <td data-label={t("orders.company")} className={`${refTd} text-center`}>{o.company || ""}</td>}
+                            {showCompany && <td data-label={t("orders.companyCode")} className={`${refTd} whitespace-nowrap text-center`}>{o.company_code || ""}</td>}
+                            <td data-label={t("orders.orderTotal")} className={`${refTd} text-body-lg font-semibold whitespace-nowrap tabular-nums text-center`}>{o.order_total}</td>
+                            <td data-label={t("orders.status")} className={`${refTd} text-center`}><OutlineStatus value={o.status} /></td>
+                            <td data-label={t("orders.action")} className={`${refTd} text-center`}>
                                 <button type="button" className="text-body-sm font-medium tracking-wide whitespace-nowrap text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors cursor-pointer" onClick={() => props.onViewOrder(o.account_id, o.order_id, o.order_path)}>
                                     {t("orders.viewOrder")}
                                 </button>
@@ -182,7 +181,6 @@ export function AttachmentsView(props: BtViewProps) {
                         options={(props.options?.websites ?? []).map((w) => ({ value: String(w.account_id), label: w.label }))} />
                 )}
                 <TextField label={t("orders.orderId")} value={f.draft.order_number} onChange={f.set("order_number")} onEnter={f.search} />
-                <TextField label={t("orders.companyCode")} value={f.draft.company_code} onChange={f.set("company_code")} onEnter={f.search} />
                 {showCompany && (props.options?.companies?.length ?? 0) > 0 && (
                     <SelectField label={t("btaccount.filterByCompany")} value={f.draft.company} onChange={f.set("company")} allLabel={all}
                         options={props.options!.companies.map((c) => ({ value: String(c.value), label: c.label }))} />
@@ -193,7 +191,7 @@ export function AttachmentsView(props: BtViewProps) {
                     options={props.options?.invoice_due ?? []} />
             </FilterBar>
             <Card>
-                <Table variant="ref" striped minWidth={showCompany ? 1150 : 950} head={<>
+                <Table variant="ref" striped stack minWidth={showCompany ? 1150 : 950} head={<>
                     <th className={refThLeft}>{t("btaccount.website")}</th>
                     <th className={refThLeft}>{t("orderAttachments.orderHash")}</th>
                     {showCompany && <th className={refThLeft}>{t("orders.company")}</th>}
@@ -206,8 +204,8 @@ export function AttachmentsView(props: BtViewProps) {
                 </>}>
                     {loading ? <SkeletonRows cols={showCompany ? 9 : 7} /> : (data?.items ?? []).map((a) => (
                         <tr key={`${a.account_id}-${a.id}`}>
-                            <td className={refTdLeft}><WebsiteBadge name={a.website} /></td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>
+                            <td data-label={t("btaccount.website")} className={refTdLeft}><WebsiteBadge name={a.website} /></td>
+                            <td data-label={t("orderAttachments.orderHash")} className={`${refTdLeft} whitespace-nowrap`}>
                                 {/* Same as "View Order" in My Orders: log in to that website and open the order there */}
                                 {a.order_id > 0 ? (
                                     <button
@@ -222,9 +220,9 @@ export function AttachmentsView(props: BtViewProps) {
                                     <span className="font-medium text-black">{a.order_number}</span>
                                 )}
                             </td>
-                            {showCompany && <td className={refTdLeft}>{a.company || ""}</td>}
-                            {showCompany && <td className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
-                            <td className={`${refTdLeft} max-w-[260px]`}>
+                            {showCompany && <td data-label={t("orders.company")} className={refTdLeft}>{a.company || ""}</td>}
+                            {showCompany && <td data-label={t("orders.companyCode")} className={`${refTdLeft} whitespace-nowrap`}>{a.company_code || ""}</td>}
+                            <td data-label={t("orderAttachments.fileName")} className={`${refTdLeft} max-w-[260px]`}>
                                 {a.file_url ? (
                                     <a href={a.file_url} target="_blank" rel="noopener noreferrer" title={a.file_name}
                                         className="inline-block break-all font-medium text-black hover:text-brand-yellow hover:underline underline-offset-2 transition-colors">
@@ -234,10 +232,10 @@ export function AttachmentsView(props: BtViewProps) {
                                     <span className="inline-block break-all">{a.file_name}</span>
                                 )}
                             </td>
-                            <td className={refTdLeft}>{a.document_type || ""}</td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
-                            <td className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
-                            <td className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
+                            <td data-label={t("orderAttachments.documentType")} className={refTdLeft}>{a.document_type || ""}</td>
+                            <td data-label={t("orderAttachments.createdOn")} className={`${refTdLeft} whitespace-nowrap`}>{a.created_on}</td>
+                            <td data-label={t("orderAttachments.invoiceDue")} className={`${refTdLeft} whitespace-nowrap`}>{a.invoice_due || ""}</td>
+                            <td data-label={t("orderAttachments.payment")} className={refTdLeft}>{a.payment_status && a.payment_status !== "N/A" ? a.payment_status : ""}</td>
                         </tr>
                     ))}
                 </Table>
@@ -284,7 +282,7 @@ export function NotificationsView(props: BtViewProps) {
                 </FilterBar>
             )}
             <Card>
-                <Table variant="ref" minWidth={820} head={<>
+                <Table variant="ref" stack minWidth={820} head={<>
                     <th className={`${refThLeft} w-[130px]`}>{t("common.date")}</th>
                     <th className={`${refThLeft} w-[170px]`}>{t("btaccount.website")}</th>
                     <th className={refThLeft}>{t("m.title")}</th>
@@ -293,9 +291,9 @@ export function NotificationsView(props: BtViewProps) {
                 </>}>
                     {loading ? <SkeletonRows cols={5} /> : (data?.items ?? []).map((n) => (
                         <tr key={`${n.account_id}-${n.id}`} className={n.is_read ? "bg-white" : "!bg-[#fcf8ec]"}>
-                            <td className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
-                            <td className={refTdLeft}><WebsiteBadge name={n.website} /></td>
-                            <td className={refTdLeft}>
+                            <td data-label={t("common.date")} className={`${refTdLeft} whitespace-nowrap text-[#333]`}>{n.date}</td>
+                            <td data-label={t("btaccount.website")} className={refTdLeft}><WebsiteBadge name={n.website} /></td>
+                            <td data-label={t("m.title")} data-block className={refTdLeft}>
                                 <div className="flex items-start gap-2.5">
                                     <p className={n.is_read ? "font-normal text-[#666]" : "font-semibold text-black"}>
                                         {/* The title opens the order (on its website), like "View Order" did */}
@@ -308,8 +306,8 @@ export function NotificationsView(props: BtViewProps) {
                                     </p>
                                 </div>
                             </td>
-                            <td className={`${refTdLeft} leading-relaxed ${n.is_read ? "!text-[#666]" : "font-medium text-black"}`}>{n.message || ""}</td>
-                            <td className={`${refTdLeft} text-center text-body-sm`}>
+                            <td data-label={t("m.message")} data-block className={`${refTdLeft} leading-relaxed ${n.is_read ? "!text-[#666]" : "font-medium text-black"}`}>{n.message || ""}</td>
+                            <td data-label={t("common.action")} className={`${refTdLeft} text-center text-body-sm`}>
                                 <div className="flex flex-nowrap items-center justify-center gap-2">
                                     {!n.is_read && (
                                         <>

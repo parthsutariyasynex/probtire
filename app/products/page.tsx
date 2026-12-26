@@ -921,7 +921,7 @@ export default function ProductsPage() {
   const renderPagination = (compact = false) => {
     const show = !loading && displayCount > 0;
     return (
-      <div className={`flex items-center justify-between ${compact ? 'py-3 px-1' : 'px-6 h-[52px] border-t border-gray-100 bg-gray-50/30'} ${show ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
+      <div className={`flex items-center justify-between max-sm:flex-wrap max-sm:justify-center max-sm:gap-3 ${compact ? 'py-3 px-1' : 'px-6 h-[52px] border-t border-gray-100 bg-gray-50/30'} ${show ? 'opacity-100' : 'opacity-0'} transition-opacity`}>
         <PageSizeSelect value={pageSize} onChange={(n) => { setPageSize(n); setCurrentPage(1); }} />
         {(() => {
           // Page buttons only when the records do not fit on one page (a single page "1" is of no use).

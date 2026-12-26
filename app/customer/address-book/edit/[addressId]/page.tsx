@@ -150,7 +150,7 @@ function EditAddressPageContent() {
 
     if (loading) {
         return (
-            <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
+            <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
                 <SidebarSkeleton />
                 <EditAddressSkeleton />
             </div>
@@ -161,7 +161,7 @@ function EditAddressPageContent() {
     const labelClass = "block text-body font-bold text-gray-900 mb-1.5 ltr:text-left rtl:text-right";
 
     return (
-        <div className="flex flex-col lg:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full bg-white font-rubik">
             <Sidebar />
 
             <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">

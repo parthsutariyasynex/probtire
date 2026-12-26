@@ -90,7 +90,7 @@ export default function WebsiteChooser({
                                         type="button"
                                         disabled={busy}
                                         onClick={() => onSelect(account)}
-                                        className={`group relative w-full h-full flex flex-col items-center sm:items-center bg-white transition-all cursor-pointer ${dash ? "rounded-xl border px-4 sm:px-6 py-4 flex-col sm:flex-row sm:!flex-row gap-4 sm:gap-0 shadow-sm text-start" : "rounded-[3px] border-2 px-4 pt-6 pb-5 gap-3"}
+                                        className={`group relative w-full h-full bg-white transition-all cursor-pointer ${dash ? "grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-row sm:gap-0 rounded-xl border px-3 sm:px-6 py-3 sm:py-4 shadow-sm text-start" : "flex flex-col items-center rounded-[3px] border-2 px-4 pt-6 pb-5 gap-3"}
                                             focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2
                                             disabled:cursor-wait
                                             ${dash
@@ -105,7 +105,7 @@ export default function WebsiteChooser({
                                                 {text.current}
                                             </span>
                                         )}
-                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[64px] w-[150px] sm:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
+                                        <div className={`flex items-center justify-center bg-white ${dash ? "h-[48px] w-[84px] sm:h-[64px] sm:w-[110px] lg:w-[170px] xl:w-[120px] 2xl:w-[150px] shrink-0" : "h-[72px] w-[150px] rounded-[3px] border border-gray-100 p-2"}`}>
                                             {account.logo ? (
                                                 <img
                                                     src={account.logo}
@@ -120,25 +120,25 @@ export default function WebsiteChooser({
                                         </div>
                                         {dash ? (
                                             <>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
-                                                <div className="flex-1 min-w-0 w-full sm:w-auto text-center sm:text-start">
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5 xl:mx-4" aria-hidden="true" />
+                                                <div className={`flex-1 min-w-0 sm:w-auto text-start ${isCurrent ? "max-sm:pe-14" : ""}`}>
                                                     <p className="text-[11px] text-gray-500">{text.website}</p>
-                                                    <p className="text-base font-bold text-gray-900 break-words">{account.label || account.website_code}</p>
+                                                    <p className="text-[15px] sm:text-base font-bold text-gray-900 break-words leading-snug">{account.label || account.website_code}</p>
                                                     {account.name && (
                                                         <>
-                                                            <p className="mt-2 text-[11px] text-gray-500">{text.account}</p>
-                                                            <p className="text-sm font-semibold text-gray-800 break-words" dir="auto" title={account.name}>{account.name}</p>
+                                                            <p className="mt-1.5 sm:mt-2 text-[11px] text-gray-500">{text.account}</p>
+                                                            <p className="text-sm font-semibold text-gray-800 break-words" title={account.name}><bdi>{account.name}</bdi></p>
                                                         </>
                                                     )}
                                                 </div>
-                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-5 xl:mx-4" aria-hidden="true" />
+                                                <span className="hidden sm:block self-stretch w-px bg-gray-200 mx-3 lg:mx-5 xl:mx-4" aria-hidden="true" />
                                                 {isBusy ? (
-                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow-dark px-5 xl:px-4 py-2.5 text-sm font-semibold text-white">
+                                                    <span className="col-span-2 inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow-dark px-5 xl:px-4 py-2 sm:py-2.5 text-sm font-semibold text-white">
                                                         <span className="h-3.5 w-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
                                                         {text.opening}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow px-5 xl:px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-brand-yellow-dark">
+                                                    <span className="col-span-2 inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-md bg-brand-yellow px-5 xl:px-4 py-2 sm:py-2.5 text-sm font-semibold text-white shadow-sm transition-colors group-hover:bg-brand-yellow-dark">
                                                         {text.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
                                                     </span>
                                                 )}
