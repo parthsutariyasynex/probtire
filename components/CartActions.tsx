@@ -16,22 +16,22 @@ const CartActions: React.FC<CartActionsProps> = ({ itemsCount, onClearCart, onUp
     const { t } = useTranslation();
     return (
         <div className="flex flex-col md:flex-row justify-between items-center bg-white border border-[#ddd] px-5 py-3 rounded-sm gap-5">
-            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full md:w-auto">
                 <Link
                     href={lp("/products")}
-                    className="flex-1 md:flex-none px-6 py-3 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-800 transition-all cursor-pointer rounded-sm text-center active:scale-95 shadow-sm"
+                    className="w-full sm:w-auto sm:flex-1 md:flex-none min-h-[44px] flex items-center justify-center px-4 sm:px-6 py-3 leading-tight bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-800 transition-all cursor-pointer rounded-sm text-center active:scale-95 shadow-sm"
                 >
                     {t("common.continueShopping")}
                 </Link>
                 <button
                     onClick={onClearCart}
-                    className="flex-1 md:flex-none px-6 py-3 bg-white text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-50 transition-all border border-gray-200 cursor-pointer rounded-sm active:scale-95 shadow-sm"
+                    className="w-full sm:w-auto sm:flex-1 md:flex-none min-h-[44px] flex items-center justify-center px-4 sm:px-6 py-3 leading-tight bg-white text-black text-xs font-bold uppercase tracking-[0.2em] hover:bg-gray-50 transition-all border border-gray-200 cursor-pointer rounded-sm active:scale-95 shadow-sm"
                 >
                     {t("cart.clearCart")}
                 </button>
                 <button
                     onClick={onUpdateCart}
-                    className="flex-1 md:flex-none px-6 py-3 bg-brand-yellow text-on-brand text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all cursor-pointer rounded-sm active:scale-95 shadow-md shadow-black/5"
+                    className="w-full sm:w-auto sm:flex-1 md:flex-none min-h-[44px] flex items-center justify-center px-4 sm:px-6 py-3 leading-tight bg-brand-yellow text-on-brand text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-yellow-dark transition-all cursor-pointer rounded-sm active:scale-95 shadow-md shadow-black/5"
                 >
                     {t("cart.updateCart")}
                 </button>

@@ -823,7 +823,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
     <>
       {/* Desktop table (md+) */}
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden 2xl:block overflow-x-auto">
         <table className="w-full text-body text-left border-collapse min-w-[900px] border border-[#ddd]">
           <thead>
             <tr className="text-black text-label uppercase font-bold tracking-widest">
@@ -852,7 +852,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards (<md) */}
-      <div className="md:hidden space-y-3">
+      <div className="2xl:hidden space-y-3">
         {Array.from({ length: Math.min(rows, 5) }).map((_, i) => (
           <div key={i} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -986,13 +986,13 @@ export function QuoteViewSkeleton() {
         <div className="border-b border-subtle px-3 md:px-6 bg-gray-50 flex">
           <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-28" /></div>
         </div>
-        <div className="hidden md:flex bg-gray-50/50 border-b border-subtle px-3 py-4 gap-6 items-center">
+        <div className="hidden 2xl:flex bg-gray-50/50 border-b border-subtle px-3 py-4 gap-6 items-center">
           <Pulse className="h-3 w-40 flex-1" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-12" /><Pulse className="h-3 w-10" />
           <Pulse className="h-3 w-20" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-24" /><Pulse className="h-3 w-16" /><Pulse className="h-3 w-16" />
         </div>
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className={`px-3 py-5 flex flex-wrap md:flex-nowrap gap-6 items-center border-b border-subtle ${i % 2 ? "bg-gray-50" : "bg-white"}`}>
-            <Pulse className="h-3.5 w-48 md:flex-1" /><Pulse className="h-3.5 w-24" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-6" />
+          <div key={i} className={`px-3 py-5 flex flex-wrap 2xl:flex-nowrap gap-6 items-center border-b border-subtle ${i % 2 ? "bg-gray-50" : "bg-white"}`}>
+            <Pulse className="h-3.5 w-48 2xl:flex-1" /><Pulse className="h-3.5 w-24" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-6" />
             <Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-8" /><Pulse className="h-3.5 w-16" /><Pulse className="h-3.5 w-28" /><Pulse className="h-3.5 w-16" />
           </div>
         ))}
@@ -1024,7 +1024,7 @@ export function OrderDetailSkeleton() {
           <div className="py-3 md:py-4 border-b-2 border-brand-yellow/50 -mb-px"><Pulse className="h-3.5 w-28 rounded" /></div>
         </div>
         {/* Desktop table */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left min-w-[500px]">
             <thead className="bg-gray-50/50 border-b border-subtle">
               <tr>
@@ -1049,7 +1049,7 @@ export function OrderDetailSkeleton() {
           </table>
         </div>
         {/* Mobile cards */}
-        <div className="md:hidden divide-y divide-subtle">
+        <div className="lg:hidden divide-y divide-subtle">
           {Array.from({ length: 3 }).map((_, idx) => (
             <div key={idx} className={`p-4 space-y-3 ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
               <Pulse className="h-4 w-3/4 rounded" />
@@ -1109,7 +1109,10 @@ export function OrderDetailSkeleton() {
       {/* Order Attachments */}
       <div className="mb-12">
         <div className="border-b border-gray-300 pb-3 mb-6"><Pulse className="h-6 w-52 rounded" /></div>
-        <div className="bg-white overflow-x-auto">
+        <div className="lg:hidden bg-white border border-gray-200 rounded-lg p-4 space-y-3">
+          {[0,1,2,3,4].map((i) => (<div key={i} className="flex justify-between gap-4"><Pulse className="h-3 w-24 rounded" /><Pulse className="h-3 w-20 rounded" /></div>))}
+        </div>
+        <div className="hidden lg:block bg-white overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="h-[50px]">
@@ -1406,7 +1409,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
 
       <div className="border border-[#ddd] rounded-sm overflow-hidden bg-white">
         {/* Desktop table */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
             <thead>
               <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest h-10">
@@ -1430,7 +1433,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
         </div>
 
         {/* Mobile cards */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           {Array.from({ length: Math.min(count, 4) }).map((_, i) => (
             <div key={i} className="py-2.5 px-3.5 border-b border-[#ddd] last:border-0 bg-white">
               <div className="flex items-start justify-between gap-2 mb-1">
@@ -1759,7 +1762,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
   return (
     <>
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto w-full">
+      <div className="hidden lg:block overflow-x-auto w-full">
         <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
           <thead>
             <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-on-brand">
@@ -1788,7 +1791,7 @@ export function OrderAttachmentsTableSkeleton({ rows = 6 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards */}
-      <div className="md:hidden space-y-3">
+      <div className="lg:hidden space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="bg-white border border-subtle rounded-md p-4 shadow-sm space-y-2">
             <div className="flex justify-between">
@@ -2664,7 +2667,7 @@ export function AddressBookSkeleton() {
           <Pulse className="h-6 w-56 rounded" />
           <div className="h-[1px] flex-1 bg-gray-300" />
         </div>
-        <div className="hidden md:block overflow-x-auto w-full">
+        <div className="hidden lg:block overflow-x-auto w-full">
           <table className="w-full border-collapse min-w-[640px] border border-[#ddd] bg-white">
             <thead>
               <tr className="bg-brand-yellow text-on-brand">
@@ -2689,6 +2692,11 @@ export function AddressBookSkeleton() {
             </tbody>
           </table>
         </div>
+        <div className="lg:hidden space-y-3">
+{Array.from({ length: 3 }).map((_, c) => (
+<div key={c} className="border border-[#ddd] bg-white p-4 space-y-2"><Pulse className="h-4 w-40 rounded" /><Pulse className="h-3 w-full rounded" /><Pulse className="h-3 w-3/4 rounded" /><Pulse className="h-3 w-1/2 rounded" /></div>
+))}
+</div>
 
         {/* Pagination footer (outside the table wrapper) */}
         <div className="mt-6">

@@ -339,7 +339,7 @@ export default function QuoteViewPage() {
                         <div className={stripTitle}>{t("quote.itemsQuoted")}</div>
                     </div>
                     {isPm && <p className="px-4 md:px-6 pt-4 text-body text-black">{t("quote.pmNote")}</p>}
-                    <div className="hidden md:block overflow-x-auto">
+                    <div className="hidden 2xl:block overflow-x-auto">
                         <table className="w-full text-left min-w-[1000px]">
                             <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                 <tr>
@@ -375,7 +375,7 @@ export default function QuoteViewPage() {
                             </tbody>
                         </table>
                     </div>
-                    <div className="md:hidden divide-y divide-subtle">
+                    <div className="2xl:hidden divide-y divide-subtle">
                         {lines.map((i, idx) => (
                             <div key={i.item_id} className={`p-4 text-body ${idx % 2 !== 0 ? "bg-gray-50" : "bg-white"}`}>
                                 <p className="text-black font-black text-sm mb-2">{i.name}</p>

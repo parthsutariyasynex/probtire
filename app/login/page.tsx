@@ -450,22 +450,22 @@ function LoginPageContent() {
                       placeholder={t("login.mobilePlaceholder")}
                       value={mobileNumber}
                       onChange={(e) => { setMobileNumber(e.target.value.replace(/\D/g, "")); if (errors.mobile) setErrors({ ...errors, mobile: '' }); }}
-                      className="flex-1 px-3 text-sm outline-none bg-transparent cursor-text font-medium"
+                      className="flex-1 min-w-0 px-3 text-sm outline-none bg-transparent cursor-text font-medium"
                     />
 
                     {showDropdown && (
-                      <div className="absolute top-full left-0 w-full min-w-max bg-white border border-gray-100 shadow-[0_15px_60px_-15px_rgba(0,0,0,0.15)] z-[100] rounded-[3px] mt-1 max-h-60 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 w-full max-w-full bg-white border border-gray-100 shadow-[0_15px_60px_-15px_rgba(0,0,0,0.15)] z-[100] rounded-[3px] mt-1 max-h-60 overflow-y-auto">
                         {COUNTRY_CODES.map((item) => (
                           <div
                             key={item.code}
                             onClick={() => { setCountryCode(item.code); setShowDropdown(false); }}
-                            className="px-4 py-2 hover:bg-brand-yellow-light cursor-pointer flex items-center justify-between gap-4 border-b last:border-0 border-gray-50"
+                            className="px-3 sm:px-4 py-2 hover:bg-brand-yellow-light cursor-pointer flex items-center justify-between gap-3 border-b last:border-0 border-gray-50"
                           >
-                            <div className="flex items-center gap-3">
-                              <span className={`${item.flagClass}`}></span>
-                              <span className="text-body-lg text-gray-900">{item.country} ({item.arCountry})</span>
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className={`${item.flagClass} flex-shrink-0`}></span>
+                              <span className="text-body-sm sm:text-body-lg text-gray-900 min-w-0 break-words">{item.country} ({item.arCountry})</span>
                             </div>
-                            <span className="text-body-lg text-gray-500">{item.code}</span>
+                            <span className="text-body-sm sm:text-body-lg text-gray-500 flex-shrink-0">{item.code}</span>
                           </div>
                         ))}
                       </div>

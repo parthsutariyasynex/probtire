@@ -1,4 +1,5 @@
 "use client";
+import { STACK_LG } from "@/components/stackTable";
 import PaymentHistorySection from "@/components/PaymentHistorySection";
 import { useMagentoAccountLinks } from "@/hooks/useMagentoAccountLinks";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -651,7 +652,7 @@ export default function OrderDetailsPage() {
                                             {t("orderDetails.invoiceHash")} {inv.number}
                                         </h3>
                                         <div className="overflow-x-auto">
-                                            <table className="w-full text-left min-w-[500px]">
+                                            <table className={`w-full text-left lg:min-w-[500px] ${STACK_LG}`}>
                                                 <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                                     <tr>
                                                         <th className="px-3 md:px-6 py-3 tracking-widest">{t("orderDetails.productName")}</th>
@@ -664,11 +665,11 @@ export default function OrderDetailsPage() {
                                                 <tbody className="divide-y divide-subtle">
                                                     {(inv.items || []).map((it: any) => (
                                                         <tr key={it.id} className="text-body-lg">
-                                                            <td className="px-3 md:px-6 py-3 text-black font-bold">{it.product_name}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{it.product_sku}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{formatCurrency(it.product_sale_price?.value)}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-center font-bold">{Math.round(Number(it.quantity_invoiced) || 0)}</td>
-                                                            <td className="px-3 md:px-6 py-3 text-end font-black text-black">{formatCurrency((Number(it.product_sale_price?.value) || 0) * (Number(it.quantity_invoiced) || 0))}</td>
+                                                            <td data-label={t("orderDetails.productName")} data-block className="px-3 md:px-6 py-3 text-black font-bold">{it.product_name}</td>
+                                                            <td data-label={t("orderDetails.sku")} className="px-3 md:px-6 py-3 text-center font-bold">{it.product_sku}</td>
+                                                            <td data-label={t("orderDetails.price")} className="px-3 md:px-6 py-3 text-center font-bold">{formatCurrency(it.product_sale_price?.value)}</td>
+                                                            <td data-label={t("orderDetails.qtyInvoiced")} className="px-3 md:px-6 py-3 text-center font-bold">{Math.round(Number(it.quantity_invoiced) || 0)}</td>
+                                                            <td data-label={subtotalLabel} className="px-3 md:px-6 py-3 text-end font-black text-black">{formatCurrency((Number(it.product_sale_price?.value) || 0) * (Number(it.quantity_invoiced) || 0))}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
@@ -692,7 +693,7 @@ export default function OrderDetailsPage() {
                             </div>
                         ) : (<>
                         {/* Desktop Table */}
-                        <div className="hidden md:block overflow-x-auto">
+                        <div className="hidden lg:block overflow-x-auto">
                             <table className="w-full text-left min-w-[500px]">
                                 <thead className="bg-gray-50/50 text-body-sm font-black text-black uppercase border-b border-subtle">
                                     <tr>
@@ -730,7 +731,7 @@ export default function OrderDetailsPage() {
                         </div>
 
                         {/* Mobile Card View */}
-                        <div className="md:hidden divide-y divide-subtle">
+                        <div className="lg:hidden divide-y divide-subtle">
                             {order.items?.map((item: any, idx: number) => (
                                 <div key={item.item_id || item.id} className={`p-4 text-body-lg ${idx % 2 !== 0 ? 'bg-gray-50' : 'bg-white'}`}>
                                     <p className="text-black font-black text-sm mb-2">{item.name}</p>
@@ -1107,7 +1108,7 @@ export default function OrderDetailsPage() {
                         ) : (
                             <div className="bg-white">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-body-lg border-collapse">
+                                    <table className={`w-full text-body-lg border-collapse ${STACK_LG}`}>
                                         <thead className="bg-white">
                                             <tr className="h-[50px]">
                                                 <th className="border border-gray-200 px-3 md:px-6 py-3 font-bold text-black text-center">{t("orderDetails.fileName")}</th>
@@ -1139,7 +1140,7 @@ export default function OrderDetailsPage() {
 
                                                 return (
                                                     <tr key={currentAttachmentId} className="hover:bg-gray-50 transition-colors">
-                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center">
+                                                        <td data-label={t("orderDetails.fileName")} className="border border-gray-200 px-3 md:px-6 py-3 text-center">
                                                             <button
                                                                 onClick={() => handleOpenAttachment(attachment)}
                                                                 disabled={isOpening}
@@ -1148,16 +1149,16 @@ export default function OrderDetailsPage() {
                                                                 {attachment.file_name || "-"}
                                                             </button>
                                                         </td>
-                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
+                                                        <td data-label={t("orderDetails.documentType")} className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {attachment.document_type || attachment.attachment_type || "-"}
                                                         </td>
-                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
+                                                        <td data-label={t("orderDetails.createdOn")} className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {formatDateDDMMYYYY(attachment.upload_date)}
                                                         </td>
-                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
+                                                        <td data-label={t("orderDetails.invoiceDue")} className="border border-gray-200 px-3 md:px-6 py-3 text-center text-black">
                                                             {attachment.invoice_due ? formatDateDDMMYYYY(attachment.invoice_due) : "-"}
                                                         </td>
-                                                        <td className="border border-gray-200 px-3 md:px-6 py-3 text-center">
+                                                        <td data-label={t("orderDetails.payment")} className="border border-gray-200 px-3 md:px-6 py-3 text-center">
                                                             {(() => {
                                                                 const paymentStatus = attachment.payment || attachment.payment_status || "";
                                                                 if (!paymentStatus || paymentStatus === "-") return "-";

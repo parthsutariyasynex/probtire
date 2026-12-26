@@ -111,8 +111,8 @@ export default function TargetPage() {
     const quarterRows = quarterly.filter((r) => r.year === shownQuarterYear && (!shownQuarter || r.quarter === shownQuarter));
 
     const heading = "text-h3-sm md:text-h3 font-bold text-black uppercase mb-1.5 md:mb-3 ltr:text-left rtl:text-right";
-    const th = "px-3 py-2.5 text-label md:text-body font-bold text-black border-b border-[#ddd]";
-    const td = "px-3 py-2 text-label md:text-body text-black border-t border-[#eee]";
+    const th = "px-2 sm:px-3 py-2.5 text-label break-words md:text-body font-bold text-black border-b border-[#ddd]";
+    const td = "px-2 sm:px-3 py-2 text-label break-words md:text-body text-black border-t border-[#eee]";
     const num = "ltr:text-right rtl:text-left";
 
     const wrapper = (children: React.ReactNode) => (

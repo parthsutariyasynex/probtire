@@ -138,7 +138,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
     return (
         <div className="w-full">
             {/* Desktop Table — Magento's columns, in Magento's order */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden 2xl:block overflow-x-auto">
                 <table className="w-full text-body text-left border-collapse min-w-[1100px] border border-[#ddd]">
                     <thead>
                         <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest">
@@ -171,7 +171,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden space-y-3">
+            <div className="2xl:hidden space-y-3">
                 {orders.length > 0 ? (
                     orders.map((order, idx) => (
                         <div
@@ -185,7 +185,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                                 >
                                     #{order.id}
                                 </Link>
-                                {labelOf("date") && <span className="text-body-sm text-gray-500">{order.date}</span>}
+                                {labelOf("date") && <span className="text-body-sm text-gray-800">{order.date}</span>}
                             </div>
 
                             {labelOf("status") && (
@@ -198,35 +198,35 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
 
                             {textOf(order.sapOrderNumber, "sapOrderNumber") && labelOf("sapOrderNumber") && (
                                 <div className="flex justify-between text-body-sm">
-                                    <span className="text-gray-400">{labelOf("sapOrderNumber")}</span>
-                                    <span className="text-gray-600">{textOf(order.sapOrderNumber, "sapOrderNumber")}</span>
+                                    <span className="text-gray-700">{labelOf("sapOrderNumber")}</span>
+                                    <span className="text-black">{textOf(order.sapOrderNumber, "sapOrderNumber")}</span>
                                 </div>
                             )}
 
                             {textOf(order.orderedBy, "orderedBy") && labelOf("orderedBy") && (
                                 <div className="flex justify-between text-body-sm">
-                                    <span className="text-gray-400">{labelOf("orderedBy")}</span>
-                                    <span className="text-gray-600">{textOf(order.orderedBy, "orderedBy")}</span>
+                                    <span className="text-gray-700">{labelOf("orderedBy")}</span>
+                                    <span className="text-black">{textOf(order.orderedBy, "orderedBy")}</span>
                                 </div>
                             )}
 
                             {textOf(order.company, "company") && labelOf("company") && (
                                 <div className="flex justify-between text-body-sm">
-                                    <span className="text-gray-400">{labelOf("company")}</span>
-                                    <span className="text-gray-600">{textOf(order.company, "company")}</span>
+                                    <span className="text-gray-700">{labelOf("company")}</span>
+                                    <span className="text-black">{textOf(order.company, "company")}</span>
                                 </div>
                             )}
 
                             {textOf(order.companyCode, "companyCode") && labelOf("companyCode") && (
                                 <div className="flex justify-between text-body-sm">
-                                    <span className="text-gray-400">{labelOf("companyCode")}</span>
-                                    <span className="text-gray-600">{textOf(order.companyCode, "companyCode")}</span>
+                                    <span className="text-gray-700">{labelOf("companyCode")}</span>
+                                    <span className="text-black">{textOf(order.companyCode, "companyCode")}</span>
                                 </div>
                             )}
 
                             {labelOf("grandTotal") && (
                                 <div className="flex justify-between text-body-sm">
-                                    <span className="text-gray-400">{labelOf("grandTotal")}</span>
+                                    <span className="text-gray-700">{labelOf("grandTotal")}</span>
                                     <span className="text-gray-800 font-medium price currency-riyal"><Price amount={order.grandTotal} /></span>
                                 </div>
                             )}
@@ -256,7 +256,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                         </div>
                     ))
                 ) : (
-                    <div className="px-4 py-10 text-center text-gray-400 italic">
+                    <div className="px-4 py-10 text-center text-gray-700 italic">
                         {layout.empty_message}
                     </div>
                 )}
