@@ -8,6 +8,7 @@ import type { GuidesPage, GuideItem } from "@/src/lib/cmsPages";
 import CmsBanner from "@/components/CmsBanner";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
 function VideoModal({
     isOpen,
@@ -35,13 +36,13 @@ function VideoModal({
         [onClose]
     );
 
+    useLockBodyScroll(isOpen);
+
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = "hidden";
             window.addEventListener("keydown", handleKeyDown);
         }
         return () => {
-            document.body.style.overflow = "";
             window.removeEventListener("keydown", handleKeyDown);
         };
     }, [isOpen, handleKeyDown]);

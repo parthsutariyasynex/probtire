@@ -57,7 +57,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 isOpen={isOpen}
                 onClose={onClose}
                 title={`${cart?.items_count || 0} ${t("cart.itemsInCart")}`}
-                widthClassName="h-screen w-full md:w-[400px] overflow-x-hidden"
+                widthClassName="h-dvh w-full md:w-[400px] overflow-x-hidden"
             >
                 <div className="flex flex-col h-full bg-white">
                     {/* Header Sub-info */}

@@ -8,26 +8,23 @@ import { useLayoutEffect } from "react";
  * 
  * @param lock - boolean to determine if scroll should be locked
  */
-// Track how many consumers currently want the scroll locked
+// Number of consumers that currently want the page scroll locked.
 let lockCount = 0;
-let originalOverflow = "";
 
+// Every scroll lock in the app (modals, drawers, the mobile menu) must go through this hook.
+// The last one to release always sets overflow back to "" - it never restores a saved value, because a
+// saved value could be "hidden" (captured while another lock was active), which left the page unscrollable.
 export function useLockBodyScroll(lock: boolean = true) {
     useLayoutEffect(() => {
         if (!lock) return;
 
-        // First lock: save original overflow and apply hidden
-        if (lockCount === 0) {
-            originalOverflow = document.body.style.overflow;
-            document.body.style.overflow = "hidden";
-        }
         lockCount++;
+        document.body.style.overflow = "hidden";
 
         return () => {
-            lockCount--;
-            // Last unlock: restore original overflow
+            lockCount = Math.max(0, lockCount - 1);
             if (lockCount === 0) {
-                document.body.style.overflow = originalOverflow;
+                document.body.style.overflow = "";
             }
         };
     }, [lock]);

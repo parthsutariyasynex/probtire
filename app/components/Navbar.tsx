@@ -200,6 +200,7 @@ import {
 } from "lucide-react";
 
 import CartDrawer from "./CartDrawer";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import SwitchAccountDrawer from "@/components/SwitchAccountDrawer";
 import NotificationDrawer from "./NotificationDrawer";
 import SearchPopup from "./SearchPopup";
@@ -504,10 +505,10 @@ export default function Navbar() {
     if (!isMenuOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsMenuOpen(false); };
     document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+    return () => document.removeEventListener("keydown", onKey);
   }, [isMenuOpen]);
+  // Shared lock (see hooks/useLockBodyScroll.ts) so it cannot clash with the drawers and dialogs.
+  useLockBodyScroll(isMenuOpen);
 
   // Desktop width: no menu button, so close the panel.
   useEffect(() => {
