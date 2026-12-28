@@ -13,6 +13,7 @@ import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { Paperclip, X } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
+import { STACK_LG } from "@/components/stackTable";
 import { DEFAULT_LABELS, StatusBadge, formatAmount, formatVisitDate } from "@/components/sales-visit/SalesVisitUi";
 import { SidebarSkeleton, FormSkeleton } from "@/components/skeletons";
 import { api } from "@/lib/api/api-client";
@@ -333,7 +334,7 @@ export default function SalesVisitPage() {
             {items.length > 0 && (
                 <>
                     <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-[13px] text-[#333] min-w-[640px]">
+                        <table className={`w-full border-collapse text-[13px] text-[#333] lg:min-w-[640px] ${STACK_LG}`}>
                             <thead>
                                 <tr className="bg-[#f5f5f5]">
                                     {headers.map((h, i) => (
@@ -344,17 +345,17 @@ export default function SalesVisitPage() {
                             <tbody>
                                 {items.map((v) => (
                                     <tr key={v.id}>
-                                        <td className={`${cell} whitespace-nowrap`} dir="ltr">{formatVisitDate(v.visit_at)}</td>
-                                        {listOnly && <td className={cell}>{v.salesperson_name}</td>}
-                                        <td className={cell}>
+                                        <td data-label={headers[0]} className={`${cell} whitespace-nowrap`} dir="ltr">{formatVisitDate(v.visit_at)}</td>
+                                        {listOnly && <td data-label={headers[1]} className={cell}>{v.salesperson_name}</td>}
+                                        <td data-label={headers[listOnly ? 2 : 1]} data-block className={cell}>
                                             {v.customer_label}
                                             {v.new_account_name && <><br /><em>{v.new_account_name}</em></>}
                                         </td>
-                                        <td className={cell}>{v.job_title}</td>
-                                        <td className={cell}>
+                                        <td data-label={headers[listOnly ? 3 : 2]} data-block className={cell}>{v.job_title}</td>
+                                        <td data-label={headers[listOnly ? 4 : 3]} data-block className={cell}>
                                             {(v.purpose || []).map((p) => <div key={p}>{p}</div>)}
                                         </td>
-                                        <td className={cell}>
+                                        <td data-label={headers[listOnly ? 5 : 4]} data-block className={cell}>
                                             {(v.responsible_name || v.responsible_number) && (
                                                 <div>{[v.responsible_name, v.responsible_number].filter(Boolean).join(" ")}</div>
                                             )}
@@ -370,7 +371,7 @@ export default function SalesVisitPage() {
                                                 </div>
                                             ))}
                                         </td>
-                                        <td className={cell}><StatusBadge visit={v} /></td>
+                                        <td data-label={headers[listOnly ? 6 : 5]} className={cell}><StatusBadge visit={v} /></td>
                                         <td className={`${cell} whitespace-nowrap`}>
                                             <button type="button" onClick={() => openVisit(v.id)} className="px-3 py-1 border border-[#c2c2c2] font-semibold hover:border-black">
                                                 {tr("View", "عرض")}
