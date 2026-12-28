@@ -248,12 +248,12 @@ export default function ManageSubAccountsPage() {
                                     }
                                 }}
                                 placeholder="Search by Code, Company or Name"
-                                className="h-9 flex-1 max-w-[500px] border border-gray-200 bg-white px-3 text-body text-black placeholder-gray-400 focus:outline-none focus:border-brand-yellow font-medium"
+                                className="h-11 sm:h-9 w-full flex-none sm:flex-1 sm:w-auto min-w-0 max-w-full sm:max-w-[500px] border border-gray-200 bg-white px-3 text-body text-black placeholder-gray-400 focus:outline-none focus:border-brand-yellow font-medium"
                             />
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 w-full sm:w-auto">
                                 <button
                                     onClick={() => setSearchQuery(inputText)}
-                                    className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                    className="h-11 sm:h-9 flex-1 sm:flex-none px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
                                 >
                                     {t("m.search") || "SEARCH"}
                                 </button>
@@ -263,7 +263,7 @@ export default function ManageSubAccountsPage() {
                                             setInputText("");
                                             setSearchQuery("");
                                         }}
-                                        className="h-9 px-6 bg-black hover:bg-gray-800 text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                        className="h-11 sm:h-9 flex-1 sm:flex-none px-6 bg-black hover:bg-gray-800 text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
                                     >
                                         {t("m.reset") || "RESET"}
                                     </button>
