@@ -222,7 +222,7 @@ export default function ManageSubAccountsPage() {
             <div className="flex flex-col md:flex-row flex-1 w-full">
                 <Sidebar />
 
-                <main className="flex-1 w-full px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
+                <main className="flex-1 w-full min-w-0 px-4 md:px-6 lg:px-8 py-4 md:py-6 lg:py-5 bg-white">
                     {/* As Magento: no heading when there are no accounts, only the notice below */}
                     {!(filteredAccounts.length === 0 && !error && !searchQuery) && (
                         <h1 className="text-h3 md:text-[26px] font-bold text-black mb-5 uppercase tracking-wide">
@@ -248,12 +248,12 @@ export default function ManageSubAccountsPage() {
                                     }
                                 }}
                                 placeholder="Search by Code, Company or Name"
-                                className="h-9 flex-1 max-w-[500px] border border-gray-200 bg-white px-3 text-body text-black placeholder-gray-400 focus:outline-none focus:border-brand-yellow font-medium"
+                                className="h-11 sm:h-9 w-full flex-none sm:flex-1 sm:w-auto min-w-0 max-w-full sm:max-w-[500px] border border-gray-200 bg-white px-3 text-body text-black placeholder-gray-400 focus:outline-none focus:border-brand-yellow font-medium"
                             />
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 w-full sm:w-auto">
                                 <button
                                     onClick={() => setSearchQuery(inputText)}
-                                    className="h-9 px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                    className="h-11 sm:h-9 flex-1 sm:flex-none px-6 bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
                                 >
                                     {t("m.search") || "SEARCH"}
                                 </button>
@@ -263,7 +263,7 @@ export default function ManageSubAccountsPage() {
                                             setInputText("");
                                             setSearchQuery("");
                                         }}
-                                        className="h-9 px-6 bg-black hover:bg-gray-800 text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
+                                        className="h-11 sm:h-9 flex-1 sm:flex-none px-6 bg-black hover:bg-gray-800 text-white text-body-sm font-bold uppercase tracking-widest transition-colors whitespace-nowrap cursor-pointer"
                                     >
                                         {t("m.reset") || "RESET"}
                                     </button>
@@ -288,7 +288,7 @@ export default function ManageSubAccountsPage() {
                     ) : (
                         <>
                             {/* Mobile Card View */}
-                            <div className="md:hidden space-y-3">
+                            <div className="xl:hidden space-y-3">
                                 {filteredAccounts.map((account, idx) => {
                                     const accountId = account.customer_id || account.entity_id || account.id || account.sub_account_id;
                                     const displayName = (account as any).name || `${account.firstname || ""} ${account.lastname || ""}`.trim() || "N/A";
@@ -324,7 +324,7 @@ export default function ManageSubAccountsPage() {
                             </div>
 
                             {/* Desktop Table */}
-                            <div className="hidden md:block overflow-x-auto">
+                            <div className="hidden xl:block overflow-x-auto">
                                 <table className="w-full text-body text-left border-collapse min-w-[900px] border border-gray-100 bg-white">
                                     <thead>
                                         <tr className="bg-gray-50 border-b-2 border-gray-200">
