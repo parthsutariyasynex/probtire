@@ -2793,7 +2793,7 @@ export function ManageAccountsSkeleton({ rows = 5 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards */}
-      <div className="md:hidden space-y-3">
+      <div className="xl:hidden space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="bg-white border border-subtle rounded-md p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3 mb-3">
@@ -2809,7 +2809,7 @@ export function ManageAccountsSkeleton({ rows = 5 }: { rows?: number }) {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden md:block border border-subtle rounded-md shadow-sm overflow-x-auto">
+      <div className="hidden xl:block border border-subtle rounded-md shadow-sm overflow-x-auto">
         <table className="w-full border-collapse bg-white">
           <thead className="bg-gray-50 border-b border-subtle">
             <tr className="h-[50px]">
