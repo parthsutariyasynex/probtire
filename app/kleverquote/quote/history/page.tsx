@@ -167,7 +167,7 @@ export default function QuoteHistoryPage() {
                             </div>
 
                             {/* Mobile cards */}
-                            <div className="2xl:hidden space-y-3">
+                            <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
                                 {rows.map((r) => (
                                     <div key={r.quote_id} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
                                         <div className="flex items-center justify-between">
