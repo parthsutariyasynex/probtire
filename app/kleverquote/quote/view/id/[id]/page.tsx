@@ -397,8 +397,8 @@ export default function QuoteViewPage() {
                         ))}
                     </div>
 
-                    <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
-                        <div className="w-full max-w-[340px] space-y-3">
+                    <div className="flex justify-end p-4 lg:p-8 bg-gray-50/30 border-t border-subtle">
+                        <div className="w-full max-w-none lg:max-w-[340px] space-y-3">
                             <div className={sumRow}><span className={sumLabel}>{t("quote.itemsTotal")}</span><span className={sumVal}>{money(q.totals.sub_total)}</span></div>
                             <div className={sumRow}><span className={sumLabel}>{t("quote.vat")}</span><span className={sumVal}>{money(q.totals.vat_amount)}</span></div>
                             {hasOrder && (

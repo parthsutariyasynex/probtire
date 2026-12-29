@@ -83,14 +83,14 @@ const Pagination: React.FC<PaginationProps> = ({
     const visiblePages = getVisiblePages();
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between py-3 md:py-4 px-1 gap-6 mt-4 border-t border-gray-100">
+        <div className="flex flex-col lg:flex-row items-center justify-between py-3 md:py-4 px-1 gap-4 lg:gap-6 mt-4 border-t border-gray-100">
             {/* 1. Page Size Selector (Left on desktop, Top on mobile) */}
             {onPageSizeChange ? (
-                <div className="order-1 md:w-[180px] flex md:justify-start">
+                <div className="order-1 lg:w-[180px] flex lg:justify-start">
                     <PageSizeSelect value={pageSize} onChange={onPageSizeChange} />
                 </div>
             ) : (
-                <div className="order-1 md:w-[180px]" />
+                <div className="order-1 lg:w-[180px]" />
             )}
 
             {/* 2. Pagination Controls (Center) */}
@@ -133,7 +133,7 @@ const Pagination: React.FC<PaginationProps> = ({
             </div>
             )}
             {/* 3. Item count (Right on desktop, Bottom on mobile) */}
-            <div className="text-label md:text-body text-gray-500 font-medium order-3 md:w-[220px] text-center md:text-right">
+            <div className="text-label md:text-body text-gray-500 font-medium order-3 lg:w-[220px] text-center lg:text-end">
                 {t("favorites.show")} <span className="text-black font-bold">{t("favorites.items")} {startItem} - {endItem}</span> {t("favorites.of")} <span className="text-black font-bold">{totalItems}</span> {t("favorites.total")}
             </div>
         </div>
