@@ -24,7 +24,6 @@ import Pagination, { PageSizeSelect, PAGINATION_MIN_RECORDS } from "@/components
 import { useCart } from "@/modules/cart/context/CartContext";
 import { useSession } from "next-auth/react";
 import { useLoadingOverlay } from "@/contexts/LoadingOverlayContext";
-import PortalDropdown from "@/components/PortalDropdown";
 
 interface Product {
     product_id: number;
@@ -477,47 +476,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 )}
             </div>
 
-            {/* Mobile/Tablet Card List */}
-            <div className="xl:hidden flex items-center justify-between mb-4 bg-gray-50 p-2.5 rounded-sm border border-gray-200">
-                <span className="text-body-sm font-semibold text-gray-700">{t("common.sortBy") || "Sort By"}</span>
-                <PortalDropdown
-                    value={sortField ? `${sortField}-${sortDirection}` : ""}
-                    onChange={(val) => {
-                        if (!val) {
-                            setSortField(null);
-                        } else {
-                            const [field, dir] = val.split('-');
-                            setSortField(field as any);
-                            setSortDirection(dir as any);
-                        }
-                    }}
-                    options={[
-                        { value: "", label: t("common.default") || "Default" },
-                        { value: "brand-asc", label: `${t("m.brand") || "Brand"} (A-Z)` },
-                        { value: "brand-desc", label: `${t("m.brand") || "Brand"} (Z-A)` },
-                        ...(isAutoono ? [
-                            { value: "name-asc", label: `${t("m.name") || "Name"} (A-Z)` },
-                            { value: "name-desc", label: `${t("m.name") || "Name"} (Z-A)` },
-                        ] : [
-                            { value: "tyre_size-asc", label: `${t("m.size") || "Size"} (A-Z)` },
-                            { value: "tyre_size-desc", label: `${t("m.size") || "Size"} (Z-A)` },
-                            { value: "pattern-asc", label: `${t("m.pattern") || "Pattern"} (A-Z)` },
-                            { value: "pattern-desc", label: `${t("m.pattern") || "Pattern"} (Z-A)` },
-                            { value: "year-asc", label: `${t("m.year") || "Year"} (A-Z)` },
-                            { value: "year-desc", label: `${t("m.year") || "Year"} (Z-A)` },
-                            { value: "origin-asc", label: `${t("m.origin") || "Origin"} (A-Z)` },
-                            { value: "origin-desc", label: `${t("m.origin") || "Origin"} (Z-A)` },
-                        ]),
-                        { value: "stock-desc", label: `${t("m.stock") || "Stock"} (${t("stock.available") || "Available"} First)` },
-                        { value: "price-asc", label: `${t("m.price") || "Price"} (${t("common.lowToHigh") || "Low to High"})` },
-                        { value: "price-desc", label: `${t("m.price") || "Price"} (${t("common.highToLow") || "High to Low"})` },
-                    ]}
-                    className="w-[230px]"
-                    minWidth={180}
-                    compact
-                />
-            </div>
-
+            {/* Mobile/Tablet Card List (no Sort By bar: the desktop table has none either) */}
             <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {loading && favProducts.length === 0 ? (
                     Array.from({ length: 6 }).map((_, i) => (
