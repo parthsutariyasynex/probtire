@@ -171,7 +171,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
             </div>
 
             {/* Mobile Card View */}
-            <div className="2xl:hidden space-y-3">
+            <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
                 {orders.length > 0 ? (
                     orders.map((order, idx) => (
                         <div
@@ -256,7 +256,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
                         </div>
                     ))
                 ) : (
-                    <div className="px-4 py-10 text-center text-gray-700 italic">
+                    <div className="col-span-full px-4 py-10 text-center text-gray-700 italic">
                         {layout.empty_message}
                     </div>
                 )}

@@ -40,13 +40,14 @@ const AddToCartPopup: React.FC<AddToCartPopupProps> = ({ isOpen, onClose, produc
         >
             <div className="flex flex-col bg-white font-sans" dir={isRtl ? "rtl" : "ltr"}>
                 {/* Yellow Header */}
-                <div className="bg-brand-yellow py-3 flex items-center justify-center relative rounded-t-2xl">
-                    <h2 className="text-xl font-bold text-on-brand uppercase tracking-wider">
+                <div className="bg-brand-yellow py-3 px-12 flex items-center justify-center relative rounded-t-2xl">
+                    <h2 className="text-lg sm:text-xl font-bold text-on-brand uppercase tracking-wider text-center leading-tight">
                         {t("cart.added_to_cart") || "ADDED TO CART"}
                     </h2>
                     <button
                         onClick={onClose}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 bg-black rounded-full flex items-center justify-center text-white hover:opacity-80 transition-opacity shadow-md"
+                        aria-label="Close"
+                        className="absolute end-3 top-1/2 -translate-y-1/2 w-7 h-7 bg-black rounded-full flex items-center justify-center text-white hover:opacity-80 transition-opacity shadow-md"
                     >
                         <X size={18} strokeWidth={3} />
 
@@ -54,25 +55,25 @@ const AddToCartPopup: React.FC<AddToCartPopupProps> = ({ isOpen, onClose, produc
                 </div>
 
                 {/* Content Section */}
-                <div className="p-4 md:p-6 flex flex-col items-center">
-                    <p className="text-h3-sm font-medium text-black mb-1 text-center leading-relaxed">
+                <div className="p-4 sm:p-6 flex flex-col items-center">
+                    <p className="text-body-lg sm:text-h3-sm font-medium text-black mb-2 text-center leading-snug sm:leading-relaxed">
                         {t("cart.recently_added_msg") || "You have recently added this product to your Cart"}
                     </p>
-                    <h3 className="text-normal font-semibold text-black uppercase tracking-wider mb-5">
+                    <h3 className="text-body sm:text-normal font-semibold text-black uppercase tracking-wide sm:tracking-wider mb-5 text-center break-words max-w-full">
                         {product.name}
                     </h3>
 
                     {/* Buttons Row */}
-                    <div className="flex w-full gap-2 md:gap-5">
+                    <div className="flex flex-col sm:flex-row w-full gap-2.5 sm:gap-4 md:gap-5">
                         <button
                             onClick={handleProceedToCart}
-                            className="flex-1 h-[36px] md:h-[46px] bg-brand-yellow text-on-brand font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
+                            className="w-full sm:flex-1 min-h-[44px] md:min-h-[46px] px-3 py-2.5 flex items-center justify-center text-center leading-tight bg-brand-yellow text-on-brand font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
                         >
                             {t("cart.proceed_to_cart") || "PROCEED TO CART"}
                         </button>
                         <button
                             onClick={onClose}
-                            className="flex-1 h-[36px] md:h-[46px] bg-black text-white font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
+                            className="w-full sm:flex-1 min-h-[44px] md:min-h-[46px] px-3 py-2.5 flex items-center justify-center text-center leading-tight bg-black text-white font-bold text-body md:text-base uppercase tracking-wider rounded-lg hover:opacity-90 transition-opacity active:scale-[0.98]"
                         >
                             {t("cart.continue_shopping") || "CONTINUE SHOPPING"}
                         </button>

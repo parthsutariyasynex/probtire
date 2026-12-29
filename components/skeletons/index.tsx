@@ -852,7 +852,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards (<md) */}
-      <div className="2xl:hidden space-y-3">
+      <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
         {Array.from({ length: Math.min(rows, 5) }).map((_, i) => (
           <div key={i} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">

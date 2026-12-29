@@ -676,7 +676,7 @@ export default function OrderDetailsPage() {
                                             </table>
                                         </div>
                                         <div className="flex justify-end pt-4">
-                                            <div className="w-full max-w-[340px] space-y-3 text-body-lg">
+                                            <div className="w-full max-w-none lg:max-w-[340px] space-y-3 text-body-lg">
                                                 <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.subtotal?.value)}</span></div>
                                                 {showShippingRow(inv.total?.total_shipping?.value) && (
                                                     <div className="flex justify-between"><span className="font-bold uppercase tracking-widest flex-1 text-end me-10">{t("orderDetails.shippingHandling")}</span><span className="font-black w-[110px] text-end">{formatCurrency(inv.total?.total_shipping?.value)}</span></div>
@@ -757,8 +757,8 @@ export default function OrderDetailsPage() {
                         </div>
 
                         {/* Order Summary */}
-                        <div className="flex justify-end p-4 md:p-8 bg-gray-50/30 border-t border-subtle">
-                            <div className="w-full max-w-[340px] space-y-3">
+                        <div className="flex justify-end p-4 lg:p-8 bg-gray-50/30 border-t border-subtle">
+                            <div className="w-full max-w-none lg:max-w-[340px] space-y-3">
                                 <div className="flex justify-between items-center text-body-lg">
                                     <span className="text-black-400 font-bold uppercase tracking-widest flex-1 text-end me-10">{subtotalLabel}</span>
 
@@ -835,11 +835,11 @@ export default function OrderDetailsPage() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 w-full">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap justify-between items-stretch gap-3 w-full">
                             {canReorder && (
                                 <button
                                     onClick={handleReorder}
-                                    className="bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto"
+                                    className="bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 sm:px-2 lg:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto sm:flex-1 lg:flex-none min-h-[44px] text-center leading-tight"
                                 >
                                     {t("orderDetails.reorder")}
                                 </button>
@@ -849,7 +849,7 @@ export default function OrderDetailsPage() {
                                 <button
                                     onClick={handleCancelOrder}
                                     disabled={isCancelling}
-                                    className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto ${isCancelling ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                    className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 sm:px-2 lg:px-8 rounded-sm text-label uppercase tracking-widest transition-all shadow-sm active:scale-95 border border-brand-yellow-dark w-full sm:w-auto sm:flex-1 lg:flex-none min-h-[44px] text-center leading-tight ${isCancelling ? 'opacity-70 cursor-not-allowed' : ''}`}
                                 >
                                     {isCancelling ? t("orderDetails.cancelling") : t("orderDetails.cancelOrder")}
                                 </button>
@@ -858,7 +858,7 @@ export default function OrderDetailsPage() {
                             <button
                                 onClick={handlePrintOrder}
                                 disabled={isPrinting}
-                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 md:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                className={`bg-brand-yellow hover:bg-brand-yellow-dark text-on-brand font-black py-2.5 px-6 sm:px-2 lg:px-8 rounded-sm text-label uppercase tracking-widest transition-all border border-brand-yellow-dark shadow-sm flex items-center justify-center gap-2 no-print active:scale-95 w-full sm:w-auto sm:flex-1 lg:flex-none min-h-[44px] text-center leading-tight ${isPrinting ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {isPrinting ? (
                                     <span>{t("common.loading")}</span>

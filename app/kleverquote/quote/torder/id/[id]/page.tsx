@@ -244,7 +244,7 @@ export default function QuoteToOrderPage() {
                         </table>
                     </div>
                     <div className="flex justify-end p-4 md:p-6 bg-gray-50/30 border-t border-subtle">
-                        <div className="w-full max-w-[340px] space-y-3 text-body">
+                        <div className="w-full max-w-none lg:max-w-[340px] space-y-3 text-body">
                             <div className="flex justify-between"><span className="font-bold uppercase tracking-widest">{t("quote.itemsTotal")}</span><span className="font-black">{money(q.totals.sub_total)}</span></div>
                             <div className="flex justify-between"><span className="font-bold uppercase tracking-widest">{t("quote.vat")}</span><span className="font-black">{money(q.totals.vat_amount)}</span></div>
                             <div className="flex justify-between pt-3 border-t border-gray-200 text-body-xl"><span className="font-black uppercase tracking-tighter">{t("quote.grandTotal")}</span><span className="font-black">{money(q.totals.grand_total)}</span></div>
