@@ -117,11 +117,17 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                     {s.image && isPicture(s) && (
                         // Picture slide: phone image below 768px, desktop image above. On a phone / tablet the image keeps its own
                         // height; beside the login card the whole image is shown (never cropped, so the printed text stays readable).
-                        <picture>
-                            {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile} />}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={s.image} alt={s.alt || ""} className="block w-full h-auto lg:absolute lg:inset-0 lg:h-full lg:object-contain" />
-                        </picture>
+                        // When the panel is taller than the image, the rows above and below are the image's own top / bottom edge
+                        // stretched, so the picture runs on seamlessly and no gap shows.
+                        <div className="lg:absolute lg:inset-0 lg:flex lg:flex-col">
+                            <div aria-hidden="true" className="hidden lg:block flex-1 bg-no-repeat" style={{ backgroundImage: `url("${s.image}")`, backgroundSize: "100% 6000%", backgroundPosition: "top" }} />
+                            <picture>
+                                {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile} />}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={s.image} alt={s.alt || ""} className="block w-full h-auto" />
+                            </picture>
+                            <div aria-hidden="true" className="hidden lg:block flex-1 bg-no-repeat" style={{ backgroundImage: `url("${s.image}")`, backgroundSize: "100% 6000%", backgroundPosition: "bottom" }} />
+                        </div>
                     )}
                     {s.image && !isPicture(s) && (
                         // eslint-disable-next-line @next/next/no-img-element
