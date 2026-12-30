@@ -370,7 +370,7 @@ export default function OrderAttachmentsPage() {
                             ) : (
                                 <>
                                     {/* Desktop Table */}
-                                    <div className="hidden lg:block overflow-x-auto w-full">
+                                    <div className="hidden md:block overflow-x-auto w-full">
                                         <table className="w-full border-collapse border border-[#ddd] bg-white">
                                             <thead>
                                                 <tr className="bg-brand-yellow text-label uppercase font-bold tracking-widest text-on-brand">
@@ -397,7 +397,7 @@ export default function OrderAttachmentsPage() {
                                     </div>
 
                                     {/* Mobile Card List — same Magento labels */}
-                                    <div className="lg:hidden space-y-3">
+                                    <div className="md:hidden space-y-3">
                                         {attachments.length > 0 ? attachments.map((attachment: any, idx: number) => {
                                             const attId = String(attachment.id || attachment.attachment_id || idx);
                                             const rows: [AttachmentColumnKey, React.ReactNode][] = [
