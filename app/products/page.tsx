@@ -43,7 +43,7 @@ const AUTOONO_COL_WIDTHS = ['12%', '34%', '10%', '14%', '14%'] as const;
 // qty box + cart + favourite buttons need ~170px
 const AUTOONO_ACTION_COL_WIDTH = '180px' as const;
 const ACTION_HEADER_KEY = 'm.action' as const;
-const BASE_COL_WIDTHS = ['8%', '13%', '13%', '6%', '7%', '7%', '9%', '9%', '10%'] as const;
+const BASE_COL_WIDTHS = ['10%', '14%', '13%', '6%', '7%', '7%', '8%', '9%', '10%'] as const;
 const ACTION_COL_WIDTH = '110px' as const;
 const SHIMMER_ROWS = 10;
 const ROW_HEIGHT = 'h-auto md:h-[52px]';
@@ -1114,7 +1114,7 @@ export default function ProductsPage() {
 
               {/* Desktop table area */}
               <div className="flex-1 overflow-x-auto">
-                <table className="w-full border-collapse table-fixed min-w-[900px]">
+                <table className="w-full border-collapse table-fixed min-w-[1150px]">
                   <TableColGroup widths={colWidths} />
                   <thead className="sticky top-0 z-20">
                     <tr className="bg-gray-50 border-b-2 border-gray-200">
@@ -1162,7 +1162,7 @@ export default function ProductsPage() {
                         const isOutOfStock = product.stock_status === "Not Available" || Number(product?.stock_qty ?? 0) <= 0;
                         return (
                           <tr key={index} className={`h-auto md:h-[52px] border-b border-gray-200 hover:bg-brand-yellow/5 transition-all group ${loadingSkus.has(product.sku) ? "opacity-50 pointer-events-none" : ""}`}>
-                            <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</td>
+                            <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center break-words">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</td>
                             {isAutoono ? (
                               <td className="px-2 md:px-4 text-center">
                                 <div className="flex items-center justify-center gap-1.5">
