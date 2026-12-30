@@ -10,6 +10,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 export interface LoginSlide {
     /** Image URL. Without one a soft gradient background (`tone`) is used. */
     image?: string | null;
+    /** Phone-size version of the image (below 768px). */
+    imageMobile?: string | null;
+    alt?: string;
     /** Which part of the image stays visible when it is cropped to the panel (CSS object-position). */
     imagePosition?: string;
     /** Placeholder background while there is no image. */
@@ -58,6 +61,9 @@ const TONES: Record<NonNullable<LoginSlide["tone"]>, string> = {
 
 const INTERVAL_MS = 6000;
 
+// A slide that is only a picture (the text is printed in the image itself): no fade and no text on top.
+const isPicture = (s: LoginSlide) => !!s.image && !s.title && !s.eyebrow && !(s.paragraphs || []).length && !s.tagline;
+
 export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }: { slides?: LoginSlide[]; loading?: boolean }) {
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -90,11 +96,12 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
     }
 
     if (count === 0) return null;
+    const allPictures = slides.every(isPicture);
 
     return (
         <section
             aria-roledescription="carousel"
-            className="relative h-full min-h-[420px] lg:min-h-[560px] overflow-hidden grid"
+            className={`relative h-full ${allPictures ? "lg:min-h-[560px]" : "min-h-[420px] lg:min-h-[560px]"} overflow-hidden grid`}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
         >
@@ -105,23 +112,32 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                     aria-roledescription="slide"
                     aria-label={`${i + 1} / ${count}`}
                     aria-hidden={i !== index}
-                    className={`relative col-start-1 row-start-1 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0 pointer-events-none"} ${s.image ? "" : TONES[s.tone || "sky"]}`}
+                    className={`relative col-start-1 row-start-1 transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0 pointer-events-none"} ${isPicture(s) ? "bg-gradient-to-b from-[#b4d3f1] via-[#e4eefa] to-[#d8dce2]" : s.image ? "" : TONES[s.tone || "sky"]}`}
                 >
-                    {s.image && (
+                    {s.image && isPicture(s) && (
+                        // Picture slide: phone image below 768px, desktop image above. On a phone / tablet the image keeps its own
+                        // height; beside the login card the whole image is shown (never cropped, so the printed text stays readable).
+                        <picture>
+                            {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile} />}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={s.image} alt={s.alt || ""} className="block w-full h-auto lg:absolute lg:inset-0 lg:h-full lg:object-contain" />
+                        </picture>
+                    )}
+                    {s.image && !isPicture(s) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={s.image} alt="" style={{ objectPosition: s.imagePosition || "center" }} className="absolute inset-0 w-full h-full object-cover" />
                     )}
                     {/* Light fade over the upper part so the dark text stays readable on any image */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent max-lg:via-white/80 max-lg:via-80% max-lg:to-white/55" aria-hidden="true" />
+                    {!isPicture(s) && <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/65 via-65% to-transparent max-lg:via-white/80 max-lg:via-80% max-lg:to-white/55" aria-hidden="true" />}
 
-                    <div className="relative z-10 px-5 sm:px-8 xl:px-14 pt-8 sm:pt-10 xl:pt-12 pb-20 lg:pb-24 max-w-[760px]">
+                    {!isPicture(s) && <div className="relative z-10 px-5 sm:px-8 xl:px-14 pt-8 sm:pt-10 xl:pt-12 pb-20 lg:pb-24 max-w-[760px]">
                         {s.eyebrow && <p className="text-[16px] sm:text-[18px] xl:text-[20px] font-semibold text-brand-yellow-dark">{s.eyebrow}</p>}
                         <h2 className="mt-2 text-[22px] sm:text-[28px] xl:text-[38px] leading-[1.15] font-bold text-gray-900">{s.title}</h2>
                         {(s.paragraphs || []).map((p, k) => (
                             <p key={k} className="mt-4 text-[15px] xl:text-[17px] leading-relaxed text-gray-800 max-w-[620px]">{p}</p>
                         ))}
                         {s.tagline && <p className="mt-5 text-[16px] xl:text-[18px] font-bold text-[#17335c] [text-shadow:0_0_8px_rgba(255,255,255,0.95),0_0_2px_rgba(255,255,255,0.9)]">{s.tagline}</p>}
-                    </div>
+                    </div>}
                 </div>
             ))}
 
