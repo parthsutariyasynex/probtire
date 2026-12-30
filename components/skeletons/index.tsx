@@ -229,7 +229,7 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* ── MOBILE/TABLET CARD GRID (xl:hidden) — matches MobileCardShimmer ── */}
-        <div className="md:hidden flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto">
+        <div className="xl:hidden flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-white rounded-lg border border-gray-100 p-3 animate-pulse">
               <div className="flex gap-2.5">
@@ -253,7 +253,7 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* Mobile pagination strip */}
-        <div className="md:hidden flex items-center justify-between py-3 px-1">
+        <div className="xl:hidden flex items-center justify-between py-3 px-1">
           <Pulse className="h-2.5 w-24" />
           <div className="flex items-center gap-1.5">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -263,9 +263,9 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* ── DESKTOP CONTROLS + TABLE (xl+) ── */}
-        <div className="hidden md:flex flex-col bg-white rounded-lg xl:rounded-l-none shadow-sm border border-gray-200 xl:border-l-0 overflow-hidden">
+        <div className="hidden xl:flex flex-col bg-white rounded-none md:rounded-r-lg shadow-sm border border-gray-200 border-l-0 overflow-hidden">
           {/* Desktop header strip — px-6 py-4, min-h-[60px], favourites btn + sort dropdown */}
-          <div className="hidden xl:flex px-6 py-4 border-b border-gray-100 justify-between items-center gap-4 min-h-[60px]">
+          <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center gap-4 min-h-[60px]">
             <div className="flex items-center gap-4">
               <Pulse className="h-[40px] w-40 rounded-sm border border-gray-200" />
               {!isAutoono && (
