@@ -352,23 +352,23 @@ function LoginPageContent() {
         </div>
       </header>
 
-      <main className="flex-1 w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
+      <main className="flex-1 w-full grid content-start grid-cols-1 min-[1200px]:grid-cols-[1fr_minmax(0,534px)]">
         {/* Left: image slider with text on top — slides come from Magento, built-in ones if none */}
         <div>
           <LoginSlider slides={slides && slides.length ? slides : undefined} loading={slides === null} />
         </div>
 
         {/* Right: login card */}
-        <div className="bg-[#f6f7f9] flex items-start lg:items-center justify-center px-4 py-8 sm:py-12 lg:px-6 xl:px-10">
-          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9 min-h-[561px] sm:min-h-[598px]">
+        <div className="bg-[#f6f7f9] flex items-start min-[1200px]:items-center justify-center px-4 py-8 sm:py-12 sm:px-6 min-[1200px]:px-6 min-[1200px]:!py-6">
+          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9 min-h-[561px] sm:min-h-[598px] min-[1200px]:!p-6 min-[1200px]:!min-h-[500px]">
             <div className="flex flex-col items-center text-center">
-              <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-14 sm:h-16 w-auto" />
-              <h1 className="mt-6 text-2xl sm:text-[28px] font-bold text-gray-900">{t("login.signInTitle")}</h1>
+              <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-14 sm:h-16 min-[1200px]:!h-12 w-auto" />
+              <h1 className="mt-6 min-[1200px]:!mt-3 text-2xl sm:text-[28px] font-bold text-gray-900">{t("login.signInTitle")}</h1>
               <p className="mt-2 text-sm text-gray-600">{t("login.signInSubtitle")}</p>
             </div>
 
             {/* Login method tabs */}
-            <div className="mt-7 flex gap-1 p-1 bg-gray-100 rounded-xl" role="tablist">
+            <div className="mt-7 min-[1200px]:!mt-5 flex gap-1 p-1 bg-gray-100 rounded-xl" role="tablist">
               <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchModeTo("password")}>
                 {t("login.tabEmail")}
               </button>
@@ -377,7 +377,7 @@ function LoginPageContent() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
+            <form onSubmit={handleSubmit} className="mt-6 min-[1200px]:!mt-4 flex flex-col gap-4 min-[1200px]:!gap-3" noValidate>
               {mode === "password" && (
                 <>
                   <div className="flex flex-col gap-1.5">

@@ -11,12 +11,15 @@ import { NextRequest, NextResponse } from "next/server";
 export const revalidate = 300;
 
 const MAGENTO_GRAPHQL = (process.env.NEXT_PUBLIC_MAGENTO_BASE_URL || "").replace(/\/+$/, "") + "/graphql";
-const MAX_SLIDES = 6;
+const MAX_SLIDES = 10;
 
 const QUERY = `query LoginSlides($ids: [String]) { cmsBlocks(identifiers: $ids) { items { identifier title content } } }`;
 
 type Slide = {
     image: string | null;
+    /** Phone-size image (<picture> source for max-width 767px), when the block has one. */
+    imageMobile?: string | null;
+    alt?: string;
     eyebrow?: string;
     title: string;
     paragraphs: string[];
@@ -50,7 +53,14 @@ function parseSlide(raw: string): Slide | null {
     const h = unwrap(raw);
     const bg = /background-image\s*:\s*url\(\s*['"]?([^'")]+)['"]?\s*\)/i.exec(h)?.[1]?.trim() || null;
     // Only http(s) or site-relative images are accepted.
-    const image = bg && /^(https?:\/\/|\/(?!\/))/i.test(bg) ? bg : null;
+    const okUrl = (u?: string | null) => (u && /^(https?:\/\/|\/(?!\/))/i.test(u.trim()) ? u.trim() : null);
+    // Newer blocks are just a <picture> (desktop + mobile image, with the text already printed in the picture).
+    const srcOf = (re: RegExp) => okUrl(re.exec(h)?.[1]);
+    const pictureDesktop = srcOf(/<source[^>]*min-width:\s*768px[^>]*srcset="([^"\s]+)/i);
+    const pictureMobile = srcOf(/<source[^>]*max-width:\s*767px[^>]*srcset="([^"\s]+)/i);
+    const imgTag = srcOf(/<img[^>]*\ssrc="([^"]+)"/i);
+    const alt = /<img[^>]*\salt="([^"]*)"/i.exec(h)?.[1];
+    const image = okUrl(bg) || pictureDesktop || imgTag;
     const eyebrow = /<p[^>]*class="[^"]*bt-kicker[^"]*"[^>]*>([\s\S]*?)<\/p>/i.exec(h)?.[1];
     const title = /<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i.exec(h)?.[1];
     const tagline = /<p[^>]*class="[^"]*bt-tagline[^"]*"[^>]*>([\s\S]*?)<\/p>/i.exec(h)?.[1];
@@ -62,7 +72,7 @@ function parseSlide(raw: string): Slide | null {
     }
     const t = title ? text(title) : "";
     if (!t && !image) return null;
-    return { image, eyebrow: eyebrow ? text(eyebrow) || undefined : undefined, title: t, paragraphs, tagline: tagline ? text(tagline) || undefined : undefined };
+    return { image, imageMobile: pictureMobile, alt: alt ? text(alt) || undefined : undefined, eyebrow: eyebrow ? text(eyebrow) || undefined : undefined, title: t, paragraphs, tagline: tagline ? text(tagline) || undefined : undefined };
 }
 
 export async function GET(req: NextRequest) {
