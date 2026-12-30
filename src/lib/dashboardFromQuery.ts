@@ -100,8 +100,9 @@ export function dashboardFromQuery(d: TargetDashboardData, requestedSearch?: num
             noRecords: null,
             qty: yearBox("Total Order Qty", "qty"),
             amount: yearBox("Total Order Value", "amount"),
-            productGroup: { title: "Product Group", list: tickList("Cars", groups) },
-            tyreSize: { title: "Tyre Size", items: sizes },
+            // No groups / sizes from the API (e.g. Autoono, which sells lubricants) → no box at all, like Magento's page.
+            productGroup: groups.length ? { title: "Product Group", list: tickList("Cars", groups) } : null,
+            tyreSize: sizes.length ? { title: "Tyre Size", items: sizes } : null,
         },
     };
 }
