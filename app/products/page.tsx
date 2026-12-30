@@ -51,7 +51,7 @@ const ROW_HEIGHT = 'h-auto md:h-[52px]';
 function TableColGroup({ widths }: { widths: readonly string[] }) {
   return (
     <colgroup>
-      {widths.map((w, i) => <col key={i} style={{ width: w }} />)}
+      {widths.map((w, i) => <col key={i} className="xl:w-(--col-w)" style={{ "--col-w": w } as React.CSSProperties} />)}
     </colgroup>
   );
 }
@@ -1114,7 +1114,7 @@ export default function ProductsPage() {
 
               {/* Desktop table area */}
               <div className="flex-1 overflow-x-auto">
-                <table className="w-full border-collapse table-fixed min-w-[1150px]">
+                <table className="w-full border-collapse table-auto xl:table-fixed xl:min-w-[900px]">
                   <TableColGroup widths={colWidths} />
                   <thead className="sticky top-0 z-20">
                     <tr className="bg-gray-50 border-b-2 border-gray-200">
@@ -1122,15 +1122,15 @@ export default function ProductsPage() {
                         const field = SORTABLE_HEADERS[key];
                         if (!field) {
                           return (
-                            <th key={key} className="px-2 md:px-4 py-2 md:py-3 text-label font-semibold text-black uppercase tracking-widest text-center">{t(key)}</th>
+                            <th key={key} className="px-1.5 md:px-2 xl:px-4 py-2 md:py-3 text-label font-semibold text-black uppercase tracking-wide xl:tracking-widest text-center">{t(key)}</th>
                           );
                         }
                         return (
-                          <th key={key} className="px-2 md:px-4 py-2 md:py-3 text-label font-semibold text-black tracking-widest text-center">
+                          <th key={key} className="px-1.5 md:px-2 xl:px-4 py-2 md:py-3 text-label font-semibold text-black tracking-wide xl:tracking-widest text-center">
                             <button
                               type="button"
                               onClick={() => cycleSort(field)}
-                              className="inline-flex items-center gap-1 select-none hover:text-brand-yellow transition-colors cursor-pointer uppercase tracking-widest"
+                              className="inline-flex flex-wrap items-center justify-center gap-1 select-none hover:text-brand-yellow transition-colors cursor-pointer uppercase tracking-widest"
                               aria-label={`Sort by ${t(key)}`}
                             >
                               <span>{t(key)}</span>
@@ -1162,28 +1162,28 @@ export default function ProductsPage() {
                         const isOutOfStock = product.stock_status === "Not Available" || Number(product?.stock_qty ?? 0) <= 0;
                         return (
                           <tr key={index} className={`h-auto md:h-[52px] border-b border-gray-200 hover:bg-brand-yellow/5 transition-all group ${loadingSkus.has(product.sku) ? "opacity-50 pointer-events-none" : ""}`}>
-                            <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center break-words">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</td>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-caption xl:text-body-sm font-medium text-black/80 text-center break-words">{t(`data.${brandName}`) !== `data.${brandName}` ? t(`data.${brandName}`) : brandName}</td>
                             {isAutoono ? (
-                              <td className="px-2 md:px-4 text-center">
+                              <td className="px-1.5 md:px-2 xl:px-4 text-center">
                                 <div className="flex items-center justify-center gap-1.5">
-                                  <span className="text-body-sm font-normal text-black leading-tight">{product?.name || "—"}</span>
+                                  <span className="text-caption xl:text-body-sm font-normal text-black leading-tight">{product?.name || "—"}</span>
                                   {/* Info ("i") button hidden on Autoono:
                                   <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-on-brand transition-all shadow-sm flex-shrink-0">i</div>
                                   */}
                                 </div>
                               </td>
                             ) : (<>
-                            <td className="px-2 md:px-4 text-center whitespace-nowrap">
-                              <div className="flex items-center justify-center gap-1.5">
-                                <span dir="ltr" className="text-body-sm font-normal text-black">{product?.tyre_size}</span>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-center xl:whitespace-nowrap">
+                              <div className="flex flex-wrap items-center justify-center gap-1 xl:gap-1.5">
+                                <span dir="ltr" className="text-caption xl:text-body-sm font-normal text-black">{product?.tyre_size}</span>
                                 <div onClick={() => setSelectedProduct(product)} className="w-4 h-4 bg-gray-900 rounded-full flex items-center justify-center text-micro font-bold text-white cursor-pointer hover:bg-brand-yellow hover:text-on-brand transition-all shadow-sm flex-shrink-0">i</div>
                               </div>
                             </td>
-                            <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{product?.pattern || "—"}</td>
-                            <td className="px-2 md:px-4 text-body-sm font-normal text-black/60 text-center font-mono">{product?.year || "—"}</td>
-                            <td className="px-2 md:px-4 text-body-sm font-medium text-black/80 text-center">{product?.origin ? (t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin) : "—"}</td>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-caption xl:text-body-sm font-medium text-black/80 text-center">{product?.pattern || "—"}</td>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-caption xl:text-body-sm font-normal text-black/60 text-center font-mono">{product?.year || "—"}</td>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-caption xl:text-body-sm font-medium text-black/80 text-center">{product?.origin ? (t(`data.${product.origin}`) !== `data.${product.origin}` ? t(`data.${product.origin}`) : product.origin) : "—"}</td>
                             </>)}
-                            <td className="px-2 md:px-4 text-center">
+                            <td className="px-1.5 md:px-2 xl:px-4 text-center">
                               <div className="w-10 h-10 mx-auto">
                                 {isValidImageUrl(product?.image_url) ? (
                                   <div className="relative w-10 h-10 group/img cursor-pointer" onClick={() => { setSelectedImage(product.image_url); setPreviewProduct(product); setIsImageModalOpen(true); }}>
@@ -1199,35 +1199,35 @@ export default function ProductsPage() {
                                 )}
                               </div>
                             </td>
-                            {!isAutoono && <td className="px-2 md:px-4 text-center">{product.offer ? <span className="text-red-600 font-semibold text-caption uppercase tracking-tight block max-w-[150px] mx-auto">{product.offer}</span> : <span className="text-black/20">—</span>}</td>}
-                            <td className="px-2 md:px-4 text-center">{getStockBadge(product)}</td>
-                            <td className="px-2 md:px-4 text-center whitespace-nowrap">
+                            {!isAutoono && <td className="px-1.5 md:px-2 xl:px-4 text-center">{product.offer ? <span className="text-red-600 font-semibold text-caption uppercase tracking-tight block max-w-[150px] mx-auto">{product.offer}</span> : <span className="text-black/20">—</span>}</td>}
+                            <td className="px-1.5 md:px-2 xl:px-4 text-center">{getStockBadge(product)}</td>
+                            <td className="px-1.5 md:px-2 xl:px-4 text-center whitespace-nowrap">
                               <div className="flex flex-col items-center justify-center">
                                 {product.original_price && product.original_price > product.final_price ? (
                                   <>
                                     <span className="text-caption font-semibold text-black/50 mb-0.5">
                                       <Price amount={product.original_price} className="font-semibold line-through" />
                                     </span>
-                                    <span className="text-body-sm font-semibold text-black tracking-tight rubik-sans">
+                                    <span className="text-caption xl:text-body-sm font-semibold text-black tracking-tight rubik-sans">
                                       <Price amount={product.final_price} />
                                     </span>
                                   </>
                                 ) : (
-                                  <span className="text-body-sm font-semibold text-black tracking-tight rubik-sans">
+                                  <span className="text-caption xl:text-body-sm font-semibold text-black tracking-tight rubik-sans">
                                     <Price amount={product?.final_price || 0} />
                                   </span>
                                 )}
                               </div>
                             </td>
                             {showActionColumn && (
-                              <td className="px-2 text-center align-middle min-w-[150px] whitespace-nowrap">
+                              <td className="px-1 xl:px-2 text-center align-middle xl:min-w-[150px] xl:whitespace-nowrap">
                                 {String(product?.is_action).toLowerCase() === "yes" && (
                                   loadingSkus.has(product.sku) ? (
                                     <div className="flex items-center justify-center h-8">
                                       <CardSpinner />
                                     </div>
                                   ) : (
-                                    <div className="flex flex-row items-center justify-center gap-1.5">
+                                    <div className="flex flex-row flex-wrap items-center justify-center gap-1 xl:gap-1.5 max-w-[92px] xl:max-w-none mx-auto">
                                       {/* Col 1: Qty */}
                                       {product?.can_add_to_quote && <AddToQuoteButton size="sm" sku={product.sku} qty={productQtys[product.sku] || 1} />}
                                       {!shouldHideCartActions && (
