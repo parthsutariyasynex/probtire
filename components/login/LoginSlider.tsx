@@ -101,7 +101,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
     return (
         <section
             aria-roledescription="carousel"
-            className={`relative h-full ${allPictures ? "min-[1200px]:min-h-[560px]" : "min-h-[420px] min-[1200px]:min-h-[560px]"} overflow-hidden grid`}
+            className={`relative h-full ${allPictures ? "" : "min-h-[420px] min-[1200px]:min-h-[560px]"} overflow-hidden grid`}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
         >
@@ -119,7 +119,7 @@ export default function LoginSlider({ slides = DEFAULT_SLIDES, loading = false }
                         // height; beside the login card the whole image is shown (never cropped, so the printed text stays readable).
                         // When the panel is taller than the image, the rows above and below are the image's own top / bottom edge
                         // stretched, so the picture runs on seamlessly and no gap shows.
-                        <div className="min-[1200px]:absolute min-[1200px]:inset-0 min-[1200px]:flex min-[1200px]:flex-col">
+                        <div className="min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:h-full">
                             <div aria-hidden="true" className="hidden min-[1200px]:block flex-1 bg-no-repeat" style={{ backgroundImage: `url("${s.image}")`, backgroundSize: "100% 6000%", backgroundPosition: "top" }} />
                             <picture>
                                 {s.imageMobile && <source media="(max-width: 767px)" srcSet={s.imageMobile} />}
