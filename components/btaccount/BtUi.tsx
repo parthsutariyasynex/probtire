@@ -23,22 +23,22 @@ export function Card({ children }: { children: React.ReactNode }) {
     return <div className="bg-white rounded-md border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">{children}</div>;
 }
 
-// Below xl a `stack` table turns each row into a labelled card (td[data-label]) so nothing scrolls sideways.
+// Below md (mobile only) a `stack` table turns each row into a labelled card (td[data-label]) so nothing scrolls sideways.
 const STACK = [
-    "xl:[&_th]:!whitespace-normal xl:[&_th]:!px-2 xl:[&_td]:!px-2 max-xl:block max-xl:border-0",
-    "max-xl:[&_thead]:hidden max-xl:[&_tbody]:block",
-    "max-xl:[&_tr]:block max-xl:[&_tbody>tr]:mx-3 max-xl:[&_tbody>tr]:my-3 max-xl:[&_tbody>tr]:rounded-lg max-xl:[&_tbody>tr]:border max-xl:[&_tbody>tr]:border-gray-200 max-xl:[&_tbody>tr]:bg-white max-xl:[&_tbody>tr]:px-3 max-xl:[&_tbody>tr]:py-1",
-    "max-xl:[&_td]:flex max-xl:[&_td]:items-center max-xl:[&_td]:justify-between max-xl:[&_td]:gap-4 max-xl:[&_td]:!border-0 max-xl:[&_td]:border-b max-xl:[&_td]:!px-0 max-xl:[&_td]:!py-2 max-xl:[&_td]:!text-end max-xl:[&_td]:whitespace-normal max-xl:[&_td]:break-words",
-    "max-xl:[&_td]:!max-w-none max-xl:[&_td[data-block]]:!flex-col max-xl:[&_td[data-block]]:!items-start max-xl:[&_td[data-block]]:!gap-1 max-xl:[&_td[data-block]]:!text-start",
-    "max-xl:[&_td:not(:last-child)]:!border-b max-xl:[&_td:not(:last-child)]:!border-gray-100",
-    "max-xl:[&_td[data-label]]:before:content-[attr(data-label)] max-xl:[&_td[data-label]]:before:shrink-0 max-xl:[&_td[data-label]]:before:text-start max-xl:[&_td[data-label]]:before:text-label max-xl:[&_td[data-label]]:before:font-bold max-xl:[&_td[data-label]]:before:uppercase max-xl:[&_td[data-label]]:before:tracking-wider max-xl:[&_td[data-label]]:before:text-gray-500",
+    "xl:[&_th]:!whitespace-normal xl:[&_th]:!px-2 xl:[&_td]:!px-2 max-md:block max-md:border-0",
+    "max-md:[&_thead]:hidden max-md:[&_tbody]:block",
+    "max-md:[&_tr]:block max-md:[&_tbody>tr]:mx-3 max-md:[&_tbody>tr]:my-3 max-md:[&_tbody>tr]:rounded-lg max-md:[&_tbody>tr]:border max-md:[&_tbody>tr]:border-gray-200 max-md:[&_tbody>tr]:bg-white max-md:[&_tbody>tr]:px-3 max-md:[&_tbody>tr]:py-1",
+    "max-md:[&_td]:flex max-md:[&_td]:items-center max-md:[&_td]:justify-between max-md:[&_td]:gap-4 max-md:[&_td]:!border-0 max-md:[&_td]:border-b max-md:[&_td]:!px-0 max-md:[&_td]:!py-2 max-md:[&_td]:!text-end max-md:[&_td]:whitespace-normal max-md:[&_td]:break-words",
+    "max-md:[&_td]:!max-w-none max-md:[&_td[data-block]]:!flex-col max-md:[&_td[data-block]]:!items-start max-md:[&_td[data-block]]:!gap-1 max-md:[&_td[data-block]]:!text-start",
+    "max-md:[&_td:not(:last-child)]:!border-b max-md:[&_td:not(:last-child)]:!border-gray-100",
+    "max-md:[&_td[data-label]]:before:content-[attr(data-label)] max-md:[&_td[data-label]]:before:shrink-0 max-md:[&_td[data-label]]:before:text-start max-md:[&_td[data-label]]:before:text-label max-md:[&_td[data-label]]:before:font-bold max-md:[&_td[data-label]]:before:uppercase max-md:[&_td[data-label]]:before:tracking-wider max-md:[&_td[data-label]]:before:text-gray-500",
 ].join(" ");
 
 export function Table({ head, children, minWidth = 760, variant = "default", striped = false, stack = false }: { head: React.ReactNode; children: React.ReactNode; minWidth?: number; variant?: "default" | "ref"; /** Alternate row shading (ref variant). */ striped?: boolean; /** Card per row below xl instead of a sideways-scrolling table. */ stack?: boolean }) {
     const ref = variant === "ref";
     return (
-        <div className={stack ? "xl:overflow-x-auto" : "overflow-x-auto"}>
-            <table className={`w-full border-collapse ${ref ? "border border-[#ddd] text-left" : ""} ${stack ? STACK : ""}`} style={{ minWidth: stack ? 0 : minWidth }}>
+        <div className={stack ? "md:overflow-x-auto" : "overflow-x-auto"}>
+            <table className={`w-full border-collapse ${stack ? "md:min-w-(--bt-min-w)" : ""} ${ref ? "border border-[#ddd] text-left" : ""} ${stack ? STACK : ""}`} style={stack ? ({ "--bt-min-w": `${minWidth}px` } as React.CSSProperties) : { minWidth }}>
                 <thead className={ref ? "" : "bg-gray-900 text-white"}>
                     <tr className={ref ? "bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest" : undefined}>{head}</tr>
                 </thead>

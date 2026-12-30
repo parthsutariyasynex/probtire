@@ -127,7 +127,7 @@ export default function QuoteHistoryPage() {
                     ) : (
                         <div className={isLoading ? "opacity-60 transition-opacity duration-200" : "transition-opacity duration-200"}>
                             {/* Desktop table */}
-                            <div className="hidden 2xl:block overflow-x-auto">
+                            <div className="hidden md:block overflow-x-auto">
                                 <table className="w-full text-body text-left border-collapse min-w-[1000px] border border-[#ddd]">
                                     <thead>
                                         <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest">
@@ -167,7 +167,7 @@ export default function QuoteHistoryPage() {
                             </div>
 
                             {/* Mobile cards */}
-                            <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
+                            <div className="md:hidden space-y-3">
                                 {rows.map((r) => (
                                     <div key={r.quote_id} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
                                         <div className="flex items-center justify-between">

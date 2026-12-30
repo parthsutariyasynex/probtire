@@ -138,7 +138,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
     return (
         <div className="w-full">
             {/* Desktop Table — Magento's columns, in Magento's order */}
-            <div className="hidden 2xl:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-body text-left border-collapse min-w-[1100px] border border-[#ddd]">
                     <thead>
                         <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest">
@@ -171,7 +171,7 @@ const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onViewOrder, viewHref
             </div>
 
             {/* Mobile Card View */}
-            <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
+            <div className="md:hidden space-y-3">
                 {orders.length > 0 ? (
                     orders.map((order, idx) => (
                         <div

@@ -229,7 +229,7 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* ── MOBILE/TABLET CARD GRID (xl:hidden) — matches MobileCardShimmer ── */}
-        <div className="xl:hidden flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto">
+        <div className="md:hidden flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-white rounded-lg border border-gray-100 p-3 animate-pulse">
               <div className="flex gap-2.5">
@@ -253,7 +253,7 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* Mobile pagination strip */}
-        <div className="xl:hidden flex items-center justify-between py-3 px-1">
+        <div className="md:hidden flex items-center justify-between py-3 px-1">
           <Pulse className="h-2.5 w-24" />
           <div className="flex items-center gap-1.5">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -263,9 +263,9 @@ export function ProductListingSkeleton({ count }: { count?: number }) {
         </div>
 
         {/* ── DESKTOP CONTROLS + TABLE (xl+) ── */}
-        <div className="hidden xl:flex flex-col bg-white rounded-none md:rounded-r-lg shadow-sm border border-gray-200 border-l-0 overflow-hidden">
+        <div className="hidden md:flex flex-col bg-white rounded-lg xl:rounded-l-none shadow-sm border border-gray-200 xl:border-l-0 overflow-hidden">
           {/* Desktop header strip — px-6 py-4, min-h-[60px], favourites btn + sort dropdown */}
-          <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center gap-4 min-h-[60px]">
+          <div className="hidden xl:flex px-6 py-4 border-b border-gray-100 justify-between items-center gap-4 min-h-[60px]">
             <div className="flex items-center gap-4">
               <Pulse className="h-[40px] w-40 rounded-sm border border-gray-200" />
               {!isAutoono && (
@@ -823,7 +823,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
   return (
     <>
       {/* Desktop table (md+) */}
-      <div className="hidden 2xl:block overflow-x-auto">
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-body text-left border-collapse min-w-[900px] border border-[#ddd]">
           <thead>
             <tr className="text-black text-label uppercase font-bold tracking-widest">
@@ -852,7 +852,7 @@ export function OrdersTableSkeleton({ rows = 8 }: { rows?: number }) {
       </div>
 
       {/* Mobile cards (<md) */}
-      <div className="2xl:hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-start">
+      <div className="md:hidden space-y-3">
         {Array.from({ length: Math.min(rows, 5) }).map((_, i) => (
           <div key={i} className="border border-gray-200 rounded-lg bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -1409,7 +1409,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
 
       <div className="border border-[#ddd] rounded-sm overflow-hidden bg-white">
         {/* Desktop table */}
-        <div className="hidden lg:block overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse table-fixed min-w-[700px]">
             <thead>
               <tr className="bg-brand-yellow text-on-brand text-label uppercase font-bold tracking-widest h-10">
@@ -1433,7 +1433,7 @@ export function NotificationsSkeleton({ count = 15 }: { count?: number }) {
         </div>
 
         {/* Mobile cards */}
-        <div className="lg:hidden">
+        <div className="md:hidden">
           {Array.from({ length: Math.min(count, 4) }).map((_, i) => (
             <div key={i} className="py-2.5 px-3.5 border-b border-[#ddd] last:border-0 bg-white">
               <div className="flex items-start justify-between gap-2 mb-1">

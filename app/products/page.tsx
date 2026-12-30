@@ -1065,19 +1065,19 @@ export default function ProductsPage() {
             </div>
 
             {/* ── MOBILE/TABLET CARD LIST ── */}
-            <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {loading ? <MobileCardShimmer /> : error ? (
                 <div className="flex-1 col-span-full">{renderLoadError()}</div>
               ) : sortedProducts.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center py-20 col-span-full"><p className="text-xs font-black text-gray-400 uppercase tracking-widest">{t("products.noProducts")}</p></div>
               ) : sortedProducts.map((p, i) => renderProductCard(p, i))}
             </div>
-            <div className="xl:hidden">{renderPagination(true)}</div>
+            <div className="md:hidden">{renderPagination(true)}</div>
 
             {/* ── DESKTOP CONTROLS + TABLE ── */}
-            <div className="hidden xl:flex flex-col bg-white rounded-none md:rounded-r-lg shadow-sm border border-gray-200 border-l-0 overflow-hidden">
+            <div className="hidden md:flex flex-col bg-white rounded-lg xl:rounded-l-none shadow-sm border border-gray-200 xl:border-l-0 overflow-hidden">
               {/* Desktop header */}
-              <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center gap-4 min-h-[60px]">
+              <div className="hidden xl:flex px-6 py-4 border-b border-gray-100 justify-between items-center gap-4 min-h-[60px]">
                 <div className="flex items-center gap-4">
                   {(!shouldHideCartActions || isSalesPerson) && (
                     <button
