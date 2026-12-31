@@ -352,17 +352,17 @@ export default function DashboardPage() {
                             )}
 
                             {/* BOTTOM FILTERS — Magento's Product Group (tick boxes, summed) and Tyre Size (one choice) */}
-                            <section className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                            <section className="w-full xl:w-3/4 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 pt-4">
                                 {cards.productGroup && (
-                                <div className="flex flex-col gap-4">
+                                <div className="flex flex-col gap-4 min-w-0">
                                     <h3 className="text-body font-bold text-black uppercase tracking-widest ltr:text-left rtl:text-right">{cards.productGroup.title}</h3>
                                     <TickDropdownCard list={cards.productGroup.list} ticks={groupTicks} onToggle={(k) => toggleTick(setGroupTicks, k)}
-                                        amount={String(tickedSum(cards.productGroup.list, groupTicks))} large />
+                                        amount={String(tickedSum(cards.productGroup.list, groupTicks))} />
                                 </div>
                                 )}
 
                                 {cards.tyreSize && (
-                                <div className="flex flex-col gap-4">
+                                <div className="flex flex-col gap-4 min-w-0">
                                     <h3 className="text-body font-bold text-black uppercase tracking-widest ltr:text-left rtl:text-right">{cards.tyreSize.title}</h3>
                                     <div className="bg-white border border-brand-yellow rounded-sm overflow-hidden group">
                                         <div className="bg-surface-muted border-b border-brand-yellow p-3 rounded-t-[2px]">
@@ -376,8 +376,8 @@ export default function DashboardPage() {
                                                 compact
                                             />
                                         </div>
-                                        <div className="py-5 px-4 text-center">
-                                            <p className="text-3xl font-bold text-black font-rubik tracking-tight">
+                                        <div className="py-3 px-4 text-center">
+                                            <p className="text-body-lg text-black">
                                                 {cards.tyreSize.items[tyreSizeIdx]?.value ?? 0}
                                             </p>
                                         </div>
