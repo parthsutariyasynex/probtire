@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ message: json.errors[0]?.message || "Failed to search attachments", items: [], total_count: 0 }, { status: 502 });
         }
 
-        let r = json?.data?.kleverOrderUploadSearch;
+        const r = json?.data?.kleverOrderUploadSearch;
         let items: any[] = Array.isArray(r?.items) ? r.items : [];
         if (byDate) {
             const totalPagesMagento = Math.min(Number(r?.total_pages) || 1, 50);
