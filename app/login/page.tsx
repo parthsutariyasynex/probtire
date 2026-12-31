@@ -346,7 +346,7 @@ function LoginPageContent() {
     <div data-page="login" dir={locale === "ar" ? "rtl" : "ltr"} className="flex-1 w-full min-h-screen bg-white flex flex-col font-rubik">
       {/* Header: logo on the start side, language switch on the end side */}
       <header className="w-full bg-white shadow-[0_1px_0_rgba(0,0,0,0.06)] relative z-10">
-        <div className="mx-auto max-w-[1600px] h-[72px] sm:h-[84px] px-4 sm:px-8 flex items-center justify-between">
+        <div className="w-full h-[72px] sm:h-[84px] px-4 sm:px-8 flex items-center justify-between">
           <img src="/logo/btire-logo-horizontal.png" alt="BTire" className="h-10 sm:h-12 w-auto" />
           <LanguagePill current={locale} onChange={switchLoginLanguage} />
         </div>
