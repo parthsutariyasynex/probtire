@@ -477,7 +477,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
             </div>
 
             {/* Mobile/Tablet Card List (no Sort By bar: the desktop table has none either) */}
-            <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {loading && favProducts.length === 0 ? (
                     Array.from({ length: 6 }).map((_, i) => (
                         <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col gap-2 animate-pulse">
@@ -580,7 +580,7 @@ export default function FavouriteProducts({ title }: { title?: React.ReactNode }
                 })}
             </div>
 
-            <div className="hidden xl:flex flex-col bg-white rounded-sm shadow-sm border border-subtle overflow-hidden transition-all duration-300 hover:shadow-md">
+            <div className="hidden md:flex flex-col bg-white rounded-sm shadow-sm border border-subtle overflow-hidden transition-all duration-300 hover:shadow-md">
                 <div className="flex-1 overflow-x-auto">
                     <table className="w-full border-collapse table-fixed min-w-[900px]">
                         <colgroup>

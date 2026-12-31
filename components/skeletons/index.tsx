@@ -1264,8 +1264,8 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         <Pulse className="h-6 md:h-7 w-56" />
       </div>
 
-      {/* Mobile/Tablet card grid (xl:hidden) */}
-      <div className="xl:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      {/* Mobile card grid (md:hidden) */}
+      <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
         {Array.from({ length: count }).map((_, i) => (
           <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col gap-2">
             <div className="flex gap-3">
@@ -1295,8 +1295,8 @@ export function FavouriteProductsSkeleton({ count = 10 }: { count?: number }) {
         ))}
       </div>
 
-      {/* Desktop table (xl+) — 10 columns: Brand, Size, Pattern, Year, Origin, Image, Offer, Stock, Price, Action */}
-      <div className="hidden xl:flex flex-col bg-white rounded-sm shadow-sm border border-subtle overflow-hidden">
+      {/* Table (md+) — 10 columns: Brand, Size, Pattern, Year, Origin, Image, Offer, Stock, Price, Action */}
+      <div className="hidden md:flex flex-col bg-white rounded-sm shadow-sm border border-subtle overflow-hidden">
         <div className="flex-1 overflow-x-auto">
           <table className="w-full border-collapse table-fixed min-w-[900px]">
             <colgroup>
