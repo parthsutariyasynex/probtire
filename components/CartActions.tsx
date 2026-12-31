@@ -16,7 +16,7 @@ const CartActions: React.FC<CartActionsProps> = ({ itemsCount, onClearCart, onUp
     const { t } = useTranslation();
     return (
         <div className="flex flex-col md:flex-row justify-between items-center bg-white border border-[#ddd] px-5 py-3 rounded-sm gap-5">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center md:flex-nowrap gap-3 w-full md:flex-1 lg:flex-none lg:w-auto">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch md:flex-nowrap gap-3 w-full md:flex-1 lg:flex-none lg:w-auto">
                 <Link
                     href={lp("/products")}
                     className="w-full sm:w-auto sm:flex-1 lg:flex-none min-h-[44px] flex items-center justify-center px-3 sm:px-3 lg:px-6 py-3 leading-tight bg-black text-white text-xs font-bold uppercase tracking-[0.1em] lg:tracking-[0.2em] hover:bg-gray-800 transition-all cursor-pointer rounded-sm text-center active:scale-95 shadow-sm"
