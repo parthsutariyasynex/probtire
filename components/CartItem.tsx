@@ -56,8 +56,8 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
                 <X size={10} strokeWidth={4} />
             </button>
 
-            {/* Mobile Layout */}
-            <div className="lg:hidden">
+            {/* Mobile Layout (below 768px) */}
+            <div className="md:hidden">
                 <div className="flex gap-4">
                     <div className="w-20 h-20 bg-white border border-[#ddd] p-2 flex items-center justify-center rounded-lg shadow-sm">
                         {item.image_url && <img src={item.image_url} alt={item.name} className="max-w-full max-h-full object-contain" />}
@@ -109,7 +109,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden lg:flex items-center">
+            <div className="hidden md:flex items-center">
                 {/* Product: Image + Name (45%) */}
                 <div className="w-[45%] flex items-center gap-4">
                     <div className="w-12 h-12 bg-white flex items-center justify-center flex-shrink-0">

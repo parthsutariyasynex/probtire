@@ -163,7 +163,7 @@ const CartPage: React.FC = () => {
 
                         <div className="flex flex-col h-full">
                             {/* Table Header (Sticky Top) */}
-                            <div className="hidden lg:flex sticky top-0 z-20 bg-white border border-[#ddd] rounded-sm items-center py-4 px-10 mb-3 shadow-sm">
+                            <div className="hidden md:flex sticky top-0 z-20 bg-white border border-[#ddd] rounded-sm items-center py-4 px-4 lg:px-10 mb-3 shadow-sm">
                                 <div className="w-[45%] text-caption font-bold text-black uppercase tracking-widest">{t("cart.itemDescription")}</div>
                                 <div className="w-[15%] text-caption font-bold text-black uppercase tracking-widest text-center">{t("cart.price")}</div>
                                 <div className="w-[20%] text-caption font-bold text-black uppercase tracking-widest text-center">{t("cart.qty")}</div>
