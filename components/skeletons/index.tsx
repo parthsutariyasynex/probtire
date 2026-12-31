@@ -1160,7 +1160,7 @@ export function DashboardSkeleton() {
         <div className="space-y-3">
           {/* TOTAL ORDER QTY (text-4xl) + TOTAL ORDER VALUE (text-2xl) — each a full-width 3-card grid */}
           {Array.from({ length: 2 }).map((_, sectionIdx) => {
-            const valueHeight = sectionIdx === 0 ? "h-9 w-28" : "h-7 w-32";
+            const valueHeight = "h-5 w-16";
             return (
               <section key={sectionIdx}>
                 <Pulse className="h-5 w-48 mb-1.5 md:mb-3" />
@@ -1168,11 +1168,10 @@ export function DashboardSkeleton() {
                 <div className="w-full xl:w-3/4 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
                   {Array.from({ length: 3 }).map((_, i) => (
                     <div key={i} className="bg-white border border-[#ddd] rounded-sm overflow-hidden group">
-                      <div className="bg-gray-50 h-10 px-4 flex justify-between items-center border-b border-[#ddd]">
-                        <Pulse className="h-3.5 w-20" />
-                        <div className="w-1.5 h-1.5 rounded-full bg-black" />
+                      <div className="bg-gray-50 p-3 border-b border-[#ddd]">
+                        <Pulse className="h-10 w-full rounded-sm" />
                       </div>
-                      <div className="py-5 px-4 flex justify-center">
+                      <div className="py-3 px-4 flex justify-center">
                         <Pulse className={valueHeight} />
                       </div>
                     </div>
@@ -1182,17 +1181,17 @@ export function DashboardSkeleton() {
             );
           })}
 
-          {/* Bottom filters — full-width 2-col grid */}
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+          {/* Bottom boxes (Product Group, Tyre Size) — same 3-column grid and box size as the rows above */}
+          <section className="w-full xl:w-3/4 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 pt-4">
             {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="flex flex-col gap-4">
+              <div key={i} className="flex flex-col gap-4 min-w-0">
                 <Pulse className="h-3.5 w-32" />
                 <div className="bg-white border border-[#ddd] rounded-sm overflow-hidden group">
-                  <div className="bg-gray-50 border-b border-[#ddd] h-10 px-4 flex items-center">
-                    <Pulse className="h-4 w-40" />
+                  <div className="bg-gray-50 p-3 border-b border-[#ddd]">
+                    <Pulse className="h-10 w-full rounded-sm" />
                   </div>
-                  <div className="py-5 px-4 flex justify-center">
-                    <Pulse className="h-9 w-20" />
+                  <div className="py-3 px-4 flex justify-center">
+                    <Pulse className="h-5 w-16" />
                   </div>
                 </div>
               </div>
@@ -1868,20 +1867,40 @@ export function MultiLocationDeliverySkeleton({ rows = 3, addresses = 1 }: { row
           <Pulse className="h-3.5 md:h-4 w-64 md:w-[420px] max-w-full mx-auto" />
         </div>
 
-        {/* Main table — single header row like the page */}
+        {/* Main box: cards below 640px, fluid table from 640px (like the page) */}
         <div className="relative border border-gray-300 overflow-hidden bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border-spacing-0 min-w-max">
+          {/* Phones: heading bar + one centred card per product */}
+          <div className="sm:hidden divide-y divide-gray-300">
+            <div className="px-3 py-3 bg-surface-muted flex justify-center">
+              <Pulse className="h-3 w-56" />
+            </div>
+            {Array.from({ length: rows }).map((_, i) => (
+              <div key={i} className="p-3 space-y-3">
+                <Pulse className="h-4 w-56 max-w-full mx-auto" />
+                <div className="flex flex-wrap items-start justify-center gap-x-4 gap-y-3">
+                  {Array.from({ length: addresses + 1 }).map((_, j) => (
+                    <div key={j} className="flex flex-col items-center gap-1">
+                      <Pulse className="h-2.5 w-10" />
+                      <Pulse className="w-[50px] h-[38px] rounded-none" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full border-collapse border-spacing-0">
               <thead>
                 <tr>
-                  <th className="py-3 md:py-4 px-3 md:px-5 border-r border-b border-gray-300 w-[160px] md:w-[220px] bg-white">
+                  <th className="py-3 md:py-4 px-3 md:px-5 border-r border-b border-gray-300 w-[40%] bg-white">
                     <Pulse className="h-3 w-20" />
                   </th>
-                  <th className="py-3 md:py-4 px-2 md:px-4 border-r border-b border-gray-300 w-[80px] md:w-[110px] bg-white">
+                  <th className="py-3 md:py-4 px-2 md:px-4 border-r border-b border-gray-300 w-[12%] bg-white">
                     <Pulse className="h-3 w-16 mx-auto" />
                   </th>
                   <th className="py-3 md:py-4 px-2 md:px-4 border-b border-gray-300 bg-white" colSpan={addresses}>
-                    <Pulse className="h-3 w-48 mx-auto" />
+                    <Pulse className="h-3 w-48 max-w-full mx-auto" />
                   </th>
                 </tr>
               </thead>
@@ -1889,7 +1908,7 @@ export function MultiLocationDeliverySkeleton({ rows = 3, addresses = 1 }: { row
                 {Array.from({ length: rows }).map((_, i) => (
                   <tr key={i} className="group">
                     <td className="py-3 md:py-6 px-3 md:px-5 border-r border-b group-last:border-b-0 border-gray-300 align-middle">
-                      <Pulse className="h-4 w-48 max-w-full" />
+                      <Pulse className="h-4 w-full max-w-[360px]" />
                     </td>
                     <td className="py-3 md:py-6 px-2 md:px-4 border-r border-b group-last:border-b-0 border-gray-300 align-middle">
                       <div className="flex flex-col items-center gap-1.5 md:gap-2">
@@ -1898,7 +1917,7 @@ export function MultiLocationDeliverySkeleton({ rows = 3, addresses = 1 }: { row
                       </div>
                     </td>
                     {Array.from({ length: addresses }).map((_, j) => (
-                      <td key={j} className={`py-3 md:py-6 px-2 md:px-4 border-b group-last:border-b-0 border-gray-300 ${j < addresses - 1 ? "border-r" : ""} align-middle min-w-[100px] md:min-w-[150px]`}>
+                      <td key={j} className={`py-3 md:py-6 px-2 md:px-4 border-b group-last:border-b-0 border-gray-300 ${j < addresses - 1 ? "border-r" : ""} align-middle`}>
                         <div className="flex flex-col items-center gap-1.5 md:gap-2">
                           <Pulse className="h-2.5 w-12" />
                           <Pulse className="w-[40px] md:w-[50px] h-[34px] md:h-[38px] rounded-none" />
