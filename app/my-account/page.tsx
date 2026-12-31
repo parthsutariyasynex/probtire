@@ -420,6 +420,10 @@ export default function MyAccountPage() {
                                                 <span>{t("m.targets-and-achievements")}</span>
                                                 <PortalDropdown
                                                     value={String(selectedYear)}
+                                                    // Magento answered with no year: the dropdown reads "No Data" (as on the live site)
+                                                    placeholder={targets !== null && availableYears.length === 0 ? t("m.no-data") : undefined}
+                                                    disabled={targets !== null && availableYears.length === 0}
+                                                    yellow={targets !== null && availableYears.length === 0}
                                                     onChange={(v) => setSelectedYear(v)}
                                                     options={(availableYears.length > 0 ? availableYears : selectedYear ? [selectedYear] : []).map((y) => ({ value: String(y), label: String(y) }))}
                                                     className="w-[110px] normal-case font-normal"
@@ -432,6 +436,7 @@ export default function MyAccountPage() {
                                                 <p>{t("m.achievements")}: {targets?.achievement ?? "N/A"}</p>
                                                 <p>{t("m.incentive")}: {currency} {formatCurrency(String(targets?.incentive ?? "0"))}</p>
                                                 <p>{t("m.customer-incentive")}: {currency} {formatCurrency(String(targets?.customer_incentive ?? "0"))}</p>
+                                                {targets !== null && availableYears.length === 0 && <p className="text-gray-400 font-normal">{t("m.no-target-achievement-records")}</p>}
                                             </div>
                                         </div>
                                     )}

@@ -10009,5 +10009,6 @@
   "login.copyright": "© 2025 B-Tire. All rights reserved.",
   "login.privacy": "Privacy Policy",
   "login.showPassword": "Show password",
-  "login.hidePassword": "Hide password"
+  "login.hidePassword": "Hide password",
+  "m.no-target-achievement-records": "No target achievement records found."
 }

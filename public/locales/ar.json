@@ -10016,5 +10016,6 @@
   "login.copyright": "© 2025 بي تاير. جميع الحقوق محفوظة.",
   "login.privacy": "سياسة الخصوصية",
   "login.showPassword": "إظهار كلمة المرور",
-  "login.hidePassword": "إخفاء كلمة المرور"
+  "login.hidePassword": "إخفاء كلمة المرور",
+  "m.no-target-achievement-records": "لم يتم العثور على سجلات إنجاز الأهداف."
 }
