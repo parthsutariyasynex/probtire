@@ -1003,7 +1003,7 @@ export default function ProductsPage() {
               <h2 className="text-body-lg font-black text-on-brand uppercase tracking-tight">{t("m.search-by-size")}</h2>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
-              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w && h && r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
+              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w || h || r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
             </div>
           </div>
         </Drawer>
