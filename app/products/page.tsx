@@ -3,7 +3,7 @@ import NewProductsPopup from "@/components/NewProductsPopup";
 import { getClientLang } from "@/lib/store/client-store";
 
 import { Suspense, useEffect, useState, useMemo, useCallback, useRef } from "react";
-import { ShoppingCart, X, Star, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChevronsUpDown, AlertTriangle, Info, Check, Filter, Search, Image as ImageIcon } from "lucide-react";
+import { ShoppingCart, X, Star, ChevronLeft, ChevronRight, ChevronDown, AlertTriangle, Info, Check, Filter, Search, Image as ImageIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import ProductDialog from "../components/ProductDialog";
@@ -701,12 +701,6 @@ export default function ProductsPage() {
     setCurrentPage(1);
   };
 
-  const SortIcon = ({ field }: { field: string }) => {
-    if (sortBy === `${field}-asc`) return <ChevronUp size={14} strokeWidth={2.5} className="text-brand-yellow" />;
-    if (sortBy === `${field}-desc`) return <ChevronDown size={14} strokeWidth={2.5} className="text-brand-yellow" />;
-    return <ChevronsUpDown size={14} strokeWidth={2} className="text-black/30" />;
-  };
-
   const stockTier = (p: any): number => {
     const outOfStock = p.is_in_stock === false
       || p.stock_label === "Not Available"
@@ -1139,7 +1133,6 @@ export default function ProductsPage() {
                               aria-label={`Sort by ${t(key)}`}
                             >
                               <span>{t(key)}</span>
-                              <SortIcon field={field} />
                             </button>
                           </th>
                         );
@@ -1232,7 +1225,7 @@ export default function ProductsPage() {
                                       <CardSpinner />
                                     </div>
                                   ) : (
-                                    <div className="flex flex-row items-center justify-center gap-0.5 xl:gap-1.5">
+                                    <div className="flex flex-row items-center justify-end gap-0.5 xl:gap-1.5">
                                       {/* Col 1: Qty */}
                                       {product?.can_add_to_quote && <AddToQuoteButton size="sm" sku={product.sku} qty={productQtys[product.sku] || 1} />}
                                       {!shouldHideCartActions && (
