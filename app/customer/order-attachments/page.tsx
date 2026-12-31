@@ -322,7 +322,7 @@ export default function OrderAttachmentsPage() {
                                             value={searchText}
                                             onChange={(e) => setSearchText(e.target.value)}
                                             placeholder={layout.search.placeholder ?? undefined}
-                                            className={`${inputClass} w-full sm:flex-1 sm:min-w-[220px] sm:max-w-[392px]`}
+                                            className={`${inputClass} w-full sm:flex-1 sm:min-w-[180px] sm:max-w-[260px]`}
                                         />
                                         {layout.companyCode && (
                                             <input
