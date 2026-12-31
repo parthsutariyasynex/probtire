@@ -768,6 +768,11 @@ export default function ProductsPage() {
   const colWidths: readonly string[] = actionColumn
     ? [...baseColWidths, isAutoono ? AUTOONO_ACTION_COL_WIDTH : ACTION_COL_WIDTH]
     : baseColWidths;
+  // The badge on "Filter options" counts only what was chosen there; a size picked with the "Search" button (width / height / rim) is not counted.
+  const filterOptionsCount = Object.keys(selectedFilters).filter((k) => {
+    const fromSearch = (k === "width" || k === "height" || k === "rim") && !!barSize[k] && selectedFilters[k]?.[0] === barSize[k];
+    return !fromSearch;
+  }).length;
   const totalColumns = headerKeys.length;
   const displayCount = totalCount;
   const totalPages = Math.ceil(displayCount / pageSize);
@@ -1048,7 +1053,7 @@ export default function ProductsPage() {
                 </div>
                 <button onClick={() => setIsMobileFilterOpen(true)} className="h-[44px] bg-white border border-gray-200 rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                   <Filter className="w-4 h-4" /> {t("m.filter-options")}
-                  {Object.keys(selectedFilters).length > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black text-on-brand flex items-center justify-center">{Object.keys(selectedFilters).length}</span>}
+                  {filterOptionsCount > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black text-on-brand flex items-center justify-center">{filterOptionsCount}</span>}
                 </button>
               </div>
               {/* Active filter chips */}
