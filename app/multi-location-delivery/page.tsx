@@ -331,7 +331,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                 {/* Top Header Row */}
                                 <tr>
                                     <th
-                                        className="py-3 md:py-4 px-3 md:px-5 text-left text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[160px] md:w-[220px] bg-white align-middle"
+                                        className="py-3 md:py-4 px-3 md:px-5 text-left text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:min-w-[260px] bg-white align-middle"
                                     >
                                         {t("multi.product")}
                                     </th>
@@ -353,7 +353,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                         <tr key={item.item_id} className="group">
                                             {/* Column 1: Product Information */}
                                             <td className="py-3 md:py-6 px-3 md:px-5 border-r border-b group-last:border-b-0 border-gray-300 align-middle">
-                                                <span className="text-body-sm md:text-body-lg font-bold text-black leading-tight max-w-[200px] uppercase block">
+                                                <span className="text-body-sm md:text-body-lg font-bold text-black leading-tight uppercase block">
                                                     {item.name}
                                                 </span>
                                             </td>
