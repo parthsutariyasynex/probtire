@@ -326,16 +326,16 @@ const MultiLocationDeliveryPage: React.FC = () => {
                     </div>
 
                     <div className="hidden md:block overflow-x-auto">
-                        <table className="w-full border-collapse border-spacing-0 min-w-max">
+                        <table className="w-full border-collapse border-spacing-0">
                             <thead>
                                 {/* Top Header Row */}
                                 <tr>
                                     <th
-                                        className="py-3 md:py-4 px-3 md:px-5 text-left text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:min-w-[260px] bg-white align-middle"
+                                        className="py-3 md:py-4 px-3 md:px-5 text-start text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:w-[40%] bg-white align-middle"
                                     >
                                         {t("multi.product")}
                                     </th>
-                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[80px] md:w-[110px] bg-white">
+                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:w-[12%] bg-white">
                                         {t("multi.cartQty")}
                                     </th>
                                     <th
