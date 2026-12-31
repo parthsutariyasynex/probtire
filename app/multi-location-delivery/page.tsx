@@ -293,7 +293,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                 <div key={item.item_id} className="p-3 space-y-3">
                                     <span className="block text-body-sm font-bold text-black leading-tight uppercase break-words">{item.name}</span>
                                     {/* Each label sits right above its box; the boxes line up side by side (wrapping when there are many addresses) */}
-                                    <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+                                    <div className="flex flex-wrap items-start justify-center gap-x-4 gap-y-3">
                                         <div className="flex flex-col items-center">
                                             <span className="text-caption font-bold text-black mb-1 uppercase tracking-tighter">{t("multi.cartQty")}</span>
                                             <div className="w-[50px] h-[38px] flex items-center justify-center border border-gray-300 text-gray-400 font-bold bg-gray-50">{item.qty}</div>
