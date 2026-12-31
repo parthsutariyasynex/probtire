@@ -284,8 +284,8 @@ const MultiLocationDeliveryPage: React.FC = () => {
 
                 {/* Main Table Structure */}
                 <div className="relative border border-gray-300 overflow-hidden bg-white">
-                    {/* Phones: one card per product, with a qty box for every address (no sideways scrolling) */}
-                    <div className="md:hidden divide-y divide-gray-300">
+                    {/* Phones (below 640px): one card per product, with a qty box for every address (no sideways scrolling) */}
+                    <div className="sm:hidden divide-y divide-gray-300">
                         <div className="px-3 py-3 text-label font-black uppercase text-black bg-surface-muted">{t("multi.assignQty")}</div>
                         {items.map((item) => {
                             const isItemValid = validation.perItem[item.item_id];
@@ -325,17 +325,17 @@ const MultiLocationDeliveryPage: React.FC = () => {
                         })}
                     </div>
 
-                    <div className="hidden md:block overflow-x-auto">
+                    <div className="hidden sm:block overflow-x-auto">
                         <table className="w-full border-collapse border-spacing-0">
                             <thead>
                                 {/* Top Header Row */}
                                 <tr>
                                     <th
-                                        className="py-3 md:py-4 px-3 md:px-5 text-start text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:w-[40%] bg-white align-middle"
+                                        className="py-3 md:py-4 px-3 md:px-5 text-start text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[40%] bg-white align-middle"
                                     >
                                         {t("multi.product")}
                                     </th>
-                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 md:w-[12%] bg-white">
+                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[12%] bg-white">
                                         {t("multi.cartQty")}
                                     </th>
                                     <th
