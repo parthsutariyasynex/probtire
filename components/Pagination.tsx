@@ -50,11 +50,20 @@ const Pagination: React.FC<PaginationProps> = ({
     hidePageButtons = false,
 }) => {
     const { t, isRtl } = useTranslation();
+    // Below 1280px the page row has little room next to the sidebar: show fewer numbers so it stays on one line.
+    const [narrow, setNarrow] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 1279px)");
+        const update = () => setNarrow(mq.matches);
+        update();
+        mq.addEventListener("change", update);
+        return () => mq.removeEventListener("change", update);
+    }, []);
     const startItem = (currentPage - 1) * pageSize + 1;
     const endItem = Math.min(currentPage * pageSize, totalItems);
 
     const getVisiblePages = () => {
-        const delta = 2; // How many pages to show around the current page
+        const delta = narrow ? 1 : 2; // How many pages to show around the current page (fewer on narrow screens, so the row never wraps)
         const range = [];
         const rangeWithDots = [];
         let l;
@@ -95,7 +104,7 @@ const Pagination: React.FC<PaginationProps> = ({
 
             {/* 2. Pagination Controls (Center) */}
             {hidePageButtons ? <div className="order-2" /> : (
-            <div className="flex items-center gap-1.5 md:gap-2 flex-wrap justify-center order-2">
+            <div className="flex items-center gap-1.5 md:gap-2 flex-nowrap justify-center order-2">
                 {currentPage > 1 && (
                     <button
                         onClick={() => onPageChange(currentPage - 1)}
