@@ -23,7 +23,7 @@ export default function FavoritesPage() {
         <div className="flex-1 flex flex-col md:flex-row min-h-0 bg-white font-rubik">
             <Sidebar />
 
-            <div className="w-full bg-white">
+            <div className="w-full min-w-0 bg-white">
                 <FavouriteProducts
                     title={
                         <h1 className="text-h3 md:text-[26px] font-bold text-black uppercase tracking-wide">

@@ -3,7 +3,7 @@ import NewProductsPopup from "@/components/NewProductsPopup";
 import { getClientLang } from "@/lib/store/client-store";
 
 import { Suspense, useEffect, useState, useMemo, useCallback, useRef } from "react";
-import { ShoppingCart, X, Star, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChevronsUpDown, AlertTriangle, Info, Check, Filter, Search, Image as ImageIcon } from "lucide-react";
+import { ShoppingCart, X, Star, ChevronLeft, ChevronRight, ChevronDown, AlertTriangle, Info, Check, Filter, Search, Image as ImageIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import ProductDialog from "../components/ProductDialog";
@@ -701,12 +701,6 @@ export default function ProductsPage() {
     setCurrentPage(1);
   };
 
-  const SortIcon = ({ field }: { field: string }) => {
-    if (sortBy === `${field}-asc`) return <ChevronUp size={14} strokeWidth={2.5} className="text-brand-yellow" />;
-    if (sortBy === `${field}-desc`) return <ChevronDown size={14} strokeWidth={2.5} className="text-brand-yellow" />;
-    return <ChevronsUpDown size={14} strokeWidth={2} className="text-black/30" />;
-  };
-
   const stockTier = (p: any): number => {
     const outOfStock = p.is_in_stock === false
       || p.stock_label === "Not Available"
@@ -768,6 +762,11 @@ export default function ProductsPage() {
   const colWidths: readonly string[] = actionColumn
     ? [...baseColWidths, isAutoono ? AUTOONO_ACTION_COL_WIDTH : ACTION_COL_WIDTH]
     : baseColWidths;
+  // The badge on "Filter options" counts only what was chosen there; a size picked with the "Search" button (width / height / rim) is not counted.
+  const filterOptionsCount = Object.keys(selectedFilters).filter((k) => {
+    const fromSearch = (k === "width" || k === "height" || k === "rim") && !!barSize[k] && selectedFilters[k]?.[0] === barSize[k];
+    return !fromSearch;
+  }).length;
   const totalColumns = headerKeys.length;
   const displayCount = totalCount;
   const totalPages = Math.ceil(displayCount / pageSize);
@@ -998,7 +997,7 @@ export default function ProductsPage() {
               <h2 className="text-body-lg font-black text-on-brand uppercase tracking-tight">{t("m.search-by-size")}</h2>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
-              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w && h && r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
+              <HorizontalFilter vertical onSearch={(w, h, r) => { handleHorizontalSearch(w, h, r); if (w || h || r) setIsMobileSearchOpen(false); }} initialValues={barSize} />
             </div>
           </div>
         </Drawer>
@@ -1048,7 +1047,7 @@ export default function ProductsPage() {
                 </div>
                 <button onClick={() => setIsMobileFilterOpen(true)} className="h-[44px] bg-white border border-gray-200 rounded-sm flex items-center justify-center gap-2 text-label font-bold uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer">
                   <Filter className="w-4 h-4" /> {t("m.filter-options")}
-                  {Object.keys(selectedFilters).length > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black text-on-brand flex items-center justify-center">{Object.keys(selectedFilters).length}</span>}
+                  {filterOptionsCount > 0 && <span className="w-5 h-5 bg-brand-yellow rounded-full text-caption font-black text-on-brand flex items-center justify-center">{filterOptionsCount}</span>}
                 </button>
               </div>
               {/* Active filter chips */}
@@ -1134,7 +1133,6 @@ export default function ProductsPage() {
                               aria-label={`Sort by ${t(key)}`}
                             >
                               <span>{t(key)}</span>
-                              <SortIcon field={field} />
                             </button>
                           </th>
                         );
@@ -1227,7 +1225,7 @@ export default function ProductsPage() {
                                       <CardSpinner />
                                     </div>
                                   ) : (
-                                    <div className="flex flex-row items-center justify-center gap-0.5 xl:gap-1.5">
+                                    <div className="flex flex-row items-center justify-end gap-0.5 xl:gap-1.5">
                                       {/* Col 1: Qty */}
                                       {product?.can_add_to_quote && <AddToQuoteButton size="sm" sku={product.sku} qty={productQtys[product.sku] || 1} />}
                                       {!shouldHideCartActions && (
