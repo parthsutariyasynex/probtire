@@ -286,12 +286,12 @@ const MultiLocationDeliveryPage: React.FC = () => {
                 <div className="relative border border-gray-300 overflow-hidden bg-white">
                     {/* Phones (below 640px): one card per product, with a qty box for every address (no sideways scrolling) */}
                     <div className="sm:hidden divide-y divide-gray-300">
-                        <div className="px-3 py-3 text-label font-black uppercase text-black bg-surface-muted">{t("multi.assignQty")}</div>
+                        <div className="px-3 py-3 text-center text-label font-black uppercase text-black bg-surface-muted">{t("multi.assignQty")}</div>
                         {items.map((item) => {
                             const isItemValid = validation.perItem[item.item_id];
                             return (
                                 <div key={item.item_id} className="p-3 space-y-3">
-                                    <span className="block text-body-sm font-bold text-black leading-tight uppercase break-words">{item.name}</span>
+                                    <span className="block text-center text-body-sm font-bold text-black leading-tight uppercase break-words">{item.name}</span>
                                     {/* Each label sits right above its box; the boxes line up side by side (wrapping when there are many addresses) */}
                                     <div className="flex flex-wrap items-start justify-center gap-x-4 gap-y-3">
                                         <div className="flex flex-col items-center">
