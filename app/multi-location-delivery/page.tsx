@@ -284,26 +284,25 @@ const MultiLocationDeliveryPage: React.FC = () => {
 
                 {/* Main Table Structure */}
                 <div className="relative border border-gray-300 overflow-hidden bg-white">
-                    {/* Phones: one card per product, with a qty box for every address (no sideways scrolling) */}
-                    <div className="md:hidden divide-y divide-gray-300">
-                        <div className="px-3 py-3 text-label font-black uppercase text-black bg-surface-muted">{t("multi.assignQty")}</div>
+                    {/* Phones (below 640px): one card per product, with a qty box for every address (no sideways scrolling) */}
+                    <div className="sm:hidden divide-y divide-gray-300">
+                        <div className="px-3 py-3 text-center text-label font-black uppercase text-black bg-surface-muted">{t("multi.assignQty")}</div>
                         {items.map((item) => {
                             const isItemValid = validation.perItem[item.item_id];
                             return (
                                 <div key={item.item_id} className="p-3 space-y-3">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <span className="text-body-sm font-bold text-black leading-tight uppercase min-w-0 break-words">{item.name}</span>
-                                        <div className="flex flex-col items-center flex-shrink-0">
+                                    <span className="block text-center text-body-sm font-bold text-black leading-tight uppercase break-words">{item.name}</span>
+                                    {/* Each label sits right above its box; the boxes line up side by side (wrapping when there are many addresses) */}
+                                    <div className="flex flex-wrap items-start justify-center gap-x-4 gap-y-3">
+                                        <div className="flex flex-col items-center">
                                             <span className="text-caption font-bold text-black mb-1 uppercase tracking-tighter">{t("multi.cartQty")}</span>
-                                            <div className="w-[40px] h-[34px] flex items-center justify-center border border-gray-300 text-gray-700 font-bold bg-white">{item.qty}</div>
+                                            <div className="w-[50px] h-[38px] flex items-center justify-center border border-gray-300 text-gray-400 font-bold bg-gray-50">{item.qty}</div>
                                         </div>
-                                    </div>
-                                    <div className="space-y-2">
                                         {msAddresses.map((addr) => {
                                             const currentVal = assignments[item.item_id]?.[addr.id] ?? 0;
                                             return (
-                                                <div key={addr.id} className="flex items-center justify-between gap-3" onClick={() => handleAddressSelect(item.item_id, addr.id)}>
-                                                    <span className="text-label font-bold text-black uppercase tracking-tighter min-w-0 break-words">{getAddressLocation(addr)}</span>
+                                                <div key={addr.id} className="flex flex-col items-center min-w-[50px] max-w-[110px]" onClick={() => handleAddressSelect(item.item_id, addr.id)}>
+                                                    <span className="text-caption font-bold text-black mb-1 uppercase tracking-tighter text-center break-words">{getAddressLocation(addr)}</span>
                                                     <input
                                                         type="text"
                                                         inputMode="numeric"
@@ -312,7 +311,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                                         onFocus={(e) => { if (currentVal === 0) e.target.select(); }}
                                                         onBlur={(e) => { if (e.target.value === "" || isNaN(parseInt(e.target.value))) handleQtyChange(item.item_id, addr.id, "0"); }}
                                                         onClick={(e) => e.stopPropagation()}
-                                                        className={`w-[50px] h-[38px] flex-shrink-0 text-center text-body-lg font-bold border rounded-none ${currentVal > 0 ? 'border-black bg-white' : 'border-gray-300 bg-gray-50'}`}
+                                                        className={`w-[50px] h-[38px] text-center text-body-lg font-bold border rounded-none ${currentVal > 0 ? 'border-black bg-white' : 'border-gray-300 bg-gray-50'}`}
                                                     />
                                                 </div>
                                             );
@@ -326,17 +325,17 @@ const MultiLocationDeliveryPage: React.FC = () => {
                         })}
                     </div>
 
-                    <div className="hidden md:block overflow-x-auto">
-                        <table className="w-full border-collapse border-spacing-0 min-w-max">
+                    <div className="hidden sm:block overflow-x-auto">
+                        <table className="w-full border-collapse border-spacing-0">
                             <thead>
                                 {/* Top Header Row */}
                                 <tr>
                                     <th
-                                        className="py-3 md:py-4 px-3 md:px-5 text-left text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[160px] md:w-[220px] bg-white align-middle"
+                                        className="py-3 md:py-4 px-3 md:px-5 text-start text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[40%] bg-white align-middle"
                                     >
                                         {t("multi.product")}
                                     </th>
-                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[80px] md:w-[110px] bg-white">
+                                    <th className="py-3 md:py-4 px-2 md:px-4 text-center text-label sm:text-body-sm md:text-body font-black uppercase text-black border-r border-b border-gray-300 w-[12%] bg-white">
                                         {t("multi.cartQty")}
                                     </th>
                                     <th
@@ -354,7 +353,7 @@ const MultiLocationDeliveryPage: React.FC = () => {
                                         <tr key={item.item_id} className="group">
                                             {/* Column 1: Product Information */}
                                             <td className="py-3 md:py-6 px-3 md:px-5 border-r border-b group-last:border-b-0 border-gray-300 align-middle">
-                                                <span className="text-body-sm md:text-body-lg font-bold text-black leading-tight max-w-[200px] uppercase block">
+                                                <span className="text-body-sm md:text-body-lg font-bold text-black leading-tight uppercase block">
                                                     {item.name}
                                                 </span>
                                             </td>

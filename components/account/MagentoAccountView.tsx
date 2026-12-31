@@ -53,6 +53,8 @@ function TargetsBox({ token, box }: { token: string; box: MagentoAccountBox }) {
     const [years, setYears] = useState<number[]>([]);
     const [year, setYear] = useState("");
     const [row, setRow] = useState<any>(null);
+    // true once Magento has answered: only then can "no years" mean "no data" (not "still loading")
+    const [loaded, setLoaded] = useState(false);
     // currency code from Magento's own line ("Incentive: SAR 0.00")
     const currency = box.lines.map((l) => l.text.match(/Incentive:\s*([A-Za-z]{3})\b/)?.[1]).find(Boolean) ?? "";
 
@@ -61,24 +63,31 @@ function TargetsBox({ token, box }: { token: string; box: MagentoAccountBox }) {
         fetch(`/api/kleverapi/targets-achievements${year ? `?year=${year}` : ""}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))
             .then((d) => {
-                if (!alive || !d) return;
+                if (!alive) return;
+                if (!d) { setLoaded(true); return; }
                 const list: number[] = (d.available_years ?? []).map(Number);
                 setYears(list);
                 const pick = year ? Number(year) : list.length ? Math.max(...list) : 0;
                 if (!year && pick) setYear(String(pick));
                 const entries: any[] = d.years ?? [];
                 setRow(entries.find((e) => Number(e.year) === pick) ?? entries[0] ?? null);
+                setLoaded(true);
             })
-            .catch(() => { /* the box stays on N/A */ });
+            .catch(() => { if (alive) setLoaded(true); /* the box stays on N/A */ });
         return () => { alive = false; };
     }, [token, year]);
 
+    // Magento: no year to pick -> the dropdown reads "No Data" and a line says there are no records.
+    const noData = loaded && years.length === 0;
     return (
         <div className={SP_CARD}>
             <div className={`${SP_HEADER} flex justify-between items-center gap-3`}>
                 <span>{box.title}</span>
                 <PortalDropdown
                     value={year}
+                    placeholder={noData ? t("m.no-data") : undefined}
+                    disabled={noData}
+                    yellow={noData}
                     onChange={(v) => setYear(v)}
                     options={years.map((y) => ({ value: String(y), label: String(y) }))}
                     className="w-[110px] normal-case font-normal"
@@ -91,6 +100,7 @@ function TargetsBox({ token, box }: { token: string; box: MagentoAccountBox }) {
                 <p>{t("m.achievements")}: {row ? money(row.achievement) : "N/A"}</p>
                 <p>{t("m.incentive")}: {currency} {money(row?.incentive ?? 0)}</p>
                 <p>{t("m.customer-incentive")}: {currency} {money(row?.customer_incentive ?? 0)}</p>
+                {noData && <p className="text-gray-400 font-normal">{t("m.no-target-achievement-records")}</p>}
             </div>
         </div>
     );

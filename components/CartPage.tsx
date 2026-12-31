@@ -156,14 +156,14 @@ const CartPage: React.FC = () => {
                 {/* Free gifts (Magento's free-gift module): pick them / change the ones in the cart */}
                 <FreeGiftButton />
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-16 items-start">
 
                     {/* Left Column (Items & Actions) */}
-                    <div className="lg:col-span-8 xl:col-span-9 flex flex-col min-w-0">
+                    <div className="xl:col-span-9 flex flex-col min-w-0">
 
                         <div className="flex flex-col h-full">
                             {/* Table Header (Sticky Top) */}
-                            <div className="hidden lg:flex sticky top-0 z-20 bg-white border border-[#ddd] rounded-sm items-center py-4 px-10 mb-3 shadow-sm">
+                            <div className="hidden md:flex sticky top-0 z-20 bg-white border border-[#ddd] rounded-sm items-center py-4 px-4 lg:px-10 mb-3 shadow-sm">
                                 <div className="w-[45%] text-caption font-bold text-black uppercase tracking-widest">{t("cart.itemDescription")}</div>
                                 <div className="w-[15%] text-caption font-bold text-black uppercase tracking-widest text-center">{t("cart.price")}</div>
                                 <div className="w-[20%] text-caption font-bold text-black uppercase tracking-widest text-center">{t("cart.qty")}</div>
@@ -217,7 +217,7 @@ const CartPage: React.FC = () => {
                     </div>
 
                     {/* Right Column (Summary): lg:col-span-4 or 3 */}
-                    <div className="lg:col-span-4 xl:col-span-3 z-10 w-full">
+                    <div className="xl:col-span-3 z-10 w-full">
                         <CartSummary
                             subtotal={cart.subtotal}
                             taxAmount={cart.tax_amount}

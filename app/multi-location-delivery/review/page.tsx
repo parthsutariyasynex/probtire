@@ -635,13 +635,13 @@ const MultiShippingReviewPage: React.FC = () => {
                                 {/* Column 3: Items Table */}
                                 <div className="flex flex-col bg-surface-muted">
                                     <div className="p-0 flex-grow">
-                                        <table className="w-full text-left border-collapse">
+                                        <table className="w-full text-start border-collapse">
                                             <thead>
                                                 <tr className="border-b border-transparent">
                                                     <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black">{t("item")}</th>
-                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black text-right">{t("price")}</th>
+                                                    <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black text-end">{t("price")}</th>
                                                     <th className="py-3 md:py-4 px-2 md:px-3 text-caption md:text-body-sm font-bold text-black text-center">{t("qty")}</th>
-                                                    <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black uppercase text-right">{t("multi.itemsTotal")}</th>
+                                                    <th className="py-3 md:py-4 px-2 md:px-4 text-caption md:text-body-sm font-bold text-black uppercase text-end">{t("multi.itemsTotal")}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="bg-transparent">
@@ -650,13 +650,13 @@ const MultiShippingReviewPage: React.FC = () => {
                                                         <td className="py-3 md:py-4 px-2 md:px-4 text-body-sm text-gray-700 align-top leading-snug">
                                                             {item.name}
                                                         </td>
-                                                        <td className="py-3 md:py-4 px-2 md:px-3 text-label md:text-body font-bold text-black text-right align-top whitespace-nowrap">
+                                                        <td className="py-3 md:py-4 px-2 md:px-3 text-label md:text-body font-bold text-black text-end align-top whitespace-nowrap">
                                                             <Price amount={item.price} />
                                                         </td>
                                                         <td className="py-3 md:py-4 px-2 md:px-3 text-label md:text-body font-bold text-black text-center align-top">
                                                             {item.qty}
                                                         </td>
-                                                        <td className="py-3 md:py-4 px-2 md:px-4 text-label md:text-body font-bold text-black text-right align-top whitespace-nowrap">
+                                                        <td className="py-3 md:py-4 px-2 md:px-4 text-label md:text-body font-bold text-black text-end align-top whitespace-nowrap">
                                                             <Price amount={item.price * item.qty} />
                                                         </td>
                                                     </tr>
@@ -665,24 +665,24 @@ const MultiShippingReviewPage: React.FC = () => {
                                             {/* Magento's per-address totals: items, shipping (when charged), tax, total */}
                                             <tfoot className="border-t border-gray-200">
                                                 <tr>
-                                                    <td colSpan={3} className="pt-4 pb-2 px-2 md:px-4 text-right text-body-sm text-black uppercase">{t("multi.itemsTotal")}</td>
-                                                    <td className="pt-4 pb-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={itemTotal} /></td>
+                                                    <td colSpan={3} className="pt-4 pb-2 px-2 md:px-4 text-end text-body-sm text-black uppercase">{t("multi.itemsTotal")}</td>
+                                                    <td className="pt-4 pb-2 px-2 md:px-4 text-end text-body-sm text-black whitespace-nowrap"><Price amount={itemTotal} /></td>
                                                 </tr>
                                                 {shipping && shippingAmount > 0 && (
                                                     <tr>
-                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-body-sm text-black">{shipping.title}</td>
-                                                        <td className="py-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={shippingAmount} /></td>
+                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-end text-body-sm text-black">{shipping.title}</td>
+                                                        <td className="py-2 px-2 md:px-4 text-end text-body-sm text-black whitespace-nowrap"><Price amount={shippingAmount} /></td>
                                                     </tr>
                                                 )}
                                                 {totals && (
                                                     <tr>
-                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-right text-body-sm text-black">{taxLabel}</td>
-                                                        <td className="py-2 px-2 md:px-4 text-right text-body-sm text-black whitespace-nowrap"><Price amount={tax} /></td>
+                                                        <td colSpan={3} className="py-2 px-2 md:px-4 text-end text-body-sm text-black">{taxLabel}</td>
+                                                        <td className="py-2 px-2 md:px-4 text-end text-body-sm text-black whitespace-nowrap"><Price amount={tax} /></td>
                                                     </tr>
                                                 )}
                                                 <tr>
-                                                    <td colSpan={3} className="py-2 pb-4 px-2 md:px-4 text-right text-body-sm font-bold text-black">{addressTotalTitle}</td>
-                                                    <td className="py-2 pb-4 px-2 md:px-4 text-right text-body-sm font-bold text-black whitespace-nowrap"><Price amount={addressTotal} /></td>
+                                                    <td colSpan={3} className="py-2 pb-4 px-2 md:px-4 text-end text-body-sm font-bold text-black">{addressTotalTitle}</td>
+                                                    <td className="py-2 pb-4 px-2 md:px-4 text-end text-body-sm font-bold text-black whitespace-nowrap"><Price amount={addressTotal} /></td>
                                                 </tr>
                                             </tfoot>
                                         </table>

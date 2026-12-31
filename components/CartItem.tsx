@@ -56,15 +56,15 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
                 <X size={10} strokeWidth={4} />
             </button>
 
-            {/* Mobile Layout */}
-            <div className="lg:hidden">
+            {/* Mobile Layout (below 768px) */}
+            <div className="md:hidden">
                 <div className="flex gap-4">
                     <div className="w-20 h-20 bg-white border border-[#ddd] p-2 flex items-center justify-center rounded-lg shadow-sm">
                         {item.image_url && <img src={item.image_url} alt={item.name} className="max-w-full max-h-full object-contain" />}
                     </div>
                     <div className="flex-1 min-w-0 pt-1">
                         <span className="text-caption font-bold text-brand-yellow-dark uppercase tracking-widest mb-1 block">{t("quickOrder.title")}</span>
-                        <h3 className="text-sm font-bold text-gray-900 leading-tight uppercase tracking-tight overflow-hidden text-ellipsis whitespace-nowrap" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
+                        <h3 className="text-sm font-bold text-gray-900 leading-tight uppercase tracking-tight break-words pe-6" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
                         {item.errors && item.errors.length > 0 && (<p className="mt-1 text-[11px] font-semibold text-red-600 leading-snug">{[...new Set(item.errors.map((e) => e.message))].join(" ")}</p>)}
                         <div className="flex flex-wrap gap-2 mt-3">
                             {item.size_display && (
@@ -109,7 +109,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden lg:flex items-center">
+            <div className="hidden md:flex items-center">
                 {/* Product: Image + Name (45%) */}
                 <div className="w-[45%] flex items-center gap-4">
                     <div className="w-12 h-12 bg-white flex items-center justify-center flex-shrink-0">
@@ -122,7 +122,7 @@ const CartItem: React.FC<CartItemProps> = ({ item, currencyCode, onUpdateQty, on
                         )}
                     </div>
                     <div className="min-w-0">
-                        <h3 className="text-xs xl:text-sm font-bold text-black uppercase tracking-wide overflow-hidden text-ellipsis whitespace-nowrap" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
+                        <h3 className="text-xs xl:text-sm font-bold text-black uppercase tracking-wide leading-snug break-words pe-6" dir="ltr" style={{ unicodeBidi: "isolate" }}>{item.name}</h3>
                         {item.errors && item.errors.length > 0 && (<p className="mt-1 text-[11px] font-semibold text-red-600 leading-snug">{[...new Set(item.errors.map((e) => e.message))].join(" ")}</p>)}
                         {(item.size_display || item.pattern_display) && (
                             <div className="flex flex-wrap gap-1.5 mt-1 single-line-attributes">
