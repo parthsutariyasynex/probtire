@@ -46,6 +46,11 @@ export default function OrderAttachmentsPage() {
     const [company, setCompany] = useState("All");
     const [companyCode, setCompanyCode] = useState("");
     const [companyCodeApplied, setCompanyCodeApplied] = useState("");
+    // Date From / Date To: typed into the inputs, sent only when Search is pressed (like My Orders)
+    const [dateFrom, setDateFrom] = useState("");
+    const [dateTo, setDateTo] = useState("");
+    const [dateFromApplied, setDateFromApplied] = useState("");
+    const [dateToApplied, setDateToApplied] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [openingFileId, setOpeningFileId] = useState<string | null>(null);
@@ -96,6 +101,8 @@ export default function OrderAttachmentsPage() {
     if (invoiceDue !== "All") queryParams.append("invoice_due", invoiceDue);
     if (company !== "All") queryParams.append("company", company);
     if (companyCodeApplied) queryParams.append("company_code", companyCodeApplied);
+    if (dateFromApplied) queryParams.append("dateFrom", dateFromApplied);
+    if (dateToApplied) queryParams.append("dateTo", dateToApplied);
     queryParams.append("pageSize", String(pageSize));
     queryParams.append("currentPage", String(currentPage));
 
@@ -127,6 +134,8 @@ export default function OrderAttachmentsPage() {
         if (e) e.preventDefault();
         setSearchOrderId(searchText);
         setCompanyCodeApplied(companyCode);
+        setDateFromApplied(dateFrom);
+        setDateToApplied(dateTo);
         setCurrentPage(1);
     };
 
@@ -138,6 +147,10 @@ export default function OrderAttachmentsPage() {
         setCompany("All");
         setCompanyCode("");
         setCompanyCodeApplied("");
+        setDateFrom("");
+        setDateTo("");
+        setDateFromApplied("");
+        setDateToApplied("");
         setCurrentPage(1);
     };
 
@@ -335,6 +348,22 @@ export default function OrderAttachmentsPage() {
                                             />
                                         </div>
                                     ))}
+                                {([
+                                    { key: "from", label: t("orders.dateFrom"), value: dateFrom, set: setDateFrom, min: undefined, max: dateTo },
+                                    { key: "to", label: t("orders.dateTo"), value: dateTo, set: setDateTo, min: dateFrom, max: undefined },
+                                ] as const).map((d) => (
+                                    <div key={d.key} className="w-full sm:w-44">
+                                        <label className="block text-xs font-bold text-black mb-1.5 uppercase tracking-wide">{d.label}</label>
+                                        <input
+                                            type="date"
+                                            value={d.value}
+                                            min={d.min || undefined}
+                                            max={d.max || undefined}
+                                            onChange={(e) => d.set(e.target.value)}
+                                            className={`${inputClass} w-full`}
+                                        />
+                                    </div>
+                                ))}
                                 {layout.search && layout.search.button && (
                                             <button
                                                 type="submit"

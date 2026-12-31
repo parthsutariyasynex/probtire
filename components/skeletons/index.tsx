@@ -1840,6 +1840,12 @@ export function OrderAttachmentsSkeleton({ rows = 6, inPage = false }: { rows?: 
             <Pulse className="w-full h-9 rounded-none" />
           </div>
         ))}
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={`d${i}`} className="w-full sm:w-44 space-y-1.5">
+            <Pulse className="h-3 w-20" />
+            <Pulse className="w-full h-9 rounded-none" />
+          </div>
+        ))}
         <Pulse className="w-full sm:w-[104px] h-9 rounded-none" />
         <Pulse className="w-full sm:w-[92px] h-9 rounded-none" />
       </div>
