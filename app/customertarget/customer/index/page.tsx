@@ -151,28 +151,33 @@ export default function TargetPage() {
             {/* View by + Annual v/s Category */}
             <section className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
-                    <div className="space-y-3">
+                    {/* flex column + mt-auto: when one title wraps onto two lines, both dropdowns still sit on the same line */}
+                    <div className="flex flex-col gap-3">
                         <h2 className={heading}>{t("target.viewBy")}</h2>
-                        <PortalDropdown
-                            yellow
-                            value={viewBy}
-                            onChange={(v) => setViewBy(v === "sub_category" ? "sub_category" : "category")}
-                            options={[
-                                { label: t("target.category"), value: "category" },
-                                { label: t("target.subCategory"), value: "sub_category" },
-                            ]}
-                        />
+                        <div className="mt-auto">
+                            <PortalDropdown
+                                yellow
+                                value={viewBy}
+                                onChange={(v) => setViewBy(v === "sub_category" ? "sub_category" : "category")}
+                                options={[
+                                    { label: t("target.category"), value: "category" },
+                                    { label: t("target.subCategory"), value: "sub_category" },
+                                ]}
+                            />
+                        </div>
                     </div>
-                    <div className="space-y-3">
+                    <div className="flex flex-col gap-3">
                         <h2 className={heading}>{t("target.annualVsCategory")}</h2>
-                        <PortalDropdown
-                            yellow
-                            value={String(shownAnnualYear || "")}
-                            onChange={setAnnualYear}
-                            options={annualYears.map((y) => ({ label: String(y), value: String(y) }))}
-                            placeholder={t("target.year")}
-                            ltrLabels
-                        />
+                        <div className="mt-auto">
+                            <PortalDropdown
+                                yellow
+                                value={String(shownAnnualYear || "")}
+                                onChange={setAnnualYear}
+                                options={annualYears.map((y) => ({ label: String(y), value: String(y) }))}
+                                placeholder={t("target.year")}
+                                ltrLabels
+                            />
+                        </div>
                     </div>
                 </div>
 

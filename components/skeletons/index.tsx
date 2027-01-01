@@ -2260,49 +2260,42 @@ export function PageSkeleton({ children }: { children: React.ReactNode }) {
 
 // ─── Login Skeleton ──────────────────────────────────────────────────────────
 export function LoginSkeleton() {
-  // Mirrors the new login page: header (logo | language pill), slider panel on the left (large screens),
-  // login card on the right, dark footer bar.
+  // Mirrors the current login page: header (logo at the start, language pill at the end, fixed edge gap on
+  // every screen), banner above the card below 1200px and beside it from 1200px (about 58% / 42%), a compact
+  // login card, and the dark footer bar directly under the content.
   return (
     <div data-skeleton="login" className="flex-1 w-full min-h-screen bg-white flex flex-col font-rubik">
-      <div className="w-full bg-white border-b border-gray-200">
-        <div className="h-[72px] sm:h-[84px] px-4 sm:px-8 flex items-center justify-between">
-          <Pulse className="h-10 sm:h-12 w-32 rounded" />
+      <div className="w-full bg-white shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+        <div className="w-full h-[72px] sm:h-[84px] px-4 sm:px-8 flex items-center justify-between">
+          <Pulse className="h-10 sm:h-12 w-[106px] sm:w-[127px] rounded" />
           <Pulse className="h-8 w-[88px] rounded-full" />
         </div>
       </div>
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_minmax(0,620px)]">
-        <section className="flex flex-col justify-center bg-[#eef3fa] px-5 sm:px-8 xl:px-14 py-8 lg:py-12 min-h-[420px] lg:min-h-0">
-          <Pulse className="h-4 w-40 rounded" />
-          <Pulse className="mt-4 h-9 w-[92%] rounded" />
-          <Pulse className="mt-3 h-9 w-[85%] rounded" />
-          <Pulse className="mt-3 h-9 w-[60%] rounded" />
-          <Pulse className="mt-8 h-4 w-[90%] rounded" />
-          <Pulse className="mt-2 h-4 w-[80%] rounded" />
-          <Pulse className="mt-2 h-4 w-[70%] rounded" />
-          <Pulse className="mt-6 h-4 w-[85%] rounded" />
-          <Pulse className="mt-2 h-4 w-[75%] rounded" />
-          <Pulse className="mt-8 h-4 w-72 rounded" />
-        </section>
-        <section className="flex items-center justify-center bg-[#f6f7f9] px-4 py-10">
-          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9">
+      <main className="w-full grid grid-cols-1 min-[1200px]:grid-cols-[1fr_max(504px,42%)]">
+        {/* Banner: one picture at its own 4:3 shape, so the row height is the same as the real page */}
+        <div>
+          <Pulse className="w-full aspect-[4/3] rounded-none" />
+        </div>
+        <section className="bg-[#f6f7f9] flex items-start min-[1200px]:items-center justify-center px-4 py-8 sm:py-12 sm:px-6 min-[1200px]:py-6">
+          <div className="w-full max-w-[520px] bg-white rounded-2xl border border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] p-6 sm:p-9 min-[1200px]:p-6 min-h-[561px] sm:min-h-[598px] min-[1200px]:min-h-[500px]">
             <div className="flex flex-col items-center">
-              <Pulse className="h-14 w-40 rounded" />
-              <Pulse className="mt-5 h-7 w-56 rounded" />
+              <Pulse className="h-14 sm:h-16 min-[1200px]:h-12 w-36 rounded" />
+              <Pulse className="mt-6 min-[1200px]:mt-3 h-7 w-56 rounded" />
               <Pulse className="mt-3 h-4 w-64 max-w-full rounded" />
             </div>
-            <div className="mt-7 flex gap-2">
+            <div className="mt-7 min-[1200px]:mt-5 flex gap-2">
               <Pulse className="h-11 flex-1 rounded-lg" />
               <Pulse className="h-11 flex-1 rounded-lg" />
             </div>
-            <div className="mt-5 space-y-1.5">
+            <div className="mt-6 min-[1200px]:mt-4 space-y-1.5">
               <Pulse className="h-3 w-16 rounded" />
               <Pulse className="h-12 w-full rounded-lg" />
             </div>
-            <div className="mt-4 space-y-1.5">
+            <div className="mt-4 min-[1200px]:mt-3 space-y-1.5">
               <Pulse className="h-3 w-20 rounded" />
               <Pulse className="h-12 w-full rounded-lg" />
             </div>
-            <Pulse className="mt-5 h-12 w-full rounded-lg" />
+            <Pulse className="mt-5 min-[1200px]:mt-4 h-12 w-full rounded-lg" />
             <div className="mt-5 flex justify-center"><Pulse className="h-3 w-56 rounded" /></div>
           </div>
         </section>
