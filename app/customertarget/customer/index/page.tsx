@@ -151,10 +151,11 @@ export default function TargetPage() {
             {/* View by + Annual v/s Category */}
             <section className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(2,minmax(0,410px))] gap-4 md:gap-8">
-                    {/* flex column + mt-auto: when one title wraps onto two lines, both dropdowns still sit on the same line */}
-                    <div className="flex flex-col gap-3">
+                    {/* justify-end: each title sits right above its own dropdown, so when one title wraps onto two lines
+                        both titles still end on the same line and both dropdowns start on the same line */}
+                    <div className="flex flex-col justify-end">
                         <h2 className={heading}>{t("target.viewBy")}</h2>
-                        <div className="mt-auto">
+                        <div>
                             <PortalDropdown
                                 yellow
                                 value={viewBy}
@@ -166,9 +167,9 @@ export default function TargetPage() {
                             />
                         </div>
                     </div>
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col justify-end">
                         <h2 className={heading}>{t("target.annualVsCategory")}</h2>
-                        <div className="mt-auto">
+                        <div>
                             <PortalDropdown
                                 yellow
                                 value={String(shownAnnualYear || "")}
